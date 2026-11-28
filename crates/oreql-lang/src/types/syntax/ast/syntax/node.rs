@@ -48,13 +48,13 @@ impl OreqlSyntaxNode {
   /// Whether this is a token (leaf)
   #[inline]
   pub fn is_token(self, tree: &SyntaxTree) -> bool {
-    self.kind(tree).is_token()
+    self.kind(tree).is_token_group()
   }
 
   /// Whether this is an internal node
   #[inline]
   pub fn is_node(self, tree: &SyntaxTree) -> bool {
-    self.kind(tree).is_node()
+    self.kind(tree).is_node_group()
   }
 
   /// Text range for tokens

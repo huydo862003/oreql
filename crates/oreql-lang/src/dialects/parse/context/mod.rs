@@ -167,7 +167,7 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
   pub fn consume_trivia(&mut self, config: &TokenizeConfig) {
     loop {
       let peeked = self.peek_next_token(config);
-      if peeked.kind.is_trivia() {
+      if peeked.kind.is_trivia_group() {
         self.eat_peeked_token(peeked);
       } else {
         break;

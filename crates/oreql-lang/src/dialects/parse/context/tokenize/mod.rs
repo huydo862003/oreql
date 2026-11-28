@@ -49,7 +49,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
     loop {
       let (kind, string) = self.scan_next_token(config);
-      if kind.is_trivia() {
+      if kind.is_trivia_group() {
         leading_trivia.push((kind, string));
         continue;
       }
