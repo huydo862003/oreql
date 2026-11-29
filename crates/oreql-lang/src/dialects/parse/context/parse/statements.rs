@@ -16,20 +16,4 @@ impl<D: DialectParser> ParserContext<'_, D> {
       _ => todo!("parse_statement: {kind:?}"),
     }
   }
-
-  fn parse_select(&mut self, _tokenize_config: &TokenizeConfig) {
-    todo!("parse_select")
-  }
-
-  fn parse_insert(&mut self, _tokenize_config: &TokenizeConfig) {
-    todo!("parse_insert")
-  }
-
-  fn parse_update(&mut self, _tokenize_config: &TokenizeConfig) {
-    todo!("parse_update")
-  }
-
-  fn parse_delete(&mut self, _tokenize_config: &TokenizeConfig) {
-    todo!("parse_delete")
-  }
 }
