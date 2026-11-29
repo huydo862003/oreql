@@ -50,7 +50,7 @@ pub fn define_syntax_variant_impl(input: TokenStream) -> TokenStream {
   let group_structs = collected
     .groups
     .iter()
-    .map(|group| generate_group_struct(visibility, group));
+    .map(|group| generate_group_struct(visibility, enum_name, group, &group_names));
   let variant_structs = collected
     .nodes
     .iter()
@@ -107,34 +107,79 @@ fn generate_struct_definition(
       node: ::oreql_lang::OreqlSyntaxNode,
       tree: &'a ::oreql_lang::SyntaxTree,
     }
+
+    impl ::core::fmt::Debug for #struct_name<'_> {
+      fn fmt(&self, formatter: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        formatter
+          .debug_struct(stringify!(#struct_name))
+          .field("node", &self.node)
+          .finish()
+      }
+    }
   }
 }
 
-/// Generate a typed wrapper struct for a group with predicate-based from_syntax
+/// Generate a typed wrapper enum for a group with O(1) match-based from_syntax
 fn generate_group_struct(
   visibility: &syn::Visibility,
+  enum_name: &syn::Ident,
   group: &GroupInfo,
+  group_names: &std::collections::HashSet<String>,
 ) -> proc_macro2::TokenStream {
-  let struct_name = &group.name;
-  let predicate = group_predicate_name(struct_name);
-  let struct_definition = generate_struct_definition(visibility, struct_name, &group.attrs);
-  let ast_node_impl = generate_ast_node_impl(struct_name);
+  let group_name = &group.name;
+  let attrs = &group.attrs;
+  let members = &group.variant_names;
+
+  let (nested_groups, leaf_members): (Vec<_>, Vec<_>) = members
+    .iter()
+    .partition(|member| group_names.contains(&member.to_string()));
 
   quote! {
-    #struct_definition
+    #(#attrs)*
+    #[derive(Debug, Clone, Copy)]
+    #visibility enum #group_name<'a> {
+      #(#members(#members<'a>),)*
+    }
 
-    impl<'a> #struct_name<'a> {
+    impl<'a> #group_name<'a> {
       #[inline]
       #visibility fn from_syntax(tree: &'a ::oreql_lang::SyntaxTree, node: ::oreql_lang::OreqlSyntaxNode) -> Option<Self> {
-        if node.kind(tree).#predicate() {
-          Some(Self { node, tree })
-        } else {
-          None
+        match node.kind(tree) {
+          #(
+            ::oreql_lang::#enum_name::#leaf_members => Some(Self::#leaf_members(#leaf_members { node, tree })),
+          )*
+          _ => {
+            #(
+              if let Some(inner) = #nested_groups::from_syntax(tree, node) {
+                return Some(Self::#nested_groups(inner));
+              }
+            )*
+            None
+          }
         }
       }
     }
 
-    #ast_node_impl
+    impl<'a> ::oreql_lang::AstNode<'a> for #group_name<'a> {
+      #[inline]
+      fn cast(node: ::oreql_lang::OreqlSyntaxNode, tree: &'a ::oreql_lang::SyntaxTree) -> Option<Self> {
+        Self::from_syntax(tree, node)
+      }
+
+      #[inline]
+      fn syntax(&self) -> ::oreql_lang::OreqlSyntaxNode {
+        match self {
+          #(Self::#members(inner) => inner.syntax(),)*
+        }
+      }
+
+      #[inline]
+      fn tree(&self) -> &'a ::oreql_lang::SyntaxTree {
+        match self {
+          #(Self::#members(inner) => inner.tree(),)*
+        }
+      }
+    }
   }
 }
 
@@ -218,7 +263,7 @@ fn generate_scalar_accessor(
     quote! {
       if let Some(previous) = self.#previous() {
         for child in children.by_ref() {
-          if child == previous.node {
+          if child == ::oreql_lang::AstNode::syntax(&previous) {
             break;
           }
         }
@@ -285,7 +330,7 @@ fn generate_vec_accessor(
     quote! {
       if let Some(previous) = self.#previous() {
         for child in children.by_ref() {
-          if child == previous.node {
+          if child == ::oreql_lang::AstNode::syntax(&previous) {
             break;
           }
         }
