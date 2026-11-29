@@ -1150,6 +1150,23 @@ oreql_macros::define_syntax_variant! {
       KeywordVacuum,
       KeywordCall,
       Identifier,
+      group JoinSideGroup {
+        KeywordLeft,
+        KeywordRight,
+        KeywordFull,
+      }
+      group JoinKindGroup {
+        KeywordAnti,
+        KeywordCross,
+        KeywordInner,
+        KeywordOuter,
+        KeywordSemi,
+        KeywordStraightJoin,
+      }
+      group JoinMethodGroup {
+        KeywordAsof,
+        KeywordNatural,
+      }
       Variable,
     }
 
@@ -1750,23 +1767,6 @@ oreql_macros::define_syntax_variant! {
           JoinUsingClause {
             columns: Vec<CanBeIdentifierGroup>,
           },
-        }
-        group JoinSideGroup {
-          KeywordLeft,
-          KeywordRight,
-          KeywordFull,
-        }
-        group JoinKindGroup {
-          KeywordAnti,
-          KeywordCross,
-          KeywordInner,
-          KeywordOuter,
-          KeywordSemi,
-          KeywordStraightJoin,
-        }
-        group JoinMethodGroup {
-          KeywordAsof,
-          KeywordNatural,
         }
         // WHEN MATCHED THEN UPDATE ...
         MergeWhenClause {
