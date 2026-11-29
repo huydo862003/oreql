@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use super::{
-  AllDdlObjectKeywordsConfig, AlterableObjectKeywordsConfig, DataTypeKeywordsConfig,
+  AlterableObjectKeywordsConfig, DataTypeKeywordsConfig, DatabaseObjectKeywordsConfig,
   NoParenFunctionKeywordsConfig, SubqueryPredicateKeywordsConfig,
 };
 use crate::OreqlSyntaxKind;
@@ -11,7 +11,7 @@ oreql_macros::dialect_config! {
   /// Tokens that can be parsed as unquoted identifiers or variable names (contextual keywords, types, and `Identifier`), excluding `UNION`
   pub struct AllowedUnquotedIdentifierTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
     alterables: &'a AlterableObjectKeywordsConfig = AlterableObjectKeywordsConfig::default(),
-    all_ddl_objects: &'a AllDdlObjectKeywordsConfig<'a> = AllDdlObjectKeywordsConfig::default(),
+    database_objects: &'a DatabaseObjectKeywordsConfig<'a> = DatabaseObjectKeywordsConfig::default(),
     subquery_predicates: &'a SubqueryPredicateKeywordsConfig = SubqueryPredicateKeywordsConfig::default(),
     data_type_keywords: &'a DataTypeKeywordsConfig<'a> = DataTypeKeywordsConfig::default(),
     no_paren_functions: &'a NoParenFunctionKeywordsConfig = NoParenFunctionKeywordsConfig::default(),
@@ -111,7 +111,7 @@ oreql_macros::dialect_config! {
       KeywordWindow,
     ]);
     set.extend(alterables.iter().copied());
-    set.extend(all_ddl_objects.iter().copied());
+    set.extend(database_objects.iter().copied());
     set.extend(subquery_predicates.iter().copied());
     set.extend(data_type_keywords.iter().copied());
     set.extend(no_paren_functions.iter().copied());

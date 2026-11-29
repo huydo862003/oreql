@@ -6,7 +6,7 @@ use OreqlSyntaxKind::*;
 oreql_macros::dialect_config! {
   /// Top-level database object keywords that can follow `CREATE` / `ALTER` / `DROP`,
   /// e.g. `CREATE TABLE t ...`, `CREATE DATABASE db`, `CREATE STAGE s`
-  pub struct TopLevelDdlObjectKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct TopLevelDatabaseObjectKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
     // Core SQL
     KeywordDatabase,
     KeywordSchema,
@@ -31,9 +31,9 @@ oreql_macros::dialect_config! {
 
   /// All creatable/alterable object keywords (including table-level and schema-level objects),
   /// e.g. `CREATE INDEX ...`, `ALTER TABLE ... ADD COLUMN ...`, `ADD CONSTRAINT ...`
-  pub struct AllDdlObjectKeywordsConfig(HashSet<OreqlSyntaxKind>) = fn(
-    top_level_ddl_objects: &'a TopLevelDdlObjectKeywordsConfig =
-      TopLevelDdlObjectKeywordsConfig::default(),
+  pub struct DatabaseObjectKeywordsConfig(HashSet<OreqlSyntaxKind>) = fn(
+    top_level_ddl_objects: &'a TopLevelDatabaseObjectKeywordsConfig =
+      TopLevelDatabaseObjectKeywordsConfig::default(),
   ) {
     let mut set = HashSet::from([
       KeywordColumn,
