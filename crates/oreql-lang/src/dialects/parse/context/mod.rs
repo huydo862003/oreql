@@ -8,6 +8,7 @@ use crate::{
   SyntaxTreeBuilder, TextRange,
   dialects::parse::{TokenizeConfig, context::tokenize::PeekResult},
 };
+use std::collections::VecDeque;
 use std::marker::PhantomData;
 
 pub struct ParserContext<'a, D: DialectParser> {
@@ -15,7 +16,8 @@ pub struct ParserContext<'a, D: DialectParser> {
   string_pool: &'a OreqlStringPool<'a>,
   builder: SyntaxTreeBuilder,
   current_byte_offset: usize,
-  active_delimiter: Option<TextRange>,
+  peeked_tokens: VecDeque<PeekResult>,
+  active_delimiter: Option<OreqlString>,
   _dialect: PhantomData<D>,
 }
 
@@ -26,6 +28,7 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
       builder: SyntaxTreeBuilder::new(),
       diagnostics: Vec::new(),
       current_byte_offset: 0,
+      peeked_tokens: VecDeque::new(),
       active_delimiter: None,
       _dialect: PhantomData,
     }
@@ -115,32 +118,24 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
     ));
   }
 
-  /// Consume a previously peeked token: advance offset, commit diagnostics, push to builder
-  ///
-  /// INVARIANT: must be the result of the most recent peek
+  /// Consume the next token (from the peek cache if available, otherwise scanning), pushing to builder
   #[inline]
-  pub fn eat_peeked_token(&mut self, peeked: PeekResult) {
-    debug_assert!(
-      peeked.string.end_byte_offset as usize >= self.current_byte_offset,
-      "eat_peeked_token() called with a token behind the current offset"
-    );
-    self.current_byte_offset = peeked.string.end_byte_offset as usize;
-    self.diagnostics.extend(peeked.pending_diagnostics);
-    self.builder.push_token(
-      peeked.kind,
-      TextRange {
-        start_byte_offset: peeked.string.start_byte_offset,
-        end_byte_offset: peeked.string.end_byte_offset,
-      },
-    );
-  }
-
-  /// Scan and immediately consume the next token, pushing to builder
-  #[inline]
-  pub fn eat_next_token(
-    &mut self,
-    config: &TokenizeConfig,
-  ) -> (crate::OreqlSyntaxKind, crate::OreqlString) {
+  pub fn eat_next_token(&mut self, config: &TokenizeConfig) -> (OreqlSyntaxKind, OreqlString) {
+    if let Some(peeked) = self.peeked_tokens.pop_front() {
+      self.current_byte_offset = peeked.string.end_byte_offset as usize;
+      self.active_delimiter = peeked.active_delimiter;
+      if let Some(diagnostic) = peeked.diagnostic {
+        self.diagnostics.push(diagnostic);
+      }
+      self.builder.push_token(
+        peeked.kind,
+        TextRange {
+          start_byte_offset: peeked.string.start_byte_offset,
+          end_byte_offset: peeked.string.end_byte_offset,
+        },
+      );
+      return (peeked.kind, peeked.string);
+    }
     let (kind, string) = self.scan_next_token(config);
     self.builder.push_token(
       kind,
@@ -155,26 +150,16 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
   /// Consume and push all whitespace tokens (spaces, tabs) to the builder
   #[inline]
   pub fn consume_whitespace(&mut self, config: &TokenizeConfig) {
-    loop {
-      let peeked = self.peek_next_token(config);
-      if peeked.kind == crate::OreqlSyntaxKind::Whitespace {
-        self.eat_peeked_token(peeked);
-      } else {
-        break;
-      }
+    while self.peek_next_token(config).kind == crate::OreqlSyntaxKind::Whitespace {
+      self.eat_next_token(config);
     }
   }
 
   /// Consume and push all trivia tokens (whitespace, newlines, comments) to the builder
   #[inline]
   pub fn consume_trivia(&mut self, config: &TokenizeConfig) {
-    loop {
-      let peeked = self.peek_next_token(config);
-      if peeked.kind.is_trivia_group() {
-        self.eat_peeked_token(peeked);
-      } else {
-        break;
-      }
+    while self.peek_next_token(config).kind.is_trivia_group() {
+      self.eat_next_token(config);
     }
   }
 

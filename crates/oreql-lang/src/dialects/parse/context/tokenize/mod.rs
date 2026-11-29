@@ -6,62 +6,65 @@ use super::ParserContext;
 use super::default_tokenizer_config::*;
 use oreql_utils::{ByteSet, TrieResult};
 
-/// Result of peeking a token, holds diagnostics for replay
+/// Result of peeking a token, holds diagnostics and delimiter state for replay
+#[derive(Clone)]
 pub struct PeekResult {
   pub kind: OreqlSyntaxKind,
   pub string: OreqlString,
-  pub(crate) pending_diagnostics: Vec<OreqlDiagnostic>,
-}
-
-/// Result of peeking past trivia to the next significant token
-#[allow(dead_code)]
-pub struct PeekSignificantResult {
-  /// The significant (non-trivia) token
-  pub kind: OreqlSyntaxKind,
-  pub string: OreqlString,
-  /// Trivia tokens scanned before the significant token
-  pub leading_trivia: Vec<(OreqlSyntaxKind, OreqlString)>,
-  pub(crate) pending_diagnostics: Vec<OreqlDiagnostic>,
+  pub diagnostic: Option<OreqlDiagnostic>,
+  pub active_delimiter: Option<OreqlString>,
 }
 
 impl<D: DialectParser> ParserContext<'_, D> {
   /// Peek the next token without consuming it
   #[inline]
-  pub fn peek_next_token(&mut self, config: &TokenizeConfig) -> PeekResult {
-    let saved_offset = self.current_byte_offset;
-    let diagnostics_before = self.diagnostics.len();
-    let (kind, string) = self.scan_next_token(config);
-    let pending_diagnostics = self.diagnostics.drain(diagnostics_before..).collect();
-    self.current_byte_offset = saved_offset;
-    PeekResult {
-      kind,
-      string,
-      pending_diagnostics,
-    }
+  pub fn peek_next_token(&mut self, config: &TokenizeConfig) -> &PeekResult {
+    self.peek_nth_token(0, config)
   }
 
-  /// Returns the significant token plus any leading trivia scanned
+  /// Peek the `n`-th token ahead (0-indexed) without consuming it
   #[inline]
-  pub fn peek_next_significant_token(&mut self, config: &TokenizeConfig) -> PeekSignificantResult {
-    let saved_offset = self.current_byte_offset;
-    let diagnostics_before = self.diagnostics.len();
-    let mut leading_trivia = Vec::new();
-
-    loop {
+  pub fn peek_nth_token(&mut self, n: usize, config: &TokenizeConfig) -> &PeekResult {
+    while self.peeked_tokens.len() <= n {
+      let saved_offset = self.current_byte_offset;
+      let saved_delimiter = self.active_delimiter;
+      let (scan_offset, scan_delimiter) = match self.peeked_tokens.back() {
+        Some(last) => (last.string.end_byte_offset as usize, last.active_delimiter),
+        None => (saved_offset, saved_delimiter),
+      };
+      self.current_byte_offset = scan_offset;
+      self.active_delimiter = scan_delimiter;
+      let diagnostics_before = self.diagnostics.len();
       let (kind, string) = self.scan_next_token(config);
-      if kind.is_trivia_group() {
-        leading_trivia.push((kind, string));
-        continue;
-      }
-      let pending_diagnostics = self.diagnostics.drain(diagnostics_before..).collect();
+      let diagnostic = if self.diagnostics.len() > diagnostics_before {
+        let diag = self.diagnostics.pop();
+        self.diagnostics.truncate(diagnostics_before);
+        diag
+      } else {
+        None
+      };
+      let active_delimiter = self.active_delimiter;
       self.current_byte_offset = saved_offset;
-      return PeekSignificantResult {
+      self.active_delimiter = saved_delimiter;
+      self.peeked_tokens.push_back(PeekResult {
         kind,
         string,
-        leading_trivia,
-        pending_diagnostics,
-      };
+        diagnostic,
+        active_delimiter,
+      });
     }
+    &self.peeked_tokens[n]
+  }
+
+  /// Peek past any leading trivia to the next significant token without consuming it
+  #[allow(dead_code)]
+  #[inline]
+  pub fn peek_next_significant_token(&mut self, config: &TokenizeConfig) -> &PeekResult {
+    let mut index = 0;
+    while self.peek_nth_token(index, config).kind.is_trivia_group() {
+      index += 1;
+    }
+    self.peek_nth_token(index, config)
   }
 
   /// Raw scan: advances offset, emits diagnostics, returns token
@@ -94,10 +97,9 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
     /* Active dynamic statement delimiter (e.g. `//` after `DELIMITER //`) */
 
-    if let Some(range) = self.active_delimiter {
+    if let Some(delimiter) = self.active_delimiter {
       let bytes = self.source_bytes();
-      let delimiter_bytes =
-        &bytes[range.start_byte_offset as usize..range.end_byte_offset as usize];
+      let delimiter_bytes = delimiter.get(self.string_pool);
       if bytes[self.current_byte_offset..].starts_with(delimiter_bytes) {
         let start = self.current_byte_offset as u32;
         self.current_byte_offset += delimiter_bytes.len();
@@ -1054,9 +1056,10 @@ impl<D: DialectParser> ParserContext<'_, D> {
     }
 
     let delimiter = &self.source_bytes()[delimiter_start..self.current_byte_offset];
-    self.active_delimiter = (delimiter != b";").then_some(crate::TextRange {
-      start_byte_offset: delimiter_start as u32,
-      end_byte_offset: self.current_byte_offset as u32,
+    self.active_delimiter = (delimiter != b";").then(|| {
+      self
+        .string_pool
+        .create_string(delimiter_start as u32, self.current_byte_offset as u32)
     });
 
     Some((

@@ -1,4 +1,6 @@
+use super::super::{ParserContext, TokenizeConfig};
 use super::*;
+use crate::OreqlStringPool;
 
 /// Empty input produces only EOF
 #[test]
@@ -105,16 +107,48 @@ fn peek_does_not_consume() {
 /// Eating a peeked token advances past it
 #[test]
 fn eat_peeked_advances_past_token() {
-  let pool = crate::OreqlStringPool::new("SELECT FROM");
-  let mut context = super::super::ParserContext::<TestDialect>::new(&pool);
-  let config = super::super::TokenizeConfig::default();
+  let pool = OreqlStringPool::new("SELECT FROM");
+  let mut context = ParserContext::<TestDialect>::new(&pool);
+  let config = TokenizeConfig::default();
   let peeked = context.peek_next_token(&config);
   assert_eq!(peeked.kind, OreqlSyntaxKind::KeywordSelect);
-  context.eat_peeked_token(peeked);
+  context.eat_next_token(&config);
   let (kind, _) = context.eat_next_token(&config);
   assert_eq!(kind, OreqlSyntaxKind::Whitespace);
   let (kind, _) = context.eat_next_token(&config);
   assert_eq!(kind, OreqlSyntaxKind::KeywordFrom);
+}
+
+/// Peeking caches tokens in a queue and eat_next_token / eat_peeked_token consume from the front
+#[test]
+fn peek_caches_token_and_eat_consumes_cache() {
+  let pool = OreqlStringPool::new("SELECT FROM");
+  let mut context = ParserContext::<TestDialect>::new(&pool);
+  let config = TokenizeConfig::default();
+
+  assert!(context.peeked_tokens.is_empty());
+  let first = context.peek_next_token(&config);
+  assert_eq!(first.kind, OreqlSyntaxKind::KeywordSelect);
+  assert_eq!(context.peeked_tokens.len(), 1);
+
+  let third = context.peek_nth_token(2, &config);
+  assert_eq!(third.kind, OreqlSyntaxKind::KeywordFrom);
+  assert_eq!(context.peeked_tokens.len(), 3);
+
+  let (kind, _) = context.eat_next_token(&config);
+  assert_eq!(kind, OreqlSyntaxKind::KeywordSelect);
+  assert_eq!(context.peeked_tokens.len(), 2);
+
+  let next = context.peek_next_token(&config);
+  assert_eq!(next.kind, OreqlSyntaxKind::Whitespace);
+  assert_eq!(context.peeked_tokens.len(), 2);
+
+  context.eat_next_token(&config);
+  assert_eq!(context.peeked_tokens.len(), 1);
+
+  let (kind, _) = context.eat_next_token(&config);
+  assert_eq!(kind, OreqlSyntaxKind::KeywordFrom);
+  assert!(context.peeked_tokens.is_empty());
 }
 
 /* Token boundary transitions */
