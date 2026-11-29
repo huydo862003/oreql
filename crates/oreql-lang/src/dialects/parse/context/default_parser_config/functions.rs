@@ -5,32 +5,6 @@ use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
 
 oreql_macros::dialect_config! {
-  /// Function keywords that can be called without parentheses
-  pub struct NoParenFunctionKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
-    KeywordCurrentDate,
-    KeywordCurrentDatetime,
-    KeywordCurrentTime,
-    KeywordCurrentTimestamp,
-    KeywordCurrentUser,
-    KeywordLocaltime,
-    KeywordLocaltimestamp,
-    KeywordCurrentRole,
-  ]);
-
-  /// Keywords that introduce array/list constructor literals,
-  /// e.g. `ARRAY[1, 2, 3]`, `LIST[1, 2, 3]`
-  pub struct ArrayConstructorKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
-    KeywordArray,
-    KeywordList,
-  ]);
-
-  /// Position keywords allowed inside `TRIM(LEADING|TRAILING|BOTH ... FROM ...)`
-  pub struct TrimPositionKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
-    KeywordLeading,
-    KeywordTrailing,
-    KeywordBoth,
-  ]);
-
   /// Tokens that can be parsed as a function name,
   /// e.g. `Identifier`, `LEFT(...)`, `DATE(...)`, `ANY(...)`
   pub struct FunctionTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
@@ -90,4 +64,30 @@ oreql_macros::dialect_config! {
     tokens.extend(subquery_predicate_keywords.iter().copied());
     tokens
   };
+
+  /// Function keywords that can be called without parentheses
+  pub struct AllowedNoParenFunctionTokensConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+    KeywordCurrentDate,
+    KeywordCurrentDatetime,
+    KeywordCurrentTime,
+    KeywordCurrentTimestamp,
+    KeywordCurrentUser,
+    KeywordLocaltime,
+    KeywordLocaltimestamp,
+    KeywordCurrentRole,
+  ]);
+
+  /// Keywords that introduce array/list constructor literals,
+  /// e.g. `ARRAY[1, 2, 3]`, `LIST[1, 2, 3]`
+  pub struct ArrayConstructorKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+    KeywordArray,
+    KeywordList,
+  ]);
+
+  /// Position keywords allowed inside `TRIM(LEADING|TRAILING|BOTH ... FROM ...)`
+  pub struct TrimPositionKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+    KeywordLeading,
+    KeywordTrailing,
+    KeywordBoth,
+  ]);
 }

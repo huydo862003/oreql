@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use super::{
   AlterableObjectKeywordsConfig, DataTypeKeywordsConfig, DatabaseObjectKeywordsConfig,
-  NoParenFunctionKeywordsConfig, SubqueryPredicateKeywordsConfig,
+  AllowedNoParenFunctionTokensConfig, SubqueryPredicateKeywordsConfig,
 };
 use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
@@ -14,7 +14,7 @@ oreql_macros::dialect_config! {
     database_objects: &'a DatabaseObjectKeywordsConfig<'a> = DatabaseObjectKeywordsConfig::default(),
     subquery_predicates: &'a SubqueryPredicateKeywordsConfig = SubqueryPredicateKeywordsConfig::default(),
     data_type_keywords: &'a DataTypeKeywordsConfig<'a> = DataTypeKeywordsConfig::default(),
-    no_paren_functions: &'a NoParenFunctionKeywordsConfig = NoParenFunctionKeywordsConfig::default(),
+    no_paren_functions: &'a AllowedNoParenFunctionTokensConfig = AllowedNoParenFunctionTokensConfig::default(),
   ) {
     let mut set = HashSet::from([
       Identifier,
