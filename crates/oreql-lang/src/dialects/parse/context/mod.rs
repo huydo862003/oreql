@@ -1,3 +1,4 @@
+pub mod default_parser_config;
 pub mod default_tokenizer_config;
 pub mod tokenize;
 

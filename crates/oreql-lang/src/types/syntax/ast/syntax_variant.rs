@@ -14,7 +14,7 @@ pub trait AstNode<'a>: Sized + Copy {
 // Duplicate kind or group fields use nth-based lookup by declaration order
 // Vec<T> fields cannot be followed by scalar fields of the same kind
 oreql_macros::define_syntax_variant! {
-  #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+  #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
   #[repr(u16)]
   pub enum OreqlSyntaxKind {
     group TokenGroup {
