@@ -509,6 +509,10 @@ oreql_macros::define_syntax_variant! {
         KeywordBegin,
         // BETWEEN
         KeywordBetween,
+        group TrimPositionKeywordGroup {
+          // BOTH
+          KeywordBoth,
+        }
         // BY
         KeywordBy,
         // CACHE
@@ -701,6 +705,10 @@ oreql_macros::define_syntax_variant! {
         KeywordLanguage,
         // LATERAL
         KeywordLateral,
+        group TrimPositionKeywordGroup {
+          // LEADING
+          KeywordLeading,
+        }
         // LEFT
         KeywordLeft,
         // LIKE
@@ -861,6 +869,10 @@ oreql_macros::define_syntax_variant! {
         KeywordThen,
         // TOP
         KeywordTop,
+        group TrimPositionKeywordGroup {
+          // TRAILING
+          KeywordTrailing,
+        }
         // TRIGGER
         KeywordTrigger,
         // TRUE

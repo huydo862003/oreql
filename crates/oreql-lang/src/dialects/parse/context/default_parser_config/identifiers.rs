@@ -184,4 +184,15 @@ oreql_macros::dialect_config! {
     }
     set
   };
+
+  /// Tokens that can be parsed as unquoted table aliases in `UPDATE <table> <alias> SET ...`
+  /// (excludes `SET`)
+  pub struct AllowedUpdateAliasTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
+    table_alias_tokens: &'a AllowedUnquotedTableAliasTokensConfig<'a> =
+      AllowedUnquotedTableAliasTokensConfig::default(),
+  ) {
+    let mut set = (**table_alias_tokens).clone();
+    set.remove(&KeywordSet);
+    set
+  };
 }
