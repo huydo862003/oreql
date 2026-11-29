@@ -1,6 +1,7 @@
 pub mod default_parser_config;
 pub mod default_tokenizer_config;
 mod parse;
+pub use parse::ParseStatementConfig;
 pub mod tokenize;
 
 use super::DialectParser;

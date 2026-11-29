@@ -2,12 +2,12 @@ mod context;
 
 use crate::{OreqlString, OreqlStringPool, OreqlSyntaxKind, SyntaxTree};
 
-pub use context::ParserContext;
 pub use context::default_tokenizer_config;
 pub use context::tokenize::{
   PeekResult, TokenizeConfig, TokenizeIdentifierConfig, TokenizePrefixedStringConfig,
   TokenizeQuotedIdentifierConfig, TokenizeStringConfig,
 };
+pub use context::{ParseStatementConfig, ParserContext};
 
 use context::default_tokenizer_config::*;
 
@@ -23,7 +23,7 @@ pub trait DialectParser: Sized {
   /// Parse a single SQL statement, e.g. `SELECT ...`, `CREATE TABLE ...`, `INSERT INTO ...`
   #[inline]
   fn parse_statement(context: &mut ParserContext<'_, Self>) {
-    context.parse_statement();
+    context.parse_statement(&ParseStatementConfig::default());
   }
 
   /// Parse a `CREATE ...` DDL statement, e.g. `CREATE TABLE t (...)`, `CREATE VIEW v AS ...`
@@ -78,6 +78,18 @@ pub trait DialectParser: Sized {
   #[inline]
   fn parse_select(context: &mut ParserContext<'_, Self>) {
     context.parse_select();
+  }
+
+  /// Parse a DML query statement, e.g. `SELECT ...`, `WITH ...`, `VALUES ...`, `FROM ...`, or `(SELECT ...)`
+  #[inline]
+  fn parse_dml_query_statement(context: &mut ParserContext<'_, Self>) {
+    context.parse_dml_query_statement();
+  }
+
+  /// Parse an expression or utility/command statement, e.g. `SHOW TABLES` or `1 + 2`
+  #[inline]
+  fn parse_expression_or_command_statement(context: &mut ParserContext<'_, Self>) {
+    context.parse_expression_or_command_statement();
   }
 
   /// Parse modifiers before `TABLE`,

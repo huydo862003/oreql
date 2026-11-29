@@ -12,6 +12,8 @@ pub enum OreqlDiagnosticKind {
   #[message("unterminated quoted identifier, expected closing `{expected}`")]
   UnterminatedQuotedIdentifier { expected: String },
   /* Parser */
+  #[message("unexpected token, expected statement")]
+  ExpectedStatement,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
