@@ -1,24 +1,25 @@
 use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
-use oreql_utils::{BitSet128, ByteLut, TrieMap};
+use oreql_utils::{ByteSet, ByteMap, TrieMap};
 
 oreql_macros::dialect_config! {
   /// Single-byte tokens for **JSON path** tokenization
   ///
   /// Reduced set compared to SQL: only path-relevant characters
-  pub struct JsonPathSingleByteTokensConfig(ByteLut<OreqlSyntaxKind>) = ByteLut::new()
-    .set(b'(', LParen)
-    .set(b')', RParen)
-    .set(b'[', LBracket)
-    .set(b']', RBracket)
-    .set(b':', Colon)
-    .set(b',', Comma)
-    .set(b'-', Minus)
-    .set(b'.', Dot)
-    .set(b'?', Question)
-    .set(b'@', At)
-    .set(b'$', Dollar)
-    .set(b'*', Star);
+  pub struct JsonPathSingleByteTokensConfig(ByteMap<OreqlSyntaxKind>) = ByteMap::from_array([
+    (b'(', LParen),
+    (b')', RParen),
+    (b'[', LBracket),
+    (b']', RBracket),
+    (b':', Colon),
+    (b',', Comma),
+    (b'-', Minus),
+    (b'.', Dot),
+    (b'?', Question),
+    (b'@', At),
+    (b'$', Dollar),
+    (b'*', Star),
+  ]);
 
   /// Operators for **JSON path** tokenization
   ///
@@ -28,10 +29,10 @@ oreql_macros::dialect_config! {
   ]);
 
   /// Escape bytes for **JSON path** strings
-  pub struct JsonPathStringEscapeBytesConfig(BitSet128) =
-    BitSet128::new().insert(b'\\');
+  pub struct JsonPathStringEscapeBytesConfig(ByteSet) =
+    ByteSet::from_array([b'\\']);
 
   /// Escape bytes for **JSON path** identifiers
-  pub struct JsonPathIdentifierEscapeBytesConfig(BitSet128) =
-    BitSet128::new().insert(b'\\');
+  pub struct JsonPathIdentifierEscapeBytesConfig(ByteSet) =
+    ByteSet::from_array([b'\\']);
 }

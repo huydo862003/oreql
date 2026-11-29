@@ -1,12 +1,23 @@
 /// A const-constructible ASCII byte set backed by a 128-bit bitset
-pub struct BitSet128 {
+pub struct ByteSet {
   bits: [u64; 2],
 }
 
-impl BitSet128 {
+impl ByteSet {
   /// Create an empty set
   pub const fn new() -> Self {
     Self { bits: [0; 2] }
+  }
+
+  /// Create a set from an array of bytes
+  pub const fn from_array<const N: usize>(bytes: [u8; N]) -> Self {
+    let mut set = Self::new();
+    let mut i = 0;
+    while i < N {
+      set = set.insert(bytes[i]);
+      i += 1;
+    }
+    set
   }
 
   /// Insert a byte, returning the new set
@@ -33,9 +44,27 @@ impl BitSet128 {
   }
 }
 
-impl Default for BitSet128 {
+impl Default for ByteSet {
   fn default() -> Self {
     Self::new()
+  }
+}
+
+impl<const N: usize> From<[u8; N]> for ByteSet {
+  #[inline]
+  fn from(bytes: [u8; N]) -> Self {
+    Self::from_array(bytes)
+  }
+}
+
+impl From<&[u8]> for ByteSet {
+  #[inline]
+  fn from(bytes: &[u8]) -> Self {
+    let mut set = Self::new();
+    for &byte in bytes {
+      set = set.insert(byte);
+    }
+    set
   }
 }
 
@@ -43,7 +72,7 @@ impl Default for BitSet128 {
 mod tests {
   use super::*;
 
-  static ESCAPE_BYTES: BitSet128 = BitSet128::new().insert(b'\'').insert(b'\\');
+  static ESCAPE_BYTES: ByteSet = ByteSet::from_array([b'\'', b'\\']);
 
   /// Insert and contains
   #[test]
@@ -59,5 +88,16 @@ mod tests {
   fn non_ascii_returns_false() {
     assert!(!ESCAPE_BYTES.contains(0x80));
     assert!(!ESCAPE_BYTES.contains(0xFF));
+  }
+
+  /// Construct from an array of bytes
+  #[test]
+  fn from_array() {
+    const SET: ByteSet = ByteSet::from_array([b'a', b'b', b'Z', 0x80]);
+    assert!(SET.contains(b'a'));
+    assert!(SET.contains(b'b'));
+    assert!(SET.contains(b'Z'));
+    assert!(!SET.contains(b'c'));
+    assert!(!SET.contains(0x80));
   }
 }

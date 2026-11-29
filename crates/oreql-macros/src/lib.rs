@@ -80,8 +80,8 @@ pub fn define_syntax_variant(input: TokenStream) -> TokenStream {
 ///   pub struct KeywordsConfig(TrieMap<SyntaxKind>) =
 ///     TrieMap::from_entries([(b"SELECT", KeywordSelect)]);
 ///
-///   pub struct EscapeBytes(ByteLut<bool>) =
-///     ByteLut::new().set(b'\'', true);
+///   pub struct EscapeBytes(ByteMap<bool>) =
+///     ByteMap::new().set(b'\'', true);
 /// }
 ///
 /// // Type-safe: can't pass EscapeBytes where KeywordsConfig is expected

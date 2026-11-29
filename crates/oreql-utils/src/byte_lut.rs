@@ -1,14 +1,26 @@
 /// A const-constructible ASCII byte to value lookup table
 ///
 /// Direct index by byte value, O(1) lookup, no hashing
-pub struct ByteLut<V: Copy> {
+pub struct ByteMap<V: Copy> {
   table: [Option<V>; 128],
 }
 
-impl<V: Copy> ByteLut<V> {
+impl<V: Copy> ByteMap<V> {
   /// Create an empty lookup table
   pub const fn new() -> Self {
     Self { table: [None; 128] }
+  }
+
+  /// Create a lookup table from an array of `(byte, value)` pairs
+  pub const fn from_array<const N: usize>(entries: [(u8, V); N]) -> Self {
+    let mut lut = Self::new();
+    let mut i = 0;
+    while i < N {
+      let (byte, value) = entries[i];
+      lut = lut.set(byte, value);
+      i += 1;
+    }
+    lut
   }
 
   /// Set a mapping, returning the new table
@@ -37,9 +49,27 @@ impl<V: Copy> ByteLut<V> {
   }
 }
 
-impl<V: Copy> Default for ByteLut<V> {
+impl<V: Copy> Default for ByteMap<V> {
   fn default() -> Self {
     Self::new()
+  }
+}
+
+impl<V: Copy, const N: usize> From<[(u8, V); N]> for ByteMap<V> {
+  #[inline]
+  fn from(entries: [(u8, V); N]) -> Self {
+    Self::from_array(entries)
+  }
+}
+
+impl<V: Copy> From<&[(u8, V)]> for ByteMap<V> {
+  #[inline]
+  fn from(entries: &[(u8, V)]) -> Self {
+    let mut lut = Self::new();
+    for &(byte, value) in entries {
+      lut = lut.set(byte, value);
+    }
+    lut
   }
 }
 
@@ -47,12 +77,13 @@ impl<V: Copy> Default for ByteLut<V> {
 mod tests {
   use super::*;
 
-  static TOKENS: ByteLut<u16> = ByteLut::new()
-    .set(b'(', 1)
-    .set(b')', 2)
-    .set(b'+', 3)
-    .set(b'-', 4)
-    .set(b'*', 5);
+  static TOKENS: ByteMap<u16> = ByteMap::from_array([
+    (b'(', 1),
+    (b')', 2),
+    (b'+', 3),
+    (b'-', 4),
+    (b'*', 5),
+  ]);
 
   #[test]
   fn lookup_existing() {

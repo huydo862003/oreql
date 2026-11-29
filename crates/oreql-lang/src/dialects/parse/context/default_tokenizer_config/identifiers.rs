@@ -1,12 +1,12 @@
 use super::DelimiterPair;
-use oreql_utils::BitSet128;
+use oreql_utils::ByteSet;
 
 oreql_macros::dialect_config! {
   /// Bytes that can appear inside variable names
   ///
   /// e.g. `.insert(b'@').insert(b'$')` to allow `@var` or `$var`
-  pub struct VariableAllowedBytesConfig(BitSet128)
-    = BitSet128::new();
+  pub struct VariableAllowedBytesConfig(ByteSet)
+    = ByteSet::new();
 
   /// (open, close) delimiters for **quoted** identifiers
   ///
