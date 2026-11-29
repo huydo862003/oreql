@@ -1,5 +1,6 @@
 pub mod default_parser_config;
 pub mod default_tokenizer_config;
+mod parse;
 pub mod tokenize;
 
 use super::DialectParser;
@@ -173,7 +174,12 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
     self.eat_next_token(config)
   }
 
-  pub fn parse(&mut self) -> SyntaxTree {
-    unimplemented!()
+  pub fn parse(mut self) -> SyntaxTree {
+    let tokenize_config = TokenizeConfig::default();
+    while self.peek_next_significant_token(&tokenize_config).kind != OreqlSyntaxKind::Eof {
+      self.parse_statement(&tokenize_config);
+    }
+    self.consume_trivia(&tokenize_config);
+    self.builder.finish()
   }
 }
