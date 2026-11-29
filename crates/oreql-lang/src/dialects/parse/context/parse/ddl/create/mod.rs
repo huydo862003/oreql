@@ -2,30 +2,32 @@ mod table;
 
 use crate::OreqlSyntaxKind::*;
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::TokenizeConfig;
 use crate::dialects::parse::context::ParserContext;
 
 impl<D: DialectParser> ParserContext<'_, D> {
   /// Parse a `CREATE ...` statement by peeking ahead to identify the creatable object kind.
-  pub(crate) fn parse_create(&mut self, tokenize_config: &TokenizeConfig) {
+  #[inline]
+  pub fn parse_create(&mut self) {
     let mut index = 0;
     loop {
-      let kind = self.peek_nth_token(index, tokenize_config).kind;
+      let kind = D::peek_nth_token(self, index).kind;
       match kind {
-        KeywordTable => return self.parse_create_table(tokenize_config),
-        KeywordView => return self.parse_create_view(tokenize_config),
-        KeywordIndex => return self.parse_create_index(tokenize_config),
+        KeywordTable => return self.parse_create_table(),
+        KeywordView => return self.parse_create_view(),
+        KeywordIndex => return self.parse_create_index(),
         Eof => todo!("unexpected EOF in CREATE"),
         _ => index += 1,
       }
     }
   }
 
-  fn parse_create_view(&mut self, _tokenize_config: &TokenizeConfig) {
+  #[inline]
+  fn parse_create_view(&mut self) {
     todo!("parse_create_view")
   }
 
-  fn parse_create_index(&mut self, _tokenize_config: &TokenizeConfig) {
+  #[inline]
+  fn parse_create_index(&mut self) {
     todo!("parse_create_index")
   }
 }

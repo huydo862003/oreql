@@ -1,23 +1,26 @@
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::TokenizeConfig;
 use crate::dialects::parse::context::ParserContext;
 
 impl<D: DialectParser> ParserContext<'_, D> {
-  pub(super) fn parse_create_table(&mut self, tokenize_config: &TokenizeConfig) {
-    self.parse_create_pre_table(tokenize_config);
-    self.parse_create_post_table(tokenize_config);
-    self.parse_table_body(tokenize_config);
+  #[inline]
+  pub(super) fn parse_create_table(&mut self) {
+    self.parse_create_pre_table();
+    self.parse_create_post_table();
+    self.parse_table_body();
   }
 
-  fn parse_create_pre_table(&mut self, _tokenize_config: &TokenizeConfig) {
+  #[inline]
+  fn parse_create_pre_table(&mut self) {
     todo!("parse_create_pre_table")
   }
 
-  fn parse_create_post_table(&mut self, _tokenize_config: &TokenizeConfig) {
+  #[inline]
+  fn parse_create_post_table(&mut self) {
     todo!("parse_create_post_table")
   }
 
-  fn parse_table_body(&mut self, _tokenize_config: &TokenizeConfig) {
+  #[inline]
+  fn parse_table_body(&mut self) {
     todo!("parse_table_body")
   }
 }

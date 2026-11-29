@@ -175,11 +175,10 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
   }
 
   pub fn parse(mut self) -> SyntaxTree {
-    let tokenize_config = TokenizeConfig::default();
-    while self.peek_next_significant_token(&tokenize_config).kind != OreqlSyntaxKind::Eof {
-      self.parse_statement(&tokenize_config);
+    while D::peek_next_significant_token(&mut self).kind != OreqlSyntaxKind::Eof {
+      D::parse_statement(&mut self);
     }
-    self.consume_trivia(&tokenize_config);
+    D::consume_trivia(&mut self);
     self.builder.finish()
   }
 }

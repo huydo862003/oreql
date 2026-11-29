@@ -5,7 +5,7 @@ use crate::{OreqlString, OreqlStringPool, OreqlSyntaxKind, SyntaxTree};
 pub use context::ParserContext;
 pub use context::default_tokenizer_config;
 pub use context::tokenize::{
-  TokenizeConfig, TokenizeIdentifierConfig, TokenizePrefixedStringConfig,
+  PeekResult, TokenizeConfig, TokenizeIdentifierConfig, TokenizePrefixedStringConfig,
   TokenizeQuotedIdentifierConfig, TokenizeStringConfig,
 };
 
@@ -13,19 +13,129 @@ use context::default_tokenizer_config::*;
 
 pub trait DialectParser: Sized {
   /* Entrypoint - Don't override */
-  fn parse<'a>(_string_pool: &'a OreqlStringPool<'a>) -> SyntaxTree {
-    unimplemented!()
+  fn parse<'a>(string_pool: &'a OreqlStringPool<'a>) -> SyntaxTree {
+    ParserContext::<Self>::new(string_pool).parse()
+  }
+
+  /* Parser methods - override to customize dialect behavior */
+
+  #[inline]
+  fn parse_statement(context: &mut ParserContext<'_, Self>) {
+    context.parse_statement();
+  }
+
+  #[inline]
+  fn parse_create(context: &mut ParserContext<'_, Self>) {
+    context.parse_create();
+  }
+
+  #[inline]
+  fn parse_alter(context: &mut ParserContext<'_, Self>) {
+    context.parse_alter();
+  }
+
+  #[inline]
+  fn parse_drop(context: &mut ParserContext<'_, Self>) {
+    context.parse_drop();
+  }
+
+  #[inline]
+  fn parse_truncate(context: &mut ParserContext<'_, Self>) {
+    context.parse_truncate();
+  }
+
+  #[inline]
+  fn parse_insert(context: &mut ParserContext<'_, Self>) {
+    context.parse_insert();
+  }
+
+  #[inline]
+  fn parse_update(context: &mut ParserContext<'_, Self>) {
+    context.parse_update();
+  }
+
+  #[inline]
+  fn parse_delete(context: &mut ParserContext<'_, Self>) {
+    context.parse_delete();
+  }
+
+  #[inline]
+  fn parse_merge(context: &mut ParserContext<'_, Self>) {
+    context.parse_merge();
+  }
+
+  #[inline]
+  fn parse_select(context: &mut ParserContext<'_, Self>) {
+    context.parse_select();
+  }
+
+  #[inline]
+  fn parse_grant(context: &mut ParserContext<'_, Self>) {
+    context.parse_grant();
+  }
+
+  #[inline]
+  fn parse_revoke(context: &mut ParserContext<'_, Self>) {
+    context.parse_revoke();
+  }
+
+  #[inline]
+  fn parse_begin(context: &mut ParserContext<'_, Self>) {
+    context.parse_begin();
+  }
+
+  #[inline]
+  fn parse_commit(context: &mut ParserContext<'_, Self>) {
+    context.parse_commit();
+  }
+
+  #[inline]
+  fn parse_rollback(context: &mut ParserContext<'_, Self>) {
+    context.parse_rollback();
   }
 
   /* Tokenizer methods - override to customize dialect behavior */
 
+  #[inline]
   fn tokenize_next(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
-    context.eat_next_token(&TokenizeConfig {
-      single_byte_tokens: SingleByteTokensConfig::default(),
-      operators: OperatorsConfig::default(),
-      keywords: KeywordsConfig::default(),
-      dynamic_delimiter_directive: DynamicDelimiterDirectiveConfig::default(),
-    })
+    context.eat_next_token(&TokenizeConfig::default())
+  }
+
+  #[inline]
+  fn peek_next_token<'a>(context: &'a mut ParserContext<'_, Self>) -> &'a PeekResult {
+    context.peek_next_token(&TokenizeConfig::default())
+  }
+
+  #[inline]
+  fn peek_nth_token<'a>(context: &'a mut ParserContext<'_, Self>, n: usize) -> &'a PeekResult {
+    context.peek_nth_token(n, &TokenizeConfig::default())
+  }
+
+  #[inline]
+  fn peek_next_significant_token<'a>(context: &'a mut ParserContext<'_, Self>) -> &'a PeekResult {
+    context.peek_next_significant_token(&TokenizeConfig::default())
+  }
+
+  #[inline]
+  fn eat_next_token(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
+    context.eat_next_token(&TokenizeConfig::default())
+  }
+
+  #[inline]
+  fn eat_next_significant_token(
+    context: &mut ParserContext<'_, Self>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.eat_next_significant_token(&TokenizeConfig::default())
+  }
+
+  #[inline]
+  fn consume_whitespace(context: &mut ParserContext<'_, Self>) {
+    context.consume_whitespace(&TokenizeConfig::default())
+  }
+
+  #[inline]
+  fn consume_trivia(context: &mut ParserContext<'_, Self>) {
+    context.consume_trivia(&TokenizeConfig::default())
   }
 
   fn tokenize_whitespace(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
