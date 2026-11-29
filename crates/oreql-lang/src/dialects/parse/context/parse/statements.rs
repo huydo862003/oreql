@@ -3,7 +3,7 @@ use crate::dialects::parse::DialectParser;
 use crate::dialects::parse::context::ParserContext;
 
 impl<D: DialectParser> ParserContext<'_, D> {
-  /// Parse a single SQL statement by peeking its leading token and dispatching.
+  /// Parse a single SQL statement by peeking its leading token and dispatching
   #[inline]
   pub fn parse_statement(&mut self) {
     let kind = D::peek_next_significant_token(self).kind;
@@ -31,18 +31,12 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
       // Queries & expressions
       KeywordSelect | KeywordWith | KeywordValues | KeywordFrom | LParen => {
-        self.parse_query_statement();
+        self.parse_dml_query_statement();
       }
 
       // Fallback: expression / command
       _ => self.parse_expression_or_command_statement(),
     }
-  }
-
-  #[inline]
-  fn parse_query_statement(&mut self) {
-    D::parse_select(self);
-    // TODO: parse_set_operations, parse_pipe_syntax_query, parse_query_modifiers
   }
 
   #[inline]
