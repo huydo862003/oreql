@@ -77,13 +77,8 @@ impl<V: Copy> From<&[(u8, V)]> for ByteMap<V> {
 mod tests {
   use super::*;
 
-  static TOKENS: ByteMap<u16> = ByteMap::from_array([
-    (b'(', 1),
-    (b')', 2),
-    (b'+', 3),
-    (b'-', 4),
-    (b'*', 5),
-  ]);
+  static TOKENS: ByteMap<u16> =
+    ByteMap::from_array([(b'(', 1), (b')', 2), (b'+', 3), (b'-', 4), (b'*', 5)]);
 
   #[test]
   fn lookup_existing() {

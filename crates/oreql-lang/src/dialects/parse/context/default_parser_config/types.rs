@@ -15,18 +15,18 @@ oreql_macros::dialect_config! {
 
   /// Keywords that introduce nested/parameterized types,
   /// e.g. `ARRAY<INT>`, `MAP<STRING, INT>`, `Nullable(Int32)`, `RANGE<DATE>`
-  pub struct NestedTypeTokensConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
-    KeywordArray,
-    KeywordList,
-    KeywordLowcardinality,
-    KeywordMap,
-    KeywordNullable,
-    KeywordRange,
-    KeywordNested,
-    KeywordObject,
-    KeywordStruct,
-    KeywordUnion,
-  ]);
+  pub struct NestedTypeTokensConfig(HashSet<OreqlSyntaxKind>) = {
+    let mut set = HashSet::from([
+      KeywordArray,
+      KeywordList,
+      KeywordLowcardinality,
+      KeywordMap,
+      KeywordNullable,
+      KeywordRange,
+    ]);
+    set.extend(StructTypeTokensConfig::default().iter().copied());
+    set
+  };
 
   /// Keywords that introduce enum/dynamic types,
   /// e.g. `ENUM('a', 'b')`, `Enum8('a' = 1, 'b' = 2)`, `Dynamic`
@@ -46,7 +46,8 @@ oreql_macros::dialect_config! {
 
   /// Keywords that can start a data type in type positions,
   /// e.g. `CAST(x AS INT)`, `CREATE TABLE t (a VARCHAR(255), b ARRAY<INT>)`
-  pub struct TypeTokensConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct TypeTokensConfig(HashSet<OreqlSyntaxKind>) = {
+    let mut set = HashSet::from([
     // Booleans & Integers
     KeywordBit,
     KeywordBoolean,
@@ -167,24 +168,12 @@ oreql_macros::dialect_config! {
     KeywordIpprefix,
     KeywordIpv4,
     KeywordIpv6,
-    // Enum, Nested & Aggregate
-    KeywordDynamic,
-    KeywordEnum,
-    KeywordEnum8,
-    KeywordEnum16,
-    KeywordArray,
-    KeywordList,
-    KeywordLowcardinality,
-    KeywordMap,
-    KeywordNullable,
-    KeywordRange,
-    KeywordNested,
-    KeywordObject,
-    KeywordStruct,
-    KeywordUnion,
-    KeywordAggregateFunction,
-    KeywordSimpleAggregateFunction,
-  ]);
+    ]);
+    set.extend(EnumTypeTokensConfig::default().iter().copied());
+    set.extend(NestedTypeTokensConfig::default().iter().copied());
+    set.extend(AggregateTypeTokensConfig::default().iter().copied());
+    set
+  };
 
   /// Mapping from signed numeric type keywords to their unsigned counterparts
   /// (e.g. `INT UNSIGNED` -> `UINT`, `BIGINT UNSIGNED` -> `UBIGINT`)

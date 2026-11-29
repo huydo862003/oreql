@@ -1,6 +1,6 @@
 use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
-use oreql_utils::{ByteSet, ByteMap, TrieMap};
+use oreql_utils::{ByteMap, ByteSet, TrieMap};
 
 oreql_macros::dialect_config! {
   /// Single-byte tokens for **JSON path** tokenization

@@ -18,10 +18,7 @@ fn tokenize_with_directive(
     if kind == OreqlSyntaxKind::Eof {
       break;
     }
-    if !matches!(
-      kind,
-      OreqlSyntaxKind::Whitespace | OreqlSyntaxKind::Newline
-    ) {
+    if !matches!(kind, OreqlSyntaxKind::Whitespace | OreqlSyntaxKind::Newline) {
       tokens.push((kind, String::from_utf8_lossy(token.get(&pool)).into_owned()));
     }
   }
@@ -126,7 +123,10 @@ SELECT 2/**/",
       (OreqlSyntaxKind::DelimiterLine, "DELIMITER /**/".to_string()),
       (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
       (OreqlSyntaxKind::Number, "2".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "/**/".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "/**/".to_string()
+      ),
     ]
   );
 }

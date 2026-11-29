@@ -96,7 +96,8 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
     if let Some(range) = self.active_delimiter {
       let bytes = self.source_bytes();
-      let delimiter_bytes = &bytes[range.start_byte_offset as usize..range.end_byte_offset as usize];
+      let delimiter_bytes =
+        &bytes[range.start_byte_offset as usize..range.end_byte_offset as usize];
       if bytes[self.current_byte_offset..].starts_with(delimiter_bytes) {
         let start = self.current_byte_offset as u32;
         self.current_byte_offset += delimiter_bytes.len();

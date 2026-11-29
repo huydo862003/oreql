@@ -917,6 +917,52 @@ oreql_macros::define_syntax_variant! {
         KeywordWhen,
         // WHERE
         KeywordWhere,
+        // DICTIONARY
+        KeywordDictionary,
+        // FILE FORMAT
+        KeywordFileFormat,
+        // MODEL
+        KeywordModel,
+        // NAMESPACE
+        KeywordNamespace,
+        // SEMANTIC VIEW
+        KeywordSemanticView,
+        // SINK
+        KeywordSink,
+        // SOURCE
+        KeywordSource,
+        // STAGE
+        KeywordStage,
+        // STORAGE INTEGRATION
+        KeywordStorageIntegration,
+        // STREAMLIT
+        KeywordStreamlit,
+        // TAG
+        KeywordTag,
+        // WAREHOUSE
+        KeywordWarehouse,
+        group CanBeIdentifierGroup {
+          // ATTACH
+          KeywordAttach,
+          // COMMAND
+          KeywordCommand,
+          // DETACH
+          KeywordDetach,
+          // EXPORT
+          KeywordExport,
+          // FINAL
+          KeywordFinal,
+          // GET
+          KeywordGet,
+          // INOUT
+          KeywordInout,
+          // PUT
+          KeywordPut,
+          // STREAM
+          KeywordStream,
+          // VAR
+          KeywordVar,
+        }
         // WINDOW
         KeywordWindow,
         // WITH
@@ -971,6 +1017,18 @@ oreql_macros::define_syntax_variant! {
 
     // Keywords that can be used as identifiers in non-keyword position
     group CanBeIdentifierGroup {
+      KeywordFile,
+      KeywordIsnull,
+      KeywordKeep,
+      KeywordKill,
+      KeywordLock,
+      KeywordOperator,
+      KeywordOrdinality,
+      KeywordOverwrite,
+      KeywordRefresh,
+      KeywordRename,
+      KeywordSettings,
+      KeywordVolatile,
       KeywordSeparator,
       KeywordRespect,
       KeywordConflict,
@@ -1262,6 +1320,144 @@ oreql_macros::define_syntax_variant! {
               data_type: Option<DataType>,
               columns: Vec<ColumnDefinition>,
             },
+            // CREATE DICTIONARY ...
+            CreateDictionaryStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_dictionary: KeywordDictionary,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            // CREATE FILE FORMAT ...
+            CreateFileFormatStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_file_format: KeywordFileFormat,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            // CREATE MODEL ...
+            CreateModelStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_model: KeywordModel,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+              select_statement: Option<SelectStatement>,
+            },
+            // CREATE NAMESPACE ...
+            CreateNamespaceStatement {
+              keyword_create: KeywordCreate,
+              keyword_namespace: KeywordNamespace,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            // CREATE SEMANTIC VIEW ...
+            CreateSemanticViewStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_semantic_view: KeywordSemanticView,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            // CREATE SINK ...
+            CreateSinkStatement {
+              keyword_create: KeywordCreate,
+              keyword_sink: KeywordSink,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              select_statement: Option<SelectStatement>,
+            },
+            // CREATE SOURCE ...
+            CreateSourceStatement {
+              keyword_create: KeywordCreate,
+              keyword_source: KeywordSource,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              columns: Vec<ColumnDefinition>,
+            },
+            // CREATE STAGE ...
+            CreateStageStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_stage: KeywordStage,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            // CREATE STORAGE INTEGRATION ...
+            CreateStorageIntegrationStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_storage_integration: KeywordStorageIntegration,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<CanBeIdentifierGroup>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            // CREATE STREAMLIT ...
+            CreateStreamlitStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_streamlit: KeywordStreamlit,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            // CREATE TAG ...
+            CreateTagStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_tag: KeywordTag,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            // CREATE WAREHOUSE ...
+            CreateWarehouseStatement {
+              keyword_create: KeywordCreate,
+              keyword_or: Option<KeywordOr>,
+              keyword_replace: Option<KeywordReplace>,
+              keyword_warehouse: KeywordWarehouse,
+              keyword_if: Option<KeywordIf>,
+              keyword_not: Option<KeywordNot>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<CanBeIdentifierGroup>,
+              properties: Vec<TablePropertyGroup>,
+            },
           }
           // ALTER TABLE/VIEW ...
           group AlterStatementGroup {
@@ -1346,6 +1542,101 @@ oreql_macros::define_syntax_variant! {
               data_type: Option<DataType>,
               columns: Vec<ColumnDefinition>,
             },
+            AlterDictionaryStatement {
+              keyword_alter: KeywordAlter,
+              keyword_dictionary: KeywordDictionary,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterFileFormatStatement {
+              keyword_alter: KeywordAlter,
+              keyword_file_format: KeywordFileFormat,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterModelStatement {
+              keyword_alter: KeywordAlter,
+              keyword_model: KeywordModel,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterNamespaceStatement {
+              keyword_alter: KeywordAlter,
+              keyword_namespace: KeywordNamespace,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterSemanticViewStatement {
+              keyword_alter: KeywordAlter,
+              keyword_semantic_view: KeywordSemanticView,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            AlterSinkStatement {
+              keyword_alter: KeywordAlter,
+              keyword_sink: KeywordSink,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterSourceStatement {
+              keyword_alter: KeywordAlter,
+              keyword_source: KeywordSource,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterStageStatement {
+              keyword_alter: KeywordAlter,
+              keyword_stage: KeywordStage,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterStorageIntegrationStatement {
+              keyword_alter: KeywordAlter,
+              keyword_storage_integration: KeywordStorageIntegration,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<CanBeIdentifierGroup>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterStreamlitStatement {
+              keyword_alter: KeywordAlter,
+              keyword_streamlit: KeywordStreamlit,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterTagStatement {
+              keyword_alter: KeywordAlter,
+              keyword_tag: KeywordTag,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+              properties: Vec<TablePropertyGroup>,
+            },
+            AlterWarehouseStatement {
+              keyword_alter: KeywordAlter,
+              keyword_warehouse: KeywordWarehouse,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<CanBeIdentifierGroup>,
+              properties: Vec<TablePropertyGroup>,
+            },
           }
           // DROP TABLE/VIEW/INDEX ...
           group DropStatementGroup {
@@ -1417,6 +1708,90 @@ oreql_macros::define_syntax_variant! {
             DropTypeStatement {
               keyword_drop: KeywordDrop,
               keyword_type: KeywordType,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<CanBeIdentifierGroup>,
+            },
+            DropDictionaryStatement {
+              keyword_drop: KeywordDrop,
+              keyword_dictionary: KeywordDictionary,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropFileFormatStatement {
+              keyword_drop: KeywordDrop,
+              keyword_file_format: KeywordFileFormat,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropModelStatement {
+              keyword_drop: KeywordDrop,
+              keyword_model: KeywordModel,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropNamespaceStatement {
+              keyword_drop: KeywordDrop,
+              keyword_namespace: KeywordNamespace,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropSemanticViewStatement {
+              keyword_drop: KeywordDrop,
+              keyword_semantic_view: KeywordSemanticView,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropSinkStatement {
+              keyword_drop: KeywordDrop,
+              keyword_sink: KeywordSink,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropSourceStatement {
+              keyword_drop: KeywordDrop,
+              keyword_source: KeywordSource,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropStageStatement {
+              keyword_drop: KeywordDrop,
+              keyword_stage: KeywordStage,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropStorageIntegrationStatement {
+              keyword_drop: KeywordDrop,
+              keyword_storage_integration: KeywordStorageIntegration,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<CanBeIdentifierGroup>,
+            },
+            DropStreamlitStatement {
+              keyword_drop: KeywordDrop,
+              keyword_streamlit: KeywordStreamlit,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropTagStatement {
+              keyword_drop: KeywordDrop,
+              keyword_tag: KeywordTag,
+              keyword_if: Option<KeywordIf>,
+              keyword_exists: Option<KeywordExists>,
+              name: Option<TableReference>,
+            },
+            DropWarehouseStatement {
+              keyword_drop: KeywordDrop,
+              keyword_warehouse: KeywordWarehouse,
               keyword_if: Option<KeywordIf>,
               keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
