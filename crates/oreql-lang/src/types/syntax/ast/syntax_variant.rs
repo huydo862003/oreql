@@ -298,8 +298,152 @@ oreql_macros::define_syntax_variant! {
         KeywordHstore,
         // INET
         KeywordInet,
+        // DYNAMIC
+        KeywordDynamic,
         // ENUM
         KeywordEnum,
+        // ENUM8
+        KeywordEnum8,
+        // ENUM16
+        KeywordEnum16,
+        // AggregateFunction
+        KeywordAggregateFunction,
+        // SimpleAggregateFunction
+        KeywordSimpleAggregateFunction,
+        // UTINYINT
+        KeywordUtinyint,
+        // USMALLINT
+        KeywordUsmallint,
+        // UBIGINT
+        KeywordUbigint,
+        // BIGNUM
+        KeywordBignum,
+        // UMEDIUMINT
+        KeywordUmediumint,
+        // FIXEDSTRING
+        KeywordFixedstring,
+        // UDOUBLE
+        KeywordUdouble,
+        // BPCHAR
+        KeywordBpchar,
+        // MEDIUMTEXT
+        KeywordMediumtext,
+        // LONGTEXT
+        KeywordLongtext,
+        // BLOB
+        KeywordBlob,
+        // MEDIUMBLOB
+        KeywordMediumblob,
+        // LONGBLOB
+        KeywordLongblob,
+        // TINYBLOB
+        KeywordTinyblob,
+        // TINYTEXT
+        KeywordTinytext,
+        // TIME_NS
+        KeywordTimeNs,
+        // TIMESTAMP_S
+        KeywordTimestampS,
+        // TIMESTAMP_MS
+        KeywordTimestampMs,
+        // TIMESTAMP_NS
+        KeywordTimestampNs,
+        // DATETIME2
+        KeywordDatetime2,
+        // DATETIME64
+        KeywordDatetime64,
+        // SMALLDATETIME
+        KeywordSmalldatetime,
+        // DATE32
+        KeywordDate32,
+        // INT4RANGE
+        KeywordInt4range,
+        // INT4MULTIRANGE
+        KeywordInt4multirange,
+        // INT8RANGE
+        KeywordInt8range,
+        // INT8MULTIRANGE
+        KeywordInt8multirange,
+        // NUMRANGE
+        KeywordNumrange,
+        // NUMMULTIRANGE
+        KeywordNummultirange,
+        // TSRANGE
+        KeywordTsrange,
+        // TSMULTIRANGE
+        KeywordTsmultirange,
+        // TSTZRANGE
+        KeywordTstzrange,
+        // TSTZMULTIRANGE
+        KeywordTstzmultirange,
+        // DATERANGE
+        KeywordDaterange,
+        // DATEMULTIRANGE
+        KeywordDatemultirange,
+        // DECIMAL32
+        KeywordDecimal32,
+        // DECIMAL64
+        KeywordDecimal64,
+        // DECIMAL128
+        KeywordDecimal128,
+        // DECIMAL256
+        KeywordDecimal256,
+        // DECFLOAT
+        KeywordDecfloat,
+        // UDECIMAL
+        KeywordUdecimal,
+        // GEOGRAPHYPOINT
+        KeywordGeographypoint,
+        // POINT
+        KeywordPoint,
+        // RING
+        KeywordRing,
+        // LINESTRING
+        KeywordLinestring,
+        // MULTILINESTRING
+        KeywordMultilinestring,
+        // POLYGON
+        KeywordPolygon,
+        // MULTIPOLYGON
+        KeywordMultipolygon,
+        // HLLSKETCH
+        KeywordHllsketch,
+        // PSEUDO_TYPE
+        KeywordPseudoType,
+        // SMALLSERIAL
+        KeywordSmallserial,
+        // YEAR
+        KeywordYear,
+        // USERDEFINED
+        KeywordUserdefined,
+        // SMALLMONEY
+        KeywordSmallmoney,
+        // ROWVERSION
+        KeywordRowversion,
+        // IMAGE
+        KeywordImage,
+        // OBJECT_IDENTIFIER
+        KeywordObjectIdentifier,
+        // IPADDRESS
+        KeywordIpaddress,
+        // IPPREFIX
+        KeywordIpprefix,
+        // IPV4
+        KeywordIpv4,
+        // IPV6
+        KeywordIpv6,
+        // NOTHING
+        KeywordNothing,
+        // NAME
+        KeywordName,
+        // TDIGEST
+        KeywordTdigest,
+        // LIST
+        KeywordList,
+        // LOWCARDINALITY
+        KeywordLowcardinality,
+        // NESTED
+        KeywordNested,
         // VARIANT
         KeywordVariant,
         // OBJECT
