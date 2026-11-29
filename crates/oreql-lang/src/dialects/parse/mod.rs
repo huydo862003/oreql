@@ -13,6 +13,7 @@ use context::default_tokenizer_config::*;
 
 pub trait DialectParser: Sized {
   /* Entrypoint - Don't override */
+  #[inline]
   fn parse<'a>(string_pool: &'a OreqlStringPool<'a>) -> SyntaxTree {
     ParserContext::<Self>::new(string_pool).parse()
   }
@@ -132,31 +133,37 @@ pub trait DialectParser: Sized {
 
   /* Tokenizer methods - override to customize dialect behavior */
 
+  /// Consume and return the next token (including trivia)
   #[inline]
   fn tokenize_next(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
     context.eat_next_token(&TokenizeConfig::default())
   }
 
+  /// Peek at the next token without consuming it
   #[inline]
   fn peek_next_token<'a>(context: &'a mut ParserContext<'_, Self>) -> &'a PeekResult {
     context.peek_next_token(&TokenizeConfig::default())
   }
 
+  /// Peek at the `n`-th token ahead without consuming it
   #[inline]
   fn peek_nth_token<'a>(context: &'a mut ParserContext<'_, Self>, n: usize) -> &'a PeekResult {
     context.peek_nth_token(n, &TokenizeConfig::default())
   }
 
+  /// Peek at the next non-trivia token without consuming it
   #[inline]
   fn peek_next_significant_token<'a>(context: &'a mut ParserContext<'_, Self>) -> &'a PeekResult {
     context.peek_next_significant_token(&TokenizeConfig::default())
   }
 
+  /// Consume and return the next token (including trivia)
   #[inline]
   fn eat_next_token(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
     context.eat_next_token(&TokenizeConfig::default())
   }
 
+  /// Consume any leading trivia, then consume and return the next significant token
   #[inline]
   fn eat_next_significant_token(
     context: &mut ParserContext<'_, Self>,
@@ -164,34 +171,46 @@ pub trait DialectParser: Sized {
     context.eat_next_significant_token(&TokenizeConfig::default())
   }
 
+  /// Consume consecutive whitespace tokens
   #[inline]
   fn consume_whitespace(context: &mut ParserContext<'_, Self>) {
     context.consume_whitespace(&TokenizeConfig::default())
   }
 
+  /// Consume consecutive trivia tokens (whitespace, newlines, and comments)
   #[inline]
   fn consume_trivia(context: &mut ParserContext<'_, Self>) {
     context.consume_trivia(&TokenizeConfig::default())
   }
 
+  /// Tokenize a run of horizontal whitespace, e.g. spaces or tabs
+  #[inline]
   fn tokenize_whitespace(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
     context.tokenize_whitespace()
   }
 
+  /// Tokenize a newline sequence, e.g. `\n` or `\r\n`
+  #[inline]
   fn tokenize_newline(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
     context.tokenize_newline()
   }
 
+  /// Tokenize a numeric literal, e.g. `42`, `3.14`, or `1e-5`
+  #[inline]
   fn tokenize_number_lit(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
     context.tokenize_number_lit()
   }
 
+  /// Tokenize an unquoted identifier or keyword, e.g. `SELECT` or `my_col`
+  #[inline]
   fn tokenize_identifier_or_keyword(
     context: &mut ParserContext<'_, Self>,
   ) -> (OreqlSyntaxKind, OreqlString) {
     context.tokenize_identifier_or_keyword(&TokenizeIdentifierConfig::default())
   }
 
+  /// Tokenize a string literal, e.g. `'hello'`
+  #[inline]
   fn tokenize_string_lit(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
     context.tokenize_string_lit(&TokenizeStringConfig {
       quotes: StringQuotesConfig::default(),
@@ -199,6 +218,8 @@ pub trait DialectParser: Sized {
     })
   }
 
+  /// Tokenize a quoted identifier, e.g. `"my_col"` or `` `my_col` ``
+  #[inline]
   fn tokenize_quoted_identifier(
     context: &mut ParserContext<'_, Self>,
   ) -> (OreqlSyntaxKind, OreqlString) {
@@ -208,12 +229,16 @@ pub trait DialectParser: Sized {
     })
   }
 
+  /// Tokenize a single-line comment, e.g. `-- comment`
+  #[inline]
   fn tokenize_inline_comment(
     context: &mut ParserContext<'_, Self>,
   ) -> (OreqlSyntaxKind, OreqlString) {
     context.tokenize_inline_comment(InlineCommentStartsConfig::default())
   }
 
+  /// Skip leading trivia (whitespace, newlines, and comments)
+  #[inline]
   fn skip_trivia(context: &mut ParserContext<'_, Self>) {
     context.skip_trivia(
       InlineCommentStartsConfig::default(),
@@ -221,6 +246,8 @@ pub trait DialectParser: Sized {
     );
   }
 
+  /// Tokenize a block comment between `open` and `close`, e.g. `/* comment */`
+  #[inline]
   fn tokenize_block_comment(
     context: &mut ParserContext<'_, Self>,
     open: &[u8],
@@ -229,12 +256,16 @@ pub trait DialectParser: Sized {
     context.tokenize_nested_block_comment(open, close)
   }
 
+  /// Tokenize an operator or punctuation sequence, e.g. `>=` or `||`
+  #[inline]
   fn tokenize_operator(
     context: &mut ParserContext<'_, Self>,
   ) -> Option<(OreqlSyntaxKind, OreqlString)> {
     context.tokenize_operator(OperatorsConfig::default())
   }
 
+  /// Tokenize a prefixed string literal, e.g. `X'1A'`, `B'01'`, or `N'abc'`
+  #[inline]
   fn tokenize_prefixed_string(
     context: &mut ParserContext<'_, Self>,
   ) -> Option<(OreqlSyntaxKind, OreqlString)> {
@@ -252,6 +283,8 @@ pub trait DialectParser: Sized {
     })
   }
 
+  /// Tokenize a variable reference, e.g. `@var` or `$1`
+  #[inline]
   fn tokenize_variable(context: &mut ParserContext<'_, Self>) -> (OreqlSyntaxKind, OreqlString) {
     context.tokenize_variable(VariableAllowedBytesConfig::default())
   }
