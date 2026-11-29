@@ -32,6 +32,18 @@ impl SyntaxTreeBuilder {
     node
   }
 
+  /// Push a virtual (synthesized) token with an empty `TextRange` at `offset`
+  #[inline]
+  pub fn push_virtual_token(&mut self, kind: OreqlSyntaxKind, offset: u32) -> OreqlSyntaxNode {
+    self.push_token(
+      kind,
+      TextRange {
+        start_byte_offset: offset,
+        end_byte_offset: offset,
+      },
+    )
+  }
+
   /// Begin a new internal node
   #[inline]
   pub fn start_node(&mut self, kind: OreqlSyntaxKind) {

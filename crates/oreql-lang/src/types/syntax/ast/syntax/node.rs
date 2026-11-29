@@ -51,6 +51,16 @@ impl OreqlSyntaxNode {
     self.kind(tree).is_token_group()
   }
 
+  /// Whether this is a virtual (synthesized) token with an empty `TextRange`
+  #[inline]
+  pub fn is_virtual_token(self, tree: &SyntaxTree) -> bool {
+    if !self.is_token(tree) {
+      return false;
+    }
+    let range = self.text_range(tree);
+    range.start_byte_offset == range.end_byte_offset
+  }
+
   /// Whether this is an internal node
   #[inline]
   pub fn is_node(self, tree: &SyntaxTree) -> bool {
