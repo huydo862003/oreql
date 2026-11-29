@@ -6,7 +6,8 @@ oreql_macros::dialect_config! {
   /// Single-byte tokens for **JSON path** tokenization
   ///
   /// Reduced set compared to SQL: only path-relevant characters
-  pub struct JsonPathSingleByteTokensConfig(ByteMap<OreqlSyntaxKind>) = ByteMap::from_array([
+  pub struct JsonPathSingleByteTokensConfig(ByteMap<OreqlSyntaxKind>)
+    from &'static [(u8, OreqlSyntaxKind)] = &[
     (b'(', LParen),
     (b')', RParen),
     (b'[', LBracket),
@@ -19,7 +20,7 @@ oreql_macros::dialect_config! {
     (b'@', At),
     (b'$', Dollar),
     (b'*', Star),
-  ]);
+  ];
 
   /// Operators for **JSON path** tokenization
   ///
@@ -29,10 +30,8 @@ oreql_macros::dialect_config! {
   ]);
 
   /// Escape bytes for **JSON path** strings
-  pub struct JsonPathStringEscapeBytesConfig(ByteSet) =
-    ByteSet::from_array([b'\\']);
+  pub struct JsonPathStringEscapeBytesConfig(ByteSet) from &'static [u8] = &[b'\\'];
 
   /// Escape bytes for **JSON path** identifiers
-  pub struct JsonPathIdentifierEscapeBytesConfig(ByteSet) =
-    ByteSet::from_array([b'\\']);
+  pub struct JsonPathIdentifierEscapeBytesConfig(ByteSet) from &'static [u8] = &[b'\\'];
 }

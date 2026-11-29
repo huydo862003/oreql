@@ -5,7 +5,8 @@ use oreql_utils::ByteMap;
 oreql_macros::dialect_config! {
   /// Maps single ASCII bytes to their token kind for the lexer
   pub struct SingleByteTokensConfig(ByteMap<OreqlSyntaxKind>)
-    = ByteMap::from_array([
+    from &'static [(u8, OreqlSyntaxKind)]
+    = &[
       (b'(', LParen),
       (b')', RParen),
       (b'[', LBracket),
@@ -33,5 +34,5 @@ oreql_macros::dialect_config! {
       (b'?', Question),
       (b'@', At),
       (b'#', Hash),
-    ]);
+    ];
 }

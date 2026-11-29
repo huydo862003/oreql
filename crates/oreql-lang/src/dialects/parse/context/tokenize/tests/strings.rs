@@ -153,7 +153,7 @@ impl DialectParser for BackslashEscapeDialect {
     context: &mut ParserContext<'_, Self>,
   ) -> (OreqlSyntaxKind, crate::OreqlString) {
     static ESCAPE_CONFIG: StringEscapeBytesConfig =
-      StringEscapeBytesConfig::new(ByteSet::from_array([b'\'', b'\\']));
+      StringEscapeBytesConfig::new(&[b'\'', b'\\']);
     context.tokenize_string_lit(&TokenizeStringConfig {
       quotes: StringQuotesConfig::default(),
       escape_bytes: &ESCAPE_CONFIG,

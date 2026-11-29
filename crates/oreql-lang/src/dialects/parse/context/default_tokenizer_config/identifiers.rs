@@ -6,7 +6,8 @@ oreql_macros::dialect_config! {
   ///
   /// e.g. `.insert(b'@').insert(b'$')` to allow `@var` or `$var`
   pub struct VariableAllowedBytesConfig(ByteSet)
-    = ByteSet::new();
+    from &'static [u8]
+    = &[];
 
   /// (open, close) delimiters for **quoted** identifiers
   ///
