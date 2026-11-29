@@ -50,19 +50,24 @@ oreql_macros::dialect_config! {
       (Tilde, 85),
     ]);
 
-  /// Postfix (unary) operator left-binding power table for Pratt parsing
-  /// (e.g. `(+)` Oracle outer join marker)
+  /// Postfix operator left-binding power table for Pratt parsing
+  /// (e.g. `(+)` Oracle outer join marker, `x -> expr` lambda, `arg => val` kwarg, `(...)`, `[...]`, `{...}`)
   pub struct PostfixOperatorPrecedenceConfig(HashMap<OreqlSyntaxKind, u8>) =
-    HashMap::new();
-
-  /// Postfix operator left-binding power for table expressions,
-  /// e.g. `tbl(...)`, `tbl[...]`, `tbl{...}`
-  pub struct TableExpressionPostfixPrecedenceConfig(HashMap<OreqlSyntaxKind, u8>) =
     HashMap::from([
+      (Arrow, 15),
+      (FatArrow, 15),
       (LParen, 90),
       (LBracket, 90),
       (LBrace, 90),
     ]);
+
+  /// Prefix qualifier keywords/tokens for normal expressions,
+  /// e.g. `DATE '2024-01-01'`, `INTERVAL '1 day'`
+  pub struct ExpressionPrefixQualifierConfig(HashSet<OreqlSyntaxKind>) = HashSet::new();
+
+  /// Postfix qualifier keywords/tokens for normal expressions,
+  /// e.g. `expr AT TIME ZONE 'UTC'`, `expr COLLATE utf8mb4_unicode_ci`
+  pub struct ExpressionPostfixQualifierConfig(HashSet<OreqlSyntaxKind>) = HashSet::new();
 
   /// Qualifier keywords that can follow a table expression,
   /// e.g. `tbl PIVOT (...)`, `tbl UNPIVOT (...)`, `tbl TABLESAMPLE (10 PERCENT)`
@@ -72,16 +77,7 @@ oreql_macros::dialect_config! {
     KeywordTableSample,
   ]);
 
-  /// Arrow tokens that introduce lambda expressions or keyword arguments,
-  /// e.g. `x -> x + 1` (`Arrow`), `arg => val` (`FatArrow`)
-  pub struct LambdaArrowTokensConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
-    Arrow,
-    FatArrow,
-  ]);
-
   /// Whether lambda arguments can carry explicit type annotations,
   /// e.g. `(x INT) -> x + 1`
   pub struct TypedLambdaArgsConfig(bool) = false;
-
-
 }
