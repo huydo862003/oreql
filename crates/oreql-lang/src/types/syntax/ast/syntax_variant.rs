@@ -1007,6 +1007,12 @@ oreql_macros::define_syntax_variant! {
         KeywordCurrentRole,
         // CURRENT_DATETIME
         KeywordCurrentDatetime,
+        // UTC_DATE
+        KeywordUtcDate,
+        // UTC_TIME
+        KeywordUtcTime,
+        // UTC_TIMESTAMP
+        KeywordUtcTimestamp,
         // REFRESH
         KeywordRefresh,
         // VACUUM

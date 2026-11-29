@@ -1,5 +1,6 @@
 use std::collections::HashSet;
 
+use super::{DataTypeKeywordsConfig, SubqueryPredicateKeywordsConfig};
 use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
 
@@ -33,7 +34,8 @@ oreql_macros::dialect_config! {
   /// Tokens that can be parsed as a function name,
   /// e.g. `Identifier`, `LEFT(...)`, `DATE(...)`, `ANY(...)`
   pub struct FunctionTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
-    subquery_predicate_keywords: &'a super::SubqueryPredicateKeywordsConfig = super::SubqueryPredicateKeywordsConfig::default(),
+    data_type_keywords: &'a DataTypeKeywordsConfig<'a> = DataTypeKeywordsConfig::default(),
+    subquery_predicate_keywords: &'a SubqueryPredicateKeywordsConfig = SubqueryPredicateKeywordsConfig::default(),
   ) {
     let mut tokens = HashSet::from([
       KeywordCollate,
@@ -78,9 +80,13 @@ oreql_macros::dialect_config! {
       KeywordTimestamp,
       KeywordTimestamptz,
       KeywordTruncate,
+      KeywordUtcDate,
+      KeywordUtcTime,
+      KeywordUtcTimestamp,
       KeywordWindow,
       KeywordXor,
     ]);
+    tokens.extend(data_type_keywords.iter().copied());
     tokens.extend(subquery_predicate_keywords.iter().copied());
     tokens
   };
