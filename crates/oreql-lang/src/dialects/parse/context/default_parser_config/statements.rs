@@ -66,4 +66,46 @@ oreql_macros::dialect_config! {
     KeywordView,
     KeywordSession,
   ].into_iter().collect();
+
+  /// DDL statement keywords, e.g. `CREATE`, `ALTER`, `DROP`, `TRUNCATE`, `RENAME`
+  pub struct DdlKeywordsConfig(SyntaxKindSet) = [
+    KeywordCreate,
+    KeywordAlter,
+    KeywordDrop,
+    KeywordTruncate,
+    KeywordRename,
+  ].into_iter().collect();
+
+  /// DML statement keywords, e.g. `INSERT`, `UPDATE`, `DELETE`, `MERGE`, `SELECT`
+  pub struct DmlKeywordsConfig(SyntaxKindSet) = [
+    KeywordInsert,
+    KeywordUpdate,
+    KeywordDelete,
+    KeywordMerge,
+    KeywordSelect,
+    KeywordWith,
+    KeywordValues,
+    KeywordFrom,
+  ].into_iter().collect();
+
+  /// DCL statement keywords, e.g. `GRANT`, `REVOKE`
+  pub struct DclKeywordsConfig(SyntaxKindSet) = [
+    KeywordGrant,
+    KeywordRevoke,
+  ].into_iter().collect();
+
+  /// TCL (transaction control) statement keywords, e.g. `BEGIN`, `COMMIT`, `ROLLBACK`
+  pub struct TclKeywordsConfig(SyntaxKindSet) = [
+    KeywordBegin,
+    KeywordCommit,
+    KeywordRollback,
+  ].into_iter().collect();
+
+  /// Utility / command statement keywords, e.g. `EXECUTE`, `FETCH`, `SHOW`
+  pub struct CommandKeywordsConfig(SyntaxKindSet) = [
+    KeywordCommand,
+    KeywordExecute,
+    KeywordFetch,
+    KeywordShow,
+  ].into_iter().collect();
 }

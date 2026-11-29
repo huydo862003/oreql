@@ -479,7 +479,9 @@ oreql_macros::define_syntax_variant! {
           }
         }
         // ALTER
-        KeywordAlter,
+        group DdlKeywordGroup {
+          KeywordAlter,
+        }
         // ALWAYS
         KeywordAlways,
         // AND
@@ -506,7 +508,9 @@ oreql_macros::define_syntax_variant! {
         // AUTO_INCREMENT
         KeywordAutoIncrement,
         // BEGIN
-        KeywordBegin,
+        group TclKeywordGroup {
+          KeywordBegin,
+        }
         // BETWEEN
         KeywordBetween,
         group TrimPositionKeywordGroup {
@@ -548,7 +552,9 @@ oreql_macros::define_syntax_variant! {
         // COMMENT
         KeywordComment,
         // COMMIT
-        KeywordCommit,
+        group TclKeywordGroup {
+          KeywordCommit,
+        }
         // CONFLICT
         KeywordConflict,
         // CONNECT BY
@@ -558,7 +564,9 @@ oreql_macros::define_syntax_variant! {
         // COPY
         KeywordCopy,
         // CREATE
-        KeywordCreate,
+        group DdlKeywordGroup {
+          KeywordCreate,
+        }
         // CROSS
         KeywordCross,
         // CUBE
@@ -578,7 +586,9 @@ oreql_macros::define_syntax_variant! {
         // DEFAULT
         KeywordDefault,
         // DELETE
-        KeywordDelete,
+        group DmlKeywordGroup {
+          KeywordDelete,
+        }
         group OrderKeywordGroup {
           // DESC
           KeywordDesc,
@@ -596,7 +606,9 @@ oreql_macros::define_syntax_variant! {
         // DIV
         KeywordDiv,
         // DROP
-        KeywordDrop,
+        group DdlKeywordGroup {
+          KeywordDrop,
+        }
         // DUPLICATE KEY
         KeywordDuplicateKey,
         // ELSE
@@ -614,7 +626,9 @@ oreql_macros::define_syntax_variant! {
         // EXCLUDE
         KeywordExclude,
         // EXECUTE
-        KeywordExecute,
+        group CommandKeywordGroup {
+          KeywordExecute,
+        }
         // EXISTS
         KeywordExists,
         // EXPLAIN
@@ -622,7 +636,9 @@ oreql_macros::define_syntax_variant! {
         // FALSE
         KeywordFalse,
         // FETCH
-        KeywordFetch,
+        group CommandKeywordGroup {
+          KeywordFetch,
+        }
         // FILE
         KeywordFile,
         // FILTER
@@ -638,7 +654,9 @@ oreql_macros::define_syntax_variant! {
         // FORMAT
         KeywordFormat,
         // FROM
-        KeywordFrom,
+        group DmlKeywordGroup {
+          KeywordFrom,
+        }
         // FULL
         KeywordFull,
         // FUNCTION
@@ -648,7 +666,9 @@ oreql_macros::define_syntax_variant! {
         // GLOBAL
         KeywordGlobal,
         // GRANT
-        KeywordGrant,
+        group DclKeywordGroup {
+          KeywordGrant,
+        }
         // GENERATED
         KeywordGenerated,
         group GeneratedStorageKeywordGroup {
@@ -678,7 +698,9 @@ oreql_macros::define_syntax_variant! {
         // INNER
         KeywordInner,
         // INSERT
-        KeywordInsert,
+        group DmlKeywordGroup {
+          KeywordInsert,
+        }
         // INTERSECT
         KeywordIntersect,
         // INTO
@@ -730,7 +752,9 @@ oreql_macros::define_syntax_variant! {
         // MATERIALIZED
         KeywordMaterialized,
         // MERGE
-        KeywordMerge,
+        group DmlKeywordGroup {
+          KeywordMerge,
+        }
         // MOD
         KeywordMod,
         // NATURAL
@@ -798,7 +822,9 @@ oreql_macros::define_syntax_variant! {
         // REFERENCES
         KeywordReferences,
         // RENAME
-        KeywordRename,
+        group DdlKeywordGroup {
+          KeywordRename,
+        }
         // REPLACE
         KeywordReplace,
         // RESPECT
@@ -806,13 +832,17 @@ oreql_macros::define_syntax_variant! {
         // RETURNING
         KeywordReturning,
         // REVOKE
-        KeywordRevoke,
+        group DclKeywordGroup {
+          KeywordRevoke,
+        }
         // RIGHT
         KeywordRight,
         // RLIKE
         KeywordRlike,
         // ROLLBACK
-        KeywordRollback,
+        group TclKeywordGroup {
+          KeywordRollback,
+        }
         // ROLLUP
         KeywordRollup,
         // ROW
@@ -824,7 +854,9 @@ oreql_macros::define_syntax_variant! {
         // SCHEMA
         KeywordSchema,
         // SELECT
-        KeywordSelect,
+        group DmlKeywordGroup {
+          KeywordSelect,
+        }
         // SEMI
         KeywordSemi,
         // SEPARATOR
@@ -838,7 +870,9 @@ oreql_macros::define_syntax_variant! {
         // SET
         KeywordSet,
         // SHOW
-        KeywordShow,
+        group CommandKeywordGroup {
+          KeywordShow,
+        }
         // SIMILAR TO
         KeywordSimilarTo,
         group QuantifierKeywordGroup {
@@ -878,7 +912,9 @@ oreql_macros::define_syntax_variant! {
         // TRUE
         KeywordTrue,
         // TRUNCATE
-        KeywordTruncate,
+        group DdlKeywordGroup {
+          KeywordTruncate,
+        }
         // TYPE
         KeywordType,
         // UNCACHE
@@ -910,13 +946,17 @@ oreql_macros::define_syntax_variant! {
         // UNPIVOT
         KeywordUnpivot,
         // UPDATE
-        KeywordUpdate,
+        group DmlKeywordGroup {
+          KeywordUpdate,
+        }
         // USE
         KeywordUse,
         // USING
         KeywordUsing,
         // VALUES
-        KeywordValues,
+        group DmlKeywordGroup {
+          KeywordValues,
+        }
         // VIEW
         KeywordView,
         group VisibilityKeywordGroup {
@@ -957,7 +997,9 @@ oreql_macros::define_syntax_variant! {
           // ATTACH
           KeywordAttach,
           // COMMAND
-          KeywordCommand,
+          group CommandKeywordGroup {
+            KeywordCommand,
+          }
           // DETACH
           KeywordDetach,
           // EXPORT
@@ -978,7 +1020,9 @@ oreql_macros::define_syntax_variant! {
         // WINDOW
         KeywordWindow,
         // WITH
-        KeywordWith,
+        group DmlKeywordGroup {
+          KeywordWith,
+        }
         // XOR
         KeywordXor,
         // ANALYZE
