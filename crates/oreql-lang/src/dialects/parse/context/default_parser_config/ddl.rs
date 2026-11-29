@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use crate::types::SyntaxKindSet;
 
 use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
@@ -6,7 +6,7 @@ use OreqlSyntaxKind::*;
 oreql_macros::dialect_config! {
   /// Top-level database object keywords that can follow `CREATE` / `ALTER` / `DROP`,
   /// e.g. `CREATE TABLE t ...`, `CREATE DATABASE db`, `CREATE STAGE s`
-  pub struct TopLevelDatabaseObjectKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct TopLevelDatabaseObjectKeywordsConfig(SyntaxKindSet) = [
     // Core SQL
     KeywordDatabase,
     KeywordSchema,
@@ -27,15 +27,15 @@ oreql_macros::dialect_config! {
     KeywordDictionary,
     KeywordSink,
     KeywordSource,
-  ]);
+  ].into_iter().collect();
 
   /// All creatable/alterable object keywords (including table-level and schema-level objects),
   /// e.g. `CREATE INDEX ...`, `ALTER TABLE ... ADD COLUMN ...`, `ADD CONSTRAINT ...`
-  pub struct DatabaseObjectKeywordsConfig(HashSet<OreqlSyntaxKind>) = fn(
+  pub struct DatabaseObjectKeywordsConfig(SyntaxKindSet) = fn(
     top_level_ddl_objects: &'a TopLevelDatabaseObjectKeywordsConfig =
       TopLevelDatabaseObjectKeywordsConfig::default(),
   ) {
-    let mut set = HashSet::from([
+    let mut set: SyntaxKindSet = [
       KeywordColumn,
       KeywordConstraint,
       KeywordForeignKey,
@@ -44,26 +44,26 @@ oreql_macros::dialect_config! {
       KeywordProcedure,
       KeywordTrigger,
       KeywordType,
-    ]);
-    set.extend(top_level_ddl_objects.iter().copied());
+    ].into_iter().collect();
+    set |= **top_level_ddl_objects;
     set
   };
 
   /// DML/DDL event keywords allowed in `CREATE TRIGGER ... BEFORE/AFTER <event>`,
   /// e.g. `CREATE TRIGGER t AFTER INSERT OR UPDATE ON tbl`
-  pub struct TriggerEventKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct TriggerEventKeywordsConfig(SyntaxKindSet) = [
     KeywordInsert,
     KeywordUpdate,
     KeywordDelete,
     KeywordTruncate,
-  ]);
+  ].into_iter().collect();
 
   /// Keywords that can follow `ALTER` for alterable targets,
   /// e.g. `ALTER TABLE t ...`, `ALTER VIEW v ...`, `ALTER SESSION SET ...`
-  pub struct AlterableObjectKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct AlterableObjectKeywordsConfig(SyntaxKindSet) = [
     KeywordIndex,
     KeywordTable,
     KeywordView,
     KeywordSession,
-  ]);
+  ].into_iter().collect();
 }

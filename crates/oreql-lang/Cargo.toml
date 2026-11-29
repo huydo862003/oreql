@@ -44,7 +44,9 @@ spark2 = []
 trino = []
 
 [dependencies]
+enumset = "1"
 oreql-macros = { version = "0.1.0", path = "../oreql-macros" }
 oreql-utils = { version = "0.1.0", path = "../oreql-utils" }
+rustc-hash = "2"
 
 [dev-dependencies]

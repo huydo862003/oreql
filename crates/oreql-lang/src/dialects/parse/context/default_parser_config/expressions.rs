@@ -1,11 +1,9 @@
-use std::collections::{HashMap, HashSet};
-
-use super::{
-  AlterableObjectKeywordsConfig, DataTypeKeywordsConfig, DatabaseObjectKeywordsConfig,
-  SubqueryPredicateKeywordsConfig,
-};
+use super::{AlterableObjectKeywordsConfig, DataTypeKeywordsConfig, DatabaseObjectKeywordsConfig};
 use crate::OreqlSyntaxKind;
-use crate::types::Associativity;
+use crate::types::{
+  ExpressionKind, InfixOperator, PostfixOperator, PrefixOperator, StaticStrSet, SyntaxKindMap,
+  SyntaxKindSet,
+};
 use OreqlSyntaxKind::*;
 
 oreql_macros::dialect_config! {
@@ -13,80 +11,85 @@ oreql_macros::dialect_config! {
 
   /// Infix operator `(precedence, associativity)` table for Pratt parsing
   /// (e.g. `^` as bitwise XOR vs exponentiation, `:=` assignment, `<->` distance, `DIV`)
-  pub struct InfixOperatorPrecedenceConfig(HashMap<OreqlSyntaxKind, (u8, Associativity)>) =
-    HashMap::from([
+  pub struct InfixOperatorPrecedenceConfig(SyntaxKindMap<InfixOperator>) =
+    [
       // Assignment (right-associative)
-      (ColonEq, (10, Associativity::Right)),
+      (ColonEq, InfixOperator::right(10)),
       // Disjunction
-      (KeywordOr, (20, Associativity::Left)),
+      (KeywordOr, InfixOperator::left(20)),
       // Conjunction
-      (KeywordAnd, (30, Associativity::Left)),
+      (KeywordAnd, InfixOperator::left(30)),
       // Equality
-      (Eq, (40, Associativity::Left)),
-      (Neq, (40, Associativity::Left)),
-      (NullSafeEq, (40, Associativity::Left)),
+      (Eq, InfixOperator::left(40)),
+      (Neq, InfixOperator::left(40)),
+      (NullSafeEq, InfixOperator::left(40)),
       // Comparison
-      (Gt, (50, Associativity::Left)),
-      (Gte, (50, Associativity::Left)),
-      (Lt, (50, Associativity::Left)),
-      (Lte, (50, Associativity::Left)),
+      (Gt, InfixOperator::left(50)),
+      (Gte, InfixOperator::left(50)),
+      (Lt, InfixOperator::left(50)),
+      (Lte, InfixOperator::left(50)),
       // Bitwise
-      (Amp, (60, Associativity::Left)),
-      (Caret, (60, Associativity::Left)),
-      (Pipe, (60, Associativity::Left)),
+      (Amp, InfixOperator::left(60)),
+      (Caret, InfixOperator::left(60)),
+      (Pipe, InfixOperator::left(60)),
       // Term
-      (Minus, (70, Associativity::Left)),
-      (Plus, (70, Associativity::Left)),
-      (KeywordMod, (70, Associativity::Left)),
-      (KeywordCollate, (70, Associativity::Left)),
+      (Minus, InfixOperator::left(70)),
+      (Plus, InfixOperator::left(70)),
+      (KeywordMod, InfixOperator::left(70)),
+      (KeywordCollate, InfixOperator::left(70)),
       // Factor
-      (KeywordDiv, (80, Associativity::Left)),
-      (LRArrow, (80, Associativity::Left)),
-      (Slash, (80, Associativity::Left)),
-      (Star, (80, Associativity::Left)),
+      (KeywordDiv, InfixOperator::left(80)),
+      (LRArrow, InfixOperator::left(80)),
+      (Slash, InfixOperator::left(80)),
+      (Star, InfixOperator::left(80)),
       // Cast
-      (DotColon, (95, Associativity::Left)),
-      (DColon, (95, Associativity::Left)),
-    ]);
+      (DotColon, InfixOperator::left(95)
+                  .with_right_expected(ExpressionKind::TYPE)),
+      (DColon, InfixOperator::left(95)
+                  .with_right_expected(ExpressionKind::TYPE)),
+    ].into_iter().collect();
 
   /// Prefix (unary) operator right-binding power table for Pratt parsing
   /// (e.g. `-x`, `+x`, `~x`, `NOT x`)
-  pub struct PrefixOperatorPrecedenceConfig(HashMap<OreqlSyntaxKind, u8>) =
-    HashMap::from([
-      (KeywordNot, 35),
-      (Plus, 85),
-      (Minus, 85),
-      (Tilde, 85),
-    ]);
+  pub struct PrefixOperatorPrecedenceConfig(SyntaxKindMap<PrefixOperator>) =
+    [
+      (KeywordNot, PrefixOperator::new(35)),
+      (Plus, PrefixOperator::new(85)),
+      (Minus, PrefixOperator::new(85)),
+      (Tilde, PrefixOperator::new(85)),
+    ].into_iter().collect();
 
   /// Postfix operator left-binding power table for Pratt parsing
   /// (e.g. `(+)` Oracle outer join marker, `x -> expr` lambda, `arg => val` kwarg, `(...)`, `[...]`, `{...}`)
-  pub struct PostfixOperatorPrecedenceConfig(HashMap<OreqlSyntaxKind, u8>) =
-    HashMap::from([
-      (Arrow, 15),
-      (FatArrow, 15),
-      (LParen, 90),
-      (LBracket, 90),
-      (LBrace, 90),
-    ]);
+  pub struct PostfixOperatorPrecedenceConfig(SyntaxKindMap<PostfixOperator>) =
+    [
+      (Arrow, PostfixOperator::new(15)),
+      (FatArrow, PostfixOperator::new(15)),
+      (LParen, PostfixOperator::new(90)
+                .with_expected(ExpressionKind::SCALAR.union(ExpressionKind::TABLE))),
+      (LBracket, PostfixOperator::new(90)
+                .with_expected(ExpressionKind::SCALAR.union(ExpressionKind::TABLE))),
+      (LBrace, PostfixOperator::new(90)
+                .with_expected(ExpressionKind::SCALAR.union(ExpressionKind::TABLE))),
+    ].into_iter().collect();
 
   /* Expressions */
 
   /// Prefix qualifier keywords/tokens for normal expressions,
   /// e.g. `DATE '2024-01-01'`, `INTERVAL '1 day'`
-  pub struct PrefixQualifierOperatorConfig(HashSet<OreqlSyntaxKind>) = HashSet::new();
+  pub struct PrefixQualifierOperatorConfig(SyntaxKindSet) = SyntaxKindSet::default();
 
   /// Postfix qualifier keywords/tokens for normal expressions,
   /// e.g. `expr AT TIME ZONE 'UTC'`, `expr COLLATE utf8mb4_unicode_ci`
-  pub struct PostfixQualifierOperatorConfig(HashSet<OreqlSyntaxKind>) = HashSet::new();
+  pub struct PostfixQualifierOperatorConfig(SyntaxKindSet) = SyntaxKindSet::default();
 
   /// Qualifier keywords that can follow a table expression,
   /// e.g. `tbl PIVOT (...)`, `tbl UNPIVOT (...)`, `tbl TABLESAMPLE (10 PERCENT)`
-  pub struct TableExpressionPostfixQualifierConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct TableExpressionPostfixQualifierConfig(SyntaxKindSet) = [
     KeywordPivot,
     KeywordUnpivot,
     KeywordTableSample,
-  ]);
+  ].into_iter().collect();
 
   /// Whether lambda arguments can carry explicit type annotations,
   /// e.g. `(x INT) -> x + 1`
@@ -96,11 +99,11 @@ oreql_macros::dialect_config! {
 
   /// Tokens that can be parsed as a function name,
   /// e.g. `Identifier`, `LEFT(...)`, `DATE(...)`, `ANY(...)`
-  pub struct FunctionTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
+  pub struct FunctionTokensConfig(SyntaxKindSet) = fn(
     data_type_keywords: &'a DataTypeKeywordsConfig<'a> = DataTypeKeywordsConfig::default(),
     subquery_predicate_keywords: &'a SubqueryPredicateKeywordsConfig = SubqueryPredicateKeywordsConfig::default(),
   ) {
-    let mut tokens = HashSet::from([
+    let mut tokens: SyntaxKindSet = [
       KeywordCollate,
       KeywordCommand,
       KeywordCurrentDate,
@@ -148,14 +151,14 @@ oreql_macros::dialect_config! {
       KeywordUtcTimestamp,
       KeywordWindow,
       KeywordXor,
-    ]);
-    tokens.extend(data_type_keywords.iter().copied());
-    tokens.extend(subquery_predicate_keywords.iter().copied());
+    ].into_iter().collect();
+    tokens |= **data_type_keywords;
+    tokens |= **subquery_predicate_keywords;
     tokens
   };
 
   /// Function keywords that can be called without parentheses
-  pub struct AllowedNoParenFunctionTokensConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct AllowedNoParenFunctionTokensConfig(SyntaxKindSet) = [
     KeywordCurrentDate,
     KeywordCurrentDatetime,
     KeywordCurrentTime,
@@ -164,33 +167,33 @@ oreql_macros::dialect_config! {
     KeywordLocaltime,
     KeywordLocaltimestamp,
     KeywordCurrentRole,
-  ]);
+  ].into_iter().collect();
 
   /// Keywords that introduce array/list constructor literals,
   /// e.g. `ARRAY[1, 2, 3]`, `LIST[1, 2, 3]`
-  pub struct ArrayConstructorKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct ArrayConstructorKeywordsConfig(SyntaxKindSet) = [
     KeywordArray,
     KeywordList,
-  ]);
+  ].into_iter().collect();
 
   /// Position keywords allowed inside `TRIM(LEADING|TRAILING|BOTH ... FROM ...)`
-  pub struct TrimPositionKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct TrimPositionKeywordsConfig(SyntaxKindSet) = [
     KeywordLeading,
     KeywordTrailing,
     KeywordBoth,
-  ]);
+  ].into_iter().collect();
 
   /* Identifiers */
 
   /// Tokens that can be parsed as unquoted identifiers or variable names (contextual keywords, types, and `Identifier`), excluding `UNION`
-  pub struct AllowedUnquotedIdentifierTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
+  pub struct AllowedUnquotedIdentifierTokensConfig(SyntaxKindSet) = fn(
     alterables: &'a AlterableObjectKeywordsConfig = AlterableObjectKeywordsConfig::default(),
     database_objects: &'a DatabaseObjectKeywordsConfig<'a> = DatabaseObjectKeywordsConfig::default(),
     subquery_predicates: &'a SubqueryPredicateKeywordsConfig = SubqueryPredicateKeywordsConfig::default(),
     data_type_keywords: &'a DataTypeKeywordsConfig<'a> = DataTypeKeywordsConfig::default(),
     no_paren_functions: &'a AllowedNoParenFunctionTokensConfig = AllowedNoParenFunctionTokensConfig::default(),
   ) {
-    let mut set = HashSet::from([
+    let mut set: SyntaxKindSet = [
       Identifier,
       KeywordAll,
       KeywordAnalyze,
@@ -283,13 +286,53 @@ oreql_macros::dialect_config! {
       KeywordUpdate,
       KeywordUse,
       KeywordWindow,
-    ]);
-    set.extend(alterables.iter().copied());
-    set.extend(database_objects.iter().copied());
-    set.extend(subquery_predicates.iter().copied());
-    set.extend(data_type_keywords.iter().copied());
-    set.extend(no_paren_functions.iter().copied());
-    set.remove(&KeywordUnion);
+    ].into_iter().collect();
+    set |= **alterables;
+    set |= **database_objects;
+    set |= **subquery_predicates;
+    set |= **data_type_keywords;
+    set |= **no_paren_functions;
+    set.remove(KeywordUnion);
     set
   };
+
+  /* Subqueries & Joins */
+
+  /// Keywords that introduce subquery predicates,
+  /// e.g. `x = ANY (SELECT ...)`, `x > ALL (SELECT ...)`, `EXISTS (SELECT ...)`
+  pub struct SubqueryPredicateKeywordsConfig(SyntaxKindSet) = [
+    KeywordAny,
+    KeywordAll,
+    KeywordExists,
+    KeywordSome,
+  ].into_iter().collect();
+
+  /// Join kind keywords,
+  /// e.g. `INNER`, `OUTER`, `CROSS`, `ANTI`, `SEMI`, `STRAIGHT_JOIN`
+  pub struct JoinKindKeywordsConfig(SyntaxKindSet) = [
+    KeywordAnti,
+    KeywordCross,
+    KeywordInner,
+    KeywordOuter,
+    KeywordSemi,
+    KeywordStraightJoin,
+  ].into_iter().collect();
+
+  /// Join method keywords,
+  /// e.g. `ASOF`, `NATURAL`
+  pub struct JoinMethodKeywordsConfig(SyntaxKindSet) = [
+    KeywordAsof,
+    KeywordNatural,
+  ].into_iter().collect();
+
+  /// Join side keywords,
+  /// e.g. `LEFT`, `RIGHT`, `FULL`
+  pub struct JoinSideKeywordsConfig(SyntaxKindSet) = [
+    KeywordLeft,
+    KeywordRight,
+    KeywordFull,
+  ].into_iter().collect();
+
+  /// Join hint keywords allowed in `/*+ ... */` or dialect-specific join hints
+  pub struct JoinHintKeywordsConfig(StaticStrSet) = StaticStrSet::default();
 }

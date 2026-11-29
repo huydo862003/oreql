@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use crate::types::{SyntaxKindMap, SyntaxKindSet};
 
 use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
@@ -6,54 +6,54 @@ use OreqlSyntaxKind::*;
 oreql_macros::dialect_config! {
   /// Keywords that introduce struct-like composite types,
   /// e.g. `STRUCT<a INT, b STRING>`, `OBJECT(a INT)`, `UNION(a INT, b STRING)`
-  pub struct StructTypeKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct StructTypeKeywordsConfig(SyntaxKindSet) = [
     KeywordNested,
     KeywordObject,
     KeywordStruct,
     KeywordUnion,
-  ]);
+  ].into_iter().collect();
 
   /// Keywords that introduce nested/parameterized types,
   /// e.g. `ARRAY<INT>`, `MAP<STRING, INT>`, `Nullable(Int32)`, `RANGE<DATE>`
-  pub struct NestedTypeKeywordsConfig(HashSet<OreqlSyntaxKind>) = fn(
+  pub struct NestedTypeKeywordsConfig(SyntaxKindSet) = fn(
     struct_type_keywords: &'a StructTypeKeywordsConfig = StructTypeKeywordsConfig::default(),
   ) {
-    let mut set = HashSet::from([
+    let mut set: SyntaxKindSet = [
       KeywordArray,
       KeywordList,
       KeywordLowcardinality,
       KeywordMap,
       KeywordNullable,
       KeywordRange,
-    ]);
-    set.extend(struct_type_keywords.iter().copied());
+    ].into_iter().collect();
+    set |= **struct_type_keywords;
     set
   };
 
   /// Keywords that introduce enum/dynamic types,
   /// e.g. `ENUM('a', 'b')`, `Enum8('a' = 1, 'b' = 2)`, `Dynamic`
-  pub struct EnumTypeKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct EnumTypeKeywordsConfig(SyntaxKindSet) = [
     KeywordDynamic,
     KeywordEnum,
     KeywordEnum8,
     KeywordEnum16,
-  ]);
+  ].into_iter().collect();
 
   /// Keywords that introduce ClickHouse-style aggregate function types,
   /// e.g. `AggregateFunction(uniq, UInt64)`, `SimpleAggregateFunction(sum, UInt64)`
-  pub struct AggregateTypeKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct AggregateTypeKeywordsConfig(SyntaxKindSet) = [
     KeywordAggregateFunction,
     KeywordSimpleAggregateFunction,
-  ]);
+  ].into_iter().collect();
 
   /// Keywords that can start a data type in type positions,
   /// e.g. `CAST(x AS INT)`, `CREATE TABLE t (a VARCHAR(255), b ARRAY<INT>)`
-  pub struct DataTypeKeywordsConfig(HashSet<OreqlSyntaxKind>) = fn(
+  pub struct DataTypeKeywordsConfig(SyntaxKindSet) = fn(
     enum_type_keywords: &'a EnumTypeKeywordsConfig = EnumTypeKeywordsConfig::default(),
     nested_type_keywords: &'a NestedTypeKeywordsConfig<'a> = NestedTypeKeywordsConfig::default(),
     aggregate_type_keywords: &'a AggregateTypeKeywordsConfig = AggregateTypeKeywordsConfig::default(),
   ) {
-    let mut set = HashSet::from([
+    let mut set: SyntaxKindSet = [
       // Booleans & Integers
       KeywordBit,
       KeywordBoolean,
@@ -174,17 +174,17 @@ oreql_macros::dialect_config! {
       KeywordIpprefix,
       KeywordIpv4,
       KeywordIpv6,
-    ]);
-    set.extend(enum_type_keywords.iter().copied());
-    set.extend(nested_type_keywords.iter().copied());
-    set.extend(aggregate_type_keywords.iter().copied());
+    ].into_iter().collect();
+    set |= **enum_type_keywords;
+    set |= **nested_type_keywords;
+    set |= **aggregate_type_keywords;
     set
   };
 
   /// Mapping from signed numeric type keywords to their unsigned counterparts
   /// (e.g. `INT UNSIGNED` -> `UINT`, `BIGINT UNSIGNED` -> `UBIGINT`)
-  pub struct SignedToUnsignedTypeMapConfig(HashMap<OreqlSyntaxKind, OreqlSyntaxKind>) =
-    HashMap::from([
+  pub struct SignedToUnsignedTypeMapConfig(SyntaxKindMap<OreqlSyntaxKind>) =
+    [
       (KeywordBigint, KeywordUbigint),
       (KeywordInt, KeywordUint),
       (KeywordMediumint, KeywordUmediumint),
@@ -192,16 +192,16 @@ oreql_macros::dialect_config! {
       (KeywordTinyint, KeywordUtinyint),
       (KeywordDecimal, KeywordUdecimal),
       (KeywordDouble, KeywordUdouble),
-    ]);
+    ].into_iter().collect();
 
   /// Timestamp (and time) type keywords,
   /// e.g. `TIMESTAMP`, `TIMESTAMPNTZ`, `TIMESTAMPTZ`, `TIMESTAMPLTZ`, `TIME`, `TIMETZ`
-  pub struct TimestampTypeKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct TimestampTypeKeywordsConfig(SyntaxKindSet) = [
     KeywordTimestamp,
     KeywordTimestampntz,
     KeywordTimestamptz,
     KeywordTimestampltz,
     KeywordTime,
     KeywordTimetz,
-  ]);
+  ].into_iter().collect();
 }
