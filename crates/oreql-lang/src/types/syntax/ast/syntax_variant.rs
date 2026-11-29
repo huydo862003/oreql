@@ -1185,7 +1185,6 @@ oreql_macros::define_syntax_variant! {
           // INSERT INTO ... VALUES ...
           InsertStatement {
             with_clause: Option<WithClause>,
-            keyword_insert: KeywordInsert,
             into_clause: Option<IntoClause>,
             select_clause: Option<SelectClause>,
             values_clause: Option<ValuesClause>,
@@ -1197,7 +1196,6 @@ oreql_macros::define_syntax_variant! {
           // UPDATE ... SET ...
           UpdateStatement {
             with_clause: Option<WithClause>,
-            keyword_update: KeywordUpdate,
             table: Option<TableReference>,
             set_clause: SetClause,
             from_clause: Option<FromClause>,
@@ -1209,7 +1207,6 @@ oreql_macros::define_syntax_variant! {
           // DELETE FROM ...
           DeleteStatement {
             with_clause: Option<WithClause>,
-            keyword_delete: KeywordDelete,
             from_clause: Option<FromClause>,
             where_clause: Option<WhereClause>,
             order_by_clause: Option<OrderByClause>,
@@ -1219,10 +1216,7 @@ oreql_macros::define_syntax_variant! {
           // MERGE INTO ...
           MergeStatement {
             with_clause: Option<WithClause>,
-            keyword_merge: KeywordMerge,
-            keyword_into: Option<KeywordInto>,
             target: Option<TableReference>,
-            keyword_using: Option<KeywordUsing>,
             source: Option<TableExpressionGroup>,
             merge_when_clause: Option<MergeWhenClause>,
             merge_insert_clause: Option<MergeInsertClause>,
@@ -1236,14 +1230,6 @@ oreql_macros::define_syntax_variant! {
           group CreateStatementGroup {
             CreateTableStatement {
               with_clause: Option<WithClause>,
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_temporary: Option<KeywordTemporary>,
-              keyword_table: KeywordTable,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               table: Option<TableReference>,
               columns: Vec<ColumnDefinition>,
               constraints: Vec<ColumnConstraintGroup>,
@@ -1254,225 +1240,104 @@ oreql_macros::define_syntax_variant! {
             },
             CreateViewStatement {
               with_clause: Option<WithClause>,
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_temporary: Option<KeywordTemporary>,
-              keyword_view: KeywordView,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               view: Option<TableReference>,
               as_query: Option<SelectStatement>,
               properties: Vec<TablePropertyGroup>,
             },
             CreateIndexStatement {
-              keyword_create: KeywordCreate,
-              keyword_unique: Option<KeywordUnique>,
-              keyword_index: KeywordIndex,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               index: Option<CanBeIdentifierGroup>,
               table: Option<TableReference>,
               columns: Vec<OrderByItem>,
             },
             CreateSchemaStatement {
-              keyword_create: KeywordCreate,
-              keyword_schema: KeywordSchema,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             CreateDatabaseStatement {
-              keyword_create: KeywordCreate,
-              keyword_database: KeywordDatabase,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
             CreateFunctionStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_function: KeywordFunction,
               name: Option<CanBeIdentifierGroup>,
               parameters: Vec<ColumnDefinition>,
               return_type: Option<DataType>,
               body: Option<StatementGroup>,
             },
             CreateProcedureStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_procedure: KeywordProcedure,
               name: Option<CanBeIdentifierGroup>,
               parameters: Vec<ColumnDefinition>,
               body: Option<StatementGroup>,
             },
             CreateTriggerStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_trigger: KeywordTrigger,
               name: Option<CanBeIdentifierGroup>,
               table: Option<TableReference>,
               body: Option<StatementGroup>,
             },
             CreateSequenceStatement {
-              keyword_create: KeywordCreate,
-              keyword_sequence: KeywordSequence,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
             CreateTypeStatement {
-              keyword_create: KeywordCreate,
-              keyword_type: KeywordType,
               name: Option<CanBeIdentifierGroup>,
               data_type: Option<DataType>,
               columns: Vec<ColumnDefinition>,
             },
             // CREATE DICTIONARY ...
             CreateDictionaryStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_dictionary: KeywordDictionary,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             // CREATE FILE FORMAT ...
             CreateFileFormatStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_file_format: KeywordFileFormat,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             // CREATE MODEL ...
             CreateModelStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_model: KeywordModel,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
               select_statement: Option<SelectStatement>,
             },
             // CREATE NAMESPACE ...
             CreateNamespaceStatement {
-              keyword_create: KeywordCreate,
-              keyword_namespace: KeywordNamespace,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             // CREATE SEMANTIC VIEW ...
             CreateSemanticViewStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_semantic_view: KeywordSemanticView,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             // CREATE SINK ...
             CreateSinkStatement {
-              keyword_create: KeywordCreate,
-              keyword_sink: KeywordSink,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               select_statement: Option<SelectStatement>,
             },
             // CREATE SOURCE ...
             CreateSourceStatement {
-              keyword_create: KeywordCreate,
-              keyword_source: KeywordSource,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               columns: Vec<ColumnDefinition>,
             },
             // CREATE STAGE ...
             CreateStageStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_stage: KeywordStage,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             // CREATE STORAGE INTEGRATION ...
             CreateStorageIntegrationStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_storage_integration: KeywordStorageIntegration,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
             // CREATE STREAMLIT ...
             CreateStreamlitStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_streamlit: KeywordStreamlit,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             // CREATE TAG ...
             CreateTagStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_tag: KeywordTag,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             // CREATE WAREHOUSE ...
             CreateWarehouseStatement {
-              keyword_create: KeywordCreate,
-              keyword_or: Option<KeywordOr>,
-              keyword_replace: Option<KeywordReplace>,
-              keyword_warehouse: KeywordWarehouse,
-              keyword_if: Option<KeywordIf>,
-              keyword_not: Option<KeywordNot>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
@@ -1481,177 +1346,88 @@ oreql_macros::define_syntax_variant! {
           group AlterStatementGroup {
             AlterTableStatement {
               with_clause: Option<WithClause>,
-              keyword_alter: KeywordAlter,
-              keyword_table: KeywordTable,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
-              keyword_only: Option<KeywordOnly>,
               table: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterViewStatement {
               with_clause: Option<WithClause>,
-              keyword_alter: KeywordAlter,
-              keyword_view: KeywordView,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               view: Option<TableReference>,
               as_query: Option<SelectStatement>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterIndexStatement {
-              keyword_alter: KeywordAlter,
-              keyword_index: KeywordIndex,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               index: Option<CanBeIdentifierGroup>,
             },
             AlterSchemaStatement {
-              keyword_alter: KeywordAlter,
-              keyword_schema: KeywordSchema,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterDatabaseStatement {
-              keyword_alter: KeywordAlter,
-              keyword_database: KeywordDatabase,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterFunctionStatement {
-              keyword_alter: KeywordAlter,
-              keyword_function: KeywordFunction,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             AlterProcedureStatement {
-              keyword_alter: KeywordAlter,
-              keyword_procedure: KeywordProcedure,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             AlterTriggerStatement {
-              keyword_alter: KeywordAlter,
-              keyword_trigger: KeywordTrigger,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             AlterSequenceStatement {
-              keyword_alter: KeywordAlter,
-              keyword_sequence: KeywordSequence,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterTypeStatement {
-              keyword_alter: KeywordAlter,
-              keyword_type: KeywordType,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               data_type: Option<DataType>,
               columns: Vec<ColumnDefinition>,
             },
             AlterDictionaryStatement {
-              keyword_alter: KeywordAlter,
-              keyword_dictionary: KeywordDictionary,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterFileFormatStatement {
-              keyword_alter: KeywordAlter,
-              keyword_file_format: KeywordFileFormat,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterModelStatement {
-              keyword_alter: KeywordAlter,
-              keyword_model: KeywordModel,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterNamespaceStatement {
-              keyword_alter: KeywordAlter,
-              keyword_namespace: KeywordNamespace,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterSemanticViewStatement {
-              keyword_alter: KeywordAlter,
-              keyword_semantic_view: KeywordSemanticView,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             AlterSinkStatement {
-              keyword_alter: KeywordAlter,
-              keyword_sink: KeywordSink,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterSourceStatement {
-              keyword_alter: KeywordAlter,
-              keyword_source: KeywordSource,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterStageStatement {
-              keyword_alter: KeywordAlter,
-              keyword_stage: KeywordStage,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterStorageIntegrationStatement {
-              keyword_alter: KeywordAlter,
-              keyword_storage_integration: KeywordStorageIntegration,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterStreamlitStatement {
-              keyword_alter: KeywordAlter,
-              keyword_streamlit: KeywordStreamlit,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterTagStatement {
-              keyword_alter: KeywordAlter,
-              keyword_tag: KeywordTag,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
               properties: Vec<TablePropertyGroup>,
             },
             AlterWarehouseStatement {
-              keyword_alter: KeywordAlter,
-              keyword_warehouse: KeywordWarehouse,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
               properties: Vec<TablePropertyGroup>,
             },
@@ -1659,167 +1435,74 @@ oreql_macros::define_syntax_variant! {
           // DROP TABLE/VIEW/INDEX ...
           group DropStatementGroup {
             DropTableStatement {
-              keyword_drop: KeywordDrop,
-              keyword_temporary: Option<KeywordTemporary>,
-              keyword_table: KeywordTable,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               tables: Vec<TableReference>,
             },
             DropViewStatement {
-              keyword_drop: KeywordDrop,
-              keyword_temporary: Option<KeywordTemporary>,
-              keyword_view: KeywordView,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               views: Vec<TableReference>,
             },
             DropIndexStatement {
-              keyword_drop: KeywordDrop,
-              keyword_index: KeywordIndex,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               index: Option<CanBeIdentifierGroup>,
             },
             DropSchemaStatement {
-              keyword_drop: KeywordDrop,
-              keyword_schema: KeywordSchema,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             DropDatabaseStatement {
-              keyword_drop: KeywordDrop,
-              keyword_database: KeywordDatabase,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             DropFunctionStatement {
-              keyword_drop: KeywordDrop,
-              keyword_function: KeywordFunction,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             DropProcedureStatement {
-              keyword_drop: KeywordDrop,
-              keyword_procedure: KeywordProcedure,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             DropTriggerStatement {
-              keyword_drop: KeywordDrop,
-              keyword_trigger: KeywordTrigger,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             DropSequenceStatement {
-              keyword_drop: KeywordDrop,
-              keyword_sequence: KeywordSequence,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             DropTypeStatement {
-              keyword_drop: KeywordDrop,
-              keyword_type: KeywordType,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             DropDictionaryStatement {
-              keyword_drop: KeywordDrop,
-              keyword_dictionary: KeywordDictionary,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropFileFormatStatement {
-              keyword_drop: KeywordDrop,
-              keyword_file_format: KeywordFileFormat,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropModelStatement {
-              keyword_drop: KeywordDrop,
-              keyword_model: KeywordModel,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropNamespaceStatement {
-              keyword_drop: KeywordDrop,
-              keyword_namespace: KeywordNamespace,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropSemanticViewStatement {
-              keyword_drop: KeywordDrop,
-              keyword_semantic_view: KeywordSemanticView,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropSinkStatement {
-              keyword_drop: KeywordDrop,
-              keyword_sink: KeywordSink,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropSourceStatement {
-              keyword_drop: KeywordDrop,
-              keyword_source: KeywordSource,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropStageStatement {
-              keyword_drop: KeywordDrop,
-              keyword_stage: KeywordStage,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropStorageIntegrationStatement {
-              keyword_drop: KeywordDrop,
-              keyword_storage_integration: KeywordStorageIntegration,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
             DropStreamlitStatement {
-              keyword_drop: KeywordDrop,
-              keyword_streamlit: KeywordStreamlit,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropTagStatement {
-              keyword_drop: KeywordDrop,
-              keyword_tag: KeywordTag,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<TableReference>,
             },
             DropWarehouseStatement {
-              keyword_drop: KeywordDrop,
-              keyword_warehouse: KeywordWarehouse,
-              keyword_if: Option<KeywordIf>,
-              keyword_exists: Option<KeywordExists>,
               name: Option<CanBeIdentifierGroup>,
             },
           }
           // TRUNCATE [TABLE] [ONLY] ...
           TruncateTableStatement {
-            keyword_truncate: KeywordTruncate,
-            keyword_table: Option<KeywordTable>,
-            keyword_only: Option<KeywordOnly>,
             tables: Vec<TableReference>,
           },
         }
@@ -1828,14 +1511,12 @@ oreql_macros::define_syntax_variant! {
         group DclStatementGroup {
           // GRANT ... TO ...
           GrantStatement {
-            keyword_grant: KeywordGrant,
             privileges: Vec<CanBeIdentifierGroup>,
             on_target: Option<TableReference>,
             to_principals: Vec<CanBeIdentifierGroup>,
           },
           // REVOKE ... FROM ...
           RevokeStatement {
-            keyword_revoke: KeywordRevoke,
             privileges: Vec<CanBeIdentifierGroup>,
             on_target: Option<TableReference>,
             from_principals: Vec<CanBeIdentifierGroup>,
@@ -1848,40 +1529,33 @@ oreql_macros::define_syntax_variant! {
         KeywordAutoIncrement,
         // BEGIN ... END
           BeginStatement {
-            keyword_begin: KeywordBegin,
           },
           // COMMIT
           CommitStatement {
-            keyword_commit: KeywordCommit,
           },
           // ROLLBACK
           RollbackStatement {
-            keyword_rollback: KeywordRollback,
           },
         }
 
         // Other statements
         // EXPLAIN SELECT ...
         ExplainStatement {
-          keyword_explain: KeywordExplain,
           statement: Option<StatementGroup>,
         },
         // DECLARE @x INT
         DeclareStatement {
-          keyword_declare: KeywordDeclare,
           name: Option<CanBeIdentifierGroup>,
           data_type: Option<DataType>,
           default_value: Option<ExpressionGroup>,
         },
         // SET @x = 1
         SetStatement {
-          keyword_set: KeywordSet,
           name: Option<CanBeIdentifierGroup>,
           value: Option<ExpressionGroup>,
         },
         // SHOW TABLES
         ShowStatement {
-          keyword_show: KeywordShow,
           command_node: Option<CommandNode>,
           from_clause: Option<FromClause>,
           where_clause: Option<WhereClause>,
@@ -1890,145 +1564,97 @@ oreql_macros::define_syntax_variant! {
         },
         // USE database
         UseStatement {
-          keyword_use: KeywordUse,
           database: Option<CanBeIdentifierGroup>,
         },
         // EXECUTE/EXEC proc
         ExecuteStatement {
-          keyword_execute: KeywordExecute,
           name: Option<CanBeIdentifierGroup>,
           arguments: Vec<ExpressionGroup>,
         },
         // CALL procedure(args)
         CallStatement {
-          keyword_call: KeywordCall,
           name: Option<CanBeIdentifierGroup>,
           arguments: Vec<ExpressionGroup>,
         },
         // COPY ... INTO ...
         CopyStatement {
-          keyword_copy: KeywordCopy,
           table: Option<TableReference>,
           from_clause: Option<FromClause>,
           into_clause: Option<IntoClause>,
         },
         // LOAD DATA ...
         LoadStatement {
-          keyword_load: KeywordLoad,
           table: Option<TableReference>,
           into_clause: Option<IntoClause>,
         },
         // DESCRIBE/DESC table
         DescribeStatement {
-          keyword_describe: Option<KeywordDescribe>,
-          keyword_desc: Option<KeywordDesc>,
           command_node: Option<CommandNode>,
           target: Option<TableReference>,
         },
         // PRAGMA ...
         PragmaStatement {
-          keyword_pragma: KeywordPragma,
           command_node: Option<CommandNode>,
         },
         // ANALYZE [TABLE] t
         AnalyzeStatement {
-          keyword_analyze: KeywordAnalyze,
-          keyword_table: Option<KeywordTable>,
           table: Option<TableReference>,
           partition_by_clause: Option<PartitionByClause>,
         },
         // COMMENT ON TABLE/COLUMN/VIEW/... IS 'text'
         group CommentStatementGroup {
           CommentTableStatement {
-            keyword_comment: KeywordComment,
-            keyword_on: KeywordOn,
-            keyword_table: KeywordTable,
             target: Option<TableReference>,
-            keyword_is: KeywordIs,
             value: Option<ExpressionGroup>,
           },
           CommentColumnStatement {
-            keyword_comment: KeywordComment,
-            keyword_on: KeywordOn,
-            keyword_column: KeywordColumn,
             target: Option<ColumnReference>,
-            keyword_is: KeywordIs,
             value: Option<ExpressionGroup>,
           },
           CommentViewStatement {
-            keyword_comment: KeywordComment,
-            keyword_on: KeywordOn,
-            keyword_view: KeywordView,
             target: Option<TableReference>,
-            keyword_is: KeywordIs,
             value: Option<ExpressionGroup>,
           },
           CommentIndexStatement {
-            keyword_comment: KeywordComment,
-            keyword_on: KeywordOn,
-            keyword_index: KeywordIndex,
             target: Option<CanBeIdentifierGroup>,
-            keyword_is: KeywordIs,
             value: Option<ExpressionGroup>,
           },
           CommentSchemaStatement {
-            keyword_comment: KeywordComment,
-            keyword_on: KeywordOn,
-            keyword_schema: KeywordSchema,
             target: Option<CanBeIdentifierGroup>,
-            keyword_is: KeywordIs,
             value: Option<ExpressionGroup>,
           },
           CommentDatabaseStatement {
-            keyword_comment: KeywordComment,
-            keyword_on: KeywordOn,
-            keyword_database: KeywordDatabase,
             target: Option<CanBeIdentifierGroup>,
-            keyword_is: KeywordIs,
             value: Option<ExpressionGroup>,
           },
           CommentFunctionStatement {
-            keyword_comment: KeywordComment,
-            keyword_on: KeywordOn,
-            keyword_function: KeywordFunction,
             target: Option<CanBeIdentifierGroup>,
-            keyword_is: KeywordIs,
             value: Option<ExpressionGroup>,
           },
         }
         // REFRESH MATERIALIZED VIEW
         RefreshStatement {
-          keyword_refresh: KeywordRefresh,
-          keyword_materialized: Option<KeywordMaterialized>,
-          keyword_view: Option<KeywordView>,
           view: Option<TableReference>,
         },
         // LOCK TABLE t
         LockStatement {
-          keyword_lock: KeywordLock,
           tables: Vec<TableReference>,
         },
         // VACUUM
         VacuumStatement {
-          keyword_vacuum: KeywordVacuum,
           table: Option<TableReference>,
         },
         // KILL query_id
         KillStatement {
-          keyword_kill: KeywordKill,
           target: Option<ExpressionGroup>,
         },
         // CACHE TABLE t
         CacheStatement {
-          keyword_cache: KeywordCache,
-          keyword_table: Option<KeywordTable>,
           table: Option<TableReference>,
           as_query: Option<SelectStatement>,
         },
         // UNCACHE TABLE t
         UncacheStatement {
-          keyword_uncache: KeywordUncache,
-          keyword_table: Option<KeywordTable>,
           table: Option<TableReference>,
         },
       }
@@ -2037,108 +1663,82 @@ oreql_macros::define_syntax_variant! {
       group ClauseGroup {
         // SELECT a, b
         SelectClause {
-          keyword_select: KeywordSelect,
           set_quantifier: Option<SetQuantifier>,
           expressions: Vec<ExpressionGroup>,
         },
         // FROM table
         FromClause {
-          keyword_from: KeywordFrom,
           table_expression: Option<TableExpressionGroup>,
           tables: Vec<TableExpressionGroup>,
         },
         // WHERE cond
         WhereClause {
-          keyword_where: KeywordWhere,
           condition: Option<ExpressionGroup>,
         },
         // GROUP BY col
         GroupByClause {
-          keyword_group_by: KeywordGroupBy,
           grouping_modifier: Option<GroupingModifierGroup>,
           expressions: Vec<ExpressionGroup>,
         },
         // HAVING cond
         HavingClause {
-          keyword_having: KeywordHaving,
           condition: Option<ExpressionGroup>,
         },
         // ORDER BY col ASC
         OrderByClause {
-          keyword_order_by: KeywordOrderBy,
           order_by_item: Option<OrderByItem>,
           items: Vec<OrderByItem>,
         },
         // LIMIT 10
         LimitClause {
-          keyword_limit: KeywordLimit,
           count: Option<ExpressionGroup>,
         },
         // OF
         KeywordOf,
         // OFFSET 5
         OffsetClause {
-          keyword_offset: KeywordOffset,
           count: Option<ExpressionGroup>,
         },
         // FETCH FIRST 10 ROWS ONLY
         FetchClause {
-          keyword_fetch: KeywordFetch,
-          keyword_first: Option<KeywordFirst>,
-          keyword_next: Option<KeywordNext>,
           count: Option<ExpressionGroup>,
-          keyword_row: Option<KeywordRow>,
-          keyword_rows: Option<KeywordRows>,
-          keyword_only: Option<KeywordOnly>,
         },
         // WINDOW w AS (...)
         WindowClause {
-          keyword_window: KeywordWindow,
           name: Option<CanBeIdentifierGroup>,
-          keyword_as: Option<KeywordAs>,
           window_specification: Option<WindowSpecification>,
         },
         // QUALIFY row_number() > 1
         QualifyClause {
-          keyword_qualify: KeywordQualify,
           condition: Option<ExpressionGroup>,
         },
         // INTO target
         IntoClause {
-          keyword_into: KeywordInto,
           table: Option<TableReference>,
         },
         // SET col = val
         SetClause {
-          keyword_set: KeywordSet,
           assignments: Vec<ExpressionGroup>,
         },
         // VALUES (1, 2), (3, 4)
         ValuesClause {
-          keyword_values: KeywordValues,
           rows: Vec<ExpressionGroup>,
         },
         // RETURNING *
         ReturningClause {
-          keyword_returning: KeywordReturning,
           expressions: Vec<ExpressionGroup>,
         },
         // WITH cte AS (...)
         WithClause {
-          keyword_with: KeywordWith,
-          keyword_recursive: Option<KeywordRecursive>,
           ctes: Vec<CommonTableExpressionClause>,
         },
         // PARTITION BY col
         PartitionByClause {
-          keyword_partition_by: KeywordPartitionBy,
           expressions: Vec<ExpressionGroup>,
         },
         // WHEN cond THEN result
         WhenClause {
-          keyword_when: KeywordWhen,
           condition: Option<ExpressionGroup>,
-          keyword_then: Option<KeywordThen>,
           result: Option<ExpressionGroup>,
         },
         group JoinClauseGroup {
@@ -2148,108 +1748,68 @@ oreql_macros::define_syntax_variant! {
           },
           // USING (col)
           JoinUsingClause {
-            keyword_using: KeywordUsing,
-            left_paren: Option<LParen>,
             columns: Vec<CanBeIdentifierGroup>,
-            right_paren: Option<RParen>,
           },
         }
         // WHEN MATCHED THEN UPDATE ...
         MergeWhenClause {
-          keyword_when: KeywordWhen,
-          keyword_matched: Option<KeywordMatched>,
           condition: Option<ExpressionGroup>,
-          keyword_then: Option<KeywordThen>,
-          keyword_update: Option<KeywordUpdate>,
           set_clause: Option<SetClause>,
         },
         // WHEN NOT MATCHED THEN INSERT ...
         MergeInsertClause {
-          keyword_when: KeywordWhen,
-          keyword_not: Option<KeywordNot>,
-          keyword_matched: Option<KeywordMatched>,
           condition: Option<ExpressionGroup>,
-          keyword_then: Option<KeywordThen>,
-          keyword_insert: Option<KeywordInsert>,
           values_clause: Option<ValuesClause>,
         },
         // name AS (SELECT ...) inside WITH
         CommonTableExpressionClause {
           name: Option<CanBeIdentifierGroup>,
           columns: Vec<CanBeIdentifierGroup>,
-          keyword_as: Option<KeywordAs>,
-          left_paren: Option<LParen>,
           select_statement: Option<SelectStatement>,
-          right_paren: Option<RParen>,
         },
         // FOR UPDATE / FOR SHARE / FOR NO KEY UPDATE
         ForUpdateClause {
-          keyword_for: KeywordFor,
-          keyword_update: Option<KeywordUpdate>,
-          keyword_share: Option<KeywordShare>,
-          keyword_of: Option<KeywordOf>,
           of_tables: Vec<TableReference>,
-          keyword_nowait: Option<KeywordNowait>,
         },
         // CONNECT BY PRIOR parent_id = id (Oracle)
         ConnectByClause {
-          keyword_connect_by: KeywordConnectBy,
-          keyword_prior: Option<KeywordPrior>,
           condition: Option<ExpressionGroup>,
         },
         // START WITH id = 1 (Oracle)
         StartWithClause {
-          keyword_start_with: KeywordStartWith,
           condition: Option<ExpressionGroup>,
         },
         // ON CONFLICT (col) DO UPDATE SET ...
         OnConflictClause {
-          keyword_on: KeywordOn,
-          keyword_conflict: Option<KeywordConflict>,
-          left_paren: Option<LParen>,
           columns: Vec<CanBeIdentifierGroup>,
-          right_paren: Option<RParen>,
           set_clause: Option<SetClause>,
           where_clause: Option<WhereClause>,
         },
         // ON DUPLICATE KEY UPDATE col = val (MySQL)
         OnDuplicateKeyClause {
-          keyword_on: KeywordOn,
-          keyword_duplicate_key: Option<KeywordDuplicateKey>,
-          keyword_update: Option<KeywordUpdate>,
           set_clause: Option<SetClause>,
         },
         // SELECT * EXCEPT(col) (BigQuery)
         SelectExceptClause {
           expression: Option<ExpressionGroup>,
-          keyword_except: KeywordExcept,
-          left_paren: Option<LParen>,
           columns: Vec<CanBeIdentifierGroup>,
-          right_paren: Option<RParen>,
         },
         // SELECT * REPLACE(expr AS col) (BigQuery)
         SelectReplaceClause {
           expression: Option<ExpressionGroup>,
-          keyword_replace: KeywordReplace,
-          left_paren: Option<LParen>,
           expressions: Vec<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // MATCH_RECOGNIZE (...)
         MatchRecognizeClause {
-          left_paren: Option<LParen>,
           partition_by_clause: Option<PartitionByClause>,
           order_by_clause: Option<OrderByClause>,
-          right_paren: Option<RParen>,
         },
         // SETTINGS key = val (ClickHouse)
         SettingsClause {
-          keyword_settings: KeywordSettings,
           settings: Vec<ExpressionGroup>,
         },
         // ELSE expr in CASE
         ElseClause {
-          keyword_else: KeywordElse,
           result: Option<ExpressionGroup>,
         },
       }
@@ -2269,163 +1829,116 @@ oreql_macros::define_syntax_variant! {
         },
         // (expr)
         ParenExpression {
-          left_paren: Option<LParen>,
           inner: Option<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // col BETWEEN 1 AND 10
         BetweenExpression {
           operand: Option<ExpressionGroup>,
-          keyword_not: Option<KeywordNot>,
-          keyword_between: KeywordBetween,
           low: Option<ExpressionGroup>,
-          keyword_and: KeywordAnd,
           high: Option<ExpressionGroup>,
         },
         // col IN (1, 2, 3)
         InExpression {
           operand: Option<ExpressionGroup>,
-          keyword_not: Option<KeywordNot>,
-          keyword_in: KeywordIn,
-          left_paren: Option<LParen>,
           items: Vec<ExpressionGroup>,
           subquery: Option<SelectStatement>,
-          right_paren: Option<RParen>,
         },
         // col IS NULL, col IS DISTINCT FROM val
         IsExpression {
           operand: Option<ExpressionGroup>,
-          keyword_is: KeywordIs,
-          keyword_not: Option<KeywordNot>,
           right: Option<ExpressionGroup>,
         },
         // col LIKE 'pattern'
         LikeExpression {
           operand: Option<ExpressionGroup>,
-          keyword_not: Option<KeywordNot>,
-          keyword_like: KeywordLike,
           pattern: Option<ExpressionGroup>,
-          keyword_escape: Option<KeywordEscape>,
           escape: Option<ExpressionGroup>,
         },
         // col ILIKE 'pattern'
         IlikeExpression {
           operand: Option<ExpressionGroup>,
-          keyword_not: Option<KeywordNot>,
-          keyword_ilike: KeywordIlike,
           pattern: Option<ExpressionGroup>,
-          keyword_escape: Option<KeywordEscape>,
           escape: Option<ExpressionGroup>,
         },
         // col RLIKE 'pattern'
         RlikeExpression {
           operand: Option<ExpressionGroup>,
-          keyword_not: Option<KeywordNot>,
-          keyword_rlike: KeywordRlike,
           pattern: Option<ExpressionGroup>,
         },
         // col SIMILAR TO 'pattern'
         SimilarToExpression {
           operand: Option<ExpressionGroup>,
-          keyword_not: Option<KeywordNot>,
-          keyword_similar_to: KeywordSimilarTo,
           pattern: Option<ExpressionGroup>,
-          keyword_escape: Option<KeywordEscape>,
           escape: Option<ExpressionGroup>,
         },
         // col GLOB 'pattern'
         GlobExpression {
           operand: Option<ExpressionGroup>,
-          keyword_not: Option<KeywordNot>,
-          keyword_glob: KeywordGlob,
           pattern: Option<ExpressionGroup>,
         },
         // (a, b) OVERLAPS (c, d)
         OverlapsExpression {
           left: Option<ExpressionGroup>,
-          keyword_overlaps: KeywordOverlaps,
           right: Option<ExpressionGroup>,
         },
         // CASE WHEN ... THEN ... END
         CaseExpression {
-          keyword_case: KeywordCase,
           operand: Option<ExpressionGroup>,
           when_clauses: Vec<WhenClause>,
           else_clause: Option<ElseClause>,
-          keyword_end: KeywordEnd,
         },
         // CAST(x AS INT)
         CastExpression {
-          keyword_cast: KeywordCast,
-          left_paren: Option<LParen>,
           operand: Option<ExpressionGroup>,
-          keyword_as: KeywordAs,
           data_type: DataType,
-          right_paren: Option<RParen>,
         },
         // TRY_CAST(x AS INT)
         TryCastExpression {
-          left_paren: Option<LParen>,
           operand: Option<ExpressionGroup>,
-          keyword_as: KeywordAs,
           data_type: DataType,
-          right_paren: Option<RParen>,
         },
         group QuantifiedExpressionGroup {
           // EXISTS (SELECT ...)
           ExistsExpression {
-            keyword_exists: KeywordExists,
             subquery: Option<SubqueryExpression>,
           },
           // ANY (SELECT ...)
           AnyExpression {
-            keyword_any: KeywordAny,
             subquery: Option<SubqueryExpression>,
           },
           // SOME (SELECT ...)
           SomeExpression {
-            keyword_some: KeywordSome,
             subquery: Option<SubqueryExpression>,
           },
           // ALL (SELECT ...)
           AllExpression {
-            keyword_all: KeywordAll,
             subquery: Option<SubqueryExpression>,
           },
         }
         // (SELECT ...)
         SubqueryExpression {
-          left_paren: Option<LParen>,
           select_statement: Option<SelectStatement>,
-          right_paren: Option<RParen>,
         },
         // array[1]
         BracketExpression {
           operand: Option<ExpressionGroup>,
-          left_bracket: Option<LBracket>,
           index: Option<ExpressionGroup>,
-          right_bracket: Option<RBracket>,
         },
         // db.schema.table
         DotExpression {
           left: Option<ExpressionGroup>,
-          dot: Option<Dot>,
           right: Option<ExpressionGroup>,
         },
         // *
         StarExpression {
-          star: Star,
         },
         // table.*
         QualifiedStarExpression {
           qualifier: Option<TableReference>,
-          dot: Option<Dot>,
-          star: Star,
         },
         // :: type cast
         TypeCastExpression {
           operand: Option<ExpressionGroup>,
-          dcolon: Option<DColon>,
           data_type: DataType,
         },
         // placeholder: ?, $1, :name
@@ -2436,40 +1949,27 @@ oreql_macros::define_syntax_variant! {
         // x -> x + 1
         LambdaExpression {
           parameters: Vec<CanBeIdentifierGroup>,
-          arrow: Option<Arrow>,
           body: Option<ExpressionGroup>,
         },
         // (1, 2, 3)
         TupleExpression {
-          l_paren: LParen,
           items: Vec<ExpressionGroup>,
-          r_paren: RParen,
         },
         // ROW(1, 2)
         RowExpression {
-          keyword_row: KeywordRow,
-          left_paren: Option<LParen>,
           items: Vec<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // ARRAY[1, 2, 3]
         ArrayExpression {
-          keyword_array: KeywordArray,
-          left_bracket: Option<LBracket>,
           items: Vec<ExpressionGroup>,
-          right_bracket: Option<RBracket>,
         },
         // MAP { 'a': 1, 'b': 2 }
         MapExpression {
-          keyword_map: KeywordMap,
           items: Vec<ExpressionGroup>,
         },
         // STRUCT(1 AS a, 2 AS b)
         StructExpression {
-          keyword_struct: KeywordStruct,
-          left_paren: Option<LParen>,
           items: Vec<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // JSON path expressions
         group JsonPathGroup {
@@ -2484,50 +1984,32 @@ oreql_macros::define_syntax_variant! {
           },
           // .key
           JsonPathKey {
-            dot: Option<Dot>,
             key: Option<CanBeIdentifierGroup>,
           },
           // ..key (recursive descent)
           JsonPathRecursive {
-            dot_first: Option<Dot>,
-            dot_second: Option<Dot>,
             key: Option<CanBeIdentifierGroup>,
           },
           // [index]
           JsonPathSubscript {
-            left_bracket: Option<LBracket>,
             index: Option<ExpressionGroup>,
-            right_bracket: Option<RBracket>,
           },
           // [start:end]
           JsonPathSlice {
-            left_bracket: Option<LBracket>,
             start: Option<ExpressionGroup>,
-            colon: Option<Colon>,
             end: Option<ExpressionGroup>,
-            right_bracket: Option<RBracket>,
           },
           // [*] or .*
           JsonPathWildcard {
-            left_bracket: Option<LBracket>,
-            dot: Option<Dot>,
-            star: Star,
-            right_bracket: Option<RBracket>,
           },
           // [?(expr)]
           JsonPathFilter {
-            left_bracket: Option<LBracket>,
             question: Option<Question>,
-            left_paren: Option<LParen>,
             condition: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
-            right_bracket: Option<RBracket>,
           },
           // [expr1, expr2]
           JsonPathUnion {
-            left_bracket: Option<LBracket>,
             items: Vec<ExpressionGroup>,
-            right_bracket: Option<RBracket>,
           },
         }
 
@@ -2536,23 +2018,17 @@ oreql_macros::define_syntax_variant! {
           // expr AS name
           AliasExpression {
             expression: Option<ExpressionGroup>,
-            keyword_as: Option<KeywordAs>,
             alias: Option<CanBeIdentifierGroup>,
           },
           // fn() FILTER (WHERE ...)
           FilterExpression {
             operand: Option<ExpressionGroup>,
-            keyword_filter: Option<KeywordFilter>,
-            left_paren: Option<LParen>,
             where_clause: Option<WhereClause>,
-            right_paren: Option<RParen>,
           },
           // fn() WITHIN GROUP (ORDER BY ...)
           WithinGroupExpression {
             operand: Option<ExpressionGroup>,
-            left_paren: Option<LParen>,
             order_by_clause: Option<OrderByClause>,
-            right_paren: Option<RParen>,
           },
           // _utf8 'hello' (charset introducer)
           IntroducerExpression {
@@ -2562,100 +2038,68 @@ oreql_macros::define_syntax_variant! {
           // expr COLLATE utf8mb4
           CollateExpression {
             operand: Option<ExpressionGroup>,
-            keyword_collate: Option<KeywordCollate>,
             collation: Option<CanBeIdentifierGroup>,
           },
           // expr AT TIME ZONE 'UTC'
           AtTimeZoneExpression {
             operand: Option<ExpressionGroup>,
-            keyword_at_time_zone: Option<KeywordAtTimeZone>,
             time_zone: Option<ExpressionGroup>,
           },
           // fn() IGNORE NULLS
           IgnoreNullsExpression {
             operand: Option<ExpressionGroup>,
-            keyword_ignore: Option<KeywordIgnore>,
-            keyword_nulls: Option<KeywordNulls>,
           },
           // fn() RESPECT NULLS
           RespectNullsExpression {
             operand: Option<ExpressionGroup>,
-            keyword_respect: Option<KeywordRespect>,
-            keyword_nulls: Option<KeywordNulls>,
           },
           // expr FORMAT JSON
           FormatExpression {
             operand: Option<ExpressionGroup>,
-            keyword_format: Option<KeywordFormat>,
             format: Option<CanBeIdentifierGroup>,
           },
           // IF(cond, true, false)
           IfExpression {
-            keyword_if: Option<KeywordIf>,
-            left_paren: Option<LParen>,
             condition: Option<ExpressionGroup>,
             true_expr: Option<ExpressionGroup>,
             false_expr: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // CONVERT(expr, type) or CONVERT(expr USING charset)
           ConvertExpression {
-            left_paren: Option<LParen>,
             operand: Option<ExpressionGroup>,
-            keyword_using: Option<KeywordUsing>,
             data_type: Option<DataType>,
-            right_paren: Option<RParen>,
           },
           // EXTRACT(YEAR FROM date)
           ExtractExpression {
-            left_paren: Option<LParen>,
             field: Option<CanBeIdentifierGroup>,
-            keyword_from: Option<KeywordFrom>,
             operand: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // SUBSTRING(str FROM 1 FOR 3)
           SubstringExpression {
-            left_paren: Option<LParen>,
             operand: Option<ExpressionGroup>,
-            keyword_from: Option<KeywordFrom>,
             from_expr: Option<ExpressionGroup>,
-            keyword_for: Option<KeywordFor>,
             for_expr: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // TRIM(BOTH ' ' FROM str)
           TrimExpression {
-            left_paren: Option<LParen>,
             trim_char: Option<ExpressionGroup>,
-            keyword_from: Option<KeywordFrom>,
             operand: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // OVERLAY(str PLACING repl FROM pos FOR len)
           OverlayExpression {
-            left_paren: Option<LParen>,
             operand: Option<ExpressionGroup>,
             placing: Option<ExpressionGroup>,
-            keyword_from: Option<KeywordFrom>,
             from_expr: Option<ExpressionGroup>,
-            keyword_for: Option<KeywordFor>,
             for_expr: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // POSITION(substr IN str)
           PositionExpression {
-            left_paren: Option<LParen>,
             substr: Option<ExpressionGroup>,
-            keyword_in: Option<KeywordIn>,
             operand: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // MATCH(col) AGAINST('text' IN BOOLEAN MODE)
           MatchAgainstExpression {
-            keyword_match: Option<KeywordMatch>,
             columns: Vec<ExpressionGroup>,
-            keyword_against: Option<KeywordAgainst>,
             against: Option<ExpressionGroup>,
           },
           // DISTINCT expr, ALL expr
@@ -2665,12 +2109,9 @@ oreql_macros::define_syntax_variant! {
           },
           // GROUP_CONCAT(col SEPARATOR ',')
           GroupConcatExpression {
-            left_paren: Option<LParen>,
             expressions: Vec<ExpressionGroup>,
             order_by_clause: Option<OrderByClause>,
-            keyword_separator: Option<KeywordSeparator>,
             separator: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
         }
 
@@ -2679,25 +2120,18 @@ oreql_macros::define_syntax_variant! {
           // fn(args)
           FunctionCall {
             function_reference: Option<FunctionReference>,
-            left_paren: Option<LParen>,
             arguments: Vec<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // COUNT(DISTINCT x)
           AggregateFunctionCall {
             function_reference: Option<FunctionReference>,
-            left_paren: Option<LParen>,
             arguments: Vec<ExpressionGroup>,
             order_by_clause: Option<OrderByClause>,
-            right_paren: Option<RParen>,
           },
           // ROW_NUMBER() OVER (...)
           WindowFunctionCall {
             function_reference: Option<FunctionReference>,
-            left_paren: Option<LParen>,
             arguments: Vec<ExpressionGroup>,
-            right_paren: Option<RParen>,
-            keyword_over: Option<KeywordOver>,
             window_specification: Option<WindowSpecification>,
           },
         }
@@ -2714,32 +2148,25 @@ oreql_macros::define_syntax_variant! {
           },
           // TRUE, FALSE
           BooleanLiteral {
-            keyword_true: Option<KeywordTrue>,
-            keyword_false: Option<KeywordFalse>,
           },
           // NULL
           NullLiteral {
-            keyword_null: KeywordNull,
           },
           // INTERVAL '1' DAY
           IntervalLiteral {
-            keyword_interval: KeywordInterval,
             value: Option<ExpressionGroup>,
             unit: Option<CanBeIdentifierGroup>,
           },
           // DATE '2024-01-01'
           DateLiteral {
-            keyword_date: KeywordDate,
             value: Option<StringLiteral>,
           },
           // TIME '12:30:00'
           TimeLiteral {
-            keyword_time: KeywordTime,
             value: Option<StringLiteral>,
           },
           // TIMESTAMP '2024-01-01 00:00:00'
           TimestampLiteral {
-            keyword_timestamp: KeywordTimestamp,
             value: Option<StringLiteral>,
           },
         }
@@ -2783,44 +2210,30 @@ oreql_macros::define_syntax_variant! {
         },
         // LATERAL (...)
         LateralExpression {
-          keyword_lateral: KeywordLateral,
           subquery: Option<SubqueryExpression>,
         },
         // UNNEST(array)
         UnnestExpression {
-          keyword_unnest: KeywordUnnest,
-          left_paren: Option<LParen>,
           operand: Option<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // PIVOT (...)
         PivotExpression {
           table: Option<TableExpressionGroup>,
-          keyword_pivot: KeywordPivot,
           operand: Option<ExpressionGroup>,
         },
         // UNPIVOT (...)
         UnpivotExpression {
           table: Option<TableExpressionGroup>,
-          keyword_unpivot: KeywordUnpivot,
-          left_paren: Option<LParen>,
           operand: Option<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // TABLESAMPLE (10 PERCENT)
         TableSampleExpression {
           table: Option<TableExpressionGroup>,
-          keyword_table_sample: KeywordTableSample,
-          left_paren: Option<LParen>,
           operand: Option<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // CROSS APPLY / OUTER APPLY (SQL Server)
         ApplyExpression {
           left: Option<TableExpressionGroup>,
-          keyword_cross: Option<KeywordCross>,
-          keyword_outer: Option<KeywordOuter>,
-          keyword_apply: KeywordApply,
           subquery: Option<SubqueryExpression>,
         },
         // VALUES (1,2),(3,4) as table source
@@ -2832,10 +2245,7 @@ oreql_macros::define_syntax_variant! {
         },
         // TABLE(fn()) table function
         TableFunctionExpression {
-          keyword_table: KeywordTable,
-          left_paren: Option<LParen>,
           call: Option<CallExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // MATCH_RECOGNIZE (...) (Oracle)
         MatchRecognizeExpression {
@@ -2845,7 +2255,6 @@ oreql_macros::define_syntax_variant! {
         // table AS alias
         TableAliasExpression {
           table: Option<TableExpressionGroup>,
-          keyword_as: Option<KeywordAs>,
           alias: Option<CanBeIdentifierGroup>,
           columns: Vec<CanBeIdentifierGroup>,
         },
@@ -2856,21 +2265,18 @@ oreql_macros::define_syntax_variant! {
         // SELECT ... UNION SELECT ...
         UnionExpression {
           left: Option<DmlStatementGroup>,
-          keyword_union: KeywordUnion,
           set_quantifier: Option<SetQuantifier>,
           right: Option<DmlStatementGroup>,
         },
         // SELECT ... INTERSECT SELECT ...
         IntersectExpression {
           left: Option<DmlStatementGroup>,
-          keyword_intersect: KeywordIntersect,
           set_quantifier: Option<SetQuantifier>,
           right: Option<DmlStatementGroup>,
         },
         // SELECT ... EXCEPT SELECT ...
         ExceptExpression {
           left: Option<DmlStatementGroup>,
-          keyword_except: KeywordExcept,
           set_quantifier: Option<SetQuantifier>,
           right: Option<DmlStatementGroup>,
         },
@@ -2892,21 +2298,15 @@ oreql_macros::define_syntax_variant! {
         },
         // INT(11), DECIMAL(10, 2) - type parameters
         DataTypeParameter {
-          left_paren: Option<LParen>,
           parameters: Vec<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // INDEX idx_name (col1, col2)
         IndexDefinition {
-          keyword_index: Option<KeywordIndex>,
           name: Option<CanBeIdentifierGroup>,
-          left_paren: Option<LParen>,
           columns: Vec<OrderByItem>,
-          right_paren: Option<RParen>,
         },
         // PARTITION BY RANGE (col) (...)
         PartitionDefinition {
-          keyword_partition_by: Option<KeywordPartitionBy>,
           expressions: Vec<ExpressionGroup>,
         },
 
@@ -2914,112 +2314,76 @@ oreql_macros::define_syntax_variant! {
         group ColumnConstraintGroup {
           // PRIMARY KEY (id)
           PrimaryKeyConstraint {
-            keyword_primary_key: KeywordPrimaryKey,
             columns: Vec<CanBeIdentifierGroup>,
           },
           // FOREIGN KEY (col) REFERENCES ...
           ForeignKeyConstraint {
-            keyword_foreign_key: KeywordForeignKey,
             columns: Vec<CanBeIdentifierGroup>,
             references_constraint: Option<ReferencesConstraint>,
           },
           // UNIQUE (col)
           UniqueConstraint {
-            keyword_unique: KeywordUnique,
-            left_paren: Option<LParen>,
             columns: Vec<CanBeIdentifierGroup>,
-            right_paren: Option<RParen>,
           },
           // CHARACTER SET
         KeywordCharacterSet,
         // CHECK (expr)
           CheckConstraint {
-            keyword_check: KeywordCheck,
-            left_paren: Option<LParen>,
             condition: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // NOT NULL
           NotNullConstraint {
-            keyword_not: KeywordNot,
-            keyword_null: KeywordNull,
           },
           // NULL
           NullConstraint {
-            keyword_null: KeywordNull,
           },
           // DEFAULT expr
           DefaultConstraint {
-            keyword_default: KeywordDefault,
             value: Option<ExpressionGroup>,
           },
           // AUTO_INCREMENT / AUTOINCREMENT / SERIAL
           AutoIncrementConstraint {
-            keyword_auto_increment: Option<KeywordAutoIncrement>,
             token: Option<CanBeIdentifierGroup>,
           },
           // GENERATED ALWAYS AS (expr) STORED/VIRTUAL
           GeneratedConstraint {
-            keyword_generated: Option<KeywordGenerated>,
-            keyword_always: Option<KeywordAlways>,
-            keyword_as: Option<KeywordAs>,
-            left_paren: Option<LParen>,
             value: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
             storage: Option<GeneratedStorageKeywordGroup>,
           },
           // GENERATED ALWAYS AS IDENTITY
           IdentityConstraint {
-            keyword_generated: Option<KeywordGenerated>,
-            keyword_always: Option<KeywordAlways>,
-            keyword_as: Option<KeywordAs>,
-            keyword_identity: Option<KeywordIdentity>,
             token: Option<CanBeIdentifierGroup>,
           },
           // COMMENT 'text'
           CommentConstraint {
-            keyword_comment: KeywordComment,
             value: Option<StringLiteral>,
           },
           // COLLATE utf8
           CollateConstraint {
-            keyword_collate: KeywordCollate,
             collation: Option<CanBeIdentifierGroup>,
           },
           // REFERENCES table(col) ON DELETE CASCADE
           ReferencesConstraint {
-            keyword_references: KeywordReferences,
             table: Option<TableReference>,
-            left_paren: Option<LParen>,
             columns: Vec<CanBeIdentifierGroup>,
-            right_paren: Option<RParen>,
-            keyword_on_delete: Option<KeywordOn>,
-            keyword_delete: Option<KeywordDelete>,
             on_delete_action: Option<ConflictHandlingKeywordGroup>,
-            keyword_on_update: Option<KeywordOn>,
-            keyword_update: Option<KeywordUpdate>,
             on_update_action: Option<ConflictHandlingKeywordGroup>,
           },
           // CONSTRAINT name ...
           NamedConstraint {
-            keyword_constraint: KeywordConstraint,
             name: Option<CanBeIdentifierGroup>,
             constraint: Option<ColumnConstraintGroup>,
           },
           // ON UPDATE CURRENT_TIMESTAMP
           OnUpdateConstraint {
-            keyword_on: KeywordOn,
-            keyword_update: KeywordUpdate,
             value: Option<ExpressionGroup>,
           },
           // CHARACTER SET utf8
           CharacterSetConstraint {
-            keyword_character_set: KeywordCharacterSet,
             charset: Option<CanBeIdentifierGroup>,
           },
           // ENCODING AUTO
           EncodingConstraint {
-            keyword_encoding: KeywordEncoding,
             encoding: Option<CanBeIdentifierGroup>,
           },
           // INVISIBLE / VISIBLE
@@ -3032,94 +2396,63 @@ oreql_macros::define_syntax_variant! {
         group TablePropertyGroup {
           // ENGINE = InnoDB
           EngineProperty {
-            keyword_engine: Option<KeywordEngine>,
-            eq: Option<Eq>,
             value: Option<ExpressionGroup>,
           },
           // CHARACTER SET = utf8mb4
           CharacterSetProperty {
-            keyword_character_set: Option<KeywordCharacterSet>,
-            eq: Option<Eq>,
             value: Option<ExpressionGroup>,
           },
         // COLLATE = utf8mb4_unicode_ci
           CollateProperty {
-            keyword_collate: Option<KeywordCollate>,
-            eq: Option<Eq>,
             value: Option<ExpressionGroup>,
           },
           // AUTO_INCREMENT = 1000
           AutoIncrementProperty {
-            keyword_auto_increment: Option<KeywordAutoIncrement>,
-            eq: Option<Eq>,
             value: Option<ExpressionGroup>,
           },
           // COMMENT = 'text'
           CommentProperty {
-            keyword_comment: Option<KeywordComment>,
-            eq: Option<Eq>,
             value: Option<ExpressionGroup>,
           },
           // ROW_FORMAT = DYNAMIC
           RowFormatProperty {
-            keyword_row_format: Option<KeywordRowFormat>,
-            eq: Option<Eq>,
             value: Option<ExpressionGroup>,
           },
           // TABLESPACE ts_name
           TablespaceProperty {
-            keyword_tablespace: Option<KeywordTablespace>,
             value: Option<ExpressionGroup>,
           },
           // PARTITION BY ...
           PartitionByProperty {
-            keyword_partition_by: Option<KeywordPartitionBy>,
             value: Option<ExpressionGroup>,
           },
           // CLUSTER BY (col)
           ClusterByProperty {
-            keyword_cluster_by: Option<KeywordClusterBy>,
-            left_paren: Option<LParen>,
             value: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // DISTRIBUTED BY (col)
           DistributedByProperty {
-            keyword_distributed_by: Option<KeywordDistributedBy>,
-            left_paren: Option<LParen>,
             value: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // SORT BY (col)
           SortByProperty {
-            keyword_sort_by: Option<KeywordSortBy>,
-            left_paren: Option<LParen>,
             value: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // STORED AS PARQUET
           StoredAsProperty {
-            keyword_stored_as: Option<KeywordStoredAs>,
             value: Option<ExpressionGroup>,
           },
           // LOCATION '/path'
           LocationProperty {
-            keyword_location: Option<KeywordLocation>,
             value: Option<ExpressionGroup>,
           },
           // TBLPROPERTIES ('key'='val')
           TablePropertiesProperty {
-            keyword_tblproperties: Option<KeywordTblproperties>,
-            left_paren: Option<LParen>,
             value: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
           // WITH (option = val)
           WithProperty {
-            keyword_with: Option<KeywordWith>,
-            left_paren: Option<LParen>,
             value: Option<ExpressionGroup>,
-            right_paren: Option<RParen>,
           },
         }
       }
@@ -3128,24 +2461,15 @@ oreql_macros::define_syntax_variant! {
       group GroupingModifierGroup {
         // GROUPING SETS ((a), (b))
         GroupingSets {
-          keyword_grouping_sets: KeywordGroupingSets,
-          left_paren: Option<LParen>,
           sets: Vec<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // CUBE(a, b)
         Cube {
-          keyword_cube: KeywordCube,
-          left_paren: Option<LParen>,
           expressions: Vec<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
         // ROLLUP(a, b)
         Rollup {
-          keyword_rollup: KeywordRollup,
-          left_paren: Option<LParen>,
           expressions: Vec<ExpressionGroup>,
-          right_paren: Option<RParen>,
         },
       }
 
@@ -3153,39 +2477,31 @@ oreql_macros::define_syntax_variant! {
       group QualifierGroup {
         // OVER (PARTITION BY a ORDER BY b ...)
         WindowSpecification {
-          left_paren: Option<LParen>,
           window_name: Option<CanBeIdentifierGroup>,
           partition_by_clause: Option<PartitionByClause>,
           order_by_clause: Option<OrderByClause>,
           window_frame: Option<WindowFrame>,
-          right_paren: Option<RParen>,
         },
         // ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
         WindowFrame {
           unit: Option<CanBeIdentifierGroup>,
-          keyword_between: Option<KeywordBetween>,
           start_bound: Option<WindowFrameBound>,
-          keyword_and: Option<KeywordAnd>,
           end_bound: Option<WindowFrameBound>,
           window_exclude: Option<WindowExclude>,
         },
         // UNBOUNDED PRECEDING, CURRENT ROW, 5 FOLLOWING
         WindowFrameBound {
-          keyword_unbounded: Option<KeywordUnbounded>,
           value: Option<ExpressionGroup>,
           keyword: Option<WindowFrameBoundKeywordGroup>,
         },
         // EXCLUDE CURRENT ROW / EXCLUDE GROUP / EXCLUDE TIES / EXCLUDE NO OTHERS
         WindowExclude {
-          keyword_exclude: KeywordExclude,
-          keyword_current_row: Option<KeywordCurrentRow>,
           keyword: Option<WindowExcludeKeywordGroup>,
         },
         // col ASC NULLS FIRST
         OrderByItem {
           value: Option<ExpressionGroup>,
           order: Option<OrderKeywordGroup>,
-          keyword_nulls: Option<KeywordNulls>,
           nulls_order: Option<NullsOrderKeywordGroup>,
         },
         // DISTINCT / ALL modifier on function args

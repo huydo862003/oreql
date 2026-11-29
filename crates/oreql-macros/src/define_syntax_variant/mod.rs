@@ -149,7 +149,8 @@ fn generate_variant_struct(
   let struct_definition = generate_struct_definition(visibility, name, &[]);
   let ast_node_impl = generate_ast_node_impl(name);
 
-  let mut previous_scalar_field: Option<&syn::Ident> = None;
+  let mut last_scalar_by_kind: std::collections::HashMap<String, &syn::Ident> =
+    std::collections::HashMap::new();
   let accessors = node.fields.iter().map(|field| {
     let key = field.kind.to_string();
     let field_kind = if group_names.contains(&key) {
@@ -158,10 +159,9 @@ fn generate_variant_struct(
       FieldKind::Variant
     };
 
-    let previous = previous_scalar_field;
     match field.cardinality {
       FieldCardinality::Vec => {
-        previous_scalar_field = None;
+        let previous = last_scalar_by_kind.remove(&key);
         generate_vec_accessor(
           visibility,
           enum_name,
@@ -172,7 +172,7 @@ fn generate_variant_struct(
         )
       }
       FieldCardinality::Scalar => {
-        previous_scalar_field = Some(&field.name);
+        let previous = last_scalar_by_kind.insert(key, &field.name);
         generate_scalar_accessor(
           visibility,
           enum_name,
