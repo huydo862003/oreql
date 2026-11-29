@@ -58,6 +58,21 @@ oreql_macros::dialect_config! {
     KeywordTruncate,
   ].into_iter().collect();
 
+  /// Keywords that can follow `CREATE` for creatable targets,
+  /// e.g. `CREATE TABLE t ...`, `CREATE VIEW v ...`, `CREATE INDEX idx ...`
+  pub struct CreatableObjectKeywordsConfig(SyntaxKindSet) = [
+    KeywordDatabase,
+    KeywordFunction,
+    KeywordIndex,
+    KeywordProcedure,
+    KeywordSchema,
+    KeywordSequence,
+    KeywordTable,
+    KeywordTrigger,
+    KeywordType,
+    KeywordView,
+  ].into_iter().collect();
+
   /// Keywords that can follow `ALTER` for alterable targets,
   /// e.g. `ALTER TABLE t ...`, `ALTER VIEW v ...`, `ALTER SESSION SET ...`
   pub struct AlterableObjectKeywordsConfig(SyntaxKindSet) = [

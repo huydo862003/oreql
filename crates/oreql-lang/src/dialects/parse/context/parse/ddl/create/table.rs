@@ -5,7 +5,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
   /// Parse `CREATE [pre-table] TABLE [post-table] (...)`,
   /// e.g. `CREATE OR REPLACE TEMPORARY TABLE IF NOT EXISTS t (id INT)`
   #[inline]
-  pub(super) fn parse_create_table(&mut self) {
+  pub fn parse_create_table(&mut self) {
     D::parse_create_pre_table(self);
     D::parse_create_post_table(self);
     D::parse_create_table_body(self);

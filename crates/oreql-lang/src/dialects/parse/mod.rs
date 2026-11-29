@@ -9,6 +9,7 @@ pub use context::tokenize::{
 };
 pub use context::{ParseStatementConfig, ParserContext};
 
+use context::default_parser_config::CreatableObjectKeywordsConfig;
 use context::default_tokenizer_config::*;
 
 pub trait DialectParser: Sized {
@@ -29,7 +30,67 @@ pub trait DialectParser: Sized {
   /// Parse a `CREATE ...` DDL statement, e.g. `CREATE TABLE t (...)`, `CREATE VIEW v AS ...`
   #[inline]
   fn parse_create(context: &mut ParserContext<'_, Self>) {
-    context.parse_create();
+    context.parse_create(CreatableObjectKeywordsConfig::default());
+  }
+
+  /// Parse a `CREATE TABLE ...` DDL statement, e.g. `CREATE TABLE t (id INT)`
+  #[inline]
+  fn parse_create_table(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_table();
+  }
+
+  /// Parse a `CREATE VIEW ...` DDL statement, e.g. `CREATE VIEW v AS SELECT 1`
+  #[inline]
+  fn parse_create_view(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_view();
+  }
+
+  /// Parse a `CREATE INDEX ...` DDL statement, e.g. `CREATE INDEX idx ON t (col)`
+  #[inline]
+  fn parse_create_index(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_index();
+  }
+
+  /// Parse a `CREATE DATABASE ...` DDL statement, e.g. `CREATE DATABASE db`
+  #[inline]
+  fn parse_create_database(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_database();
+  }
+
+  /// Parse a `CREATE SCHEMA ...` DDL statement, e.g. `CREATE SCHEMA s`
+  #[inline]
+  fn parse_create_schema(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_schema();
+  }
+
+  /// Parse a `CREATE SEQUENCE ...` DDL statement, e.g. `CREATE SEQUENCE seq START WITH 1`
+  #[inline]
+  fn parse_create_sequence(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_sequence();
+  }
+
+  /// Parse a `CREATE FUNCTION ...` DDL statement, e.g. `CREATE FUNCTION f() RETURNS INT`
+  #[inline]
+  fn parse_create_function(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_function();
+  }
+
+  /// Parse a `CREATE PROCEDURE ...` DDL statement, e.g. `CREATE PROCEDURE p() BEGIN ... END`
+  #[inline]
+  fn parse_create_procedure(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_procedure();
+  }
+
+  /// Parse a `CREATE TRIGGER ...` DDL statement, e.g. `CREATE TRIGGER trg AFTER INSERT ON t`
+  #[inline]
+  fn parse_create_trigger(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_trigger();
+  }
+
+  /// Parse a `CREATE TYPE ...` DDL statement, e.g. `CREATE TYPE mood AS ENUM ('sad', 'happy')`
+  #[inline]
+  fn parse_create_type(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_type();
   }
 
   /// Parse an `ALTER ...` DDL statement, e.g. `ALTER TABLE t ADD COLUMN c INT`
