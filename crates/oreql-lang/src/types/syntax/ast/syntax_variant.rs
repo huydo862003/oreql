@@ -472,8 +472,12 @@ oreql_macros::define_syntax_variant! {
       group KeywordGroup {
         // AGAINST
         KeywordAgainst,
-        // ALL
-        KeywordAll,
+        group QuantifierKeywordGroup {
+          group SetQuantifierKeywordGroup {
+            // ALL
+            KeywordAll,
+          }
+        }
         // ALTER
         KeywordAlter,
         // ALWAYS
@@ -483,16 +487,20 @@ oreql_macros::define_syntax_variant! {
         // ANTI
         KeywordAlways,
       KeywordAnti,
-        // ANY
-        KeywordAny,
+        group QuantifierKeywordGroup {
+          // ANY
+          KeywordAny,
+        }
         // APPLY
         KeywordApply,
         // AS
         KeywordAs,
         // AT TIME ZONE
         KeywordAtTimeZone,
-        // ASC
-        KeywordAsc,
+        group OrderKeywordGroup {
+          // ASC
+          KeywordAsc,
+        }
         // ASOF
         KeywordAsof,
         // AUTO_INCREMENT
@@ -567,12 +575,16 @@ oreql_macros::define_syntax_variant! {
         KeywordDefault,
         // DELETE
         KeywordDelete,
-        // DESC
-        KeywordDesc,
+        group OrderKeywordGroup {
+          // DESC
+          KeywordDesc,
+        }
         // DESCRIBE
         KeywordDescribe,
-        // DISTINCT
-        KeywordDistinct,
+        group SetQuantifierKeywordGroup {
+          // DISTINCT
+          KeywordDistinct,
+        }
         // DISTRIBUTED BY
         KeywordDistributedBy,
         // DISTRIBUTE BY
@@ -611,8 +623,10 @@ oreql_macros::define_syntax_variant! {
         KeywordFile,
         // FILTER
         KeywordFilter,
-        // FIRST
-        KeywordFirst,
+        group NullsOrderKeywordGroup {
+          // FIRST
+          KeywordFirst,
+        }
         // FOR
         KeywordFor,
         // FOREIGN KEY
@@ -665,16 +679,20 @@ oreql_macros::define_syntax_variant! {
         KeywordIntersect,
         // INTO
         KeywordInto,
-        // INVISIBLE
-        KeywordInvisible,
+        group VisibilityKeywordGroup {
+          // INVISIBLE
+          KeywordInvisible,
+        }
         // IS
         KeywordIs,
         // JOIN
         KeywordJoin,
         // KEEP
         KeywordKeep,
-        // LAST
-        KeywordLast,
+        group NullsOrderKeywordGroup {
+          // LAST
+          KeywordLast,
+        }
         // KEY
         KeywordKey,
         // KILL
@@ -815,8 +833,10 @@ oreql_macros::define_syntax_variant! {
         KeywordShow,
         // SIMILAR TO
         KeywordSimilarTo,
-        // SOME
-        KeywordSome,
+        group QuantifierKeywordGroup {
+          // SOME
+          KeywordSome,
+        }
         // SORT BY
         KeywordSortBy,
         // SORT BY
@@ -887,8 +907,10 @@ oreql_macros::define_syntax_variant! {
         KeywordValues,
         // VIEW
         KeywordView,
-        // VISIBLE
-        KeywordVisible,
+        group VisibilityKeywordGroup {
+          // VISIBLE
+          KeywordVisible,
+        }
         // VOLATILE
         KeywordVolatile,
         // WHEN
@@ -945,36 +967,6 @@ oreql_macros::define_syntax_variant! {
       Eof,
       // error token
       Error,
-    }
-
-    // Subquery comparison quantifiers: ANY, ALL
-    group QuantifierKeywordGroup {
-      KeywordAny,
-      KeywordAll,
-    }
-
-    // Column visibility keywords: VISIBLE, INVISIBLE
-    group VisibilityKeywordGroup {
-      KeywordVisible,
-      KeywordInvisible,
-    }
-
-    // Sort order keywords: ASC, DESC
-    group OrderKeywordGroup {
-      KeywordAsc,
-      KeywordDesc,
-    }
-
-    // Nulls order keywords: FIRST, LAST
-    group NullsOrderKeywordGroup {
-      KeywordFirst,
-      KeywordLast,
-    }
-
-    // Set quantifier keywords: DISTINCT, ALL
-    group SetQuantifierKeywordGroup {
-      KeywordDistinct,
-      KeywordAll,
     }
 
     // Keywords that can be used as identifiers in non-keyword position
@@ -1986,11 +1978,28 @@ oreql_macros::define_syntax_variant! {
           data_type: DataType,
           right_paren: Option<RParen>,
         },
-        // EXISTS (SELECT ...)
-        ExistsExpression {
-          keyword_exists: KeywordExists,
-          subquery: Option<SubqueryExpression>,
-        },
+        group QuantifiedExpressionGroup {
+          // EXISTS (SELECT ...)
+          ExistsExpression {
+            keyword_exists: KeywordExists,
+            subquery: Option<SubqueryExpression>,
+          },
+          // ANY (SELECT ...)
+          AnyExpression {
+            keyword_any: KeywordAny,
+            subquery: Option<SubqueryExpression>,
+          },
+          // SOME (SELECT ...)
+          SomeExpression {
+            keyword_some: KeywordSome,
+            subquery: Option<SubqueryExpression>,
+          },
+          // ALL (SELECT ...)
+          AllExpression {
+            keyword_all: KeywordAll,
+            subquery: Option<SubqueryExpression>,
+          },
+        }
         // (SELECT ...)
         SubqueryExpression {
           left_paren: Option<LParen>,
@@ -2248,13 +2257,6 @@ oreql_macros::define_syntax_variant! {
             keyword_in: Option<KeywordIn>,
             operand: Option<ExpressionGroup>,
             right_paren: Option<RParen>,
-          },
-          // col > ANY (SELECT ...), col = ALL (SELECT ...)
-          SubqueryPredicateExpression {
-            operand: Option<ExpressionGroup>,
-            comparator_operator: Option<ComparatorOperatorGroup>,
-            quantifier: Option<QuantifierKeywordGroup>,
-            subquery: Option<SubqueryExpression>,
           },
           // MATCH(col) AGAINST('text' IN BOOLEAN MODE)
           MatchAgainstExpression {

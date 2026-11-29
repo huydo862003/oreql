@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
@@ -185,4 +185,17 @@ oreql_macros::dialect_config! {
     KeywordAggregateFunction,
     KeywordSimpleAggregateFunction,
   ]);
+
+  /// Mapping from signed numeric type keywords to their unsigned counterparts
+  /// (e.g. `INT UNSIGNED` -> `UINT`, `BIGINT UNSIGNED` -> `UBIGINT`)
+  pub struct SignedToUnsignedTypeTokensConfig(HashMap<OreqlSyntaxKind, OreqlSyntaxKind>) =
+    HashMap::from([
+      (KeywordBigint, KeywordUbigint),
+      (KeywordInt, KeywordUint),
+      (KeywordMediumint, KeywordUmediumint),
+      (KeywordSmallint, KeywordUsmallint),
+      (KeywordTinyint, KeywordUtinyint),
+      (KeywordDecimal, KeywordUdecimal),
+      (KeywordDouble, KeywordUdouble),
+    ]);
 }
