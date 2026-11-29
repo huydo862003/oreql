@@ -5,7 +5,6 @@ use super::{
   NoParenFunctionKeywordsConfig, SubqueryPredicateKeywordsConfig,
 };
 use crate::OreqlSyntaxKind;
-use crate::dialects::parse::context::default_tokenizer_config::SingleByteTokensConfig;
 use OreqlSyntaxKind::*;
 
 oreql_macros::dialect_config! {
@@ -117,82 +116,6 @@ oreql_macros::dialect_config! {
     set.extend(data_type_keywords.iter().copied());
     set.extend(no_paren_functions.iter().copied());
     set.remove(&KeywordUnion);
-    set
-  };
-
-  /// Tokens that can be parsed as unquoted table aliases,
-  /// e.g. `SELECT * FROM users u` (excludes join/window keywords like `LEFT`, `RIGHT`, `WINDOW`)
-  pub struct AllowedUnquotedTableAliasTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
-    id_tokens: &'a AllowedUnquotedIdentifierTokensConfig<'a> = AllowedUnquotedIdentifierTokensConfig::default(),
-  ) {
-    let mut set = (**id_tokens).clone();
-    for excluded in [
-      KeywordAnti,
-      KeywordAsof,
-      KeywordFull,
-      KeywordLeft,
-      KeywordLock,
-      KeywordNatural,
-      KeywordRight,
-      KeywordSemi,
-      KeywordWindow,
-    ] {
-      set.remove(&excluded);
-    }
-    set
-  };
-
-  /// Tokens that can be parsed as column/expression aliases (`AS <alias>`),
-  /// e.g. `SELECT 1 AS a`, `SELECT 1 a`
-  pub struct AllowedUnquotedColumnAliasTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
-    id_tokens: &'a AllowedUnquotedIdentifierTokensConfig<'a> = AllowedUnquotedIdentifierTokensConfig::default(),
-  ) {
-    (**id_tokens).clone()
-  };
-
-  /// Tokens that can follow `:` in named parameter placeholders,
-  /// e.g. `:id`, `:date`, `:type`
-  pub struct AllowedColonPlaceholderNameTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
-    id_tokens: &'a AllowedUnquotedIdentifierTokensConfig<'a> = AllowedUnquotedIdentifierTokensConfig::default(),
-  ) {
-    (**id_tokens).clone()
-  };
-
-  /// Tokens that can be parsed as unquoted table aliases when `COMMENT` is followed by `IS`,
-  /// e.g. `CREATE TABLE t (...) COMMENT 'desc'` (excludes `IS`)
-  pub struct AllowedTableAliasTokensBeforeCommentConfig(HashSet<OreqlSyntaxKind>) = fn(
-    table_alias_tokens: &'a AllowedUnquotedTableAliasTokensConfig<'a> =
-      AllowedUnquotedTableAliasTokensConfig::default(),
-  ) {
-    let mut set = (**table_alias_tokens).clone();
-    set.remove(&KeywordIs);
-    set
-  };
-
-  /// Tokens that cannot be parsed as unquoted identifiers,
-  /// e.g. `SELECT`, `(`, `)`, `,`, `;`, `+`, `=`
-  pub struct ReservedIdentifierTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
-    single_byte_tokens: &'a SingleByteTokensConfig = SingleByteTokensConfig::default(),
-  ) {
-    let mut set = HashSet::from([KeywordSelect]);
-    for byte in 0..128u8 {
-      if let Some(kind) = single_byte_tokens.get(byte)
-        && kind != Identifier
-      {
-        set.insert(kind);
-      }
-    }
-    set
-  };
-
-  /// Tokens that can be parsed as unquoted table aliases in `UPDATE <table> <alias> SET ...`
-  /// (excludes `SET`)
-  pub struct AllowedUpdateAliasTokensConfig(HashSet<OreqlSyntaxKind>) = fn(
-    table_alias_tokens: &'a AllowedUnquotedTableAliasTokensConfig<'a> =
-      AllowedUnquotedTableAliasTokensConfig::default(),
-  ) {
-    let mut set = (**table_alias_tokens).clone();
-    set.remove(&KeywordSet);
     set
   };
 }

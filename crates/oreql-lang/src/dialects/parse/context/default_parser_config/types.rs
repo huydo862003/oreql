@@ -193,4 +193,15 @@ oreql_macros::dialect_config! {
       (KeywordDecimal, KeywordUdecimal),
       (KeywordDouble, KeywordUdouble),
     ]);
+
+  /// Timestamp (and time) type keywords,
+  /// e.g. `TIMESTAMP`, `TIMESTAMPNTZ`, `TIMESTAMPTZ`, `TIMESTAMPLTZ`, `TIME`, `TIMETZ`
+  pub struct TimestampTypeKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+    KeywordTimestamp,
+    KeywordTimestampntz,
+    KeywordTimestamptz,
+    KeywordTimestampltz,
+    KeywordTime,
+    KeywordTimetz,
+  ]);
 }
