@@ -1,5 +1,4 @@
 use super::*;
-use oreql_utils::ByteSet;
 
 /* Regular string literals */
 
@@ -152,7 +151,7 @@ impl DialectParser for BackslashEscapeDialect {
   fn tokenize_string_lit(
     context: &mut ParserContext<'_, Self>,
   ) -> (OreqlSyntaxKind, crate::OreqlString) {
-    static ESCAPE_CONFIG: StringEscapeBytesConfig = StringEscapeBytesConfig::new(&[b'\'', b'\\']);
+    static ESCAPE_CONFIG: StringEscapeBytesConfig = StringEscapeBytesConfig::new(b"'\\");
     context.tokenize_string_lit(&TokenizeStringConfig {
       quotes: StringQuotesConfig::default(),
       escape_bytes: &ESCAPE_CONFIG,

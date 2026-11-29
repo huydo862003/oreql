@@ -30,8 +30,8 @@ oreql_macros::dialect_config! {
   ]);
 
   /// Escape bytes for **JSON path** strings
-  pub struct JsonPathStringEscapeBytesConfig(ByteSet) from &'static [u8] = &[b'\\'];
+  pub struct JsonPathStringEscapeBytesConfig(ByteSet) from &'static [u8] = b"\\";
 
   /// Escape bytes for **JSON path** identifiers
-  pub struct JsonPathIdentifierEscapeBytesConfig(ByteSet) from &'static [u8] = &[b'\\'];
+  pub struct JsonPathIdentifierEscapeBytesConfig(ByteSet) from &'static [u8] = b"\\";
 }

@@ -5,7 +5,7 @@ use OreqlSyntaxKind::*;
 
 oreql_macros::dialect_config! {
   /// Function keywords that can be called without parentheses
-  pub struct NoParenFunctionsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+  pub struct NoParenFunctionKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
     KeywordCurrentDate,
     KeywordCurrentDatetime,
     KeywordCurrentTime,
@@ -14,5 +14,12 @@ oreql_macros::dialect_config! {
     KeywordLocaltime,
     KeywordLocaltimestamp,
     KeywordCurrentRole,
+  ]);
+
+  /// Keywords that introduce array/list constructor literals,
+  /// e.g. `ARRAY[1, 2, 3]`, `LIST[1, 2, 3]`
+  pub struct ArrayConstructorKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+    KeywordArray,
+    KeywordList,
   ]);
 }

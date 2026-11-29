@@ -4,12 +4,12 @@ oreql_macros::dialect_config! {
   /// Bytes that act as escape characters inside **strings**
   pub struct StringEscapeBytesConfig(ByteSet)
     from &'static [u8]
-    = &[b'\''];
+    = b"'";
 
   /// Bytes that act as escape characters inside **byte strings**
   pub struct ByteStringEscapeBytesConfig(ByteSet)
     from &'static [u8]
-    = &[b'\''];
+    = b"'";
 
   /// Bytes that act as escape characters inside **identifiers**
   pub struct IdentifierEscapeBytesConfig(ByteSet)

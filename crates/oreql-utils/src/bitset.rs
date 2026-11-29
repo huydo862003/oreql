@@ -72,7 +72,7 @@ impl From<&[u8]> for ByteSet {
 mod tests {
   use super::*;
 
-  static ESCAPE_BYTES: ByteSet = ByteSet::from_array([b'\'', b'\\']);
+  static ESCAPE_BYTES: ByteSet = ByteSet::from_array(*b"'\\");
 
   /// Insert and contains
   #[test]

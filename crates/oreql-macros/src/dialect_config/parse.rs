@@ -1,8 +1,19 @@
 use syn::parse::{Parse, ParseStream};
-use syn::{Attribute, Expr, Ident, Token, Type, Visibility};
+use syn::{Attribute, Block, Expr, Ident, Token, Type, Visibility};
 
 mod custom_keywords {
   syn::custom_keyword!(from);
+}
+
+pub struct DeriveParam {
+  pub name: Ident,
+  pub ty: Type,
+  pub default_expr: Expr,
+}
+
+pub struct DeriveFn {
+  pub params: Vec<DeriveParam>,
+  pub body: Block,
 }
 
 pub struct ConfigItem {
@@ -11,7 +22,8 @@ pub struct ConfigItem {
   pub name: Ident,
   pub inner_type: Type,
   pub from_type: Option<Type>,
-  pub default_expression: Expr,
+  pub default_expression: Option<Expr>,
+  pub derive_fn: Option<DeriveFn>,
 }
 
 pub struct ConfigInput {
@@ -39,7 +51,33 @@ impl Parse for ConfigInput {
       };
 
       input.parse::<Token![=]>()?;
-      let default_expression: Expr = input.parse()?;
+      let (default_expression, derive_fn) = if input.peek(Token![fn]) {
+        input.parse::<Token![fn]>()?;
+        let params_content;
+        syn::parenthesized!(params_content in input);
+        let mut params = Vec::new();
+        while !params_content.is_empty() {
+          let param_name: Ident = params_content.parse()?;
+          params_content.parse::<Token![:]>()?;
+          let ty: Type = params_content.parse()?;
+          params_content.parse::<Token![=]>()?;
+          let default_expr: Expr = params_content.parse()?;
+          params.push(DeriveParam {
+            name: param_name,
+            ty,
+            default_expr,
+          });
+          if params_content.peek(Token![,]) {
+            params_content.parse::<Token![,]>()?;
+          } else {
+            break;
+          }
+        }
+        let body: Block = input.parse()?;
+        (None, Some(DeriveFn { params, body }))
+      } else {
+        (Some(input.parse::<Expr>()?), None)
+      };
       input.parse::<Token![;]>()?;
 
       items.push(ConfigItem {
@@ -49,6 +87,7 @@ impl Parse for ConfigInput {
         inner_type,
         from_type,
         default_expression,
+        derive_fn,
       });
     }
     Ok(ConfigInput { items })
