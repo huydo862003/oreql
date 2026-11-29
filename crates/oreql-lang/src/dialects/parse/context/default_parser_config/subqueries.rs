@@ -30,4 +30,15 @@ oreql_macros::dialect_config! {
     KeywordAsof,
     KeywordNatural,
   ]);
+
+  /// Join side keywords,
+  /// e.g. `LEFT`, `RIGHT`, `FULL`
+  pub struct JoinSideKeywordsConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+    KeywordLeft,
+    KeywordRight,
+    KeywordFull,
+  ]);
+
+  /// Join hint keywords allowed in `/*+ ... */` or dialect-specific join hints
+  pub struct JoinHintKeywordsConfig(HashSet<&'static str>) = HashSet::new();
 }

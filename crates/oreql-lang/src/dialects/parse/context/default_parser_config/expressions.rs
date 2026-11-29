@@ -1,17 +1,87 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use crate::OreqlSyntaxKind;
 use OreqlSyntaxKind::*;
 
 oreql_macros::dialect_config! {
-  /// Tokens that can follow a table expression as a postfix operator,
+  /// Binary operator `(precedence, is_right_associative)` table for Pratt parsing
+  /// (e.g. `^` as bitwise XOR vs exponentiation, `:=` assignment, `<->` distance, `DIV`)
+  pub struct BinaryOperatorPrecedenceConfig(HashMap<OreqlSyntaxKind, (u8, bool)>) =
+    HashMap::from([
+      // Assignment (right-associative)
+      (ColonEq, (10, true)),
+      // Disjunction
+      (KeywordOr, (20, false)),
+      // Conjunction
+      (KeywordAnd, (30, false)),
+      // Equality
+      (Eq, (40, false)),
+      (Neq, (40, false)),
+      (NullSafeEq, (40, false)),
+      // Comparison
+      (Gt, (50, false)),
+      (Gte, (50, false)),
+      (Lt, (50, false)),
+      (Lte, (50, false)),
+      // Bitwise
+      (Amp, (60, false)),
+      (Caret, (60, false)),
+      (Pipe, (60, false)),
+      // Term
+      (Minus, (70, false)),
+      (Plus, (70, false)),
+      (KeywordMod, (70, false)),
+      (KeywordCollate, (70, false)),
+      // Factor
+      (KeywordDiv, (80, false)),
+      (LRArrow, (80, false)),
+      (Slash, (80, false)),
+      (Star, (80, false)),
+    ]);
+
+  /// Prefix (unary) operator right-binding power table for Pratt parsing
+  /// Controls which prefix operators are available in a dialect and their binding power
+  /// (e.g. `-x`, `+x`, `~x`, `NOT x`)
+  pub struct PrefixOperatorPrecedenceConfig(HashMap<OreqlSyntaxKind, u8>) =
+    HashMap::from([
+      (KeywordNot, 35),
+      (Plus, 85),
+      (Minus, 85),
+      (Tilde, 85),
+    ]);
+
+  /// Postfix (unary) operator left-binding power table for Pratt parsing
+  /// (e.g. `(+)` Oracle outer join marker)
+  pub struct PostfixOperatorPrecedenceConfig(HashMap<OreqlSyntaxKind, u8>) =
+    HashMap::new();
+
+  /// Postfix operator left-binding power for table expressions,
+  /// e.g. `tbl(...)`, `tbl[...]`, `tbl{...}`
+  pub struct TableExpressionPostfixPrecedenceConfig(HashMap<OreqlSyntaxKind, u8>) =
+    HashMap::from([
+      (LParen, 90),
+      (LBracket, 90),
+      (LBrace, 90),
+    ]);
+
+  /// Qualifier keywords that can follow a table expression,
   /// e.g. `tbl PIVOT (...)`, `tbl UNPIVOT (...)`, `tbl TABLESAMPLE (10 PERCENT)`
-  pub struct TableExpressionPostfixTokensConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
-    LParen,
-    LBracket,
-    LBrace,
+  pub struct TableExpressionPostfixQualifierConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
     KeywordPivot,
     KeywordUnpivot,
     KeywordTableSample,
   ]);
+
+  /// Arrow tokens that introduce lambda expressions or keyword arguments,
+  /// e.g. `x -> x + 1` (`Arrow`), `arg => val` (`FatArrow`)
+  pub struct LambdaArrowTokensConfig(HashSet<OreqlSyntaxKind>) = HashSet::from([
+    Arrow,
+    FatArrow,
+  ]);
+
+  /// Whether lambda arguments can carry explicit type annotations,
+  /// e.g. `(x INT) -> x + 1`
+  pub struct TypedLambdaArgsConfig(bool) = false;
+
+
 }
