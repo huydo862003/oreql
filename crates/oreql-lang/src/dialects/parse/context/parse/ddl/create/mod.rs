@@ -11,13 +11,14 @@ mod view;
 
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
+use crate::dialects::parse::context::DialectParserConfig;
 use crate::dialects::parse::context::ParserContext;
-use crate::dialects::parse::context::default_parser_config::CreatableObjectKeywordsConfig;
 
 impl<D: DialectParser> ParserContext<'_, D> {
   /// Parse a `CREATE ...` statement by peeking ahead to identify the creatable object kind
   #[inline]
-  pub fn parse_create(&mut self, config: &CreatableObjectKeywordsConfig) {
+  pub fn parse_create(&mut self, config: &DialectParserConfig) {
+    let config = config.creatable_object_keywords;
     debug_assert_eq!(
       D::peek_next_significant_token(self).kind,
       OreqlSyntaxKind::KeywordCreate,

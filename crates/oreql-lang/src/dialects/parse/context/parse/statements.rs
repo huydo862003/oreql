@@ -1,15 +1,13 @@
 use crate::OreqlDiagnosticKind;
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
+use crate::dialects::parse::context::DialectParserConfig;
 use crate::dialects::parse::context::ParserContext;
-use crate::dialects::parse::context::default_parser_config::{
-  CommandKeywordsConfig, DclKeywordsConfig, DdlKeywordsConfig, DmlKeywordsConfig, TclKeywordsConfig,
-};
 
 impl<D: DialectParser> ParserContext<'_, D> {
   /// Parse a single SQL statement by peeking its leading token and dispatching
   #[inline]
-  pub fn parse_statement(&mut self, config: &ParseStatementConfig) {
+  pub fn parse_statement(&mut self, config: &DialectParserConfig) {
     let kind = D::peek_next_significant_token(self).kind;
     if config.ddl_keywords.contains(kind) {
       match kind {
@@ -54,7 +52,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
     }
   }
 
-  /// Parse an expression or utility/command statement, e.g. `SHOW TABLES` or `1 + 2`
+  /// Parse an expression or utility/command statement, e.g `SHOW TABLES` or `1 + 2`
   #[inline]
   pub fn parse_expression_or_command_statement(&mut self) {
     todo!("parse_expression_or_command_statement")
@@ -100,27 +98,5 @@ impl<D: DialectParser> ParserContext<'_, D> {
       end = text.end_byte_offset;
     }
     self.emit_error(OreqlDiagnosticKind::ExpectedStatement, start, end);
-  }
-}
-
-#[derive(Clone, Copy)]
-pub struct ParseStatementConfig<'a> {
-  pub ddl_keywords: &'a DdlKeywordsConfig,
-  pub dml_keywords: &'a DmlKeywordsConfig,
-  pub dcl_keywords: &'a DclKeywordsConfig,
-  pub tcl_keywords: &'a TclKeywordsConfig,
-  pub command_keywords: &'a CommandKeywordsConfig,
-}
-
-impl Default for ParseStatementConfig<'static> {
-  #[inline]
-  fn default() -> Self {
-    Self {
-      ddl_keywords: DdlKeywordsConfig::default(),
-      dml_keywords: DmlKeywordsConfig::default(),
-      dcl_keywords: DclKeywordsConfig::default(),
-      tcl_keywords: TclKeywordsConfig::default(),
-      command_keywords: CommandKeywordsConfig::default(),
-    }
   }
 }

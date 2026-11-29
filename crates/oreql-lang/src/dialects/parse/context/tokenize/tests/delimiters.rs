@@ -6,9 +6,8 @@ fn tokenize_with_directive(
 ) -> Vec<(OreqlSyntaxKind, String)> {
   let pool = OreqlStringPool::new(source);
   let mut ctx = ParserContext::<TestDialect>::new(&pool);
-  let directive_config = DynamicDelimiterDirectiveConfig::new(Some(directive));
   let config = TokenizeConfig {
-    dynamic_delimiter_directive: &directive_config,
+    dynamic_delimiter_directive: Some(directive),
     ..TokenizeConfig::default()
   };
 

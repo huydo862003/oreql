@@ -1,4 +1,6 @@
 use super::*;
+use crate::types::DelimiterPair;
+use oreql_utils::ByteSet;
 
 /* Regular string literals */
 
@@ -151,10 +153,11 @@ impl DialectParser for BackslashEscapeDialect {
   fn tokenize_string_lit(
     context: &mut ParserContext<'_, Self>,
   ) -> (OreqlSyntaxKind, crate::OreqlString) {
-    static ESCAPE_CONFIG: StringEscapeBytesConfig = StringEscapeBytesConfig::new(b"'\\");
+    static ESCAPE_BYTES: ByteSet = ByteSet::new().insert(b'\'').insert(b'\\');
+    let config = Self::tokenizer_config();
     context.tokenize_string_lit(&TokenizeStringConfig {
-      quotes: StringQuotesConfig::default(),
-      escape_bytes: &ESCAPE_CONFIG,
+      quotes: config.string_quotes,
+      escape_bytes: &ESCAPE_BYTES,
     })
   }
 }
@@ -217,31 +220,26 @@ impl DialectParser for PrefixedStringDialect {
   fn tokenize_prefixed_string(
     context: &mut ParserContext<'_, Self>,
   ) -> Option<(OreqlSyntaxKind, crate::OreqlString)> {
-    static BIT: BitStringDelimitersConfig =
-      BitStringDelimitersConfig::new(&[("b'", "'"), ("B'", "'")]);
-    static HEX: HexStringDelimitersConfig =
-      HexStringDelimitersConfig::new(&[("x'", "'"), ("X'", "'")]);
-    static BYTE: ByteStringDelimitersConfig = ByteStringDelimitersConfig::new(&[("b'", "'")]);
-    static RAW: RawStringDelimitersConfig =
-      RawStringDelimitersConfig::new(&[("r'", "'"), ("R'", "'")]);
-    static NATIONAL: NationalStringDelimitersConfig =
-      NationalStringDelimitersConfig::new(&[("N'", "'"), ("n'", "'")]);
-    static UNICODE: UnicodeStringDelimitersConfig =
-      UnicodeStringDelimitersConfig::new(&[("U&'", "'")]);
-    static HEREDOC: HeredocDelimitersConfig = HeredocDelimitersConfig::new(&[("$$", "$$")]);
-    static RAW_ESCAPES: AreEscapesAllowedInRawStringsConfig =
-      AreEscapesAllowedInRawStringsConfig::new(false);
+    static BIT: &[DelimiterPair] = &[("b'", "'"), ("B'", "'")];
+    static HEX: &[DelimiterPair] = &[("x'", "'"), ("X'", "'")];
+    static BYTE: &[DelimiterPair] = &[("b'", "'")];
+    static RAW: &[DelimiterPair] = &[("r'", "'"), ("R'", "'")];
+    static NATIONAL: &[DelimiterPair] = &[("N'", "'"), ("n'", "'")];
+    static UNICODE: &[DelimiterPair] = &[("U&'", "'")];
+    static HEREDOC: &[DelimiterPair] = &[("$$", "$$")];
+    static RAW_ESCAPES: bool = false;
 
+    let config = Self::tokenizer_config();
     context.tokenize_prefixed_string(&TokenizePrefixedStringConfig {
-      bit_strings: &BIT,
-      hex_strings: &HEX,
-      byte_strings: &BYTE,
-      raw_strings: &RAW,
-      national_strings: &NATIONAL,
-      unicode_strings: &UNICODE,
-      heredoc_strings: &HEREDOC,
-      string_escape_bytes: StringEscapeBytesConfig::default(),
-      byte_string_escape_bytes: ByteStringEscapeBytesConfig::default(),
+      bit_strings: BIT,
+      hex_strings: HEX,
+      byte_strings: BYTE,
+      raw_strings: RAW,
+      national_strings: NATIONAL,
+      unicode_strings: UNICODE,
+      heredoc_strings: HEREDOC,
+      string_escape_bytes: &config.string_escape_bytes,
+      byte_string_escape_bytes: &config.byte_string_escape_bytes,
       are_escapes_allowed_in_raw_strings: &RAW_ESCAPES,
     })
   }

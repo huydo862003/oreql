@@ -14,6 +14,10 @@ pub enum OreqlDiagnosticKind {
   /* Parser */
   #[message("unexpected token, expected statement")]
   ExpectedStatement,
+  #[message("conflicting modifiers")]
+  ConflictingModifiers,
+  #[message("expected identifier")]
+  ExpectedIdentifier,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

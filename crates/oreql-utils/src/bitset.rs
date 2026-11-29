@@ -1,4 +1,5 @@
 /// A const-constructible ASCII byte set backed by a 128-bit bitset
+#[derive(Clone, Copy)]
 pub struct ByteSet {
   bits: [u64; 2],
 }
@@ -29,6 +30,21 @@ impl ByteSet {
       self.bits[word] |= 1u64 << bit;
     }
     self
+  }
+
+  /// Insert a byte in place, returning `true` if it was already present
+  #[inline]
+  pub fn test_and_insert(&mut self, byte: u8) -> bool {
+    if (byte as usize) < 128 {
+      let word = (byte >> 6) as usize;
+      let bit = byte & 63;
+      let mask = 1u64 << bit;
+      let was_set = (self.bits[word] & mask) != 0;
+      self.bits[word] |= mask;
+      was_set
+    } else {
+      false
+    }
   }
 
   /// Check if a byte is in the set
@@ -65,6 +81,13 @@ impl From<&[u8]> for ByteSet {
       set = set.insert(byte);
     }
     set
+  }
+}
+
+impl<const N: usize> From<&[u8; N]> for ByteSet {
+  #[inline]
+  fn from(bytes: &[u8; N]) -> Self {
+    Self::from(bytes.as_slice())
   }
 }
 

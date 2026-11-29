@@ -1,6 +1,6 @@
+mod define_dialect_config;
 mod define_syntax_variant;
 mod diagnostic;
-mod dialect_config;
 mod multi_arena;
 mod utils;
 
@@ -73,22 +73,42 @@ pub fn define_syntax_variant(input: TokenStream) -> TokenStream {
   define_syntax_variant::define_syntax_variant_impl(input)
 }
 
-/// Declares typed dialect config wrappers with defaults
+/// Define a dialect configuration struct with `Default`, `Clone`, and a builder
 ///
 /// ```ignore
-/// dialect_config! {
-///   pub struct KeywordsConfig(TrieMap<SyntaxKind>) =
-///     TrieMap::from_entries([(b"SELECT", KeywordSelect)]);
+/// define_dialect_config! {
+///   pub struct DialectParserConfig {
+///     pub ddl_keywords: SyntaxKindSet = [KeywordCreate].into_iter().collect(),
+///     pub all_keywords: SyntaxKindSet = fn(ddl_keywords) { ddl_keywords.clone() },
+///   }
+/// }
+/// ```
 ///
-///   pub struct EscapeBytes(ByteMap<bool>) =
-///     ByteMap::new().set(b'\'', true);
+/// Generates:
+///
+/// ```ignore
+/// #[derive(Clone)]
+/// pub struct DialectParserConfig {
+///   pub ddl_keywords: SyntaxKindSet,
+///   pub all_keywords: SyntaxKindSet,
 /// }
 ///
-/// // Type-safe: can't pass EscapeBytes where KeywordsConfig is expected
-/// fn scan(keywords: &KeywordsConfig) { ... }
-/// scan(KeywordsConfig::default());
+/// impl Default for DialectParserConfig { ... }
+/// impl DialectParserConfig {
+///   pub fn builder() -> __DialectParserConfigBuilder { ... }
+/// }
+///
+/// #[doc(hidden)]
+/// #[derive(Default)]
+/// pub struct __DialectParserConfigBuilder { ... }
+///
+/// impl __DialectParserConfigBuilder {
+///   pub fn with_ddl_keywords(mut self, ddl_keywords: SyntaxKindSet) -> Self { ... }
+///   pub fn with_all_keywords(mut self, all_keywords: SyntaxKindSet) -> Self { ... }
+///   pub fn build(self) -> DialectParserConfig { ... }
+/// }
 /// ```
 #[proc_macro]
-pub fn dialect_config(input: TokenStream) -> TokenStream {
-  dialect_config::dialect_config_impl(input)
+pub fn define_dialect_config(input: TokenStream) -> TokenStream {
+  define_dialect_config::define_dialect_config_impl(input)
 }

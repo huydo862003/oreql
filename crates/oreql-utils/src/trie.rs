@@ -22,6 +22,7 @@ impl TrieSet {
 /// A compact trie mapping byte string keys to values
 ///
 /// Built once from key-value pairs via `from_entries`
+#[derive(Clone)]
 pub struct TrieMap<V: Copy> {
   nodes: Vec<TrieNode<V>>,
   edges: Vec<TrieEdge>,

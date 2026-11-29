@@ -3,8 +3,11 @@ use crate::{OreqlDiagnosticKind, OreqlString, OreqlSyntaxKind};
 
 use super::super::DialectParser;
 use super::ParserContext;
-use super::default_tokenizer_config::*;
-use oreql_utils::{ByteSet, TrieResult};
+use super::tokenizer_config::{DelimiterPair, DialectTokenizerConfig};
+use oreql_utils::{ByteMap, ByteSet, TrieMap, TrieResult};
+
+#[cfg(test)]
+mod tests;
 
 /// Result of peeking a token, holds diagnostics and delimiter state for replay
 #[derive(Clone)]
@@ -15,6 +18,12 @@ pub struct PeekResult {
   pub active_delimiter: Option<OreqlString>,
 }
 
+struct SequenceMismatch {
+  matched_count: usize,
+  start_byte_offset: u32,
+  end_byte_offset: u32,
+}
+
 impl<D: DialectParser> ParserContext<'_, D> {
   /// Peek the next token without consuming it
   #[inline]
@@ -23,29 +32,42 @@ impl<D: DialectParser> ParserContext<'_, D> {
   }
 
   /// Peek the `n`-th token ahead (0-indexed) without consuming it
+  ///
+  /// Scans forward without advancing the parser state by saving and restoring the byte offset and active delimiter around each scan
   #[inline]
   pub fn peek_nth_token(&mut self, n: usize, config: &TokenizeConfig) -> &PeekResult {
+    // Fill the peek cache up to the requested index
     while self.peeked_tokens.len() <= n {
+      // Save current state so we can restore after scanning
       let saved_offset = self.current_byte_offset;
       let saved_delimiter = self.active_delimiter;
+
+      // Resume scanning from the end of the last peeked token (or current position)
       let (scan_offset, scan_delimiter) = match self.peeked_tokens.back() {
         Some(last) => (last.string.end_byte_offset as usize, last.active_delimiter),
         None => (saved_offset, saved_delimiter),
       };
       self.current_byte_offset = scan_offset;
       self.active_delimiter = scan_delimiter;
+
+      // Scan one token, capturing any diagnostic it emits
       let diagnostics_before = self.diagnostics.len();
       let (kind, string) = self.scan_next_token(config);
       let diagnostic = if self.diagnostics.len() > diagnostics_before {
-        let diag = self.diagnostics.pop();
+        let diagnostic = self.diagnostics.pop();
         self.diagnostics.truncate(diagnostics_before);
-        diag
+        diagnostic
       } else {
         None
       };
+
+      // Capture delimiter state after scan (may have changed)
       let active_delimiter = self.active_delimiter;
+
+      // Restore the parser state to before the scan
       self.current_byte_offset = saved_offset;
       self.active_delimiter = saved_delimiter;
+
       self.peeked_tokens.push_back(PeekResult {
         kind,
         string,
@@ -53,6 +75,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
         active_delimiter,
       });
     }
+
     &self.peeked_tokens[n]
   }
 
@@ -65,6 +88,66 @@ impl<D: DialectParser> ParserContext<'_, D> {
       index += 1;
     }
     self.peek_nth_token(index, config)
+  }
+
+  /// Peek ahead to check whether the upcoming significant tokens match `sequence` in order
+  #[inline]
+  pub fn peek_significant_sequence(
+    &mut self,
+    sequence: &[OreqlSyntaxKind],
+    config: &TokenizeConfig,
+  ) -> bool {
+    self.find_sequence_mismatch(sequence, config).is_none()
+  }
+
+  /// Consume a sequence of significant tokens matching `sequence` in order
+  /// On mismatch, consumes the matched prefix, optionally emits `diagnostic` on the first mismatching token, and returns `false`
+  #[inline]
+  pub fn eat_significant_sequence(
+    &mut self,
+    sequence: &[OreqlSyntaxKind],
+    config: &TokenizeConfig,
+    diagnostic: Option<OreqlDiagnosticKind>,
+  ) -> bool {
+    if let Some(mismatch) = self.find_sequence_mismatch(sequence, config) {
+      for _ in 0..mismatch.matched_count {
+        self.eat_next_significant_token(config);
+      }
+      if let Some(diag) = diagnostic {
+        self.emit_error(diag, mismatch.start_byte_offset, mismatch.end_byte_offset);
+      }
+      false
+    } else {
+      for _ in sequence {
+        self.eat_next_significant_token(config);
+      }
+      true
+    }
+  }
+
+  /// Return `None` if `sequence` matches, or `Some(SequenceMismatch)` for the first mismatching token
+  #[inline]
+  fn find_sequence_mismatch(
+    &mut self,
+    sequence: &[OreqlSyntaxKind],
+    config: &TokenizeConfig,
+  ) -> Option<SequenceMismatch> {
+    let mut index = 0;
+    for (matched_count, &expected) in sequence.iter().enumerate() {
+      while self.peek_nth_token(index, config).kind.is_trivia_group() {
+        index += 1;
+      }
+      let peek = self.peek_nth_token(index, config);
+      if peek.kind != expected {
+        return Some(SequenceMismatch {
+          matched_count,
+          start_byte_offset: peek.string.start_byte_offset,
+          end_byte_offset: peek.string.end_byte_offset,
+        });
+      }
+      index += 1;
+    }
+    None
   }
 
   /// Raw scan: advances offset, emits diagnostics, returns token
@@ -113,7 +196,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
     /* Dynamic delimiter directive (e.g. `DELIMITER //`, `SET SQLTERMINATOR !`, `--#SET TERMINATOR @`) */
 
-    if let Some(words) = **config.dynamic_delimiter_directive
+    if let Some(words) = config.dynamic_delimiter_directive
       && let Some(&first_word) = words.first()
       && let Some(&first_byte) = first_word.as_bytes().first()
       && byte.eq_ignore_ascii_case(&first_byte)
@@ -419,10 +502,10 @@ impl<D: DialectParser> ParserContext<'_, D> {
     let mut best_end = first_word_end;
 
     loop {
-      self.skip_trivia(
-        config.inline_comment_starts,
-        config.block_comment_delimiters,
-      );
+      self.skip_trivia(&SkipTriviaConfig {
+        inline_comment_starts: config.inline_comment_starts,
+        block_comment_delimiters: config.block_comment_delimiters,
+      });
 
       // Must have a next word
       if !self
@@ -572,8 +655,9 @@ impl<D: DialectParser> ParserContext<'_, D> {
   #[inline]
   pub fn tokenize_inline_comment(
     &mut self,
-    start_patterns: &InlineCommentStartsConfig,
+    config: &TokenizeInlineCommentConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
+    let start_patterns = config.start_patterns;
     let start = self.current_byte_offset as u32;
     let source = self.source_bytes();
     let remaining = &source[(start as usize)..];
@@ -687,8 +771,9 @@ impl<D: DialectParser> ParserContext<'_, D> {
   #[inline]
   pub fn tokenize_operator(
     &mut self,
-    operators: &OperatorsConfig,
+    config: &TokenizeOperatorConfig,
   ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    let operators = config.operators;
     let start = self.current_byte_offset as u32;
     let source = self.source_bytes();
     let remaining = &source[(start as usize)..];
@@ -738,7 +823,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
         .is_some_and(|byte| byte.is_ascii_alphabetic()),
       "tokenize_prefixed_string() called but current byte is not ASCII alphabetic"
     );
-    let raw_escape_bytes = if **config.are_escapes_allowed_in_raw_strings {
+    let raw_escape_bytes = if *config.are_escapes_allowed_in_raw_strings {
       config.string_escape_bytes as &ByteSet
     } else {
       &ByteSet::new()
@@ -817,8 +902,9 @@ impl<D: DialectParser> ParserContext<'_, D> {
   #[inline]
   pub fn tokenize_variable(
     &mut self,
-    allowed_bytes: &VariableAllowedBytesConfig,
+    config: &TokenizeVariableConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
+    let allowed_bytes = config.allowed_bytes;
     debug_assert!(
       self
         .peek_byte()
@@ -896,11 +982,9 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
   /// Skip trivia bytes (whitespace, newlines, comments) without producing tokens
   #[inline]
-  pub(in crate::dialects::parse) fn skip_trivia(
-    &mut self,
-    inline_comment_starts: &InlineCommentStartsConfig,
-    block_comment_delimiters: &BlockCommentDelimitersConfig,
-  ) {
+  pub(in crate::dialects::parse) fn skip_trivia(&mut self, config: &SkipTriviaConfig) {
+    let inline_comment_starts = config.inline_comment_starts;
+    let block_comment_delimiters = config.block_comment_delimiters;
     loop {
       match self.peek_byte() {
         Some(b' ' | b'\t' | b'\n') => self.advance_byte(),
@@ -1072,66 +1156,82 @@ impl<D: DialectParser> ParserContext<'_, D> {
 }
 
 /// Config for the main token dispatch
-pub struct TokenizeConfig<'a> {
-  pub single_byte_tokens: &'a SingleByteTokensConfig,
-  pub operators: &'a OperatorsConfig,
-  pub keywords: &'a KeywordsConfig,
-  pub dynamic_delimiter_directive: &'a DynamicDelimiterDirectiveConfig,
+pub struct TokenizeConfig {
+  pub single_byte_tokens: &'static ByteMap<OreqlSyntaxKind>,
+  pub operators: &'static TrieMap<OreqlSyntaxKind>,
+  pub keywords: &'static TrieMap<OreqlSyntaxKind>,
+  pub dynamic_delimiter_directive: Option<&'static [&'static str]>,
 }
 
-impl Default for TokenizeConfig<'static> {
+impl Default for TokenizeConfig {
   fn default() -> Self {
+    static CONFIG: std::sync::LazyLock<DialectTokenizerConfig> =
+      std::sync::LazyLock::new(DialectTokenizerConfig::default);
+    Self::from_dialect(&CONFIG)
+  }
+}
+
+impl TokenizeConfig {
+  pub fn from_dialect(config: &'static DialectTokenizerConfig) -> Self {
     Self {
-      single_byte_tokens: SingleByteTokensConfig::default(),
-      operators: OperatorsConfig::default(),
-      keywords: KeywordsConfig::default(),
-      dynamic_delimiter_directive: DynamicDelimiterDirectiveConfig::default(),
+      single_byte_tokens: &config.single_byte_tokens,
+      operators: &config.operators,
+      keywords: &config.keywords,
+      dynamic_delimiter_directive: config.dynamic_delimiter_directive,
     }
   }
 }
 
 /// Config for scanning identifiers and keywords
-pub struct TokenizeIdentifierConfig<'a> {
-  pub keywords: &'a KeywordsConfig,
-  pub inline_comment_starts: &'a InlineCommentStartsConfig,
-  pub block_comment_delimiters: &'a BlockCommentDelimitersConfig,
-}
-
-impl Default for TokenizeIdentifierConfig<'static> {
-  fn default() -> Self {
-    Self {
-      keywords: KeywordsConfig::default(),
-      inline_comment_starts: InlineCommentStartsConfig::default(),
-      block_comment_delimiters: BlockCommentDelimitersConfig::default(),
-    }
-  }
+pub struct TokenizeIdentifierConfig {
+  pub keywords: &'static TrieMap<OreqlSyntaxKind>,
+  pub inline_comment_starts: &'static [&'static str],
+  pub block_comment_delimiters: &'static [DelimiterPair],
 }
 
 /// Config for scanning quoted string literals
-pub struct TokenizeStringConfig<'a> {
-  pub quotes: &'a StringQuotesConfig,
-  pub escape_bytes: &'a StringEscapeBytesConfig,
+pub struct TokenizeStringConfig {
+  pub quotes: &'static [DelimiterPair],
+  pub escape_bytes: &'static ByteSet,
 }
 
 /// Config for scanning quoted identifiers
-pub struct TokenizeQuotedIdentifierConfig<'a> {
-  pub quotes: &'a IdentifierQuotesConfig,
-  pub escape_bytes: &'a IdentifierEscapeBytesConfig,
+pub struct TokenizeQuotedIdentifierConfig {
+  pub quotes: &'static [DelimiterPair],
+  pub escape_bytes: &'static ByteSet,
 }
 
 /// Config for scanning prefixed strings (bit, hex, raw, etc)
-pub struct TokenizePrefixedStringConfig<'a> {
-  pub bit_strings: &'a BitStringDelimitersConfig,
-  pub hex_strings: &'a HexStringDelimitersConfig,
-  pub byte_strings: &'a ByteStringDelimitersConfig,
-  pub raw_strings: &'a RawStringDelimitersConfig,
-  pub national_strings: &'a NationalStringDelimitersConfig,
-  pub unicode_strings: &'a UnicodeStringDelimitersConfig,
-  pub heredoc_strings: &'a HeredocDelimitersConfig,
-  pub string_escape_bytes: &'a StringEscapeBytesConfig,
-  pub byte_string_escape_bytes: &'a ByteStringEscapeBytesConfig,
-  pub are_escapes_allowed_in_raw_strings: &'a AreEscapesAllowedInRawStringsConfig,
+pub struct TokenizePrefixedStringConfig {
+  pub bit_strings: &'static [DelimiterPair],
+  pub hex_strings: &'static [DelimiterPair],
+  pub byte_strings: &'static [DelimiterPair],
+  pub raw_strings: &'static [DelimiterPair],
+  pub national_strings: &'static [DelimiterPair],
+  pub unicode_strings: &'static [DelimiterPair],
+  pub heredoc_strings: &'static [DelimiterPair],
+  pub string_escape_bytes: &'static ByteSet,
+  pub byte_string_escape_bytes: &'static ByteSet,
+  pub are_escapes_allowed_in_raw_strings: &'static bool,
 }
 
-#[cfg(test)]
-mod tests;
+/// Config for scanning inline comments
+pub struct TokenizeInlineCommentConfig {
+  pub start_patterns: &'static [&'static str],
+}
+
+/// Config for scanning operators
+pub struct TokenizeOperatorConfig {
+  pub operators: &'static TrieMap<OreqlSyntaxKind>,
+}
+
+/// Config for scanning variables
+pub struct TokenizeVariableConfig {
+  pub allowed_bytes: &'static ByteSet,
+}
+
+/// Config for skipping trivia
+pub struct SkipTriviaConfig {
+  pub inline_comment_starts: &'static [&'static str],
+  pub block_comment_delimiters: &'static [DelimiterPair],
+}

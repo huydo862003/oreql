@@ -78,7 +78,28 @@ fn parse_items(content: ParseStream) -> syn::Result<Vec<SyntaxItem>> {
     if is_group_next(content) {
       items.push(SyntaxItem::Group(parse_group(content)?));
     } else {
-      items.push(SyntaxItem::Variant(parse_variant(content)?));
+      let mut variant = parse_variant(content)?;
+      let mut group_names = Vec::new();
+      let mut remaining_attrs = Vec::new();
+      for attr in variant.attrs.drain(..) {
+        if attr.path().is_ident("group") {
+          let idents = attr
+            .parse_args_with(syn::punctuated::Punctuated::<Ident, Token![,]>::parse_terminated)?;
+          group_names.extend(idents);
+        } else {
+          remaining_attrs.push(attr);
+        }
+      }
+      variant.attrs = remaining_attrs;
+      let mut item = SyntaxItem::Variant(variant);
+      for group_name in group_names.into_iter().rev() {
+        item = SyntaxItem::Group(KindGroup {
+          attrs: Vec::new(),
+          name: group_name,
+          children: vec![item],
+        });
+      }
+      items.push(item);
     }
   }
   Ok(items)
@@ -123,22 +144,45 @@ fn parse_variant(input: ParseStream) -> syn::Result<EnumVariant> {
   })
 }
 
-/// Parse `group Name { ... }` block
+/// Parse `group Name [, Name2, ...] { ... }` block
 fn parse_group(input: ParseStream) -> syn::Result<KindGroup> {
   let attrs = input.call(Attribute::parse_outer)?;
   let keyword: Ident = input.parse()?;
   if keyword != "group" {
     return Err(syn::Error::new(keyword.span(), "expected `group`"));
   }
-  let name: Ident = input.parse()?;
+  let mut names = vec![input.parse::<Ident>()?];
+  while input.peek(Token![,]) {
+    input.parse::<Token![,]>()?;
+    names.push(input.parse::<Ident>()?);
+  }
   let content;
   braced!(content in input);
   let children = parse_items(&content)?;
-  Ok(KindGroup {
-    attrs,
-    name,
+  let mut iter = names.into_iter().rev();
+  let last_name = iter.next().unwrap();
+  let mut group = KindGroup {
+    attrs: if iter.len() == 0 {
+      attrs.clone()
+    } else {
+      Vec::new()
+    },
+    name: last_name,
     children,
-  })
+  };
+  let total = iter.len();
+  for (i, name) in iter.enumerate() {
+    group = KindGroup {
+      attrs: if i + 1 == total {
+        attrs.clone()
+      } else {
+        Vec::new()
+      },
+      name,
+      children: vec![SyntaxItem::Group(group)],
+    };
+  }
+  Ok(group)
 }
 
 /// Extract the kind ident and cardinality from a field type

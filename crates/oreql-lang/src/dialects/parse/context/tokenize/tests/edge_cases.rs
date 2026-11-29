@@ -96,8 +96,8 @@ fn where_clause() {
 #[test]
 fn peek_does_not_consume() {
   let pool = crate::OreqlStringPool::new("SELECT");
-  let mut context = super::super::ParserContext::<TestDialect>::new(&pool);
-  let config = super::super::TokenizeConfig::default();
+  let mut context = ParserContext::<TestDialect>::new(&pool);
+  let config = TokenizeConfig::default();
   let peeked = context.peek_next_token(&config);
   assert_eq!(peeked.kind, OreqlSyntaxKind::KeywordSelect);
   let (kind, _) = context.eat_next_token(&config);

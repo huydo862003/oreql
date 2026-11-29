@@ -22,7 +22,10 @@ pub fn define_syntax_variant_impl(input: TokenStream) -> TokenStream {
   let visibility = &input.visibility;
   let enum_attrs = &input.attrs;
 
-  let collected = collect(&input.children);
+  let collected = match collect(&input.children) {
+    Ok(collected) => collected,
+    Err(err) => return err.to_compile_error().into(),
+  };
 
   let group_names: HashSet<String> = collected
     .groups
@@ -57,6 +60,7 @@ pub fn define_syntax_variant_impl(input: TokenStream) -> TokenStream {
     .map(|node| generate_variant_struct(enum_name, visibility, node, &group_names));
 
   quote! {
+    #[allow(clippy::enum_variant_names)]
     #(#enum_attrs)*
     #visibility enum #enum_name {
       #(#enum_variants)*
@@ -135,6 +139,7 @@ fn generate_group_struct(
     .partition(|member| group_names.contains(&member.to_string()));
 
   quote! {
+    #[allow(clippy::enum_variant_names)]
     #(#attrs)*
     #[derive(Debug, Clone, Copy)]
     #visibility enum #group_name<'a> {

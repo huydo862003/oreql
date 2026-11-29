@@ -27,8 +27,8 @@ pub struct CollectedSyntax {
 
 /// Walk the syntax tree to collect enum variants, groups, and node info
 /// Groups with the same name in different locations are merged (union)
-/// Duplicate variant names are deduplicated
-pub fn collect(items: &[SyntaxItem]) -> CollectedSyntax {
+/// Collect variants, groups, and node infos, disallowing duplicate variant names
+pub fn collect(items: &[SyntaxItem]) -> syn::Result<CollectedSyntax> {
   let mut result = CollectedSyntax {
     variants: Vec::new(),
     groups: Vec::new(),
@@ -36,7 +36,7 @@ pub fn collect(items: &[SyntaxItem]) -> CollectedSyntax {
   };
   let mut seen_variants: HashSet<String> = HashSet::new();
   let mut group_index: HashMap<String, usize> = HashMap::new();
-  collect_recursive(items, &mut seen_variants, &mut group_index, &mut result);
+  collect_recursive(items, &mut seen_variants, &mut group_index, &mut result)?;
 
   for group in &mut result.groups {
     let mut seen = HashSet::new();
@@ -45,7 +45,7 @@ pub fn collect(items: &[SyntaxItem]) -> CollectedSyntax {
       .retain(|name| seen.insert(name.to_string()));
   }
 
-  result
+  Ok(result)
 }
 
 fn collect_recursive(
@@ -53,19 +53,23 @@ fn collect_recursive(
   seen_variants: &mut HashSet<String>,
   group_index: &mut HashMap<String, usize>,
   out: &mut CollectedSyntax,
-) {
+) -> syn::Result<()> {
   for item in items {
     match item {
       SyntaxItem::Variant(variant) => {
-        if seen_variants.insert(variant.name.to_string()) {
-          out
-            .variants
-            .push((variant.attrs.clone(), variant.name.clone()));
-          out.nodes.push(NodeInfo {
-            name: variant.name.clone(),
-            fields: variant.fields.clone(),
-          });
+        if !seen_variants.insert(variant.name.to_string()) {
+          return Err(syn::Error::new(
+            variant.name.span(),
+            format!("duplicate syntax variant `{}`", variant.name),
+          ));
         }
+        out
+          .variants
+          .push((variant.attrs.clone(), variant.name.clone()));
+        out.nodes.push(NodeInfo {
+          name: variant.name.clone(),
+          fields: variant.fields.clone(),
+        });
       }
       SyntaxItem::Group(group) => {
         let mut variant_names = Vec::new();
@@ -85,10 +89,11 @@ fn collect_recursive(
           }
         }
 
-        collect_recursive(&group.children, seen_variants, group_index, out);
+        collect_recursive(&group.children, seen_variants, group_index, out)?;
       }
     }
   }
+  Ok(())
 }
 
 fn collect_leaf_names(items: &[SyntaxItem], out: &mut Vec<Ident>) {

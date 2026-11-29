@@ -1,7 +1,8 @@
-pub mod default_parser_config;
-pub mod default_tokenizer_config;
 mod parse;
-pub use parse::ParseStatementConfig;
+pub mod parser_config;
+pub mod tokenizer_config;
+pub use parser_config::DialectParserConfig;
+pub use tokenizer_config::DialectTokenizerConfig;
 pub mod tokenize;
 
 use super::DialectParser;
@@ -10,16 +11,24 @@ use crate::{
   SyntaxTreeBuilder, TextRange,
   dialects::parse::{TokenizeConfig, context::tokenize::PeekResult},
 };
+use oreql_utils::ByteSet;
 use std::collections::VecDeque;
 use std::marker::PhantomData;
+
+/// Per-statement parse state, reset at each statement boundary
+pub(crate) enum ParseStatementState {
+  None,
+  CreateTable { seen_conflicts: ByteSet },
+}
 
 pub struct ParserContext<'a, D: DialectParser> {
   pub diagnostics: Vec<OreqlDiagnostic>,
   string_pool: &'a OreqlStringPool<'a>,
-  builder: SyntaxTreeBuilder,
+  pub builder: SyntaxTreeBuilder,
   current_byte_offset: usize,
   peeked_tokens: VecDeque<PeekResult>,
   active_delimiter: Option<OreqlString>,
+  statement_state: ParseStatementState,
   _dialect: PhantomData<D>,
 }
 
@@ -32,8 +41,19 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
       current_byte_offset: 0,
       peeked_tokens: VecDeque::new(),
       active_delimiter: None,
+      statement_state: ParseStatementState::None,
       _dialect: PhantomData,
     }
+  }
+
+  #[inline]
+  pub(crate) fn begin_statement_state(&mut self, state: ParseStatementState) {
+    self.statement_state = state;
+  }
+
+  #[inline]
+  pub(crate) fn end_statement_state(&mut self) {
+    self.statement_state = ParseStatementState::None;
   }
 
   /// Source bytes

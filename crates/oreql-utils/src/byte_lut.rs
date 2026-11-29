@@ -1,6 +1,7 @@
 /// A const-constructible ASCII byte to value lookup table
 ///
 /// Direct index by byte value, O(1) lookup, no hashing
+#[derive(Clone, Copy)]
 pub struct ByteMap<V: Copy> {
   table: [Option<V>; 128],
 }
@@ -70,6 +71,13 @@ impl<V: Copy> From<&[(u8, V)]> for ByteMap<V> {
       lut = lut.set(byte, value);
     }
     lut
+  }
+}
+
+impl<V: Copy, const N: usize> From<&[(u8, V); N]> for ByteMap<V> {
+  #[inline]
+  fn from(entries: &[(u8, V); N]) -> Self {
+    Self::from(entries.as_slice())
   }
 }
 

@@ -1,4 +1,7 @@
 use super::*;
+use crate::OreqlString;
+use crate::dialects::parse::TokenizeQuotedIdentifierConfig;
+use crate::types::DelimiterPair;
 
 /// Plain identifier
 #[test]
@@ -385,5 +388,31 @@ fn compound_keyword_prefix_then_cr() {
 (Whitespace " ")
 (Newline "\r")
 (Eof "")"#
+  );
+}
+
+/// Bracket-quoted identifier with a dialect that supports `[name]`
+#[test]
+fn bracket_quoted_identifier() {
+  struct BracketDialect;
+  impl DialectParser for BracketDialect {
+    fn tokenize_quoted_identifier(
+      context: &mut ParserContext<'_, Self>,
+    ) -> (OreqlSyntaxKind, OreqlString) {
+      static QUOTES: &[DelimiterPair] = &[("\"", "\""), ("[", "]")];
+      let config = Self::tokenizer_config();
+      context.tokenize_quoted_identifier(&TokenizeQuotedIdentifierConfig {
+        quotes: QUOTES,
+        escape_bytes: &config.identifier_escape_bytes,
+      })
+    }
+  }
+
+  let output = tokenize_snapshot::<BracketDialect>("[my col]");
+  assert_eq!(
+    output,
+    r#"(Identifier "[my col]")
+(Eof "")"#,
+    "\ninput: \"[my col]\""
   );
 }

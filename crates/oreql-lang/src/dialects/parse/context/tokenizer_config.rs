@@ -1,12 +1,113 @@
 use crate::OreqlSyntaxKind;
-use OreqlSyntaxKind::*;
-use oreql_utils::TrieMap;
+use crate::OreqlSyntaxKind::*;
+use oreql_utils::{ByteMap, ByteSet, TrieMap};
 
-oreql_macros::dialect_config! {
-  /// SQL keyword and type name text mapped to their token kind
-  pub struct KeywordsConfig(TrieMap<OreqlSyntaxKind>)
-    = TrieMap::from_entries([
-      // SQL keywords
+pub use crate::types::DelimiterPair;
+
+oreql_macros::define_dialect_config! {
+  pub struct DialectTokenizerConfig {
+    /* Core dispatch */
+    pub single_byte_tokens: ByteMap<OreqlSyntaxKind> = ByteMap::from(&[
+      (b'(', LParen),
+      (b')', RParen),
+      (b'[', LBracket),
+      (b']', RBracket),
+      (b'{', LBrace),
+      (b'}', RBrace),
+      (b'&', Amp),
+      (b'^', Caret),
+      (b':', Colon),
+      (b',', Comma),
+      (b'.', Dot),
+      (b'-', Minus),
+      (b'=', Eq),
+      (b'>', Gt),
+      (b'<', Lt),
+      (b'%', Percent),
+      (b'!', Exclamation),
+      (b'|', Pipe),
+      (b'+', Plus),
+      (b';', Semicolon),
+      (b'/', Slash),
+      (b'\\', Backslash),
+      (b'*', Star),
+      (b'~', Tilde),
+      (b'?', Question),
+      (b'@', At),
+      (b'#', Hash),
+    ]),
+
+    pub operators: TrieMap<OreqlSyntaxKind> = TrieMap::from_entries([
+      (&b"+"[..], Plus),
+      (b"-", Minus),
+      (b"*", Star),
+      (b"/", Slash),
+      (b"\\", Backslash),
+      (b"%", Percent),
+      (b"=", Eq),
+      (b"<", Lt),
+      (b">", Gt),
+      (b"!", Exclamation),
+      (b"&", Amp),
+      (b"|", Pipe),
+      (b"^", Caret),
+      (b"~", Tilde),
+      (b"@", At),
+      (b"#", Hash),
+      (b"==", Eq),
+      (b">=", Gte),
+      (b"<=", Lte),
+      (b"<>", Neq),
+      (b"!=", Neq),
+      (b"<=>", NullSafeEq),
+      (b":=", ColonEq),
+      (b"::", DColon),
+      (b"||", DPipe),
+      (b"&&", DAmp),
+      (b"**", DStar),
+      (b"@@", DAt),
+      (b"??", DQuestion),
+      (b"|>", PipeGt),
+      (b"|/", PipeSlash),
+      (b"||/", DPipeSlash),
+      (b"->", Arrow),
+      (b"->>", DArrow),
+      (b"=>", FatArrow),
+      (b"<->", LRArrow),
+      (b"#>", HashArrow),
+      (b"#>>", DHashArrow),
+      (b"#-", HashDash),
+      (b":>", ColonGt),
+      (b"!:>", ExclamationColonGt),
+      (b"?::", QuestionDColon),
+      (b"::$", DColonDollar),
+      (b"::%", DColonPercent),
+      (b"::?", DColonQuestion),
+      (b".:", DotColon),
+      (b".^", DotCaret),
+      (b"&<", AmpLt),
+      (b"&>", AmpGt),
+      (b"-|-", Adjacent),
+      (b"^@", CaretAt),
+      (b"?&", QuestionAmp),
+      (b"?|", QuestionPipe),
+      (b"~*", TildeStar),
+      (b"~~~", KeywordGlob),
+      (b"~~", KeywordLike),
+      (b"~~*", KeywordIlike),
+      (b"{%", JinjaBlockStart),
+      (b"{%+", JinjaBlockStart),
+      (b"{%-", JinjaBlockStart),
+      (b"%}", JinjaBlockEnd),
+      (b"+%}", JinjaBlockEnd),
+      (b"-%}", JinjaBlockEnd),
+      (b"{{+", JinjaBlockStart),
+      (b"{{-", JinjaBlockStart),
+      (b"+}}", JinjaBlockEnd),
+      (b"-}}", JinjaBlockEnd),
+    ]),
+
+    pub keywords: TrieMap<OreqlSyntaxKind> = TrieMap::from_entries([
       (&b"ALL"[..], KeywordAll),
       (b"ALTER", KeywordAlter),
       (b"ANALYZE", KeywordAnalyze),
@@ -189,11 +290,9 @@ oreql_macros::dialect_config! {
       (b"WINDOW", KeywordWindow),
       (b"WITH", KeywordWith),
       (b"XOR", KeywordXor),
-      // Type keywords - boolean
       (b"BIT", KeywordBit),
       (b"BOOL", KeywordBoolean),
       (b"BOOLEAN", KeywordBoolean),
-      // Type keywords - integer
       (b"BYTE", KeywordTinyint),
       (b"INT1", KeywordTinyint),
       (b"TINYINT", KeywordTinyint),
@@ -213,12 +312,10 @@ oreql_macros::dialect_config! {
       (b"HUGEINT", KeywordInt128),
       (b"INT128", KeywordInt128),
       (b"INT256", KeywordInt256),
-      // Type keywords - unsigned integer
       (b"UINT", KeywordUint),
       (b"UHUGEINT", KeywordUint128),
       (b"UINT128", KeywordUint128),
       (b"UINT256", KeywordUint256),
-      // Type keywords - decimal
       (b"DEC", KeywordDecimal),
       (b"DECIMAL", KeywordDecimal),
       (b"FIXED", KeywordDecimal),
@@ -226,14 +323,12 @@ oreql_macros::dialect_config! {
       (b"NUMERIC", KeywordDecimal),
       (b"BIGDECIMAL", KeywordBigdecimal),
       (b"BIGNUMERIC", KeywordBigdecimal),
-      // Type keywords - float
       (b"FLOAT", KeywordFloat),
       (b"FLOAT4", KeywordFloat),
       (b"REAL", KeywordFloat),
       (b"DOUBLE", KeywordDouble),
       (b"DOUBLE PRECISION", KeywordDouble),
       (b"FLOAT8", KeywordDouble),
-      // Type keywords - string
       (b"CHAR", KeywordChar),
       (b"CHARACTER", KeywordChar),
       (b"NCHAR", KeywordNchar),
@@ -248,12 +343,10 @@ oreql_macros::dialect_config! {
       (b"STR", KeywordText),
       (b"STRING", KeywordText),
       (b"TEXT", KeywordText),
-      // Type keywords - binary
       (b"BINARY", KeywordBinary),
       (b"BLOB", KeywordVarbinary),
       (b"BYTEA", KeywordVarbinary),
       (b"VARBINARY", KeywordVarbinary),
-      // Type keywords - date/time
       (b"DATE", KeywordDate),
       (b"DATETIME", KeywordDatetime),
       (b"TIME", KeywordTime),
@@ -265,10 +358,8 @@ oreql_macros::dialect_config! {
       (b"TIMESTAMPNTZ", KeywordTimestampntz),
       (b"TIMESTAMP_NTZ", KeywordTimestampntz),
       (b"INTERVAL", KeywordInterval),
-      // Type keywords - JSON
       (b"JSON", KeywordJson),
       (b"JSONB", KeywordJsonb),
-      // Type keywords - other
       (b"ARRAY", KeywordArray),
       (b"ENUM", KeywordEnum),
       (b"GEOGRAPHY", KeywordGeography),
@@ -288,5 +379,62 @@ oreql_macros::dialect_config! {
       (b"VECTOR", KeywordVector),
       (b"XML", KeywordXml),
       (b"UNKNOWN", KeywordUnknown),
-    ]);
+    ]),
+
+    pub dynamic_delimiter_directive: Option<&'static [&'static str]> = None,
+
+    /* Comments */
+    pub inline_comment_starts: &'static [&'static str] = &["--"],
+    pub block_comment_delimiters: &'static [DelimiterPair] = &[("/*", "*/"), ("{#", "#}")],
+    pub hint_comment_delimiters: &'static [DelimiterPair] = &[],
+    pub hint_preceding_tokens: &'static [OreqlSyntaxKind] = &[
+      KeywordSelect,
+      KeywordInsert,
+      KeywordUpdate,
+      KeywordDelete,
+    ],
+
+    /* Strings */
+    pub string_quotes: &'static [DelimiterPair] = &[("'", "'")],
+    pub string_escape_bytes: ByteSet = ByteSet::from(b"'" ),
+    pub byte_string_escape_bytes: ByteSet = ByteSet::from(b"'" ),
+    pub are_escapes_allowed_in_raw_strings: bool = true,
+    pub bit_string_delimiters: &'static [DelimiterPair] = &[],
+    pub byte_string_delimiters: &'static [DelimiterPair] = &[],
+    pub hex_string_delimiters: &'static [DelimiterPair] = &[],
+    pub raw_string_delimiters: &'static [DelimiterPair] = &[],
+    pub national_string_delimiters: &'static [DelimiterPair] = &[],
+    pub unicode_string_delimiters: &'static [DelimiterPair] = &[],
+    pub heredoc_delimiters: &'static [DelimiterPair] = &[],
+    pub heredoc_fallback_kind: OreqlSyntaxKind = Variable,
+
+    /* Identifiers */
+    pub identifier_quotes: &'static [DelimiterPair] = &[("\"", "\"")],
+    pub identifier_escape_bytes: ByteSet = ByteSet::from(&[] ),
+    pub escape_follow_bytes: ByteSet = ByteSet::from(&[] ),
+    pub variable_allowed_bytes: ByteSet = ByteSet::from(&[] ),
+
+    /* JSON path */
+    pub json_path_single_byte_tokens: ByteMap<OreqlSyntaxKind> = ByteMap::from(&[
+      (b'(', LParen),
+      (b')', RParen),
+      (b'[', LBracket),
+      (b']', RBracket),
+      (b':', Colon),
+      (b',', Comma),
+      (b'-', Minus),
+      (b'.', Dot),
+      (b'?', Question),
+      (b'@', At),
+      (b'$', Dollar),
+      (b'*', Star),
+    ]),
+    pub json_path_operators: TrieMap<OreqlSyntaxKind> = TrieMap::from_entries([
+      (&b".."[..], Dot),
+    ]),
+    pub json_path_string_escape_bytes: ByteSet = ByteSet::from(b"\\"),
+    pub json_path_identifier_escape_bytes: ByteSet = ByteSet::from(b"\\"),
+  }
 }
+
+// CREATE TABLE conflict groups
