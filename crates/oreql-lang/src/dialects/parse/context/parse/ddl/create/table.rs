@@ -8,7 +8,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
   pub(super) fn parse_create_table(&mut self) {
     D::parse_create_pre_table(self);
     D::parse_create_post_table(self);
-    D::parse_table_body(self);
+    D::parse_create_table_body(self);
   }
 
   /// Parse modifiers before `TABLE`,
@@ -28,7 +28,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
   /// Parse the table body (column definitions, constraints, or `AS SELECT ...`),
   /// e.g. `(id INT PRIMARY KEY, name VARCHAR(255))`
   #[inline]
-  pub fn parse_table_body(&mut self) {
-    todo!("parse_table_body")
+  pub fn parse_create_table_body(&mut self) {
+    todo!("parse_create_table_body")
   }
 }

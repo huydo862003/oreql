@@ -96,8 +96,8 @@ pub trait DialectParser: Sized {
   /// Parse the table body (column definitions, constraints, or `AS SELECT ...`),
   /// e.g. `(id INT PRIMARY KEY, name VARCHAR(255))`
   #[inline]
-  fn parse_table_body(context: &mut ParserContext<'_, Self>) {
-    context.parse_table_body();
+  fn parse_create_table_body(context: &mut ParserContext<'_, Self>) {
+    context.parse_create_table_body();
   }
 
   /// Parse a `GRANT ...` DCL statement, e.g. `GRANT SELECT ON t TO user`
