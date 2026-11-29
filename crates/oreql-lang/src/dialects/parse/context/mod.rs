@@ -15,6 +15,7 @@ pub struct ParserContext<'a, D: DialectParser> {
   string_pool: &'a OreqlStringPool<'a>,
   builder: SyntaxTreeBuilder,
   current_byte_offset: usize,
+  active_delimiter: Option<TextRange>,
   _dialect: PhantomData<D>,
 }
 
@@ -25,6 +26,7 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
       builder: SyntaxTreeBuilder::new(),
       diagnostics: Vec::new(),
       current_byte_offset: 0,
+      active_delimiter: None,
       _dialect: PhantomData,
     }
   }

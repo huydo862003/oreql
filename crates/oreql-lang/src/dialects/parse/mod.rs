@@ -24,6 +24,7 @@ pub trait DialectParser: Sized {
       single_byte_tokens: SingleByteTokensConfig::default(),
       operators: OperatorsConfig::default(),
       keywords: KeywordsConfig::default(),
+      dynamic_delimiter_directive: DynamicDelimiterDirectiveConfig::default(),
     })
   }
 
@@ -65,6 +66,13 @@ pub trait DialectParser: Sized {
     context: &mut ParserContext<'_, Self>,
   ) -> (OreqlSyntaxKind, OreqlString) {
     context.tokenize_inline_comment(InlineCommentStartsConfig::default())
+  }
+
+  fn skip_trivia(context: &mut ParserContext<'_, Self>) {
+    context.skip_trivia(
+      InlineCommentStartsConfig::default(),
+      BlockCommentDelimitersConfig::default(),
+    );
   }
 
   fn tokenize_block_comment(

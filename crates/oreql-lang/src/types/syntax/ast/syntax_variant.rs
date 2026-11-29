@@ -22,12 +22,16 @@ oreql_macros::define_syntax_variant! {
       group TriviaGroup {
         // ' ', '\t'
         Whitespace,
-        // '\n', '\r\n'
-        Newline,
+        group MaybeStatementDelimiterGroup {
+          // '\n', '\r\n'
+          Newline,
+        }
         // -- line comment
         LineComment,
         // /* block comment */
         BlockComment,
+        // DELIMITER //, SET SQLTERMINATOR !, --#SET TERMINATOR @
+        DelimiterLine,
       }
 
       // Delimiters and separators
@@ -48,8 +52,12 @@ oreql_macros::define_syntax_variant! {
         Comma,
         // .
         Dot,
-        // ;
-        Semicolon,
+        group MaybeStatementDelimiterGroup {
+          // ;
+          Semicolon,
+          // Dynamic statement delimiter (e.g. `//` after `DELIMITER //`)
+          CustomStatementDelimiter,
+        }
         // :
         Colon,
         // ::

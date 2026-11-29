@@ -92,6 +92,33 @@ impl<D: DialectParser> ParserContext<'_, D> {
       return self.tokenize_newline();
     }
 
+    /* Active dynamic statement delimiter (e.g. `//` after `DELIMITER //`) */
+
+    if let Some(range) = self.active_delimiter {
+      let bytes = self.source_bytes();
+      let delimiter_bytes = &bytes[range.start_byte_offset as usize..range.end_byte_offset as usize];
+      if bytes[self.current_byte_offset..].starts_with(delimiter_bytes) {
+        let start = self.current_byte_offset as u32;
+        self.current_byte_offset += delimiter_bytes.len();
+        let end = self.current_byte_offset as u32;
+        return (
+          OreqlSyntaxKind::CustomStatementDelimiter,
+          self.string_pool.create_string(start, end),
+        );
+      }
+    }
+
+    /* Dynamic delimiter directive (e.g. `DELIMITER //`, `SET SQLTERMINATOR !`, `--#SET TERMINATOR @`) */
+
+    if let Some(words) = **config.dynamic_delimiter_directive
+      && let Some(&first_word) = words.first()
+      && let Some(&first_byte) = first_word.as_bytes().first()
+      && byte.eq_ignore_ascii_case(&first_byte)
+      && let Some(tok) = self.try_match_dynamic_delimiter_directive(words)
+    {
+      return tok;
+    }
+
     /* Comments (inline, block, hint, jinja) */
 
     if byte == b'-' && self.peek_byte_at(1) == Some(b'-') {
@@ -866,7 +893,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
   /// Skip trivia bytes (whitespace, newlines, comments) without producing tokens
   #[inline]
-  fn skip_trivia(
+  pub(in crate::dialects::parse) fn skip_trivia(
     &mut self,
     inline_comment_starts: &InlineCommentStartsConfig,
     block_comment_delimiters: &BlockCommentDelimitersConfig,
@@ -973,6 +1000,71 @@ impl<D: DialectParser> ParserContext<'_, D> {
       }
     }
   }
+
+  /// Consume `word` (case-insensitive) if followed by a non-identifier boundary
+  fn eat_case_insensitive_word(&mut self, word: &str) -> bool {
+    let bytes = self.source_bytes();
+    let remaining_bytes = &bytes[self.current_byte_offset..];
+    let Some(prefix) = remaining_bytes.get(..word.len()) else {
+      return false;
+    };
+    if !prefix.eq_ignore_ascii_case(word.as_bytes()) {
+      return false;
+    }
+    let after = self.current_byte_offset + word.len();
+    if bytes
+      .get(after)
+      .is_some_and(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
+    {
+      return false;
+    }
+    self.current_byte_offset = after;
+    true
+  }
+
+  /// Try to match a dynamic delimiter directive (e.g. `DELIMITER //` or `SET SQLTERMINATOR !`)
+  fn try_match_dynamic_delimiter_directive(
+    &mut self,
+    words: &[&str],
+  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    let saved_offset = self.current_byte_offset;
+
+    for word in words {
+      if !self.eat_case_insensitive_word(word) {
+        self.current_byte_offset = saved_offset;
+        return None;
+      }
+      while matches!(self.peek_byte(), Some(b' ' | b'\t')) {
+        self.tokenize_whitespace();
+      }
+    }
+
+    let delimiter_start = self.current_byte_offset;
+    while self
+      .peek_byte()
+      .is_some_and(|byte| !matches!(byte, b' ' | b'\t' | b'\n' | b'\r'))
+    {
+      self.advance_byte();
+    }
+
+    if self.current_byte_offset == delimiter_start {
+      self.current_byte_offset = saved_offset;
+      return None;
+    }
+
+    let delimiter = &self.source_bytes()[delimiter_start..self.current_byte_offset];
+    self.active_delimiter = (delimiter != b";").then_some(crate::TextRange {
+      start_byte_offset: delimiter_start as u32,
+      end_byte_offset: self.current_byte_offset as u32,
+    });
+
+    Some((
+      OreqlSyntaxKind::DelimiterLine,
+      self
+        .string_pool
+        .create_string(saved_offset as u32, self.current_byte_offset as u32),
+    ))
+  }
 }
 
 /// Config for the main token dispatch
@@ -980,6 +1072,7 @@ pub struct TokenizeConfig<'a> {
   pub single_byte_tokens: &'a SingleByteTokensConfig,
   pub operators: &'a OperatorsConfig,
   pub keywords: &'a KeywordsConfig,
+  pub dynamic_delimiter_directive: &'a DynamicDelimiterDirectiveConfig,
 }
 
 impl Default for TokenizeConfig<'static> {
@@ -988,6 +1081,7 @@ impl Default for TokenizeConfig<'static> {
       single_byte_tokens: SingleByteTokensConfig::default(),
       operators: OperatorsConfig::default(),
       keywords: KeywordsConfig::default(),
+      dynamic_delimiter_directive: DynamicDelimiterDirectiveConfig::default(),
     }
   }
 }

@@ -1,4 +1,5 @@
 mod comments;
+mod delimiters;
 mod escapes;
 mod hints;
 mod identifiers;
@@ -13,6 +14,7 @@ mod template_tokens;
 pub type DelimiterPair = (&'static str, &'static str);
 
 pub use comments::*;
+pub use delimiters::*;
 pub use escapes::*;
 pub use hints::*;
 pub use identifiers::*;
