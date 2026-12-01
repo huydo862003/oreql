@@ -2,9 +2,9 @@ mod clauses;
 mod dcl;
 mod ddl;
 pub use ddl::{
-  CreateTableConfig, CreateTablePostAliasConfig, CreateTablePostBodyConfig,
-  CreateTablePostNameConfig, CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig,
-  CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+  CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
+  CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
+  CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
 };
 mod dml;
 mod expressions;

@@ -2,9 +2,9 @@ mod parse;
 use std::collections::VecDeque;
 
 pub use parse::{
-  CreateTableConfig, CreateTablePostAliasConfig, CreateTablePostBodyConfig,
-  CreateTablePostNameConfig, CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig,
-  CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+  CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
+  CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
+  CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
 };
 pub mod tokenize;
 pub use tokenize::JsonPathTokenizeConfig;

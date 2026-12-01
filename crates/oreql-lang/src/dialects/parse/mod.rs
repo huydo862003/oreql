@@ -3,7 +3,10 @@ pub mod parser_config;
 pub mod tokenizer_config;
 
 use crate::types::SyntaxDispatchTable;
-use crate::{OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxTree};
+use crate::{
+  OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNodeId,
+  OreqlSyntaxTree,
+};
 
 pub use context::ParserContext;
 pub use context::tokenize::{
@@ -12,9 +15,10 @@ pub use context::tokenize::{
   TokenizeQuotedIdentifierConfig, TokenizeStringConfig, TokenizeVariableConfig,
 };
 pub use context::{
-  CreateTableConfig, CreateTablePostAliasConfig, CreateTablePostBodyConfig,
-  CreateTablePostNameConfig, CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig,
-  CreateTablePrefixModifierConfig, CreateTableSchemaConfig, JsonPathTokenizeConfig,
+  CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
+  CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
+  CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+  JsonPathTokenizeConfig,
 };
 pub use parser_config::DialectParserConfig;
 pub use tokenizer_config::DialectTokenizerConfig;
@@ -75,6 +79,20 @@ pub trait DialectParser: Sized {
       ctas_support: config.ctas_support,
       copy_clauses: &config.create_table_copy_clauses,
     });
+  }
+
+  /// Check for conflicting modifier/property groups in a `CREATE TABLE` statement
+  #[inline]
+  fn parse_create_table_check_conflict_groups(
+    context: &mut ParserContext<'_>,
+    node: OreqlSyntaxNodeId,
+  ) {
+    context.parse_create_table_check_conflict_groups(
+      &CreateTableConflictGroupsConfig {
+        conflict_groups: &Self::parser_config().create_table_statement_conflict_groups,
+      },
+      node,
+    );
   }
 
   /// Parse prefix modifiers before `TABLE`, e.g `OR REPLACE GLOBAL TEMPORARY`

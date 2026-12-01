@@ -6,9 +6,9 @@ mod schema;
 mod sequence;
 mod table;
 pub use table::{
-  CreateTableConfig, CreateTablePostAliasConfig, CreateTablePostBodyConfig,
-  CreateTablePostNameConfig, CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig,
-  CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+  CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
+  CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
+  CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
 };
 mod trigger;
 mod r#type;

@@ -1,9 +1,11 @@
-use crate::OreqlSyntaxKind;
+use oreql_utils::{ByteSet, TrieMap};
+
 use crate::dialects::parse::DialectParser;
 use crate::dialects::parse::context::ParserContext;
 use crate::dialects::parse::parser_config::CreateTableStatementConflictGroup;
 use crate::dialects::parse::parser_config::CtasSupport;
-use crate::types::SyntaxDispatchTable;
+use crate::types::{OreqlSyntaxNodeId, SyntaxDispatchTable, TextRange};
+use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// Parse `CREATE [1] TABLE [2] name [3] { schema | CTAS | LIKE | CLONE } [4]`
@@ -43,7 +45,7 @@ impl ParserContext<'_> {
     // name
     D::parse_table_reference(self);
 
-    // [3] post-name (shared)
+    // [3] post-name
     D::parse_create_table_post_name(self);
 
     // dispatch
@@ -53,19 +55,76 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordAs if config.ctas_support != CtasSupport::Unsupported => {
         D::parse_create_table_as(self);
       }
-      _ => {
-        if let Some((_, matched_len)) = config.copy_clauses.match_prefix::<D>(self) {
-          self.parse_create_table_copy_clause::<D>(matched_len);
+      _ => self.parse_create_table_copy_clause::<D>(config.copy_clauses),
+    }
+
+    // [4] post-body
+    D::parse_create_table_post_body(self);
+
+    let node = self
+      .builder
+      .finish_node(OreqlSyntaxKind::CreateTableStatement);
+    D::parse_create_table_check_conflict_groups(self, node);
+  }
+
+  /// Check for conflicting modifier/property groups in a `CREATE TABLE` statement
+  pub fn parse_create_table_check_conflict_groups(
+    &mut self,
+    config: &CreateTableConflictGroupsConfig,
+    node_id: OreqlSyntaxNodeId,
+  ) {
+    let mut seen_conflicts = ByteSet::new();
+    let mut trie_node = 0usize;
+    let mut match_start = 0u32;
+    let mut conflict_range: Option<TextRange> = None;
+
+    let node = self.builder.get_node(node_id);
+    for child in node.children(node.tree) {
+      let kind = child.kind(child.tree);
+      if kind.is_trivia_group() {
+        continue;
+      }
+      let range = child.text_range(child.tree);
+
+      let next_node = match config.conflict_groups.step(trie_node, kind) {
+        Some(next_node) => {
+          if trie_node == 0 {
+            match_start = range.start_byte_offset;
+          }
+          next_node
         }
+        None => {
+          trie_node = 0;
+          match config.conflict_groups.step(0, kind) {
+            Some(next_node) => {
+              match_start = range.start_byte_offset;
+              next_node
+            }
+            None => continue,
+          }
+        }
+      };
+
+      trie_node = next_node;
+      if let Some(group) = config.conflict_groups.value_at(trie_node) {
+        if seen_conflicts.test_and_insert(u8::from(group)) {
+          conflict_range = Some(TextRange {
+            start_byte_offset: match_start,
+            end_byte_offset: range.end_byte_offset,
+          });
+          break;
+        }
+        trie_node = 0;
       }
     }
 
-    // [4] post-body (shared)
-    D::parse_create_table_post_body(self);
-
-    self
-      .builder
-      .finish_node(OreqlSyntaxKind::CreateTableStatement);
+    if let Some(range) = conflict_range {
+      self.emit_error(
+        OreqlDiagnosticKind::ConflictingModifiers,
+        range.start_byte_offset,
+        range.end_byte_offset,
+      );
+    }
   }
 
   /// Schema path: `(columns) [post_schema]`
@@ -109,9 +168,15 @@ impl ParserContext<'_> {
 
   /// Copy clause path: `LIKE other_table` | `[SHALLOW] CLONE other_table`
   #[inline]
-  fn parse_create_table_copy_clause<D: DialectParser>(&mut self, token_count: usize) {
+  fn parse_create_table_copy_clause<D: DialectParser>(
+    &mut self,
+    copy_clauses: &SyntaxDispatchTable<CreateTableStatementConflictGroup>,
+  ) {
+    let Some((_, keyword_count)) = copy_clauses.match_prefix::<D>(self) else {
+      return;
+    };
     self.builder.start_node(OreqlSyntaxKind::TableCopyClause);
-    for _ in 0..token_count {
+    for _ in 0..keyword_count {
       D::eat_next_significant_token(self);
     }
     D::parse_table_reference(self);
@@ -174,6 +239,10 @@ impl ParserContext<'_> {
 pub struct CreateTableConfig<'a> {
   pub ctas_support: CtasSupport,
   pub copy_clauses: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
+}
+
+pub struct CreateTableConflictGroupsConfig<'a> {
+  pub conflict_groups: &'a TrieMap<OreqlSyntaxKind, CreateTableStatementConflictGroup>,
 }
 
 pub struct CreateTableSchemaConfig {
