@@ -40,9 +40,9 @@ impl ParserContext<'_> {
   #[inline]
   pub fn peek_next_json_path_token<D: DialectParser>(
     &mut self,
-    _config: &JsonPathTokenizeConfig,
+    config: &JsonPathTokenizeConfig,
   ) -> &PeekResult {
-    D::peek_nth_json_path_token(self, 0)
+    self.peek_nth_json_path_token::<D>(0, config)
   }
 
   /// Peek the `n`-th JSONPath token ahead (0-indexed) without consuming it
@@ -63,7 +63,7 @@ impl ParserContext<'_> {
       self.current_byte_offset = scan_offset;
 
       let diagnostics_before = self.diagnostics.len();
-      let (kind, string) = D::scan_next_json_path_token(self);
+      let (kind, string) = self.scan_next_json_path_token::<D>(config);
       let diagnostic = if self.diagnostics.len() > diagnostics_before {
         self.diagnostics.pop()
       } else {
@@ -104,7 +104,7 @@ impl ParserContext<'_> {
       );
       return (peeked.kind, peeked.string);
     }
-    let (kind, string) = D::scan_next_json_path_token(self);
+    let (kind, string) = self.scan_next_json_path_token::<D>(config);
     self.builder.push_token(
       kind,
       TextRange {
@@ -119,11 +119,11 @@ impl ParserContext<'_> {
   #[inline]
   pub fn peek_next_significant_json_path_token<D: DialectParser>(
     &mut self,
-    _config: &JsonPathTokenizeConfig,
+    config: &JsonPathTokenizeConfig,
   ) -> &PeekResult {
     let mut i = 0;
     loop {
-      let kind = D::peek_nth_json_path_token(self, i).kind;
+      let kind = self.peek_nth_json_path_token::<D>(i, config).kind;
       if kind != OreqlSyntaxKind::Whitespace {
         return &self.peeked_tokens[i];
       }
@@ -135,10 +135,10 @@ impl ParserContext<'_> {
   #[inline]
   pub fn eat_next_significant_json_path_token<D: DialectParser>(
     &mut self,
-    _config: &JsonPathTokenizeConfig,
+    config: &JsonPathTokenizeConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
     loop {
-      let (kind, string) = D::eat_next_json_path_token(self);
+      let (kind, string) = self.eat_next_json_path_token::<D>(config);
       if kind != OreqlSyntaxKind::Whitespace {
         return (kind, string);
       }
