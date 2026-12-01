@@ -1,3 +1,7 @@
+mod json_path;
+#[cfg(test)]
+mod tests;
+
 use crate::OreqlDiagnostic;
 use crate::{OreqlDiagnosticKind, OreqlString, OreqlSyntaxKind};
 
@@ -7,8 +11,7 @@ use crate::dialects::parse::tokenizer_config::DialectTokenizerConfig;
 use crate::types::DelimiterPair;
 use oreql_utils::{ByteMap, ByteSet, TrieMap, TrieResult};
 
-#[cfg(test)]
-mod tests;
+pub use json_path::JsonPathTokenizeConfig;
 
 /// Result of peeking a token, holds diagnostics and delimiter state for replay
 #[derive(Clone)]

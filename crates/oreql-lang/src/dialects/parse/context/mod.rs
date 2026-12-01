@@ -5,6 +5,7 @@ pub use parse::{
   CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
 };
 pub mod tokenize;
+pub use tokenize::JsonPathTokenizeConfig;
 
 use super::DialectParser;
 use crate::{

@@ -14,7 +14,7 @@ pub use context::tokenize::{
 pub use context::{
   CreateTableConfig, CreateTablePostAliasConfig, CreateTablePostBodyConfig,
   CreateTablePostNameConfig, CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig,
-  CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+  CreateTablePrefixModifierConfig, CreateTableSchemaConfig, JsonPathTokenizeConfig,
 };
 pub use parser_config::DialectParserConfig;
 pub use tokenizer_config::DialectTokenizerConfig;
@@ -487,5 +487,86 @@ pub trait DialectParser: Sized {
     context.tokenize_variable(&TokenizeVariableConfig {
       allowed_bytes: &Self::tokenizer_config().variable_allowed_bytes,
     })
+  }
+
+  /* JSONPath tokenizer methods */
+
+  #[inline]
+  fn peek_next_json_path_token<'a>(context: &'a mut ParserContext<'_>) -> &'a PeekResult {
+    context.peek_next_json_path_token::<Self>(&JsonPathTokenizeConfig::from_dialect(
+      Self::tokenizer_config(),
+    ))
+  }
+
+  #[inline]
+  fn peek_nth_json_path_token<'a>(context: &'a mut ParserContext<'_>, n: usize) -> &'a PeekResult {
+    context.peek_nth_json_path_token::<Self>(
+      n,
+      &JsonPathTokenizeConfig::from_dialect(Self::tokenizer_config()),
+    )
+  }
+
+  #[inline]
+  fn peek_next_significant_json_path_token<'a>(
+    context: &'a mut ParserContext<'_>,
+  ) -> &'a PeekResult {
+    context.peek_next_significant_json_path_token::<Self>(&JsonPathTokenizeConfig::from_dialect(
+      Self::tokenizer_config(),
+    ))
+  }
+
+  #[inline]
+  fn eat_next_json_path_token(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
+    context.eat_next_json_path_token::<Self>(&JsonPathTokenizeConfig::from_dialect(
+      Self::tokenizer_config(),
+    ))
+  }
+
+  #[inline]
+  fn eat_next_significant_json_path_token(
+    context: &mut ParserContext<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.eat_next_significant_json_path_token::<Self>(&JsonPathTokenizeConfig::from_dialect(
+      Self::tokenizer_config(),
+    ))
+  }
+
+  #[inline]
+  fn tokenize_json_path_whitespace(
+    context: &mut ParserContext<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_json_path_whitespace()
+  }
+
+  #[inline]
+  fn tokenize_json_path_quoted(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_json_path_quoted(&JsonPathTokenizeConfig::from_dialect(
+      Self::tokenizer_config(),
+    ))
+  }
+
+  #[inline]
+  fn tokenize_json_path_operator(
+    context: &mut ParserContext<'_>,
+  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    context.tokenize_json_path_operator(&JsonPathTokenizeConfig::from_dialect(
+      Self::tokenizer_config(),
+    ))
+  }
+
+  #[inline]
+  fn tokenize_json_path_number_lit(
+    context: &mut ParserContext<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_json_path_number_lit()
+  }
+
+  #[inline]
+  fn tokenize_json_path_identifier(
+    context: &mut ParserContext<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_json_path_identifier(&JsonPathTokenizeConfig::from_dialect(
+      Self::tokenizer_config(),
+    ))
   }
 }
