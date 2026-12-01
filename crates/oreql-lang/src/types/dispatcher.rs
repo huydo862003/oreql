@@ -22,6 +22,15 @@ impl<G: Copy + Into<u8>> SyntaxDispatchTable<G> {
     }
   }
 
+  pub fn merge_conflict_groups(tables: &[&Self]) -> TrieMap<OreqlSyntaxKind, G> {
+    let entries: Vec<(Vec<OreqlSyntaxKind>, G)> = tables
+      .iter()
+      .flat_map(|table| table.trie.entries())
+      .filter_map(|(key, entry)| entry.conflict_group.map(|group| (key, group)))
+      .collect();
+    TrieMap::from_entries(entries.iter().map(|(key, group)| (key.as_slice(), *group)))
+  }
+
   /// Match the longest `SyntaxDispatchEntry` prefix against significant tokens at the current position
   pub fn match_prefix<D: DialectParser>(
     &self,

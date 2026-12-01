@@ -5,7 +5,7 @@ use crate::{OreqlString, OreqlSyntaxKind};
 use oreql_utils::{ByteMap, ByteSet, TrieMap};
 
 use super::super::ParserContext;
-use super::PeekResult;
+use super::{PeekMode, PeekResult};
 
 /// Config passed to JSONPath tokenizer methods on [`ParserContext`].
 pub struct JsonPathTokenizeConfig {
@@ -52,11 +52,11 @@ impl ParserContext<'_> {
     n: usize,
     config: &JsonPathTokenizeConfig,
   ) -> &PeekResult {
-    while self.peeked_tokens.len() <= n {
+    while self.peek_cache.for_mode(PeekMode::JsonPath).len() <= n {
       let saved_offset = self.current_byte_offset;
       let saved_delimiter = self.active_delimiter;
 
-      let scan_offset = match self.peeked_tokens.back() {
+      let scan_offset = match self.peek_cache.for_mode(PeekMode::JsonPath).back() {
         Some(last) => last.string.end_byte_offset as usize,
         None => saved_offset,
       };
@@ -73,15 +73,18 @@ impl ParserContext<'_> {
       self.current_byte_offset = saved_offset;
       self.active_delimiter = saved_delimiter;
 
-      self.peeked_tokens.push_back(PeekResult {
-        kind,
-        string,
-        diagnostic,
-        active_delimiter: saved_delimiter,
-      });
+      self
+        .peek_cache
+        .for_mode(PeekMode::JsonPath)
+        .push_back(PeekResult {
+          kind,
+          string,
+          diagnostic,
+          active_delimiter: saved_delimiter,
+        });
     }
 
-    &self.peeked_tokens[n]
+    &self.peek_cache.for_mode(PeekMode::JsonPath)[n]
   }
 
   /// Consume and return the next JSONPath token.
@@ -90,7 +93,7 @@ impl ParserContext<'_> {
     &mut self,
     config: &JsonPathTokenizeConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
-    if let Some(peeked) = self.peeked_tokens.pop_front() {
+    if let Some(peeked) = self.peek_cache.for_mode(PeekMode::JsonPath).pop_front() {
       self.current_byte_offset = peeked.string.end_byte_offset as usize;
       if let Some(diag) = peeked.diagnostic {
         self.diagnostics.push(diag);
@@ -125,7 +128,7 @@ impl ParserContext<'_> {
     loop {
       let kind = self.peek_nth_json_path_token::<D>(i, config).kind;
       if kind != OreqlSyntaxKind::Whitespace {
-        return &self.peeked_tokens[i];
+        return &self.peek_cache.for_mode(PeekMode::JsonPath)[i];
       }
       i += 1;
     }

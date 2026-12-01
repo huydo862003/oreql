@@ -1,10 +1,7 @@
-use oreql_utils::ByteSet;
-
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::context::ParseStatementState;
 use crate::dialects::parse::context::ParserContext;
-use crate::dialects::parse::parser_config::CreateTableConflictGroup;
+use crate::dialects::parse::parser_config::CreateTableStatementConflictGroup;
 use crate::dialects::parse::parser_config::CtasSupport;
 use crate::types::SyntaxDispatchTable;
 
@@ -17,9 +14,6 @@ impl ParserContext<'_> {
   /// - [4] post-body properties (shared after dispatch)
   #[inline]
   pub fn parse_create_table<D: DialectParser>(&mut self, config: &CreateTableConfig) {
-    self.begin_statement_state(ParseStatementState::CreateTable {
-      seen_conflicts: ByteSet::new(),
-    });
     self
       .builder
       .start_node(OreqlSyntaxKind::CreateTableStatement);
@@ -69,11 +63,14 @@ impl ParserContext<'_> {
     // [4] post-body (shared)
     D::parse_create_table_post_body(self);
 
+    D::before_commit_parse_create_table(self);
     self
       .builder
       .finish_node(OreqlSyntaxKind::CreateTableStatement);
-    self.end_statement_state();
   }
+
+  #[inline]
+  pub fn before_commit_parse_create_table(&mut self) {}
 
   /// Schema path: `(columns) [post_schema]`
   #[inline]
@@ -180,7 +177,7 @@ impl ParserContext<'_> {
 /* Per-method config wrappers */
 pub struct CreateTableConfig<'a> {
   pub ctas_support: CtasSupport,
-  pub copy_clauses: &'a SyntaxDispatchTable<CreateTableConflictGroup>,
+  pub copy_clauses: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
 }
 
 pub struct CreateTableSchemaConfig {
@@ -188,27 +185,27 @@ pub struct CreateTableSchemaConfig {
 }
 
 pub struct CreateTablePrefixModifierConfig<'a> {
-  pub modifiers: &'a SyntaxDispatchTable<CreateTableConflictGroup>,
+  pub modifiers: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
 }
 
 pub struct CreateTablePostfixModifierConfig<'a> {
-  pub modifiers: &'a SyntaxDispatchTable<CreateTableConflictGroup>,
+  pub modifiers: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
 }
 
 pub struct CreateTablePostNameConfig<'a> {
-  pub properties: &'a SyntaxDispatchTable<CreateTableConflictGroup>,
+  pub properties: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
 }
 
 pub struct CreateTablePostSchemaConfig<'a> {
-  pub properties: &'a SyntaxDispatchTable<CreateTableConflictGroup>,
+  pub properties: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
 }
 
 pub struct CreateTablePostAliasConfig<'a> {
-  pub properties: &'a SyntaxDispatchTable<CreateTableConflictGroup>,
+  pub properties: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
 }
 
 pub struct CreateTablePostBodyConfig<'a> {
-  pub properties: &'a SyntaxDispatchTable<CreateTableConflictGroup>,
+  pub properties: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
 }
 
 #[cfg(test)]

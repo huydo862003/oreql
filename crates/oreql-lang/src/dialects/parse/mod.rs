@@ -77,6 +77,11 @@ pub trait DialectParser: Sized {
     });
   }
 
+  #[inline]
+  fn before_commit_parse_create_table(context: &mut ParserContext<'_>) {
+    context.before_commit_parse_create_table();
+  }
+
   /// Parse prefix modifiers before `TABLE`, e.g `OR REPLACE GLOBAL TEMPORARY`
   #[inline]
   fn parse_create_table_prefix_modifier(context: &mut ParserContext<'_>) {

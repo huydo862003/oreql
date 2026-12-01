@@ -130,6 +130,30 @@ impl<K: Copy + Ord, V: Copy> TrieMap<K, V> {
     unsafe { self.nodes.get_unchecked(node_index) }.value
   }
 
+  /// Collect all `(key, value)` entries in this `TrieMap`.
+  pub fn entries(&self) -> Vec<(Vec<K>, V)> {
+    let mut entries = Vec::new();
+    let mut prefix = Vec::new();
+    if !self.nodes.is_empty() {
+      self.collect_entries(0, &mut prefix, &mut entries);
+    }
+    entries
+  }
+
+  fn collect_entries(&self, node_index: usize, prefix: &mut Vec<K>, out: &mut Vec<(Vec<K>, V)>) {
+    let node = &self.nodes[node_index];
+    if let Some(value) = node.value {
+      out.push((prefix.clone(), value));
+    }
+    let start = node.edge_start as usize;
+    let end = start + node.edge_count as usize;
+    for edge in &self.edges[start..end] {
+      prefix.push(edge.key);
+      self.collect_entries(edge.target as usize, prefix, out);
+      prefix.pop();
+    }
+  }
+
   #[inline]
   fn find_child(&self, node_index: usize, key: K) -> Option<usize> {
     let node = unsafe { self.nodes.get_unchecked(node_index) };

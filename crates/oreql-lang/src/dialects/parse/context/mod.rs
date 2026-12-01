@@ -1,4 +1,6 @@
 mod parse;
+use std::collections::VecDeque;
+
 pub use parse::{
   CreateTableConfig, CreateTablePostAliasConfig, CreateTablePostBodyConfig,
   CreateTablePostNameConfig, CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig,
@@ -11,48 +13,44 @@ use super::DialectParser;
 use crate::{
   OreqlDiagnostic, OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind, SyntaxTree,
   SyntaxTreeBuilder, TextRange,
-  dialects::parse::{TokenizeConfig, context::tokenize::PeekResult},
+  dialects::parse::{
+    TokenizeConfig,
+    context::tokenize::{PeekCache, PeekMode},
+  },
 };
-use oreql_utils::ByteSet;
-use std::collections::VecDeque;
-
-/// Per-statement parse state, reset at each statement boundary
-pub(crate) enum ParseStatementState {
-  None,
-  CreateTable { seen_conflicts: ByteSet },
-}
 
 pub struct ParserContext<'a> {
   pub diagnostics: Vec<OreqlDiagnostic>,
-  string_pool: &'a OreqlStringPool<'a>,
   pub builder: SyntaxTreeBuilder,
+  string_pool: &'a OreqlStringPool<'a>,
+
+  /* Private lexer state */
   current_byte_offset: usize,
-  peeked_tokens: VecDeque<PeekResult>,
+  peek_cache: PeekCache,
   active_delimiter: Option<OreqlString>,
-  statement_state: ParseStatementState,
+  /* Private parser state */
 }
 
 impl<'a> ParserContext<'a> {
   pub fn new(string_pool: &'a OreqlStringPool<'a>) -> Self {
     ParserContext {
-      string_pool,
-      builder: SyntaxTreeBuilder::new(),
       diagnostics: Vec::new(),
+      builder: SyntaxTreeBuilder::new(),
+      string_pool,
+
       current_byte_offset: 0,
-      peeked_tokens: VecDeque::new(),
+      peek_cache: PeekCache {
+        mode: PeekMode::Sql,
+        tokens: VecDeque::new(),
+      },
       active_delimiter: None,
-      statement_state: ParseStatementState::None,
     }
   }
 
   #[inline]
-  pub(crate) fn begin_statement_state(&mut self, state: ParseStatementState) {
-    self.statement_state = state;
-  }
-
-  #[inline]
-  pub(crate) fn end_statement_state(&mut self) {
-    self.statement_state = ParseStatementState::None;
+  pub fn set_delimiter(&mut self, delimiter: Option<OreqlString>) {
+    self.active_delimiter = delimiter;
+    self.peek_cache.tokens.clear();
   }
 
   /// Source bytes
@@ -145,7 +143,7 @@ impl<'a> ParserContext<'a> {
     &mut self,
     config: &TokenizeConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
-    if let Some(peeked) = self.peeked_tokens.pop_front() {
+    if let Some(peeked) = self.peek_cache.for_mode(PeekMode::Sql).pop_front() {
       self.current_byte_offset = peeked.string.end_byte_offset as usize;
       self.active_delimiter = peeked.active_delimiter;
       if let Some(diagnostic) = peeked.diagnostic {

@@ -4,6 +4,7 @@ mod tests;
 
 use crate::OreqlDiagnostic;
 use crate::{OreqlDiagnosticKind, OreqlString, OreqlSyntaxKind};
+use std::collections::VecDeque;
 
 use super::super::DialectParser;
 use super::ParserContext;
@@ -20,6 +21,40 @@ pub struct PeekResult {
   pub string: OreqlString,
   pub diagnostic: Option<OreqlDiagnostic>,
   pub active_delimiter: Option<OreqlString>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::dialects::parse::context) enum PeekMode {
+  Sql,
+  JsonPath,
+}
+
+pub(in crate::dialects::parse::context) struct PeekCache {
+  pub mode: PeekMode,
+  pub tokens: VecDeque<PeekResult>,
+}
+
+impl PeekCache {
+  #[inline]
+  pub fn for_mode(&mut self, mode: PeekMode) -> &mut VecDeque<PeekResult> {
+    if self.mode != mode {
+      self.tokens.clear();
+      self.mode = mode;
+    }
+    &mut self.tokens
+  }
+
+  #[cfg(test)]
+  #[inline]
+  pub fn len(&self) -> usize {
+    self.tokens.len()
+  }
+
+  #[cfg(test)]
+  #[inline]
+  pub fn is_empty(&self) -> bool {
+    self.tokens.is_empty()
+  }
 }
 
 struct SequenceMismatch {
@@ -43,13 +78,13 @@ impl ParserContext<'_> {
     config: &TokenizeConfig,
   ) -> &PeekResult {
     // Fill the peek cache up to the requested index
-    while self.peeked_tokens.len() <= n {
+    while self.peek_cache.for_mode(PeekMode::Sql).len() <= n {
       // Save current state so we can restore after scanning
       let saved_offset = self.current_byte_offset;
       let saved_delimiter = self.active_delimiter;
 
       // Resume scanning from the end of the last peeked token (or current position)
-      let (scan_offset, scan_delimiter) = match self.peeked_tokens.back() {
+      let (scan_offset, scan_delimiter) = match self.peek_cache.for_mode(PeekMode::Sql).back() {
         Some(last) => (last.string.end_byte_offset as usize, last.active_delimiter),
         None => (saved_offset, saved_delimiter),
       };
@@ -74,15 +109,18 @@ impl ParserContext<'_> {
       self.current_byte_offset = saved_offset;
       self.active_delimiter = saved_delimiter;
 
-      self.peeked_tokens.push_back(PeekResult {
-        kind,
-        string,
-        diagnostic,
-        active_delimiter,
-      });
+      self
+        .peek_cache
+        .for_mode(PeekMode::Sql)
+        .push_back(PeekResult {
+          kind,
+          string,
+          diagnostic,
+          active_delimiter,
+        });
     }
 
-    &self.peeked_tokens[n]
+    &self.peek_cache.for_mode(PeekMode::Sql)[n]
   }
 
   /// Peek past any leading trivia to the next significant token without consuming it
