@@ -1,10 +1,10 @@
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::context::DialectParserConfig;
+use crate::dialects::parse::DialectParserConfig;
 use crate::dialects::parse::context::ParserContext;
 use crate::types::SyntaxKindSet;
 use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
-impl<D: DialectParser> ParserContext<'_, D> {
+impl ParserContext<'_> {
   /// Check if a token kind can be used as an identifier
   #[inline]
   pub fn is_identifier(kind: OreqlSyntaxKind, allowed: &SyntaxKindSet) -> bool {
@@ -12,7 +12,11 @@ impl<D: DialectParser> ParserContext<'_, D> {
   }
 
   /// Parse a dotted name reference, e.g `a.b.c`
-  fn parse_reference(&mut self, allowed: &SyntaxKindSet, node_kind: OreqlSyntaxKind) {
+  fn parse_reference<D: DialectParser>(
+    &mut self,
+    allowed: &SyntaxKindSet,
+    node_kind: OreqlSyntaxKind,
+  ) {
     self.builder.start_node(node_kind);
     let kind = D::peek_next_significant_token(self).kind;
     if Self::is_identifier(kind, allowed) {
@@ -43,8 +47,8 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
   /// Parse a dotted table reference, e.g `db.schema.table`
   #[inline]
-  pub fn parse_table_reference(&mut self, config: &DialectParserConfig) {
-    self.parse_reference(
+  pub fn parse_table_reference<D: DialectParser>(&mut self, config: &DialectParserConfig) {
+    self.parse_reference::<D>(
       &config.allowed_unquoted_identifier_tokens,
       OreqlSyntaxKind::TableReference,
     );

@@ -1,13 +1,13 @@
 mod associativity;
 pub mod diagnostic;
-mod modifier;
+mod dispatcher;
 mod syntax;
 mod text_range;
 
 pub use associativity::{
   Associativity, ExpressionKind, InfixOperator, PostfixOperator, PrefixOperator,
 };
-pub use modifier::StatementModifier;
+pub use dispatcher::{SyntaxDispatchEntry, SyntaxDispatchTable};
 
 pub use diagnostic::{OreqlDiagnostic, OreqlDiagnosticKind, OreqlDiagnosticSeverity};
 pub use syntax::{

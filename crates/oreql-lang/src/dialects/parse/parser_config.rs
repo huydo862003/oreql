@@ -1,13 +1,9 @@
 use crate::OreqlSyntaxKind;
 use crate::OreqlSyntaxKind::*;
 use crate::types::{
-  ExpressionKind, InfixOperator, PostfixOperator, PrefixOperator, StatementModifier, StaticStrSet,
-  SyntaxKindMap, SyntaxKindSet,
+  ExpressionKind, InfixOperator, PostfixOperator, PrefixOperator, StaticStrSet,
+  SyntaxDispatchEntry, SyntaxDispatchTable, SyntaxKindMap, SyntaxKindSet,
 };
-
-const OR_ACTION: u8 = 1;
-const SCOPE: u8 = 2;
-const PERSISTENCE: u8 = 3;
 
 oreql_macros::define_dialect_config! {
   pub struct DialectParserConfig {
@@ -417,6 +413,8 @@ oreql_macros::define_dialect_config! {
         KeywordRefresh,
         KeywordRename,
         KeywordSettings,
+        KeywordShallow,
+        KeywordClone,
         KeywordStream,
         KeywordVar,
         KeywordVolatile,
@@ -565,26 +563,81 @@ oreql_macros::define_dialect_config! {
 
     /** CREATE TABLE statement **/
 
-    pub create_table_prefix_action_modifiers: &'static [StatementModifier<'static>] = &[
-      StatementModifier { sequence: &[KeywordOr, KeywordReplace], rank: 1, conflict_group: Some(OR_ACTION) },
-      StatementModifier { sequence: &[KeywordOr, KeywordAlter],   rank: 1, conflict_group: Some(OR_ACTION) },
-    ],
+    pub create_table_prefix_modifiers: SyntaxDispatchTable<CreateTableConflictGroup> = SyntaxDispatchTable::from_entries(&[
+      // Action modifiers (rank 1)
+      (&[KeywordOr, KeywordReplace], SyntaxDispatchEntry { rank: 1, conflict_group: Some(CreateTableConflictGroup::REPLACEMENT_ACTION), parse_fn: None }),
+      (&[KeywordOr, KeywordAlter],   SyntaxDispatchEntry { rank: 1, conflict_group: Some(CreateTableConflictGroup::REPLACEMENT_ACTION), parse_fn: None }),
+      (&[KeywordOr, KeywordRefresh], SyntaxDispatchEntry { rank: 1, conflict_group: Some(CreateTableConflictGroup::REPLACEMENT_ACTION), parse_fn: None }),
+      // Entity modifiers (rank 2-3)
+      (&[KeywordGlobal],    SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableConflictGroup::VISIBILITY_SCOPE),    parse_fn: None }),
+      (&[KeywordLocal],     SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableConflictGroup::VISIBILITY_SCOPE),    parse_fn: None }),
+      (&[KeywordExternal],  SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+      (&[KeywordTemp],      SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+      (&[KeywordTemporary], SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+      (&[KeywordTransient], SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+      (&[KeywordUnlogged],  SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+      (&[KeywordVolatile],  SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+    ]),
 
-    pub create_table_prefix_entity_modifiers: &'static [StatementModifier<'static>] = &[
-      StatementModifier { sequence: &[KeywordGlobal],    rank: 1, conflict_group: Some(SCOPE) },
-      StatementModifier { sequence: &[KeywordLocal],     rank: 1, conflict_group: Some(SCOPE) },
-      StatementModifier { sequence: &[KeywordExternal],  rank: 2, conflict_group: Some(PERSISTENCE) },
-      StatementModifier { sequence: &[KeywordTemp],      rank: 2, conflict_group: Some(PERSISTENCE) },
-      StatementModifier { sequence: &[KeywordTemporary], rank: 2, conflict_group: Some(PERSISTENCE) },
-      StatementModifier { sequence: &[KeywordTransient], rank: 2, conflict_group: Some(PERSISTENCE) },
-      StatementModifier { sequence: &[KeywordUnlogged],  rank: 2, conflict_group: Some(PERSISTENCE) },
-      StatementModifier { sequence: &[KeywordVolatile],  rank: 2, conflict_group: Some(PERSISTENCE) },
-    ],
+    pub create_table_postfix_modifiers: SyntaxDispatchTable<CreateTableConflictGroup> = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry { rank: 1, conflict_group: Some(CreateTableConflictGroup::REPLACEMENT_ACTION), parse_fn: None }),
+    ]),
 
-    pub create_table_postfix_action_modifiers: &'static [StatementModifier<'static>] = &[
-      StatementModifier { sequence: &[KeywordIf, KeywordNot, KeywordExists], rank: 1, conflict_group: None },
-    ],
+    // Post-name properties, e.g BigQuery `OPTIONS(...)` after table name
+    pub create_table_post_name_properties: SyntaxDispatchTable<CreateTableConflictGroup> = SyntaxDispatchTable::from_entries(&[]),
 
-    pub create_table_postfix_entity_modifiers: &'static [StatementModifier<'static>] = &[],
+    // Post-schema properties, e.g `ENGINE=InnoDB`, `WITH(...)`, `INDEX(...)`
+    pub create_table_post_schema_properties: SyntaxDispatchTable<CreateTableConflictGroup> = SyntaxDispatchTable::from_entries(&[]),
+
+    // Copy-table clauses, e.g `LIKE`, `CLONE`
+    pub create_table_copy_clauses: SyntaxDispatchTable<CreateTableConflictGroup> = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordLike], SyntaxDispatchEntry { rank: 1, conflict_group: None, parse_fn: None }),
+    ]),
+
+    // CTAS (`AS SELECT ...`) support
+    pub ctas_support: CtasSupport = CtasSupport::QueryAndSchema,
+
+    // Post-alias properties, e.g properties between `AS` and the query
+    pub create_table_post_alias_properties: SyntaxDispatchTable<CreateTableConflictGroup> = SyntaxDispatchTable::from_entries(&[]),
+
+    // Post-body properties, e.g `PARTITION BY`, `CLUSTER BY`
+    pub create_table_post_body_properties: SyntaxDispatchTable<CreateTableConflictGroup> = SyntaxDispatchTable::from_entries(&[]),
+  }
+}
+
+/* CTAS support */
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CtasSupport {
+  /// CTAS is not supported
+  Unsupported,
+  /// `CREATE TABLE t AS SELECT ...` only
+  QueryOnly,
+  /// `CREATE TABLE t AS SELECT ...` and `CREATE TABLE t (schema) AS SELECT ...`
+  QueryAndSchema,
+}
+
+/* Conflict groups */
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CreateTableConflictGroup(u8);
+
+impl CreateTableConflictGroup {
+  /// `OR REPLACE` vs `OR ALTER`
+  pub const REPLACEMENT_ACTION: Self = Self(0);
+  /// `GLOBAL` vs `LOCAL`
+  pub const VISIBILITY_SCOPE: Self = Self(1);
+  /// `EXTERNAL`, `TEMP`, `TEMPORARY`, `TRANSIENT`, `UNLOGGED`, `VOLATILE`
+  pub const STORAGE_PERSISTENCE: Self = Self(2);
+
+  /// Custom conflict group for dialect overrides
+  #[inline]
+  pub const fn custom(id: u8) -> Self {
+    Self(128 | (id & 0x7F))
+  }
+}
+
+impl From<CreateTableConflictGroup> for u8 {
+  #[inline]
+  fn from(group: CreateTableConflictGroup) -> Self {
+    group.0
   }
 }

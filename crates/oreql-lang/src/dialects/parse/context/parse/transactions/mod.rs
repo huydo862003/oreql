@@ -1,7 +1,6 @@
-use crate::dialects::parse::DialectParser;
 use crate::dialects::parse::context::ParserContext;
 
-impl<D: DialectParser> ParserContext<'_, D> {
+impl ParserContext<'_> {
   #[inline]
   pub fn parse_begin(&mut self) {
     todo!("parse_begin")

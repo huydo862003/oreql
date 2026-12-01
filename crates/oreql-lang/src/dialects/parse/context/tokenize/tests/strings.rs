@@ -150,9 +150,7 @@ fn only_escaped_quotes() {
 
 struct BackslashEscapeDialect;
 impl DialectParser for BackslashEscapeDialect {
-  fn tokenize_string_lit(
-    context: &mut ParserContext<'_, Self>,
-  ) -> (OreqlSyntaxKind, crate::OreqlString) {
+  fn tokenize_string_lit(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, crate::OreqlString) {
     static ESCAPE_BYTES: ByteSet = ByteSet::new().insert(b'\'').insert(b'\\');
     let config = Self::tokenizer_config();
     context.tokenize_string_lit(&TokenizeStringConfig {
@@ -218,7 +216,7 @@ fn backslash_escape_at_eof() {
 struct PrefixedStringDialect;
 impl DialectParser for PrefixedStringDialect {
   fn tokenize_prefixed_string(
-    context: &mut ParserContext<'_, Self>,
+    context: &mut ParserContext<'_>,
   ) -> Option<(OreqlSyntaxKind, crate::OreqlString)> {
     static BIT: &[DelimiterPair] = &[("b'", "'"), ("B'", "'")];
     static HEX: &[DelimiterPair] = &[("x'", "'"), ("X'", "'")];

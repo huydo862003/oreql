@@ -16,11 +16,11 @@ impl DialectParser for TestDialect {}
 
 fn tokenize_snapshot<D: DialectParser>(source: &str) -> String {
   let pool = OreqlStringPool::new(source);
-  let mut context = ParserContext::<D>::new(&pool);
+  let mut context = ParserContext::new(&pool);
   let config = TokenizeConfig::default();
   let mut lines = Vec::new();
   loop {
-    let (kind, string) = context.eat_next_token(&config);
+    let (kind, string) = context.eat_next_token::<D>(&config);
     let text = std::str::from_utf8(string.get(&pool)).unwrap();
     lines.push(format!("({kind:?} {text:?})"));
     if kind == OreqlSyntaxKind::Eof {
@@ -32,11 +32,11 @@ fn tokenize_snapshot<D: DialectParser>(source: &str) -> String {
 
 fn tokenize_and_diagnostic_snapshot<D: DialectParser>(source: &str) -> (String, Vec<String>) {
   let pool = OreqlStringPool::new(source);
-  let mut context = ParserContext::<D>::new(&pool);
+  let mut context = ParserContext::new(&pool);
   let config = TokenizeConfig::default();
   let mut lines = Vec::new();
   loop {
-    let (kind, string) = context.eat_next_token(&config);
+    let (kind, string) = context.eat_next_token::<D>(&config);
     let text = std::str::from_utf8(string.get(&pool)).unwrap();
     lines.push(format!("({kind:?} {text:?})"));
     if kind == OreqlSyntaxKind::Eof {

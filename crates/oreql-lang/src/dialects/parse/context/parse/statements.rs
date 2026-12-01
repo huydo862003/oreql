@@ -1,13 +1,13 @@
 use crate::OreqlDiagnosticKind;
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::context::DialectParserConfig;
+use crate::dialects::parse::DialectParserConfig;
 use crate::dialects::parse::context::ParserContext;
 
-impl<D: DialectParser> ParserContext<'_, D> {
+impl ParserContext<'_> {
   /// Parse a single SQL statement by peeking its leading token and dispatching
   #[inline]
-  pub fn parse_statement(&mut self, config: &DialectParserConfig) {
+  pub fn parse_statement<D: DialectParser>(&mut self, config: &DialectParserConfig) {
     let kind = D::peek_next_significant_token(self).kind;
     if config.ddl_keywords.contains(kind) {
       match kind {
@@ -48,7 +48,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
     } else if config.command_keywords.contains(kind) {
       D::parse_expression_or_command_statement(self);
     } else {
-      self.synchronize_statement();
+      self.synchronize_statement::<D>();
     }
   }
 
@@ -60,7 +60,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
   /// Synchronize past an unexpected statement by consuming tokens until a statement delimiter, `;`, newline, or EOF
   /// (respecting balanced `()`, `[]`, and `{}`), and emit an [`OreqlDiagnosticKind::ExpectedStatement`] error
-  fn synchronize_statement(&mut self) {
+  fn synchronize_statement<D: DialectParser>(&mut self) {
     let first = D::peek_next_significant_token(self);
     let start = first.string.start_byte_offset;
     let mut end = first.string.end_byte_offset;

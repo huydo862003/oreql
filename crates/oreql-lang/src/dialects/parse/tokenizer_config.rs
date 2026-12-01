@@ -37,7 +37,7 @@ oreql_macros::define_dialect_config! {
       (b'#', Hash),
     ]),
 
-    pub operators: TrieMap<OreqlSyntaxKind> = TrieMap::from_entries([
+    pub operators: TrieMap<u8, OreqlSyntaxKind> = TrieMap::from_entries([
       (&b"+"[..], Plus),
       (b"-", Minus),
       (b"*", Star),
@@ -107,7 +107,7 @@ oreql_macros::define_dialect_config! {
       (b"-}}", JinjaBlockEnd),
     ]),
 
-    pub keywords: TrieMap<OreqlSyntaxKind> = TrieMap::from_entries([
+    pub keywords: TrieMap<u8, OreqlSyntaxKind> = TrieMap::from_entries([
       (&b"ALL"[..], KeywordAll),
       (b"ALTER", KeywordAlter),
       (b"ANALYZE", KeywordAnalyze),
@@ -429,12 +429,10 @@ oreql_macros::define_dialect_config! {
       (b'$', Dollar),
       (b'*', Star),
     ]),
-    pub json_path_operators: TrieMap<OreqlSyntaxKind> = TrieMap::from_entries([
+    pub json_path_operators: TrieMap<u8, OreqlSyntaxKind> = TrieMap::from_entries([
       (&b".."[..], Dot),
     ]),
     pub json_path_string_escape_bytes: ByteSet = ByteSet::from(b"\\"),
     pub json_path_identifier_escape_bytes: ByteSet = ByteSet::from(b"\\"),
   }
 }
-
-// CREATE TABLE conflict groups

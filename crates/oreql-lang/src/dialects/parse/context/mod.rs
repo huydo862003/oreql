@@ -1,8 +1,9 @@
 mod parse;
-pub mod parser_config;
-pub mod tokenizer_config;
-pub use parser_config::DialectParserConfig;
-pub use tokenizer_config::DialectTokenizerConfig;
+pub use parse::{
+  CreateTableConfig, CreateTablePostAliasConfig, CreateTablePostBodyConfig,
+  CreateTablePostNameConfig, CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig,
+  CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+};
 pub mod tokenize;
 
 use super::DialectParser;
@@ -13,7 +14,6 @@ use crate::{
 };
 use oreql_utils::ByteSet;
 use std::collections::VecDeque;
-use std::marker::PhantomData;
 
 /// Per-statement parse state, reset at each statement boundary
 pub(crate) enum ParseStatementState {
@@ -21,7 +21,7 @@ pub(crate) enum ParseStatementState {
   CreateTable { seen_conflicts: ByteSet },
 }
 
-pub struct ParserContext<'a, D: DialectParser> {
+pub struct ParserContext<'a> {
   pub diagnostics: Vec<OreqlDiagnostic>,
   string_pool: &'a OreqlStringPool<'a>,
   pub builder: SyntaxTreeBuilder,
@@ -29,10 +29,9 @@ pub struct ParserContext<'a, D: DialectParser> {
   peeked_tokens: VecDeque<PeekResult>,
   active_delimiter: Option<OreqlString>,
   statement_state: ParseStatementState,
-  _dialect: PhantomData<D>,
 }
 
-impl<'a, D: DialectParser> ParserContext<'a, D> {
+impl<'a> ParserContext<'a> {
   pub fn new(string_pool: &'a OreqlStringPool<'a>) -> Self {
     ParserContext {
       string_pool,
@@ -42,7 +41,6 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
       peeked_tokens: VecDeque::new(),
       active_delimiter: None,
       statement_state: ParseStatementState::None,
-      _dialect: PhantomData,
     }
   }
 
@@ -142,7 +140,10 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
 
   /// Consume the next token (from the peek cache if available, otherwise scanning), pushing to builder
   #[inline]
-  pub fn eat_next_token(&mut self, config: &TokenizeConfig) -> (OreqlSyntaxKind, OreqlString) {
+  pub fn eat_next_token<D: DialectParser>(
+    &mut self,
+    config: &TokenizeConfig,
+  ) -> (OreqlSyntaxKind, OreqlString) {
     if let Some(peeked) = self.peeked_tokens.pop_front() {
       self.current_byte_offset = peeked.string.end_byte_offset as usize;
       self.active_delimiter = peeked.active_delimiter;
@@ -158,7 +159,7 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
       );
       return (peeked.kind, peeked.string);
     }
-    let (kind, string) = self.scan_next_token(config);
+    let (kind, string) = self.scan_next_token::<D>(config);
     self.builder.push_token(
       kind,
       crate::TextRange {
@@ -171,31 +172,31 @@ impl<'a, D: DialectParser> ParserContext<'a, D> {
 
   /// Consume and push all whitespace tokens (spaces, tabs) to the builder
   #[inline]
-  pub fn consume_whitespace(&mut self, config: &TokenizeConfig) {
-    while self.peek_next_token(config).kind == crate::OreqlSyntaxKind::Whitespace {
-      self.eat_next_token(config);
+  pub fn consume_whitespace<D: DialectParser>(&mut self, config: &TokenizeConfig) {
+    while self.peek_next_token::<D>(config).kind == crate::OreqlSyntaxKind::Whitespace {
+      self.eat_next_token::<D>(config);
     }
   }
 
   /// Consume and push all trivia tokens (whitespace, newlines, comments) to the builder
   #[inline]
-  pub fn consume_trivia(&mut self, config: &TokenizeConfig) {
-    while self.peek_next_token(config).kind.is_trivia_group() {
-      self.eat_next_token(config);
+  pub fn consume_trivia<D: DialectParser>(&mut self, config: &TokenizeConfig) {
+    while self.peek_next_token::<D>(config).kind.is_trivia_group() {
+      self.eat_next_token::<D>(config);
     }
   }
 
   /// Consume trivia, then eat and return the next significant token
   #[inline]
-  pub fn eat_next_significant_token(
+  pub fn eat_next_significant_token<D: DialectParser>(
     &mut self,
     config: &TokenizeConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
-    self.consume_trivia(config);
-    self.eat_next_token(config)
+    self.consume_trivia::<D>(config);
+    self.eat_next_token::<D>(config)
   }
 
-  pub fn parse(mut self) -> SyntaxTree {
+  pub fn parse<D: DialectParser>(mut self) -> SyntaxTree {
     while D::peek_next_significant_token(&mut self).kind != OreqlSyntaxKind::Eof {
       D::parse_statement(&mut self);
     }

@@ -1,7 +1,6 @@
-use crate::dialects::parse::DialectParser;
 use crate::dialects::parse::context::ParserContext;
 
-impl<D: DialectParser> ParserContext<'_, D> {
+impl ParserContext<'_> {
   /// Parse a `CREATE TRIGGER ...` DDL statement, e.g. `CREATE TRIGGER trg AFTER INSERT ON t`
   #[inline]
   pub fn parse_create_trigger(&mut self) {

@@ -10,22 +10,23 @@ pub enum TrieResult<V: Copy> {
 }
 
 /// A trie set with no associated values
-pub type TrieSet = TrieMap<()>;
+pub type TrieSet<K> = TrieMap<K, ()>;
 
-impl TrieSet {
-  /// Build a set trie from an iterator of byte string keys
-  pub fn from_keys<'a>(keys: impl IntoIterator<Item = &'a [u8]>) -> Self {
+impl<K: Copy + Ord> TrieSet<K> {
+  /// Build a set trie from an iterator of key slices
+  pub fn from_keys<'a>(keys: impl IntoIterator<Item = &'a [K]>) -> Self
+  where
+    K: 'a,
+  {
     Self::from_entries(keys.into_iter().map(|key| (key, ())))
   }
 }
 
-/// A compact trie mapping byte string keys to values
-///
-/// Built once from key-value pairs via `from_entries`
+/// A compact trie mapping key slices to values
 #[derive(Clone)]
-pub struct TrieMap<V: Copy> {
+pub struct TrieMap<K: Copy + Ord, V: Copy> {
   nodes: Vec<TrieNode<V>>,
-  edges: Vec<TrieEdge>,
+  edges: Vec<TrieEdge<K>>,
 }
 
 #[derive(Clone, Copy)]
@@ -37,28 +38,31 @@ struct TrieNode<V: Copy> {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct TrieEdge {
-  byte: u8,
+struct TrieEdge<K: Copy> {
+  key: K,
   target: u32,
 }
 
-impl<V: Copy> TrieMap<V> {
+impl<K: Copy + Ord, V: Copy> TrieMap<K, V> {
   /// Build a trie from key-value pairs
-  pub fn from_entries<'a>(entries: impl IntoIterator<Item = (&'a [u8], V)>) -> Self {
-    let mut build_nodes: Vec<(Vec<TrieEdge>, Option<V>)> = vec![(Vec::new(), None)];
+  pub fn from_entries<'a>(entries: impl IntoIterator<Item = (&'a [K], V)>) -> Self
+  where
+    K: 'a,
+  {
+    let mut build_nodes: Vec<(Vec<TrieEdge<K>>, Option<V>)> = vec![(Vec::new(), None)];
 
-    for (key, value) in entries {
+    for (keys, value) in entries {
       let mut node_index = 0u32;
-      for &byte in key {
+      for &key in keys {
         let children = &build_nodes[node_index as usize].0;
-        let found = children.iter().position(|edge| edge.byte == byte);
+        let found = children.iter().position(|edge| edge.key == key);
 
         if let Some(position) = found {
           node_index = children[position].target;
         } else {
           let new_index = build_nodes.len() as u32;
           build_nodes[node_index as usize].0.push(TrieEdge {
-            byte,
+            key,
             target: new_index,
           });
           build_nodes.push((Vec::new(), None));
@@ -73,7 +77,7 @@ impl<V: Copy> TrieMap<V> {
 
     for (children, value) in &mut build_nodes {
       let edge_start = edges.len() as u32;
-      children.sort_unstable_by_key(|edge| edge.byte);
+      children.sort_unstable_by_key(|edge| edge.key);
       let edge_count = children.len() as u16;
       edges.append(children);
       nodes.push(TrieNode {
@@ -87,11 +91,11 @@ impl<V: Copy> TrieMap<V> {
   }
 
   /// Look up a key, returning Found(value), Prefix, or NotFound
-  pub fn lookup(&self, key: &[u8]) -> TrieResult<V> {
+  pub fn lookup(&self, keys: &[K]) -> TrieResult<V> {
     let mut node_index = 0usize;
 
-    for &byte in key {
-      match self.find_child(node_index, byte) {
+    for &key in keys {
+      match self.find_child(node_index, key) {
         Some(child) => node_index = child,
         None => return TrieResult::NotFound,
       }
@@ -104,21 +108,21 @@ impl<V: Copy> TrieMap<V> {
   }
 
   /// Get the value for a key, or None
-  pub fn get(&self, key: &[u8]) -> Option<V> {
-    match self.lookup(key) {
+  pub fn get(&self, keys: &[K]) -> Option<V> {
+    match self.lookup(keys) {
       TrieResult::Found(value) => Some(value),
       _ => None,
     }
   }
 
   /// Check if a key exists
-  pub fn contains(&self, key: &[u8]) -> bool {
-    matches!(self.lookup(key), TrieResult::Found(_))
+  pub fn contains(&self, keys: &[K]) -> bool {
+    matches!(self.lookup(keys), TrieResult::Found(_))
   }
 
-  /// Walk one byte from the given node for incremental matching
-  pub fn step(&self, node_index: usize, byte: u8) -> Option<usize> {
-    self.find_child(node_index, byte)
+  /// Walk one key element from the given node for incremental matching
+  pub fn step(&self, node_index: usize, key: K) -> Option<usize> {
+    self.find_child(node_index, key)
   }
 
   /// Get the value at a node (from incremental walking)
@@ -127,7 +131,7 @@ impl<V: Copy> TrieMap<V> {
   }
 
   #[inline]
-  fn find_child(&self, node_index: usize, byte: u8) -> Option<usize> {
+  fn find_child(&self, node_index: usize, key: K) -> Option<usize> {
     let node = unsafe { self.nodes.get_unchecked(node_index) };
     let start = node.edge_start as usize;
     let count = node.edge_count as usize;
@@ -135,17 +139,17 @@ impl<V: Copy> TrieMap<V> {
 
     if count <= 8 {
       for edge in edge_slice {
-        if edge.byte == byte {
+        if edge.key == key {
           return Some(edge.target as usize);
         }
-        if edge.byte > byte {
+        if edge.key > key {
           return None;
         }
       }
       None
     } else {
       edge_slice
-        .binary_search_by_key(&byte, |edge| edge.byte)
+        .binary_search_by_key(&key, |edge| edge.key)
         .ok()
         .map(|index| unsafe { edge_slice.get_unchecked(index) }.target as usize)
     }
@@ -156,7 +160,7 @@ impl<V: Copy> TrieMap<V> {
 mod tests {
   use super::*;
 
-  fn test_trie() -> TrieMap<u16> {
+  fn test_trie() -> TrieMap<u8, u16> {
     TrieMap::from_entries([
       (&b"SELECT"[..], 1u16),
       (b"SET", 2),

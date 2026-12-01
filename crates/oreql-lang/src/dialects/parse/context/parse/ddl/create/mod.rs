@@ -5,25 +5,31 @@ mod procedure;
 mod schema;
 mod sequence;
 mod table;
+pub use table::{
+  CreateTableConfig, CreateTablePostAliasConfig, CreateTablePostBodyConfig,
+  CreateTablePostNameConfig, CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig,
+  CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+};
 mod trigger;
 mod r#type;
 mod view;
 
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::context::DialectParserConfig;
+use crate::dialects::parse::DialectParserConfig;
 use crate::dialects::parse::context::ParserContext;
 
-impl<D: DialectParser> ParserContext<'_, D> {
+impl ParserContext<'_> {
   /// Parse a `CREATE ...` statement by peeking ahead to identify the creatable object kind
   #[inline]
-  pub fn parse_create(&mut self, config: &DialectParserConfig) {
+  pub fn parse_create<D: DialectParser>(&mut self, config: &DialectParserConfig) {
     let config = config.creatable_object_keywords;
     debug_assert_eq!(
       D::peek_next_significant_token(self).kind,
       OreqlSyntaxKind::KeywordCreate,
       "parse_create called on non-CREATE token"
     );
+
     let mut index = 0;
     loop {
       let kind = D::peek_nth_token(self, index).kind;

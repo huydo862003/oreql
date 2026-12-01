@@ -3,7 +3,8 @@ use crate::{OreqlDiagnosticKind, OreqlString, OreqlSyntaxKind};
 
 use super::super::DialectParser;
 use super::ParserContext;
-use super::tokenizer_config::{DelimiterPair, DialectTokenizerConfig};
+use crate::dialects::parse::tokenizer_config::DialectTokenizerConfig;
+use crate::types::DelimiterPair;
 use oreql_utils::{ByteMap, ByteSet, TrieMap, TrieResult};
 
 #[cfg(test)]
@@ -24,18 +25,20 @@ struct SequenceMismatch {
   end_byte_offset: u32,
 }
 
-impl<D: DialectParser> ParserContext<'_, D> {
+impl ParserContext<'_> {
   /// Peek the next token without consuming it
   #[inline]
-  pub fn peek_next_token(&mut self, config: &TokenizeConfig) -> &PeekResult {
-    self.peek_nth_token(0, config)
+  pub fn peek_next_token<D: DialectParser>(&mut self, config: &TokenizeConfig) -> &PeekResult {
+    self.peek_nth_token::<D>(0, config)
   }
 
   /// Peek the `n`-th token ahead (0-indexed) without consuming it
-  ///
-  /// Scans forward without advancing the parser state by saving and restoring the byte offset and active delimiter around each scan
   #[inline]
-  pub fn peek_nth_token(&mut self, n: usize, config: &TokenizeConfig) -> &PeekResult {
+  pub fn peek_nth_token<D: DialectParser>(
+    &mut self,
+    n: usize,
+    config: &TokenizeConfig,
+  ) -> &PeekResult {
     // Fill the peek cache up to the requested index
     while self.peeked_tokens.len() <= n {
       // Save current state so we can restore after scanning
@@ -52,7 +55,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
       // Scan one token, capturing any diagnostic it emits
       let diagnostics_before = self.diagnostics.len();
-      let (kind, string) = self.scan_next_token(config);
+      let (kind, string) = self.scan_next_token::<D>(config);
       let diagnostic = if self.diagnostics.len() > diagnostics_before {
         let diagnostic = self.diagnostics.pop();
         self.diagnostics.truncate(diagnostics_before);
@@ -82,36 +85,43 @@ impl<D: DialectParser> ParserContext<'_, D> {
   /// Peek past any leading trivia to the next significant token without consuming it
   #[allow(dead_code)]
   #[inline]
-  pub fn peek_next_significant_token(&mut self, config: &TokenizeConfig) -> &PeekResult {
+  pub fn peek_next_significant_token<D: DialectParser>(
+    &mut self,
+    config: &TokenizeConfig,
+  ) -> &PeekResult {
     let mut index = 0;
-    while self.peek_nth_token(index, config).kind.is_trivia_group() {
+    while self
+      .peek_nth_token::<D>(index, config)
+      .kind
+      .is_trivia_group()
+    {
       index += 1;
     }
-    self.peek_nth_token(index, config)
+    self.peek_nth_token::<D>(index, config)
   }
 
   /// Peek ahead to check whether the upcoming significant tokens match `sequence` in order
   #[inline]
-  pub fn peek_significant_sequence(
+  pub fn peek_significant_sequence<D: DialectParser>(
     &mut self,
     sequence: &[OreqlSyntaxKind],
     config: &TokenizeConfig,
   ) -> bool {
-    self.find_sequence_mismatch(sequence, config).is_none()
+    self.find_sequence_mismatch::<D>(sequence, config).is_none()
   }
 
   /// Consume a sequence of significant tokens matching `sequence` in order
   /// On mismatch, consumes the matched prefix, optionally emits `diagnostic` on the first mismatching token, and returns `false`
   #[inline]
-  pub fn eat_significant_sequence(
+  pub fn eat_significant_sequence<D: DialectParser>(
     &mut self,
     sequence: &[OreqlSyntaxKind],
     config: &TokenizeConfig,
     diagnostic: Option<OreqlDiagnosticKind>,
   ) -> bool {
-    if let Some(mismatch) = self.find_sequence_mismatch(sequence, config) {
+    if let Some(mismatch) = self.find_sequence_mismatch::<D>(sequence, config) {
       for _ in 0..mismatch.matched_count {
-        self.eat_next_significant_token(config);
+        self.eat_next_significant_token::<D>(config);
       }
       if let Some(diag) = diagnostic {
         self.emit_error(diag, mismatch.start_byte_offset, mismatch.end_byte_offset);
@@ -119,7 +129,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
       false
     } else {
       for _ in sequence {
-        self.eat_next_significant_token(config);
+        self.eat_next_significant_token::<D>(config);
       }
       true
     }
@@ -127,17 +137,21 @@ impl<D: DialectParser> ParserContext<'_, D> {
 
   /// Return `None` if `sequence` matches, or `Some(SequenceMismatch)` for the first mismatching token
   #[inline]
-  fn find_sequence_mismatch(
+  fn find_sequence_mismatch<D: DialectParser>(
     &mut self,
     sequence: &[OreqlSyntaxKind],
     config: &TokenizeConfig,
   ) -> Option<SequenceMismatch> {
     let mut index = 0;
     for (matched_count, &expected) in sequence.iter().enumerate() {
-      while self.peek_nth_token(index, config).kind.is_trivia_group() {
+      while self
+        .peek_nth_token::<D>(index, config)
+        .kind
+        .is_trivia_group()
+      {
         index += 1;
       }
-      let peek = self.peek_nth_token(index, config);
+      let peek = self.peek_nth_token::<D>(index, config);
       if peek.kind != expected {
         return Some(SequenceMismatch {
           matched_count,
@@ -154,7 +168,7 @@ impl<D: DialectParser> ParserContext<'_, D> {
   ///
   /// INVARIANT: This does NOT push to builder
   #[inline]
-  pub(in crate::dialects::parse::context) fn scan_next_token(
+  pub(in crate::dialects::parse::context) fn scan_next_token<D: DialectParser>(
     &mut self,
     config: &TokenizeConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
@@ -1158,8 +1172,8 @@ impl<D: DialectParser> ParserContext<'_, D> {
 /// Config for the main token dispatch
 pub struct TokenizeConfig {
   pub single_byte_tokens: &'static ByteMap<OreqlSyntaxKind>,
-  pub operators: &'static TrieMap<OreqlSyntaxKind>,
-  pub keywords: &'static TrieMap<OreqlSyntaxKind>,
+  pub operators: &'static TrieMap<u8, OreqlSyntaxKind>,
+  pub keywords: &'static TrieMap<u8, OreqlSyntaxKind>,
   pub dynamic_delimiter_directive: Option<&'static [&'static str]>,
 }
 
@@ -1184,7 +1198,7 @@ impl TokenizeConfig {
 
 /// Config for scanning identifiers and keywords
 pub struct TokenizeIdentifierConfig {
-  pub keywords: &'static TrieMap<OreqlSyntaxKind>,
+  pub keywords: &'static TrieMap<u8, OreqlSyntaxKind>,
   pub inline_comment_starts: &'static [&'static str],
   pub block_comment_delimiters: &'static [DelimiterPair],
 }
@@ -1222,7 +1236,7 @@ pub struct TokenizeInlineCommentConfig {
 
 /// Config for scanning operators
 pub struct TokenizeOperatorConfig {
-  pub operators: &'static TrieMap<OreqlSyntaxKind>,
+  pub operators: &'static TrieMap<u8, OreqlSyntaxKind>,
 }
 
 /// Config for scanning variables

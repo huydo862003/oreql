@@ -484,7 +484,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordAgainst,
     // ALL
-    #[group(QuantifierKeywordGroup, SetQuantifierKeywordGroup, CanBeIdentifierGroup)]
+    #[group(QuantifierKeywordGroup, SetQuantifierKeywordGroup, CanBeIdentifierGroup, TableCopyTargetKeywordGroup)]
     KeywordAll,
     // ALTER
     #[group(DdlKeywordGroup, CreateAlternativeActionModifierGroup)]
@@ -561,7 +561,7 @@ group TokenGroup {
     // COLUMN
     KeywordColumn,
     // COMMENT
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup)]
     KeywordComment,
     // COMMIT
     #[group(TclKeywordGroup, CanBeIdentifierGroup)]
@@ -572,7 +572,7 @@ group TokenGroup {
     // CONNECT BY
     KeywordConnectBy,
     // CONSTRAINT
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup)]
     KeywordConstraint,
     // COPY
     #[group(CanBeIdentifierGroup)]
@@ -599,7 +599,7 @@ group TokenGroup {
     // DECLARE
     KeywordDeclare,
     // DEFAULT
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup)]
     KeywordDefault,
     // DELETE
     #[group(DmlKeywordGroup, CanBeIdentifierGroup)]
@@ -694,6 +694,7 @@ group TokenGroup {
     #[group(DclKeywordGroup)]
     KeywordGrant,
     // GENERATED
+    #[group(TableCopyTargetKeywordGroup)]
     KeywordGenerated,
     // STORED
     #[group(GeneratedStorageKeywordGroup)]
@@ -708,6 +709,7 @@ group TokenGroup {
     // HAVING
     KeywordHaving,
     // IDENTITY
+    #[group(TableCopyTargetKeywordGroup)]
     KeywordIdentity,
     // IF
     KeywordIf,
@@ -718,6 +720,7 @@ group TokenGroup {
     // IN
     KeywordIn,
     // INDEX
+    #[group(TableCopyTargetKeywordGroup)]
     KeywordIndex,
     // INNER
     #[group(CanBeIdentifierGroup, JoinKindGroup)]
@@ -1056,6 +1059,12 @@ group TokenGroup {
     // STAGE
     KeywordStage,
     // STORAGE INTEGRATION
+    #[group(TableCopyTargetKeywordGroup)]
+    KeywordCompression,
+    #[group(TableCopyTargetKeywordGroup)]
+    KeywordStatistics,
+    #[group(TableCopyTargetKeywordGroup)]
+    KeywordStorage,
     KeywordStorageIntegration,
     // STREAMLIT
     KeywordStreamlit,
@@ -1143,6 +1152,12 @@ group TokenGroup {
     // CALL
     #[group(CanBeIdentifierGroup)]
     KeywordCall,
+    // SHALLOW
+    #[group(CanBeIdentifierGroup)]
+    KeywordShallow,
+    // CLONE
+    #[group(CanBeIdentifierGroup)]
+    KeywordClone,
   }
 
   // Jinja template tokens
@@ -1231,35 +1246,27 @@ group NodeGroup {
     force: Option<ForceKeywordGroup>,
   },
 
-  group ActionModifierGroup {
-    CreateTablePrefixActionModifier {
-      alternative_action: Option<CreateAlternativeActionModifierGroup>,
-    },
-    CreateTablePostfixActionModifier {
-      if_not_exists: Option<KeywordExists>,
-    },
-  }
-
-  group EntityModifierGroup {
-    CreateTablePrefixEntityModifier {
-      scope: Option<TableScopeActionModifierKeywordGroup>,
-      persistence: Option<TablePersistenceActionModifierKeywordGroup>,
-    },
-    CreateTablePostfixEntityModifier {},
-  }
-
   // CREATE TABLE/VIEW/INDEX ...
   group StatementGroup, DdlStatementGroup, CreateStatementGroup {
+    /// CREATE [1] TABLE [2] name [3] { schema | AS | LIKE | CLONE } [4]
     CreateTableStatement {
-      prefix_action_modifier: Option<CreateTablePrefixActionModifier>,
-      prefix_entity_modifier: Option<CreateTablePrefixEntityModifier>,
-      postfix_action_modifier: Option<CreateTablePostfixActionModifier>,
-      postfix_entity_modifier: Option<CreateTablePostfixEntityModifier>,
-      with_clause: Option<WithClause>,
+      // Prefix modifiers (before TABLE)
+      alternative_action: Option<CreateAlternativeActionModifierGroup>,
+      scope: Option<TableScopeActionModifierKeywordGroup>,
+      persistence: Option<TablePersistenceActionModifierKeywordGroup>,
+      // Postfix modifiers (after TABLE)
+      if_not_exists: Option<KeywordExists>,
       table: Option<TableReference>,
+      // Schema path
       columns: Vec<ColumnDefinition>,
       constraints: Vec<ColumnConstraintGroup>,
+      // CTAS path
       as_query: Option<SelectStatement>,
+      as_table: Option<TableReference>,
+      // LIKE/CLONE path
+      table_copy: Option<TableCopyClause>,
+      // Properties (flat, from post_name + post_schema + post_body positions)
+      with_clause: Option<WithClause>,
       partition_by_clause: Option<PartitionByClause>,
       settings_clause: Option<SettingsClause>,
       properties: Vec<TablePropertyGroup>,
@@ -1773,6 +1780,20 @@ group NodeGroup {
     // PARTITION BY col
     PartitionByClause {
       expressions: Vec<ExpressionGroup>,
+    },
+    /// LIKE/CLONE source table with options
+    ///
+    /// - MySQL: `LIKE other_table`
+    /// - PostgreSQL: `LIKE other_table INCLUDING INDEXES EXCLUDING DEFAULTS`
+    /// - Snowflake: `CLONE other_table COPY GRANTS`
+    /// - Databricks: `SHALLOW CLONE other_table`, `DEEP CLONE other_table`
+    TableCopyClause {
+      shallow: Option<KeywordShallow>,
+      table: Option<TableReference>,
+      // PostgreSQL: INCLUDING INDEXES, INCLUDING ALL, etc
+      including: Vec<TableCopyTargetKeywordGroup>,
+      // PostgreSQL: EXCLUDING DEFAULTS, EXCLUDING ALL, etc
+      excluding: Vec<TableCopyTargetKeywordGroup>,
     },
     // WHEN cond THEN result
     WhenClause {

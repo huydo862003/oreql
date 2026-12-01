@@ -397,7 +397,7 @@ fn bracket_quoted_identifier() {
   struct BracketDialect;
   impl DialectParser for BracketDialect {
     fn tokenize_quoted_identifier(
-      context: &mut ParserContext<'_, Self>,
+      context: &mut ParserContext<'_>,
     ) -> (OreqlSyntaxKind, OreqlString) {
       static QUOTES: &[DelimiterPair] = &[("\"", "\""), ("[", "]")];
       let config = Self::tokenizer_config();
