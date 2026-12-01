@@ -63,14 +63,10 @@ impl ParserContext<'_> {
     // [4] post-body (shared)
     D::parse_create_table_post_body(self);
 
-    D::before_commit_parse_create_table(self);
     self
       .builder
       .finish_node(OreqlSyntaxKind::CreateTableStatement);
   }
-
-  #[inline]
-  pub fn before_commit_parse_create_table(&mut self) {}
 
   /// Schema path: `(columns) [post_schema]`
   #[inline]
