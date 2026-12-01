@@ -1,5 +1,5 @@
 use crate::dialects::parse::{DialectParser, ParserContext, TokenizeConfig};
-use crate::types::{OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNode, OreqlSyntaxTree};
+use crate::types::{OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNode};
 
 pub struct TestBaseDialect;
 impl DialectParser for TestBaseDialect {}
@@ -60,27 +60,22 @@ pub fn parse_snapshot(sql: &str) -> String {
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
   let tree = ctx.builder.finish();
-  render_sexpr(&tree, tree.root(), &pool, 0)
+  render_sexpr(tree.root(), &pool, 0)
 }
 
-pub fn render_sexpr(
-  tree: &OreqlSyntaxTree,
-  node: OreqlSyntaxNode,
-  pool: &OreqlStringPool,
-  depth: usize,
-) -> String {
+pub fn render_sexpr(node: OreqlSyntaxNode, pool: &OreqlStringPool, depth: usize) -> String {
   let indent = "  ".repeat(depth);
-  let kind = node.kind(tree);
-  if node.is_token(tree) {
-    let range = node.text_range(tree);
+  let kind = node.kind();
+  if node.is_token() {
+    let range = node.text_range();
     let bytes = &pool.source_text().as_bytes()
       [range.start_byte_offset as usize..range.end_byte_offset as usize];
     let text = std::str::from_utf8(bytes).unwrap_or("?");
     format!("{indent}({kind:?} {text:?})")
   } else {
     let children: Vec<String> = node
-      .children(tree)
-      .map(|child| render_sexpr(tree, child, pool, depth + 1))
+      .children()
+      .map(|child| render_sexpr(child, pool, depth + 1))
       .collect();
     if children.is_empty() {
       format!("{indent}({kind:?})")

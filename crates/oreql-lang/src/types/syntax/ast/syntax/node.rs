@@ -71,25 +71,25 @@ impl OreqlSyntaxTree {
 impl<'a> OreqlSyntaxNode<'a> {
   /// Syntax kind
   #[inline]
-  pub fn kind(self, _tree: &OreqlSyntaxTree) -> OreqlSyntaxKind {
+  pub fn kind(self) -> OreqlSyntaxKind {
     self.id.0.kind(&self.tree.nodes)
   }
 
   /// Whether this is a token (leaf)
   #[inline]
-  pub fn is_token(self, _tree: &OreqlSyntaxTree) -> bool {
-    self.kind(self.tree).is_token_group()
+  pub fn is_token(self) -> bool {
+    self.kind().is_token_group()
   }
 
   /// Whether this is an internal node
   #[inline]
-  pub fn is_node(self, _tree: &OreqlSyntaxTree) -> bool {
-    self.kind(self.tree).is_node_group()
+  pub fn is_node(self) -> bool {
+    self.kind().is_node_group()
   }
 
   #[inline]
-  pub fn text_range(self, tree: &OreqlSyntaxTree) -> TextRange {
-    if self.is_token(tree) {
+  pub fn text_range(self) -> TextRange {
+    if self.is_token() {
       return unsafe { self.id.0.data(&self.tree.nodes).text_range };
     }
 
@@ -102,7 +102,7 @@ impl<'a> OreqlSyntaxNode<'a> {
     let mut first = self.tree.node(OreqlSyntaxNodeId::from_index(
       self.tree.children[span.start as usize],
     ));
-    while first.is_node(tree) {
+    while first.is_node() {
       let child_span = unsafe { first.id.0.data(&self.tree.nodes).children_span };
       if child_span.length == 0 {
         return TextRange::default();
@@ -117,7 +117,7 @@ impl<'a> OreqlSyntaxNode<'a> {
       self.tree.children[(span.start + span.length - 1) as usize],
     ));
 
-    while last.is_node(tree) {
+    while last.is_node() {
       let child_span = unsafe { last.id.0.data(&self.tree.nodes).children_span };
       if child_span.length == 0 {
         return TextRange::default();
@@ -143,13 +143,13 @@ impl<'a> OreqlSyntaxNode<'a> {
 
   /// Whether this is the root
   #[inline]
-  pub fn is_root(self, _tree: &OreqlSyntaxTree) -> bool {
+  pub fn is_root(self) -> bool {
     self.id.0.parent(&self.tree.nodes) == NO_PARENT
   }
 
   /// Parent node
   #[inline]
-  pub fn parent_node(self, _tree: &OreqlSyntaxTree) -> Option<OreqlSyntaxNode<'a>> {
+  pub fn parent_node(self) -> Option<OreqlSyntaxNode<'a>> {
     let parent_index = self.id.0.parent(&self.tree.nodes);
     if parent_index == NO_PARENT {
       return None;
@@ -159,8 +159,8 @@ impl<'a> OreqlSyntaxNode<'a> {
 
   /// Iterator over direct children
   #[inline]
-  pub fn children(self, tree: &OreqlSyntaxTree) -> SyntaxNodeChildrenIterator<'a> {
-    if self.is_token(tree) {
+  pub fn children(self) -> SyntaxNodeChildrenIterator<'a> {
+    if self.is_token() {
       return SyntaxNodeChildrenIterator {
         tree: self.tree,
         children: &[],
@@ -179,8 +179,8 @@ impl<'a> OreqlSyntaxNode<'a> {
 
   /// Number of direct children
   #[inline]
-  pub fn child_count(self, tree: &OreqlSyntaxTree) -> usize {
-    if self.is_token(tree) {
+  pub fn child_count(self) -> usize {
+    if self.is_token() {
       return 0;
     }
     unsafe { self.id.0.data(&self.tree.nodes).children_span.length as usize }
@@ -188,8 +188,8 @@ impl<'a> OreqlSyntaxNode<'a> {
 
   /// Get the nth direct child
   #[inline]
-  pub fn nth_child(self, tree: &OreqlSyntaxTree, index: usize) -> Option<OreqlSyntaxNode<'a>> {
-    if self.is_token(tree) {
+  pub fn nth_child(self, index: usize) -> Option<OreqlSyntaxNode<'a>> {
+    if self.is_token() {
       return None;
     }
     let span = unsafe { self.id.0.data(&self.tree.nodes).children_span };
@@ -202,40 +202,35 @@ impl<'a> OreqlSyntaxNode<'a> {
 
   /// First child
   #[inline]
-  pub fn first_child(self, tree: &OreqlSyntaxTree) -> Option<OreqlSyntaxNode<'a>> {
-    self.nth_child(tree, 0)
+  pub fn first_child(self) -> Option<OreqlSyntaxNode<'a>> {
+    self.nth_child(0)
   }
 
   /// Last child
   #[inline]
-  pub fn last_child(self, tree: &OreqlSyntaxTree) -> Option<OreqlSyntaxNode<'a>> {
-    let count = self.child_count(tree);
+  pub fn last_child(self) -> Option<OreqlSyntaxNode<'a>> {
+    let count = self.child_count();
     if count == 0 {
       return None;
     }
-    self.nth_child(tree, count - 1)
+    self.nth_child(count - 1)
   }
 
   /// First direct child with the given syntax kind
   #[inline]
-  pub fn first_child_of_kind(
-    self,
-    tree: &OreqlSyntaxTree,
-    target: OreqlSyntaxKind,
-  ) -> Option<OreqlSyntaxNode<'a>> {
-    self.children(tree).find(|child| child.kind(tree) == target)
+  pub fn first_child_of_kind(self, target: OreqlSyntaxKind) -> Option<OreqlSyntaxNode<'a>> {
+    self.children().find(|child| child.kind() == target)
   }
 
   /// Nth direct child with the given syntax kind (0-indexed)
   pub fn nth_child_of_kind(
     self,
-    tree: &OreqlSyntaxTree,
     target: OreqlSyntaxKind,
     index: usize,
   ) -> Option<OreqlSyntaxNode<'a>> {
     self
-      .children(tree)
-      .filter(|child| child.kind(tree) == target)
+      .children()
+      .filter(|child| child.kind() == target)
       .nth(index)
   }
 }
@@ -333,19 +328,16 @@ mod tests {
     let tree = builder.finish();
 
     let root = tree.root();
-    assert_eq!(root.kind(&tree), OreqlSyntaxKind::Program);
-    assert!(root.is_root(&tree));
-    assert_eq!(root.child_count(&tree), 3);
+    assert_eq!(root.kind(), OreqlSyntaxKind::Program);
+    assert!(root.is_root());
+    assert_eq!(root.child_count(), 3);
 
-    let first = root.first_child(&tree).unwrap();
-    assert_eq!(first.kind(&tree), OreqlSyntaxKind::KeywordSelect);
-    assert_eq!(
-      first.parent_node(&tree).unwrap().id.index(),
-      root.id.index()
-    );
+    let first = root.first_child().unwrap();
+    assert_eq!(first.kind(), OreqlSyntaxKind::KeywordSelect);
+    assert_eq!(first.parent_node().unwrap().id.index(), root.id.index());
 
-    let last = root.last_child(&tree).unwrap();
-    assert_eq!(last.kind(&tree), OreqlSyntaxKind::Number);
+    let last = root.last_child().unwrap();
+    assert_eq!(last.kind(), OreqlSyntaxKind::Number);
   }
 
   /// Nested tree: root -> statement -> token
@@ -366,22 +358,19 @@ mod tests {
     let tree = builder.finish();
 
     let root = tree.root();
-    assert_eq!(root.child_count(&tree), 1);
+    assert_eq!(root.child_count(), 1);
 
-    let statement = root.first_child(&tree).unwrap();
-    assert_eq!(statement.kind(&tree), OreqlSyntaxKind::SelectStatement);
-    assert_eq!(statement.child_count(&tree), 1);
+    let statement = root.first_child().unwrap();
+    assert_eq!(statement.kind(), OreqlSyntaxKind::SelectStatement);
+    assert_eq!(statement.child_count(), 1);
 
-    let keyword = statement.first_child(&tree).unwrap();
-    assert_eq!(keyword.kind(&tree), OreqlSyntaxKind::KeywordSelect);
+    let keyword = statement.first_child().unwrap();
+    assert_eq!(keyword.kind(), OreqlSyntaxKind::KeywordSelect);
     assert_eq!(
-      keyword.parent_node(&tree).unwrap().id.index(),
+      keyword.parent_node().unwrap().id.index(),
       statement.id.index()
     );
-    assert_eq!(
-      statement.parent_node(&tree).unwrap().id.index(),
-      root.id.index()
-    );
+    assert_eq!(statement.parent_node().unwrap().id.index(), root.id.index());
   }
 
   /// Text span of internal node spans its children
@@ -406,7 +395,7 @@ mod tests {
     builder.finish_node(OreqlSyntaxKind::Program);
     let tree = builder.finish();
 
-    let span = tree.root().text_range(&tree);
+    let span = tree.root().text_range();
     assert_eq!(span.start_byte_offset, 0);
     assert_eq!(span.end_byte_offset, 5);
   }
@@ -433,15 +422,11 @@ mod tests {
     builder.finish_node(OreqlSyntaxKind::Program);
     let tree = builder.finish();
 
-    let found = tree
-      .root()
-      .first_child_of_kind(&tree, OreqlSyntaxKind::Number);
+    let found = tree.root().first_child_of_kind(OreqlSyntaxKind::Number);
     assert!(found.is_some());
-    assert_eq!(found.unwrap().kind(&tree), OreqlSyntaxKind::Number);
+    assert_eq!(found.unwrap().kind(), OreqlSyntaxKind::Number);
 
-    let not_found = tree
-      .root()
-      .first_child_of_kind(&tree, OreqlSyntaxKind::String);
+    let not_found = tree.root().first_child_of_kind(OreqlSyntaxKind::String);
     assert!(not_found.is_none());
   }
 }

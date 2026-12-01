@@ -3,13 +3,16 @@ use crate::{OreqlSyntaxNode, OreqlSyntaxTree};
 /// Trait for typed AST node wrappers
 pub trait AstNode<'a>: Sized + Copy {
   /// Try to cast a syntax node to this typed node
-  fn cast(node: OreqlSyntaxNode<'a>, tree: &'a OreqlSyntaxTree) -> Option<Self>;
+  fn cast(node: OreqlSyntaxNode<'a>) -> Option<Self>;
 
   /// Underlying syntax node
   fn syntax(&self) -> OreqlSyntaxNode<'a>;
 
   /// The syntax tree this node belongs to
-  fn tree(&self) -> &'a OreqlSyntaxTree;
+  #[inline]
+  fn tree(&self) -> &'a OreqlSyntaxTree {
+    self.syntax().tree
+  }
 }
 
 // WARNING: variant fields are order-sensitive
@@ -2650,7 +2653,7 @@ mod tests {
     let tree = builder.finish();
 
     let root = tree.root();
-    let select = SelectStatement::cast(root, &tree).unwrap();
+    let select = SelectStatement::cast(root).unwrap();
 
     assert!(select.select_clause().is_some());
     assert!(select.from_clause().is_some());
@@ -2667,8 +2670,8 @@ mod tests {
     let tree = builder.finish();
 
     let root = tree.root();
-    assert!(SelectStatement::cast(root, &tree).is_none());
-    assert!(InsertStatement::cast(root, &tree).is_some());
+    assert!(SelectStatement::cast(root).is_none());
+    assert!(InsertStatement::cast(root).is_some());
   }
 
   /// Group node casts using predicate
@@ -2680,8 +2683,8 @@ mod tests {
     let tree = builder.finish();
 
     let root = tree.root();
-    assert!(StatementGroup::cast(root, &tree).is_some());
-    assert!(DmlStatementGroup::cast(root, &tree).is_some());
-    assert!(ExpressionGroup::cast(root, &tree).is_none());
+    assert!(StatementGroup::cast(root).is_some());
+    assert!(DmlStatementGroup::cast(root).is_some());
+    assert!(ExpressionGroup::cast(root).is_none());
   }
 }

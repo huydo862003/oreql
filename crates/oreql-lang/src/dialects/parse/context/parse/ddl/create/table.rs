@@ -79,12 +79,12 @@ impl ParserContext<'_> {
     let mut conflict_range: Option<TextRange> = None;
 
     let node = self.builder.get_node(node_id);
-    for child in node.children(node.tree) {
-      let kind = child.kind(child.tree);
+    for child in node.children() {
+      let kind = child.kind();
       if kind.is_trivia_group() {
         continue;
       }
-      let range = child.text_range(child.tree);
+      let range = child.text_range();
 
       let next_node = match config.conflict_groups.step(trie_node, kind) {
         Some(next_node) => {

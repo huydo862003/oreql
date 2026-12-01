@@ -81,24 +81,19 @@ fn generate_ast_node_impl(struct_name: &syn::Ident) -> proc_macro2::TokenStream 
   quote! {
     impl<'a> ::oreql_lang::AstNode<'a> for #struct_name<'a> {
       #[inline]
-      fn cast(node: ::oreql_lang::OreqlSyntaxNode<'a>, tree: &'a ::oreql_lang::OreqlSyntaxTree) -> Option<Self> {
-        Self::from_syntax(tree, node)
+      fn cast(node: ::oreql_lang::OreqlSyntaxNode<'a>) -> Option<Self> {
+        Self::from_syntax(node)
       }
 
       #[inline]
       fn syntax(&self) -> ::oreql_lang::OreqlSyntaxNode<'a> {
         self.node
       }
-
-      #[inline]
-      fn tree(&self) -> &'a ::oreql_lang::OreqlSyntaxTree {
-        self.tree
-      }
     }
   }
 }
 
-/// Generate the struct definition with node and tree fields
+/// Generate the struct definition wrapping a syntax node
 fn generate_struct_definition(
   visibility: &syn::Visibility,
   struct_name: &syn::Ident,
@@ -107,9 +102,9 @@ fn generate_struct_definition(
   quote! {
     #(#attrs)*
     #[derive(Clone, Copy)]
+    #[repr(transparent)]
     #visibility struct #struct_name<'a> {
       node: ::oreql_lang::OreqlSyntaxNode<'a>,
-      tree: &'a ::oreql_lang::OreqlSyntaxTree,
     }
 
     impl ::core::fmt::Debug for #struct_name<'_> {
@@ -148,14 +143,14 @@ fn generate_group_struct(
 
     impl<'a> #group_name<'a> {
       #[inline]
-      #visibility fn from_syntax(tree: &'a ::oreql_lang::OreqlSyntaxTree, node: ::oreql_lang::OreqlSyntaxNode<'a>) -> Option<Self> {
-        match node.kind(tree) {
+      #visibility fn from_syntax(node: ::oreql_lang::OreqlSyntaxNode<'a>) -> Option<Self> {
+        match node.kind() {
           #(
-            ::oreql_lang::#enum_name::#leaf_members => Some(Self::#leaf_members(#leaf_members { node, tree })),
+            ::oreql_lang::#enum_name::#leaf_members => Some(Self::#leaf_members(#leaf_members { node })),
           )*
           _ => {
             #(
-              if let Some(inner) = #nested_groups::from_syntax(tree, node) {
+              if let Some(inner) = #nested_groups::from_syntax(node) {
                 return Some(Self::#nested_groups(inner));
               }
             )*
@@ -167,21 +162,14 @@ fn generate_group_struct(
 
     impl<'a> ::oreql_lang::AstNode<'a> for #group_name<'a> {
       #[inline]
-      fn cast(node: ::oreql_lang::OreqlSyntaxNode<'a>, tree: &'a ::oreql_lang::OreqlSyntaxTree) -> Option<Self> {
-        Self::from_syntax(tree, node)
+      fn cast(node: ::oreql_lang::OreqlSyntaxNode<'a>) -> Option<Self> {
+        Self::from_syntax(node)
       }
 
       #[inline]
       fn syntax(&self) -> ::oreql_lang::OreqlSyntaxNode<'a> {
         match self {
           #(Self::#members(inner) => inner.syntax(),)*
-        }
-      }
-
-      #[inline]
-      fn tree(&self) -> &'a ::oreql_lang::OreqlSyntaxTree {
-        match self {
-          #(Self::#members(inner) => inner.tree(),)*
         }
       }
     }
@@ -240,9 +228,9 @@ fn generate_variant_struct(
 
     impl<'a> #name<'a> {
       #[inline]
-      #visibility fn from_syntax(tree: &'a ::oreql_lang::OreqlSyntaxTree, node: ::oreql_lang::OreqlSyntaxNode<'a>) -> Option<Self> {
-        if node.kind(tree) == ::oreql_lang::#enum_name::#name {
-          Some(Self { node, tree })
+      #visibility fn from_syntax(node: ::oreql_lang::OreqlSyntaxNode<'a>) -> Option<Self> {
+        if node.kind() == ::oreql_lang::#enum_name::#name {
+          Some(Self { node })
         } else {
           None
         }
@@ -282,17 +270,16 @@ fn generate_scalar_accessor(
         quote! {
           #[inline]
           #visibility fn #field_name(&self) -> Option<#child_kind<'a>> {
-            let mut children = self.node.children(self.tree);
+            let mut children = self.node.children();
             #advance
-            children.find_map(|child| #child_kind::from_syntax(self.tree, child))
+            children.find_map(#child_kind::from_syntax)
           }
         }
       } else {
         quote! {
           #[inline]
           #visibility fn #field_name(&self) -> Option<#child_kind<'a>> {
-            self.node.children(self.tree)
-              .find_map(|child| #child_kind::from_syntax(self.tree, child))
+            self.node.children().find_map(#child_kind::from_syntax)
           }
         }
       }
@@ -302,19 +289,19 @@ fn generate_scalar_accessor(
         quote! {
           #[inline]
           #visibility fn #field_name(&self) -> Option<#child_kind<'a>> {
-            let mut children = self.node.children(self.tree);
+            let mut children = self.node.children();
             #advance
             children
-              .find(|child| child.kind(self.tree) == ::oreql_lang::#enum_name::#child_kind)
-              .map(|child| #child_kind { node: child, tree: self.tree })
+              .find(|child| child.kind() == ::oreql_lang::#enum_name::#child_kind)
+              .map(|child| #child_kind { node: child })
           }
         }
       } else {
         quote! {
           #[inline]
           #visibility fn #field_name(&self) -> Option<#child_kind<'a>> {
-            self.node.first_child_of_kind(self.tree, ::oreql_lang::#enum_name::#child_kind)
-              .map(|child| #child_kind { node: child, tree: self.tree })
+            self.node.first_child_of_kind(::oreql_lang::#enum_name::#child_kind)
+              .map(|child| #child_kind { node: child })
           }
         }
       }
@@ -349,17 +336,16 @@ fn generate_vec_accessor(
         quote! {
           #[inline]
           #visibility fn #field_name(&self) -> impl Iterator<Item = #child_kind<'a>> + '_ {
-            let mut children = self.node.children(self.tree);
+            let mut children = self.node.children();
             #advance
-            children.filter_map(|child| #child_kind::from_syntax(self.tree, child))
+            children.filter_map(#child_kind::from_syntax)
           }
         }
       } else {
         quote! {
           #[inline]
           #visibility fn #field_name(&self) -> impl Iterator<Item = #child_kind<'a>> + '_ {
-            self.node.children(self.tree)
-              .filter_map(|child| #child_kind::from_syntax(self.tree, child))
+            self.node.children().filter_map(#child_kind::from_syntax)
           }
         }
       }
@@ -369,20 +355,20 @@ fn generate_vec_accessor(
         quote! {
           #[inline]
           #visibility fn #field_name(&self) -> impl Iterator<Item = #child_kind<'a>> + '_ {
-            let mut children = self.node.children(self.tree);
+            let mut children = self.node.children();
             #advance
             children
-              .filter(move |child| child.kind(self.tree) == ::oreql_lang::#enum_name::#child_kind)
-              .map(|child| #child_kind { node: child, tree: self.tree })
+              .filter(move |child| child.kind() == ::oreql_lang::#enum_name::#child_kind)
+              .map(|child| #child_kind { node: child })
           }
         }
       } else {
         quote! {
           #[inline]
           #visibility fn #field_name(&self) -> impl Iterator<Item = #child_kind<'a>> + '_ {
-            self.node.children(self.tree)
-              .filter(move |child| child.kind(self.tree) == ::oreql_lang::#enum_name::#child_kind)
-              .map(|child| #child_kind { node: child, tree: self.tree })
+            self.node.children()
+              .filter(move |child| child.kind() == ::oreql_lang::#enum_name::#child_kind)
+              .map(|child| #child_kind { node: child })
           }
         }
       }
