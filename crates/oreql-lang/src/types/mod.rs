@@ -11,8 +11,8 @@ pub use dispatcher::{SyntaxDispatchEntry, SyntaxDispatchTable};
 
 pub use diagnostic::{OreqlDiagnostic, OreqlDiagnosticKind, OreqlDiagnosticSeverity};
 pub use syntax::{
-  AstNode, ChildrenSpan, OreqlSyntaxKind, OreqlSyntaxNode, OreqlSyntaxNodeMultiArena,
-  SyntaxNodeChildrenIterator, SyntaxNodeData, SyntaxTree, SyntaxTreeBuilder,
+  AstNode, ChildrenSpan, OreqlSyntaxKind, OreqlSyntaxNode, OreqlSyntaxNodeId, OreqlSyntaxTree,
+  SyntaxNodeData, SyntaxTreeBuilder,
 };
 pub use syntax::{OreqlString, OreqlStringPool};
 pub use text_range::TextRange;

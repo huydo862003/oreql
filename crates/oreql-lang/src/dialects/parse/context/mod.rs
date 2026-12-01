@@ -11,8 +11,8 @@ pub use tokenize::JsonPathTokenizeConfig;
 
 use super::DialectParser;
 use crate::{
-  OreqlDiagnostic, OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind, SyntaxTree,
-  SyntaxTreeBuilder, TextRange,
+  OreqlDiagnostic, OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind,
+  OreqlSyntaxTree, SyntaxTreeBuilder, TextRange,
   dialects::parse::{
     TokenizeConfig,
     context::tokenize::{PeekCache, PeekMode},
@@ -195,7 +195,7 @@ impl<'a> ParserContext<'a> {
     self.eat_next_token::<D>(config)
   }
 
-  pub fn parse<D: DialectParser>(mut self) -> SyntaxTree {
+  pub fn parse<D: DialectParser>(mut self) -> OreqlSyntaxTree {
     while D::peek_next_significant_token(&mut self).kind != OreqlSyntaxKind::Eof {
       D::parse_statement(&mut self);
     }

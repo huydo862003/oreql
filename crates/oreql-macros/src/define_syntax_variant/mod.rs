@@ -81,17 +81,17 @@ fn generate_ast_node_impl(struct_name: &syn::Ident) -> proc_macro2::TokenStream 
   quote! {
     impl<'a> ::oreql_lang::AstNode<'a> for #struct_name<'a> {
       #[inline]
-      fn cast(node: ::oreql_lang::OreqlSyntaxNode, tree: &'a ::oreql_lang::SyntaxTree) -> Option<Self> {
+      fn cast(node: ::oreql_lang::OreqlSyntaxNode<'a>, tree: &'a ::oreql_lang::OreqlSyntaxTree) -> Option<Self> {
         Self::from_syntax(tree, node)
       }
 
       #[inline]
-      fn syntax(&self) -> ::oreql_lang::OreqlSyntaxNode {
+      fn syntax(&self) -> ::oreql_lang::OreqlSyntaxNode<'a> {
         self.node
       }
 
       #[inline]
-      fn tree(&self) -> &'a ::oreql_lang::SyntaxTree {
+      fn tree(&self) -> &'a ::oreql_lang::OreqlSyntaxTree {
         self.tree
       }
     }
@@ -108,8 +108,8 @@ fn generate_struct_definition(
     #(#attrs)*
     #[derive(Clone, Copy)]
     #visibility struct #struct_name<'a> {
-      node: ::oreql_lang::OreqlSyntaxNode,
-      tree: &'a ::oreql_lang::SyntaxTree,
+      node: ::oreql_lang::OreqlSyntaxNode<'a>,
+      tree: &'a ::oreql_lang::OreqlSyntaxTree,
     }
 
     impl ::core::fmt::Debug for #struct_name<'_> {
@@ -148,7 +148,7 @@ fn generate_group_struct(
 
     impl<'a> #group_name<'a> {
       #[inline]
-      #visibility fn from_syntax(tree: &'a ::oreql_lang::SyntaxTree, node: ::oreql_lang::OreqlSyntaxNode) -> Option<Self> {
+      #visibility fn from_syntax(tree: &'a ::oreql_lang::OreqlSyntaxTree, node: ::oreql_lang::OreqlSyntaxNode<'a>) -> Option<Self> {
         match node.kind(tree) {
           #(
             ::oreql_lang::#enum_name::#leaf_members => Some(Self::#leaf_members(#leaf_members { node, tree })),
@@ -167,19 +167,19 @@ fn generate_group_struct(
 
     impl<'a> ::oreql_lang::AstNode<'a> for #group_name<'a> {
       #[inline]
-      fn cast(node: ::oreql_lang::OreqlSyntaxNode, tree: &'a ::oreql_lang::SyntaxTree) -> Option<Self> {
+      fn cast(node: ::oreql_lang::OreqlSyntaxNode<'a>, tree: &'a ::oreql_lang::OreqlSyntaxTree) -> Option<Self> {
         Self::from_syntax(tree, node)
       }
 
       #[inline]
-      fn syntax(&self) -> ::oreql_lang::OreqlSyntaxNode {
+      fn syntax(&self) -> ::oreql_lang::OreqlSyntaxNode<'a> {
         match self {
           #(Self::#members(inner) => inner.syntax(),)*
         }
       }
 
       #[inline]
-      fn tree(&self) -> &'a ::oreql_lang::SyntaxTree {
+      fn tree(&self) -> &'a ::oreql_lang::OreqlSyntaxTree {
         match self {
           #(Self::#members(inner) => inner.tree(),)*
         }
@@ -240,7 +240,7 @@ fn generate_variant_struct(
 
     impl<'a> #name<'a> {
       #[inline]
-      #visibility fn from_syntax(tree: &'a ::oreql_lang::SyntaxTree, node: ::oreql_lang::OreqlSyntaxNode) -> Option<Self> {
+      #visibility fn from_syntax(tree: &'a ::oreql_lang::OreqlSyntaxTree, node: ::oreql_lang::OreqlSyntaxNode<'a>) -> Option<Self> {
         if node.kind(tree) == ::oreql_lang::#enum_name::#name {
           Some(Self { node, tree })
         } else {

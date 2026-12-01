@@ -208,7 +208,7 @@ pub struct CreateTablePostBodyConfig<'a> {
 mod tests {
   use crate::dialects::parse::DialectParser;
   use crate::dialects::parse::context::ParserContext;
-  use crate::types::{OreqlStringPool, OreqlSyntaxNode, SyntaxTree};
+  use crate::types::{OreqlStringPool, OreqlSyntaxNode, OreqlSyntaxTree};
 
   struct TestDialect;
   impl DialectParser for TestDialect {}
@@ -218,11 +218,11 @@ mod tests {
     let mut ctx = ParserContext::new(&pool);
     TestDialect::parse_statement(&mut ctx);
     let tree = ctx.builder.finish();
-    render_sexpr(&tree, tree.root, &pool, 0)
+    render_sexpr(&tree, tree.root(), &pool, 0)
   }
 
   fn render_sexpr(
-    tree: &SyntaxTree,
+    tree: &OreqlSyntaxTree,
     node: OreqlSyntaxNode,
     pool: &OreqlStringPool,
     depth: usize,

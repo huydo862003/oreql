@@ -3,7 +3,7 @@ pub mod parser_config;
 pub mod tokenizer_config;
 
 use crate::types::SyntaxDispatchTable;
-use crate::{OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind, SyntaxTree};
+use crate::{OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxTree};
 
 pub use context::ParserContext;
 pub use context::tokenize::{
@@ -40,7 +40,7 @@ pub trait DialectParser: Sized {
 
   /* Entrypoint - Don't override */
   #[inline]
-  fn parse<'a>(string_pool: &'a OreqlStringPool<'a>) -> SyntaxTree {
+  fn parse<'a>(string_pool: &'a OreqlStringPool<'a>) -> OreqlSyntaxTree {
     ParserContext::new(string_pool).parse::<Self>()
   }
 

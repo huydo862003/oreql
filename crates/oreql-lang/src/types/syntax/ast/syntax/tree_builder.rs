@@ -1,11 +1,11 @@
 use crate::types::TextRange;
 use crate::types::syntax::ast::OreqlSyntaxKind;
 
-use super::node::NO_PARENT;
-use super::{ChildrenSpan, OreqlSyntaxNode, OreqlSyntaxNodeMultiArena, SyntaxNodeData, SyntaxTree};
+use super::node::{NO_PARENT, RawSyntaxNode, RawSyntaxNodeMultiArena};
+use super::{ChildrenSpan, OreqlSyntaxNodeId, OreqlSyntaxTree, SyntaxNodeData};
 
 pub struct SyntaxTreeBuilder {
-  arena: OreqlSyntaxNodeMultiArena,
+  arena: RawSyntaxNodeMultiArena,
   children: Vec<u32>,
   /// Scratch stack of direct child indices
   scratch: Vec<u32>,
@@ -16,7 +16,7 @@ pub struct SyntaxTreeBuilder {
 impl SyntaxTreeBuilder {
   pub fn new() -> Self {
     Self {
-      arena: OreqlSyntaxNodeMultiArena::new(),
+      arena: RawSyntaxNodeMultiArena::new(),
       children: Vec::new(),
       scratch: Vec::new(),
       stack: Vec::new(),
@@ -25,23 +25,11 @@ impl SyntaxTreeBuilder {
 
   /// Push a token (leaf node)
   #[inline]
-  pub fn push_token(&mut self, kind: OreqlSyntaxKind, text_range: TextRange) -> OreqlSyntaxNode {
+  pub fn push_token(&mut self, kind: OreqlSyntaxKind, text_range: TextRange) -> OreqlSyntaxNodeId {
     let data = SyntaxNodeData { text_range };
     let node = self.arena.push(kind, data, NO_PARENT);
     self.scratch.push(node.index());
-    node
-  }
-
-  /// Push a virtual (synthesized) token with an empty `TextRange` at `offset`
-  #[inline]
-  pub fn push_virtual_token(&mut self, kind: OreqlSyntaxKind, offset: u32) -> OreqlSyntaxNode {
-    self.push_token(
-      kind,
-      TextRange {
-        start_byte_offset: offset,
-        end_byte_offset: offset,
-      },
-    )
+    OreqlSyntaxNodeId::from_index(node.index())
   }
 
   /// Begin a new internal node
@@ -52,7 +40,7 @@ impl SyntaxTreeBuilder {
 
   /// Finish the current internal node
   #[inline]
-  pub fn finish_node(&mut self, kind: OreqlSyntaxKind) -> OreqlSyntaxNode {
+  pub fn finish_node(&mut self, kind: OreqlSyntaxKind) -> OreqlSyntaxNodeId {
     let (started_kind, scratch_start) = self.stack.pop().expect("no matching start_node");
     debug_assert_eq!(
       kind, started_kind,
@@ -80,20 +68,20 @@ impl SyntaxTreeBuilder {
     let node_index = node.index();
     for position in children_start..(children_start + children_length) {
       let child_index = self.children[position as usize];
-      let child = OreqlSyntaxNode::from_index(child_index);
-      child.set__parent(&mut self.arena, node_index);
+      let child = RawSyntaxNode::from_index(child_index);
+      child.set_parent(&mut self.arena, node_index);
     }
 
     // This node is now a direct child of its parent
     self.scratch.push(node_index);
-    node
+    OreqlSyntaxNodeId::from_index(node.index())
   }
 
   /// Finish building and return the syntax tree
-  pub fn finish(self) -> SyntaxTree {
+  pub fn finish(self) -> OreqlSyntaxTree {
     assert!(self.stack.is_empty(), "unclosed nodes remain");
-    let root = OreqlSyntaxNode::from_index(self.arena.len() - 1);
-    SyntaxTree {
+    let root = RawSyntaxNode::from_index(self.arena.len() - 1);
+    OreqlSyntaxTree {
       nodes: self.arena,
       children: self.children,
       root,

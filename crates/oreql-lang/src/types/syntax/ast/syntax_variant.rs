@@ -1,20 +1,18 @@
-use crate::{OreqlSyntaxNode, SyntaxTree};
+use crate::{OreqlSyntaxNode, OreqlSyntaxTree};
 
 /// Trait for typed AST node wrappers
 pub trait AstNode<'a>: Sized + Copy {
   /// Try to cast a syntax node to this typed node
-  fn cast(node: OreqlSyntaxNode, tree: &'a SyntaxTree) -> Option<Self>;
+  fn cast(node: OreqlSyntaxNode<'a>, tree: &'a OreqlSyntaxTree) -> Option<Self>;
 
   /// Underlying syntax node
-  fn syntax(&self) -> OreqlSyntaxNode;
+  fn syntax(&self) -> OreqlSyntaxNode<'a>;
 
   /// The syntax tree this node belongs to
-  fn tree(&self) -> &'a SyntaxTree;
+  fn tree(&self) -> &'a OreqlSyntaxTree;
 }
 
 // WARNING: variant fields are order-sensitive
-// Duplicate kind or group fields use nth-based lookup by declaration order
-// Vec<T> fields cannot be followed by scalar fields of the same kind
 oreql_macros::define_syntax_variant! {
 #[derive(Debug, PartialOrd, Ord, Hash, enumset::EnumSetType)]
 #[repr(u16)]
@@ -2651,7 +2649,7 @@ mod tests {
     builder.finish_node(OreqlSyntaxKind::SelectStatement);
     let tree = builder.finish();
 
-    let root = tree.root;
+    let root = tree.root();
     let select = SelectStatement::cast(root, &tree).unwrap();
 
     assert!(select.select_clause().is_some());
@@ -2668,7 +2666,7 @@ mod tests {
     builder.finish_node(OreqlSyntaxKind::InsertStatement);
     let tree = builder.finish();
 
-    let root = tree.root;
+    let root = tree.root();
     assert!(SelectStatement::cast(root, &tree).is_none());
     assert!(InsertStatement::cast(root, &tree).is_some());
   }
@@ -2681,7 +2679,7 @@ mod tests {
     builder.finish_node(OreqlSyntaxKind::SelectStatement);
     let tree = builder.finish();
 
-    let root = tree.root;
+    let root = tree.root();
     assert!(StatementGroup::cast(root, &tree).is_some());
     assert!(DmlStatementGroup::cast(root, &tree).is_some());
     assert!(ExpressionGroup::cast(root, &tree).is_none());

@@ -2,7 +2,7 @@ mod syntax;
 mod syntax_variant;
 
 pub use syntax::{
-  ChildrenSpan, OreqlSyntaxNode, OreqlSyntaxNodeMultiArena, SyntaxNodeChildrenIterator,
-  SyntaxNodeData, SyntaxTree, SyntaxTreeBuilder,
+  ChildrenSpan, OreqlSyntaxNode, OreqlSyntaxNodeId, OreqlSyntaxTree, SyntaxNodeData,
+  SyntaxTreeBuilder,
 };
 pub use syntax_variant::*;
