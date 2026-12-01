@@ -18,6 +18,8 @@ pub enum OreqlDiagnosticKind {
   ConflictingModifiers,
   #[message("expected identifier")]
   ExpectedIdentifier,
+  #[message("expected keyword `{expected}`")]
+  ExpectedKeyword { expected: &'static str },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

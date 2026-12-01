@@ -833,35 +833,14 @@ impl ParserContext<'_> {
     let source = self.source_bytes();
     let remaining = &source[(start as usize)..];
 
-    // Find the longest matching operator
-    let mut best_kind = None;
-    let mut best_length = 0usize;
-    let mut node_index = 0usize;
-
-    for (position, &byte) in remaining.iter().enumerate() {
-      match operators.step(node_index, byte) {
-        Some(next) => {
-          node_index = next;
-          if let Some(kind) = operators.value_at(node_index) {
-            best_kind = Some(kind);
-            best_length = position + 1;
-          }
-        }
-        None => break,
-      }
-    }
-
-    if let Some(kind) = best_kind {
-      self.advance_bytes(best_length);
-      Some((
-        kind,
-        self
-          .string_pool
-          .create_string(start, self.current_byte_offset as u32),
-      ))
-    } else {
-      None
-    }
+    let (kind, length) = operators.longest_prefix(remaining)?;
+    self.advance_bytes(length);
+    Some((
+      kind,
+      self
+        .string_pool
+        .create_string(start, self.current_byte_offset as u32),
+    ))
   }
 
   /// Scan a prefixed string (bit, hex, raw, etc)

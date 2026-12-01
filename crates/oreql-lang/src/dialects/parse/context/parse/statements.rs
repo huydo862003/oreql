@@ -11,7 +11,7 @@ impl ParserContext<'_> {
     let kind = D::peek_next_significant_token(self).kind;
     if config.ddl_keywords.contains(kind) {
       match kind {
-        OreqlSyntaxKind::KeywordCreate => D::parse_create(self),
+        OreqlSyntaxKind::KeywordCreate | OreqlSyntaxKind::KeywordReplace => D::parse_create(self),
         OreqlSyntaxKind::KeywordAlter => D::parse_alter(self),
         OreqlSyntaxKind::KeywordDrop => D::parse_drop(self),
         OreqlSyntaxKind::KeywordTruncate => D::parse_truncate(self),

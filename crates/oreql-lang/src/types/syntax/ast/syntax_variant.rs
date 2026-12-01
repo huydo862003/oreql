@@ -310,6 +310,7 @@ group TokenGroup {
     // INET
     KeywordInet,
     // DYNAMIC
+    #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordDynamic,
     // ENUM
     KeywordEnum,
@@ -701,7 +702,7 @@ group TokenGroup {
     #[group(GeneratedStorageKeywordGroup)]
     KeywordStored,
     // VIRTUAL
-    #[group(GeneratedStorageKeywordGroup)]
+    #[group(GeneratedStorageKeywordGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordVirtual,
     // GROUP BY
     KeywordGroupBy,
@@ -930,8 +931,26 @@ group TokenGroup {
     // SESSION_USER
     KeywordSessionUser,
     // SET
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TableSetActionModifierKeywordGroup)]
     KeywordSet,
+    // MULTISET
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TableSetActionModifierKeywordGroup)]
+    KeywordMultiset,
+    // PRIVATE
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TableScopeActionModifierKeywordGroup)]
+    KeywordPrivate,
+    // ICEBERG
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    KeywordIceberg,
+    // STREAMING
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    KeywordStreaming,
+    // INCLUDING
+    #[group(CanBeIdentifierGroup)]
+    KeywordIncluding,
+    // EXCLUDING
+    #[group(CanBeIdentifierGroup)]
+    KeywordExcluding,
     // SHOW
     #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
     KeywordShow,
@@ -1253,6 +1272,7 @@ group NodeGroup {
     CreateTableStatement {
       // Prefix modifiers (before TABLE)
       alternative_action: Option<CreateAlternativeActionModifierGroup>,
+      multiplicity: Option<TableSetActionModifierKeywordGroup>,
       scope: Option<TableScopeActionModifierKeywordGroup>,
       persistence: Option<TablePersistenceActionModifierKeywordGroup>,
       // Postfix modifiers (after TABLE)
@@ -1271,6 +1291,8 @@ group NodeGroup {
       partition_by_clause: Option<PartitionByClause>,
       settings_clause: Option<SettingsClause>,
       properties: Vec<TablePropertyGroup>,
+      // Trailing indexes (e.g. Teradata PRIMARY INDEX)
+      indexes: Vec<CreateIndexStatement>,
     },
     CreateViewStatement {
 

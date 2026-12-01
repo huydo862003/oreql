@@ -15,7 +15,7 @@ pub use context::tokenize::{
   TokenizeQuotedIdentifierConfig, TokenizeStringConfig, TokenizeVariableConfig,
 };
 pub use context::{
-  CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
+  CreateConfig, CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
   CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
   CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
   JsonPathTokenizeConfig,
@@ -49,8 +49,6 @@ pub trait DialectParser: Sized {
   }
 
   /* Parser methods - override to customize dialect behavior */
-
-  /// Parse ranked dispatch table entries, wrapping matched ones in `node_kind`
   #[inline]
   fn parse_with_dispatch_table<G: Copy + Into<u8>>(
     context: &mut ParserContext<'_>,
@@ -68,10 +66,12 @@ pub trait DialectParser: Sized {
   /// Parse a `CREATE ...` DDL statement, e.g `CREATE TABLE t (...)`, `CREATE VIEW v AS ...`
   #[inline]
   fn parse_create(context: &mut ParserContext<'_>) {
-    context.parse_create::<Self>(Self::parser_config());
+    context.parse_create::<Self>(&CreateConfig {
+      creatable_objects: &Self::parser_config().creatable_objects,
+    });
   }
 
-  /// Parse `CREATE [1] TABLE [2] name [3] { schema | AS | LIKE | CLONE } [4]`
+  /// Parse `CREATE [1] TABLE [2] name [3] { schema | [AS] query | LIKE | CLONE } [4]`
   #[inline]
   fn parse_create_table(context: &mut ParserContext<'_>) {
     let config = Self::parser_config();
@@ -113,7 +113,7 @@ pub trait DialectParser: Sized {
     });
   }
 
-  /// Schema path: `(columns) [post_schema]`
+  /// Schema path: `(columns) [post_schema] [[AS] query]`
   #[inline]
   fn parse_create_table_schema(context: &mut ParserContext<'_>) {
     context.parse_create_table_schema::<Self>(&CreateTableSchemaConfig {
@@ -121,7 +121,7 @@ pub trait DialectParser: Sized {
     });
   }
 
-  /// CTAS path: `AS (SELECT ...)`
+  /// CTAS path: `[AS] [post_alias] { query | table_name }`
   #[inline]
   fn parse_create_table_as(context: &mut ParserContext<'_>) {
     context.parse_create_table_as::<Self>();

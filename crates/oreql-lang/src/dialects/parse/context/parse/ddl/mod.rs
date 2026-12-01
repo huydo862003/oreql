@@ -4,7 +4,7 @@ mod drop;
 mod truncate;
 
 pub use create::{
-  CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
+  CreateConfig, CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
   CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
   CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
 };

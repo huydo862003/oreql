@@ -14,27 +14,49 @@ mod trigger;
 mod r#type;
 mod view;
 
+use oreql_utils::TrieMap;
+
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::DialectParserConfig;
 use crate::dialects::parse::context::ParserContext;
 
+/// Config for [`ParserContext::parse_create`]
+pub struct CreateConfig<'a> {
+  pub creatable_objects: &'a TrieMap<OreqlSyntaxKind, OreqlSyntaxKind>,
+}
+
 impl ParserContext<'_> {
-  /// Parse a `CREATE ...` statement by peeking ahead to identify the creatable object kind
+  /// Parse a `CREATE ...` (or dialect `REPLACE ...`) statement by peeking ahead to identify the creatable object kind
   #[inline]
-  pub fn parse_create<D: DialectParser>(&mut self, config: &DialectParserConfig) {
-    let config = config.creatable_object_keywords;
-    debug_assert_eq!(
-      D::peek_next_significant_token(self).kind,
-      OreqlSyntaxKind::KeywordCreate,
-      "parse_create called on non-CREATE token"
+  pub fn parse_create<D: DialectParser>(&mut self, config: &CreateConfig) {
+    debug_assert!(
+      matches!(
+        D::peek_next_significant_token(self).kind,
+        OreqlSyntaxKind::KeywordCreate | OreqlSyntaxKind::KeywordReplace
+      ),
+      "parse_create called on non-CREATE/REPLACE token"
     );
 
-    let mut index = 0;
+    let mut index = 0usize;
     loop {
       let kind = D::peek_nth_token(self, index).kind;
-      if config.contains(kind) {
-        return match kind {
+      if kind.is_trivia_group() {
+        index += 1;
+        continue;
+      }
+      if matches!(
+        kind,
+        OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::Semicolon
+          | OreqlSyntaxKind::Eof
+      ) {
+        todo!("unexpected end of CREATE")
+      }
+
+      if let Some((object_kind, _)) =
+        self.match_trie_prefix_at::<D, _>(config.creatable_objects, index)
+      {
+        return match object_kind {
           OreqlSyntaxKind::KeywordTable => D::parse_create_table(self),
           OreqlSyntaxKind::KeywordView => D::parse_create_view(self),
           OreqlSyntaxKind::KeywordIndex => D::parse_create_index(self),
@@ -48,14 +70,7 @@ impl ParserContext<'_> {
           _ => todo!("parse_create_object"),
         };
       }
-      if matches!(
-        kind,
-        OreqlSyntaxKind::CustomStatementDelimiter
-          | OreqlSyntaxKind::Semicolon
-          | OreqlSyntaxKind::Eof
-      ) {
-        todo!("unexpected end of CREATE")
-      }
+
       index += 1;
     }
   }

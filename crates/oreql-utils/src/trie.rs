@@ -18,7 +18,7 @@ impl<K: Copy + Ord> TrieSet<K> {
   where
     K: 'a,
   {
-    Self::from_entries(keys.into_iter().map(|key| (key, ())))
+    keys.into_iter().map(|key| (key, ())).collect()
   }
 }
 
@@ -44,11 +44,14 @@ struct TrieEdge<K: Copy> {
 }
 
 impl<K: Copy + Ord, V: Copy> TrieMap<K, V> {
-  /// Build a trie from key-value pairs
-  pub fn from_entries<'a>(entries: impl IntoIterator<Item = (&'a [K], V)>) -> Self
-  where
-    K: 'a,
-  {
+  /// Build a trie from a slice of key-value pairs
+  pub fn from_entries(entries: &[(&[K], V)]) -> Self {
+    entries.iter().copied().collect()
+  }
+}
+
+impl<'a, K: Copy + Ord + 'a, V: Copy> FromIterator<(&'a [K], V)> for TrieMap<K, V> {
+  fn from_iter<I: IntoIterator<Item = (&'a [K], V)>>(entries: I) -> Self {
     let mut build_nodes: Vec<(Vec<TrieEdge<K>>, Option<V>)> = vec![(Vec::new(), None)];
 
     for (keys, value) in entries {
@@ -89,7 +92,9 @@ impl<K: Copy + Ord, V: Copy> TrieMap<K, V> {
 
     TrieMap { nodes, edges }
   }
+}
 
+impl<K: Copy + Ord, V: Copy> TrieMap<K, V> {
   /// Look up a key, returning Found(value), Prefix, or NotFound
   pub fn lookup(&self, keys: &[K]) -> TrieResult<V> {
     let mut node_index = 0usize;
@@ -154,6 +159,23 @@ impl<K: Copy + Ord, V: Copy> TrieMap<K, V> {
     }
   }
 
+  /// Find the longest matching key prefix in `keys`, returning `(value, matched_length)`
+  #[inline]
+  pub fn longest_prefix(&self, keys: &[K]) -> Option<(V, usize)> {
+    let mut node_index = 0usize;
+    let mut best = None;
+    for (position, &key) in keys.iter().enumerate() {
+      let Some(next) = self.step(node_index, key) else {
+        break;
+      };
+      node_index = next;
+      if let Some(value) = self.value_at(node_index) {
+        best = Some((value, position + 1));
+      }
+    }
+    best
+  }
+
   #[inline]
   fn find_child(&self, node_index: usize, key: K) -> Option<usize> {
     let node = unsafe { self.nodes.get_unchecked(node_index) };
@@ -185,8 +207,8 @@ mod tests {
   use super::*;
 
   fn test_trie() -> TrieMap<u8, u16> {
-    TrieMap::from_entries([
-      (&b"SELECT"[..], 1u16),
+    TrieMap::from_entries(&[
+      (b"SELECT", 1u16),
       (b"SET", 2),
       (b"FROM", 3),
       (b"WHERE", 4),
@@ -247,7 +269,7 @@ mod tests {
 
   #[test]
   fn single_entry() {
-    let trie = TrieMap::from_entries([(&b"A"[..], 42u16)]);
+    let trie = TrieMap::from_entries(&[(b"A", 42u16)]);
     assert_eq!(trie.get(b"A"), Some(42));
     assert_eq!(trie.get(b"B"), None);
     assert_eq!(trie.get(b"AB"), None);

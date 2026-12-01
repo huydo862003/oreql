@@ -18,51 +18,37 @@ pub struct SyntaxDispatchTable<G: Copy + Into<u8>> {
 impl<G: Copy + Into<u8>> SyntaxDispatchTable<G> {
   pub fn from_entries(entries: &[(&[OreqlSyntaxKind], SyntaxDispatchEntry<G>)]) -> Self {
     Self {
-      trie: TrieMap::from_entries(entries.iter().copied()),
+      trie: TrieMap::from_entries(entries),
     }
+  }
+
+  /// Collect `(key, conflict_group)` entries from this table
+  pub fn conflict_group_entries(&self) -> impl Iterator<Item = (Vec<OreqlSyntaxKind>, G)> + '_ {
+    self
+      .trie
+      .entries()
+      .into_iter()
+      .filter_map(|(key, entry)| entry.conflict_group.map(|group| (key, group)))
   }
 
   pub fn merge_conflict_groups(tables: &[&Self]) -> TrieMap<OreqlSyntaxKind, G> {
     let entries: Vec<(Vec<OreqlSyntaxKind>, G)> = tables
       .iter()
-      .flat_map(|table| table.trie.entries())
-      .filter_map(|(key, entry)| entry.conflict_group.map(|group| (key, group)))
+      .flat_map(|table| table.conflict_group_entries())
       .collect();
-    TrieMap::from_entries(entries.iter().map(|(key, group)| (key.as_slice(), *group)))
+    entries
+      .iter()
+      .map(|(key, group)| (key.as_slice(), *group))
+      .collect()
   }
 
   /// Match the longest `SyntaxDispatchEntry` prefix against significant tokens at the current position
+  #[inline]
   pub fn match_prefix<D: DialectParser>(
     &self,
     context: &mut ParserContext<'_>,
   ) -> Option<(SyntaxDispatchEntry<G>, usize)> {
-    let mut node = 0usize;
-    let mut token_index = 0usize;
-    let mut significant_count = 0usize;
-    let mut best: Option<(SyntaxDispatchEntry<G>, usize)> = None;
-
-    loop {
-      let kind = D::peek_nth_token(context, token_index).kind;
-      token_index += 1;
-      if kind.is_trivia_group() {
-        continue;
-      }
-      if kind == OreqlSyntaxKind::Eof {
-        break;
-      }
-
-      let Some(next) = self.trie.step(node, kind) else {
-        break;
-      };
-      node = next;
-      significant_count += 1;
-
-      if let Some(entry) = self.trie.value_at(node) {
-        best = Some((entry, significant_count));
-      }
-    }
-
-    best
+    context.match_trie_prefix_at::<D, _>(&self.trie, 0)
   }
 }
 

@@ -550,18 +550,20 @@ oreql_macros::define_dialect_config! {
 
     /* CREATE statement */
 
-    pub creatable_object_keywords: SyntaxKindSet = [
-      KeywordDatabase,
-      KeywordFunction,
-      KeywordIndex,
-      KeywordProcedure,
-      KeywordSchema,
-      KeywordSequence,
-      KeywordTable,
-      KeywordTrigger,
-      KeywordType,
-      KeywordView,
-    ].into_iter().collect(),
+    pub creatable_objects: TrieMap<OreqlSyntaxKind, OreqlSyntaxKind> = TrieMap::from_entries(&[
+      (&[KeywordDatabase], KeywordDatabase),
+      (&[KeywordFunction], KeywordFunction),
+      (&[KeywordTable, KeywordFunction], KeywordFunction),
+      (&[KeywordIndex], KeywordIndex),
+      (&[KeywordProcedure], KeywordProcedure),
+      (&[KeywordSchema], KeywordSchema),
+      (&[KeywordSequence], KeywordSequence),
+      (&[KeywordTable], KeywordTable),
+      (&[KeywordTrigger], KeywordTrigger),
+      (&[KeywordConstraint, KeywordTrigger], KeywordTrigger),
+      (&[KeywordType], KeywordType),
+      (&[KeywordView], KeywordView),
+    ]),
 
     /** CREATE TABLE statement **/
 
@@ -570,14 +572,22 @@ oreql_macros::define_dialect_config! {
       (&[KeywordOr, KeywordReplace], SyntaxDispatchEntry { rank: 1, conflict_group: Some(CreateTableStatementConflictGroup::REPLACEMENT_ACTION), parse_fn: None }),
       (&[KeywordOr, KeywordAlter],   SyntaxDispatchEntry { rank: 1, conflict_group: Some(CreateTableStatementConflictGroup::REPLACEMENT_ACTION), parse_fn: None }),
       (&[KeywordOr, KeywordRefresh], SyntaxDispatchEntry { rank: 1, conflict_group: Some(CreateTableStatementConflictGroup::REPLACEMENT_ACTION), parse_fn: None }),
-      // Entity modifiers (rank 2-3)
-      (&[KeywordGlobal],    SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableStatementConflictGroup::VISIBILITY_SCOPE),    parse_fn: None }),
-      (&[KeywordLocal],     SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableStatementConflictGroup::VISIBILITY_SCOPE),    parse_fn: None }),
+      // Row multiplicity & visibility scope (rank 2)
+      (&[KeywordMultiset],  SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableStatementConflictGroup::ROW_MULTIPLICITY), parse_fn: None }),
+      (&[KeywordSet],       SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableStatementConflictGroup::ROW_MULTIPLICITY), parse_fn: None }),
+      (&[KeywordGlobal],    SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableStatementConflictGroup::VISIBILITY_SCOPE), parse_fn: None }),
+      (&[KeywordLocal],     SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableStatementConflictGroup::VISIBILITY_SCOPE), parse_fn: None }),
+      (&[KeywordPrivate],   SyntaxDispatchEntry { rank: 2, conflict_group: Some(CreateTableStatementConflictGroup::VISIBILITY_SCOPE), parse_fn: None }),
+      // Storage / persistence / table-kind modifiers (rank 3)
+      (&[KeywordDynamic],   SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
       (&[KeywordExternal],  SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+      (&[KeywordIceberg],   SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+      (&[KeywordStreaming], SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
       (&[KeywordTemp],      SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
       (&[KeywordTemporary], SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
       (&[KeywordTransient], SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
       (&[KeywordUnlogged],  SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
+      (&[KeywordVirtual],   SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
       (&[KeywordVolatile],  SyntaxDispatchEntry { rank: 3, conflict_group: Some(CreateTableStatementConflictGroup::STORAGE_PERSISTENCE), parse_fn: None }),
     ]),
 
@@ -591,13 +601,16 @@ oreql_macros::define_dialect_config! {
     // Post-schema properties, e.g `ENGINE=InnoDB`, `WITH(...)`, `INDEX(...)`
     pub create_table_post_schema_properties: SyntaxDispatchTable<CreateTableStatementConflictGroup> = SyntaxDispatchTable::from_entries(&[]),
 
-    // Copy-table clauses, e.g `LIKE`, `CLONE`
+    // Copy-table clauses, e.g `LIKE`, `CLONE`, `SHALLOW CLONE`, `COPY`
     pub create_table_copy_clauses: SyntaxDispatchTable<CreateTableStatementConflictGroup> = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordLike], SyntaxDispatchEntry { rank: 1, conflict_group: None, parse_fn: None }),
+      (&[KeywordLike],                  SyntaxDispatchEntry { rank: 1, conflict_group: None, parse_fn: None }),
+      (&[KeywordClone],                 SyntaxDispatchEntry { rank: 1, conflict_group: None, parse_fn: None }),
+      (&[KeywordShallow, KeywordClone], SyntaxDispatchEntry { rank: 1, conflict_group: None, parse_fn: None }),
+      (&[KeywordCopy],                  SyntaxDispatchEntry { rank: 1, conflict_group: None, parse_fn: None }),
     ]),
 
-    // CTAS (`AS SELECT ...`) support
-    pub ctas_support: CtasSupport = CtasSupport::QueryAndSchema,
+    // CTAS (`[AS] SELECT ...`) support
+    pub ctas_support: CtasSupport = CtasSupport::ALL,
 
     // Post-alias properties, e.g properties between `AS` and the query
     pub create_table_post_alias_properties: SyntaxDispatchTable<CreateTableStatementConflictGroup> = SyntaxDispatchTable::from_entries(&[]),
@@ -629,14 +642,45 @@ oreql_macros::define_dialect_config! {
 }
 
 /* CTAS support */
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CtasSupport {
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct CtasSupport(u8);
+
+impl CtasSupport {
   /// CTAS is not supported
-  Unsupported,
-  /// `CREATE TABLE t AS SELECT ...` only
-  QueryOnly,
-  /// `CREATE TABLE t AS SELECT ...` and `CREATE TABLE t (schema) AS SELECT ...`
-  QueryAndSchema,
+  pub const NONE: Self = Self(0);
+  /// `CREATE TABLE t [AS] SELECT ...` (query used in place of a column schema)
+  pub const ALLOWED_AS_SCHEMA: Self = Self(1 << 0);
+  /// `CREATE TABLE t (cols) [AS] SELECT ...` (query allowed after an explicit column schema)
+  pub const ALLOWED_AFTER_SCHEMA: Self = Self(1 << 1);
+  /// Allow omitting `AS` (`CREATE TABLE t SELECT ...`, `CREATE TABLE t (cols) SELECT ...`, `CREATE TABLE t (SELECT ...)`)
+  pub const OPTIONAL_AS: Self = Self(1 << 2);
+  /// All CTAS forms supported (`ALLOWED_AS_SCHEMA | ALLOWED_AFTER_SCHEMA | OPTIONAL_AS`)
+  pub const ALL: Self =
+    Self(Self::ALLOWED_AS_SCHEMA.0 | Self::ALLOWED_AFTER_SCHEMA.0 | Self::OPTIONAL_AS.0);
+
+  /// Whether no CTAS forms are enabled
+  #[inline]
+  pub const fn is_empty(self) -> bool {
+    self.0 == 0
+  }
+
+  /// Whether all flags in `other` are set
+  #[inline]
+  pub const fn contains(self, other: Self) -> bool {
+    (self.0 & other.0) == other.0
+  }
+
+  /// Combine two flag sets
+  #[inline]
+  pub const fn union(self, other: Self) -> Self {
+    Self(self.0 | other.0)
+  }
+
+  /// Remove flags in `other`
+  #[inline]
+  pub const fn without(self, other: Self) -> Self {
+    Self(self.0 & !other.0)
+  }
 }
 
 /* Conflict groups */
@@ -644,12 +688,14 @@ pub enum CtasSupport {
 pub struct CreateTableStatementConflictGroup(u8);
 
 impl CreateTableStatementConflictGroup {
-  /// `OR REPLACE` vs `OR ALTER`
+  /// `OR REPLACE` vs `OR ALTER` vs `OR REFRESH` vs `IF NOT EXISTS`
   pub const REPLACEMENT_ACTION: Self = Self(0);
-  /// `GLOBAL` vs `LOCAL`
+  /// `GLOBAL` vs `LOCAL` vs `PRIVATE`
   pub const VISIBILITY_SCOPE: Self = Self(1);
-  /// `EXTERNAL`, `TEMP`, `TEMPORARY`, `TRANSIENT`, `UNLOGGED`, `VOLATILE`
+  /// `DYNAMIC`, `EXTERNAL`, `ICEBERG`, `STREAMING`, `TEMP`, `TEMPORARY`, `TRANSIENT`, `UNLOGGED`, `VIRTUAL`, `VOLATILE`
   pub const STORAGE_PERSISTENCE: Self = Self(2);
+  /// `SET` vs `MULTISET`
+  pub const ROW_MULTIPLICITY: Self = Self(3);
 
   /// Custom conflict group for dialect overrides
   #[inline]

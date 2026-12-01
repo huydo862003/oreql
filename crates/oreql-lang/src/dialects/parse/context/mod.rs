@@ -2,7 +2,7 @@ mod parse;
 use std::collections::VecDeque;
 
 pub use parse::{
-  CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
+  CreateConfig, CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
   CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
   CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
 };
