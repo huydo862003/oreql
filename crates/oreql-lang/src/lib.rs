@@ -1,6 +1,8 @@
 extern crate self as oreql_lang;
 
 pub mod dialects;
+#[cfg(test)]
+mod tests;
 pub mod types;
 
 pub use types::TextRange;

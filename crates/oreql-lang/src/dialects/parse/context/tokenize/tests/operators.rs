@@ -3,22 +3,22 @@ use super::*;
 /// Comparison operators
 #[test]
 fn comparison_operators() {
-  assert_snapshot!(
+  assert_token_stream!(
     ">=",
     r#"(Gte ">=")
 (Eof "")"#
   );
-  assert_snapshot!(
+  assert_token_stream!(
     "<=",
     r#"(Lte "<=")
 (Eof "")"#
   );
-  assert_snapshot!(
+  assert_token_stream!(
     "<>",
     r#"(Neq "<>")
 (Eof "")"#
   );
-  assert_snapshot!(
+  assert_token_stream!(
     "!=",
     r#"(Neq "!=")
 (Eof "")"#
@@ -28,17 +28,17 @@ fn comparison_operators() {
 /// Arrow operators
 #[test]
 fn arrow_operators() {
-  assert_snapshot!(
+  assert_token_stream!(
     "->",
     r#"(Arrow "->")
 (Eof "")"#
   );
-  assert_snapshot!(
+  assert_token_stream!(
     "->>",
     r#"(DArrow "->>")
 (Eof "")"#
   );
-  assert_snapshot!(
+  assert_token_stream!(
     "=>",
     r#"(FatArrow "=>")
 (Eof "")"#
@@ -48,7 +48,7 @@ fn arrow_operators() {
 /// Double pipe concatenation
 #[test]
 fn pipe_operators() {
-  assert_snapshot!(
+  assert_token_stream!(
     "||",
     r#"(DPipe "||")
 (Eof "")"#
@@ -58,7 +58,7 @@ fn pipe_operators() {
 /// Trie picks the longest matching operator
 #[test]
 fn longest_match_operator() {
-  assert_snapshot!(
+  assert_token_stream!(
     "->>",
     r#"(DArrow "->>")
 (Eof "")"#
@@ -68,7 +68,7 @@ fn longest_match_operator() {
 /// Two operators back to back without space
 #[test]
 fn consecutive_operators() {
-  assert_snapshot!(
+  assert_token_stream!(
     ">=<=",
     r#"(Gte ">=")
 (Lte "<=")
@@ -79,7 +79,7 @@ fn consecutive_operators() {
 /// Plus operator before number
 #[test]
 fn plus_before_number() {
-  assert_snapshot!(
+  assert_token_stream!(
     "+42",
     r#"(Plus "+")
 (Number "42")

@@ -275,55 +275,13 @@ pub struct CreateTablePostBodyConfig<'a> {
 
 #[cfg(test)]
 mod tests {
+  use crate::assert_tree;
   use crate::dialects::parse::DialectParser;
   use crate::dialects::parse::context::ParserContext;
-  use crate::types::{OreqlStringPool, OreqlSyntaxNode, OreqlSyntaxTree};
+  use crate::types::OreqlStringPool;
 
   struct TestDialect;
   impl DialectParser for TestDialect {}
-
-  fn parse_snapshot(sql: &str) -> String {
-    let pool = OreqlStringPool::new(sql);
-    let mut ctx = ParserContext::new(&pool);
-    TestDialect::parse_statement(&mut ctx);
-    let tree = ctx.builder.finish();
-    render_sexpr(&tree, tree.root(), &pool, 0)
-  }
-
-  fn render_sexpr(
-    tree: &OreqlSyntaxTree,
-    node: OreqlSyntaxNode,
-    pool: &OreqlStringPool,
-    depth: usize,
-  ) -> String {
-    let indent = "  ".repeat(depth);
-    let kind = node.kind(tree);
-    if node.is_token(tree) {
-      let range = node.text_range(tree);
-      let bytes = &pool.source_text().as_bytes()
-        [range.start_byte_offset as usize..range.end_byte_offset as usize];
-      let text = std::str::from_utf8(bytes).unwrap_or("?");
-      format!("{indent}({kind:?} {text:?})")
-    } else {
-      let children: Vec<String> = node
-        .children(tree)
-        .map(|child| render_sexpr(tree, child, pool, depth + 1))
-        .collect();
-      if children.is_empty() {
-        format!("{indent}({kind:?})")
-      } else {
-        format!("{indent}({kind:?}\n{})", children.join("\n"))
-      }
-    }
-  }
-
-  macro_rules! assert_tree {
-    ($input:expr, $expected:expr) => {
-      let input = $input;
-      let output = parse_snapshot(input);
-      assert_eq!(output, $expected, "\ninput: {input:?}");
-    };
-  }
 
   #[test]
   fn simple_create_table() {
@@ -394,6 +352,41 @@ mod tests {
     (TableReference
       (Whitespace " ")
       (Identifier "other"))))"#
+    );
+  }
+
+  #[test]
+  fn create_table_conflicting_modifiers() {
+    // GLOBAL and LOCAL both belong to VISIBILITY_SCOPE
+    let pool = OreqlStringPool::new("CREATE GLOBAL LOCAL TABLE t (a INT)");
+    let mut ctx = ParserContext::new(&pool);
+    TestDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::ConflictingModifiers
+    );
+  }
+
+  #[test]
+  fn create_table_non_conflicting_modifiers() {
+    // OR REPLACE (REPLACEMENT_ACTION), GLOBAL (VISIBILITY_SCOPE), TEMPORARY (STORAGE_PERSISTENCE) are distinct groups
+    let pool = OreqlStringPool::new("CREATE OR REPLACE GLOBAL TEMPORARY TABLE t (a INT)");
+    let mut ctx = ParserContext::new(&pool);
+    TestDialect::parse_statement(&mut ctx);
+    assert!(ctx.diagnostics.is_empty());
+  }
+
+  #[test]
+  fn create_table_or_replace_if_not_exists_conflict() {
+    // OR REPLACE (prefix) and IF NOT EXISTS (postfix) both belong to REPLACEMENT_ACTION
+    let pool = OreqlStringPool::new("CREATE OR REPLACE TABLE IF NOT EXISTS t (a INT)");
+    let mut ctx = ParserContext::new(&pool);
+    TestDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::ConflictingModifiers
     );
   }
 }

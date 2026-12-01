@@ -3,7 +3,7 @@ use super::*;
 /// Simple integer literal
 #[test]
 fn integer() {
-  assert_snapshot!(
+  assert_token_stream!(
     "42",
     r#"(Number "42")
 (Eof "")"#
@@ -13,7 +13,7 @@ fn integer() {
 /// Decimal with fractional part
 #[test]
 fn decimal() {
-  assert_snapshot!(
+  assert_token_stream!(
     "3.14",
     r#"(Number "3.14")
 (Eof "")"#
@@ -23,7 +23,7 @@ fn decimal() {
 /// Scientific notation with lowercase e
 #[test]
 fn scientific() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1e10",
     r#"(Number "1e10")
 (Eof "")"#
@@ -33,7 +33,7 @@ fn scientific() {
 /// Scientific notation with negative exponent
 #[test]
 fn scientific_negative_exponent() {
-  assert_snapshot!(
+  assert_token_stream!(
     "2.5E-3",
     r#"(Number "2.5E-3")
 (Eof "")"#
@@ -43,7 +43,7 @@ fn scientific_negative_exponent() {
 /// Scientific notation with explicit positive exponent
 #[test]
 fn scientific_positive_exponent() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1E+5",
     r#"(Number "1E+5")
 (Eof "")"#
@@ -61,7 +61,7 @@ fn scientific_no_digits_emits_diagnostic() {
 /// Underscore digit separators
 #[test]
 fn underscore_separated() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1_000_000",
     r#"(Number "1_000_000")
 (Eof "")"#
@@ -71,7 +71,7 @@ fn underscore_separated() {
 /// Leading zeros preserved
 #[test]
 fn leading_zero() {
-  assert_snapshot!(
+  assert_token_stream!(
     "007",
     r#"(Number "007")
 (Eof "")"#
@@ -81,7 +81,7 @@ fn leading_zero() {
 /// Zero by itself
 #[test]
 fn zero() {
-  assert_snapshot!(
+  assert_token_stream!(
     "0",
     r#"(Number "0")
 (Eof "")"#
@@ -91,7 +91,7 @@ fn zero() {
 /// 0x prefix hex literal
 #[test]
 fn hex_literal() {
-  assert_snapshot!(
+  assert_token_stream!(
     "0xFF",
     r#"(HexString "0xFF")
 (Eof "")"#
@@ -101,7 +101,7 @@ fn hex_literal() {
 /// 0X uppercase prefix also works
 #[test]
 fn hex_uppercase_prefix() {
-  assert_snapshot!(
+  assert_token_stream!(
     "0XAB",
     r#"(HexString "0XAB")
 (Eof "")"#
@@ -111,7 +111,7 @@ fn hex_uppercase_prefix() {
 /// 0b prefix binary literal
 #[test]
 fn binary_literal() {
-  assert_snapshot!(
+  assert_token_stream!(
     "0b1010",
     r#"(BitString "0b1010")
 (Eof "")"#
@@ -121,7 +121,7 @@ fn binary_literal() {
 /// 0B uppercase prefix also works
 #[test]
 fn binary_uppercase_prefix() {
-  assert_snapshot!(
+  assert_token_stream!(
     "0B110",
     r#"(BitString "0B110")
 (Eof "")"#
@@ -131,7 +131,7 @@ fn binary_uppercase_prefix() {
 /// 0x with no hex digits falls back to Identifier
 #[test]
 fn invalid_hex_fallback() {
-  assert_snapshot!(
+  assert_token_stream!(
     "0x",
     r#"(Identifier "0x")
 (Eof "")"#
@@ -141,7 +141,7 @@ fn invalid_hex_fallback() {
 /// 0b with no binary digits falls back to Identifier
 #[test]
 fn invalid_binary_fallback() {
-  assert_snapshot!(
+  assert_token_stream!(
     "0b",
     r#"(Identifier "0b")
 (Eof "")"#
@@ -151,7 +151,7 @@ fn invalid_binary_fallback() {
 /// Number followed by letter without delimiter splits into two tokens
 #[test]
 fn then_letter_is_two_tokens() {
-  assert_snapshot!(
+  assert_token_stream!(
     "3a",
     r#"(Number "3")
 (Identifier "a")
@@ -162,7 +162,7 @@ fn then_letter_is_two_tokens() {
 /// Minus is a separate operator, not part of the number
 #[test]
 fn negative_is_operator_then_number() {
-  assert_snapshot!(
+  assert_token_stream!(
     "-42",
     r#"(Minus "-")
 (Number "42")
@@ -173,7 +173,7 @@ fn negative_is_operator_then_number() {
 /// Dot followed by non-digit is not a decimal
 #[test]
 fn dot_no_fraction_is_not_decimal() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1.method",
     r#"(Number "1")
 (Dot ".")
@@ -185,7 +185,7 @@ fn dot_no_fraction_is_not_decimal() {
 /// Dot followed by digit makes a decimal
 #[test]
 fn decimal_proper() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1.0",
     r#"(Number "1.0")
 (Eof "")"#
@@ -195,7 +195,7 @@ fn decimal_proper() {
 /// Multiple dots: first decimal consumed, rest are separate tokens
 #[test]
 fn multiple_dots() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1.2.3",
     r#"(Number "1.2")
 (Dot ".")
@@ -207,7 +207,7 @@ fn multiple_dots() {
 /// Number immediately followed by string quote
 #[test]
 fn then_string_no_delimiter() {
-  assert_snapshot!(
+  assert_token_stream!(
     "3'hello'",
     r#"(Number "3")
 (String "'hello'")
@@ -218,7 +218,7 @@ fn then_string_no_delimiter() {
 /// Number immediately followed by quoted identifier
 #[test]
 fn then_quoted_identifier() {
-  assert_snapshot!(
+  assert_token_stream!(
     r#"3"col""#,
     r#"(Number "3")
 (Identifier "\"col\"")
@@ -229,7 +229,7 @@ fn then_quoted_identifier() {
 /// Decimal with underscore in fractional part
 #[test]
 fn decimal_underscore_fraction() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1.000_001",
     r#"(Number "1.000_001")
 (Eof "")"#
@@ -239,7 +239,7 @@ fn decimal_underscore_fraction() {
 /// Scientific notation on decimal
 #[test]
 fn decimal_scientific() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1.5e2",
     r#"(Number "1.5e2")
 (Eof "")"#
@@ -249,7 +249,7 @@ fn decimal_scientific() {
 /// 0 followed by non-hex/binary letter is two tokens
 #[test]
 fn zero_then_non_prefix_letter() {
-  assert_snapshot!(
+  assert_token_stream!(
     "0c",
     r#"(Number "0")
 (Identifier "c")

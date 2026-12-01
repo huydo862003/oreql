@@ -7,7 +7,7 @@ use oreql_utils::ByteSet;
 /// Basic single-quoted string
 #[test]
 fn single_quoted() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'hello'",
     r#"(String "'hello'")
 (Eof "")"#
@@ -17,7 +17,7 @@ fn single_quoted() {
 /// Empty string literal
 #[test]
 fn empty() {
-  assert_snapshot!(
+  assert_token_stream!(
     "''",
     r#"(String "''")
 (Eof "")"#
@@ -27,7 +27,7 @@ fn empty() {
 /// String containing spaces
 #[test]
 fn with_spaces() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'hello world'",
     r#"(String "'hello world'")
 (Eof "")"#
@@ -37,7 +37,7 @@ fn with_spaces() {
 /// String containing digits
 #[test]
 fn with_numbers() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'abc123'",
     r#"(String "'abc123'")
 (Eof "")"#
@@ -47,7 +47,7 @@ fn with_numbers() {
 /// String containing special ASCII characters
 #[test]
 fn with_special_characters() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'@#$%'",
     r#"(String "'@#$%'")
 (Eof "")"#
@@ -57,7 +57,7 @@ fn with_special_characters() {
 /// Newline inside string is part of the string, not a separate token
 #[test]
 fn with_newline_inside() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'line1\nline2'",
     r#"(String "'line1\nline2'")
 (Eof "")"#
@@ -67,7 +67,7 @@ fn with_newline_inside() {
 /// Tab inside string is part of the string
 #[test]
 fn with_tab_inside() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'col\there'",
     r#"(String "'col\there'")
 (Eof "")"#
@@ -77,7 +77,7 @@ fn with_tab_inside() {
 /// CRLF inside string is part of the string
 #[test]
 fn with_crlf_inside() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'line1\r\nline2'",
     r#"(String "'line1\r\nline2'")
 (Eof "")"#
@@ -87,7 +87,7 @@ fn with_crlf_inside() {
 /// Multi-byte UTF-8 characters inside string
 #[test]
 fn unicode_content() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'caf\u{00e9}'",
     r#"(String "'café'")
 (Eof "")"#
@@ -97,7 +97,7 @@ fn unicode_content() {
 /// With doubled-quote escape, `'a' 'b'` is one string: `'` escapes `'`
 #[test]
 fn consecutive_with_doubled_escape() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'a' 'b'",
     r#"(String "'a' 'b'")
 (Eof "")"#
@@ -109,7 +109,7 @@ fn consecutive_with_doubled_escape() {
 /// Doubled single quote acts as escape
 #[test]
 fn doubled_quote_escape() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'it''s'",
     r#"(String "'it''s'")
 (Eof "")"#
@@ -119,7 +119,7 @@ fn doubled_quote_escape() {
 /// Multiple doubled quotes in a row
 #[test]
 fn multiple_escaped_quotes() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'it''''s'",
     r#"(String "'it''''s'")
 (Eof "")"#
@@ -129,7 +129,7 @@ fn multiple_escaped_quotes() {
 /// String starting with doubled quote escape then content
 #[test]
 fn leading_escaped_quote() {
-  assert_snapshot!(
+  assert_token_stream!(
     "'''abc'",
     r#"(String "'''abc'")
 (Eof "")"#
@@ -139,7 +139,7 @@ fn leading_escaped_quote() {
 /// String containing only escaped quotes
 #[test]
 fn only_escaped_quotes() {
-  assert_snapshot!(
+  assert_token_stream!(
     "''''",
     r#"(String "''''")
 (Eof "")"#

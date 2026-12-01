@@ -6,7 +6,7 @@ use crate::types::DelimiterPair;
 /// Plain identifier
 #[test]
 fn simple() {
-  assert_snapshot!(
+  assert_token_stream!(
     "my_col",
     r#"(Identifier "my_col")
 (Eof "")"#
@@ -16,7 +16,7 @@ fn simple() {
 /// Identifier starting with underscore
 #[test]
 fn starts_with_underscore() {
-  assert_snapshot!(
+  assert_token_stream!(
     "_private",
     r#"(Identifier "_private")
 (Eof "")"#
@@ -26,7 +26,7 @@ fn starts_with_underscore() {
 /// Single underscore is a valid identifier
 #[test]
 fn single_underscore() {
-  assert_snapshot!(
+  assert_token_stream!(
     "_",
     r#"(Identifier "_")
 (Eof "")"#
@@ -36,7 +36,7 @@ fn single_underscore() {
 /// Double underscore identifier
 #[test]
 fn double_underscore() {
-  assert_snapshot!(
+  assert_token_stream!(
     "__",
     r#"(Identifier "__")
 (Eof "")"#
@@ -46,7 +46,7 @@ fn double_underscore() {
 /// Underscore followed by digit
 #[test]
 fn underscore_digit() {
-  assert_snapshot!(
+  assert_token_stream!(
     "_1",
     r#"(Identifier "_1")
 (Eof "")"#
@@ -56,7 +56,7 @@ fn underscore_digit() {
 /// Identifier containing digits
 #[test]
 fn with_digits() {
-  assert_snapshot!(
+  assert_token_stream!(
     "col1",
     r#"(Identifier "col1")
 (Eof "")"#
@@ -66,12 +66,12 @@ fn with_digits() {
 /// Keywords are case-insensitive
 #[test]
 fn keyword_case_insensitive() {
-  assert_snapshot!(
+  assert_token_stream!(
     "SELECT",
     r#"(KeywordSelect "SELECT")
 (Eof "")"#
   );
-  assert_snapshot!(
+  assert_token_stream!(
     "select",
     r#"(KeywordSelect "select")
 (Eof "")"#
@@ -81,7 +81,7 @@ fn keyword_case_insensitive() {
 /// Mixed case keyword still matches
 #[test]
 fn keyword_mixed_case() {
-  assert_snapshot!(
+  assert_token_stream!(
     "SeLeCt",
     r#"(KeywordSelect "SeLeCt")
 (Eof "")"#
@@ -91,7 +91,7 @@ fn keyword_mixed_case() {
 /// Compound keyword with single space
 #[test]
 fn keyword_compound_group_by() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP BY",
     r#"(KeywordGroupBy "GROUP BY")
 (Eof "")"#
@@ -101,7 +101,7 @@ fn keyword_compound_group_by() {
 /// Compound keyword with extra whitespace between words
 #[test]
 fn keyword_compound_extra_spaces() {
-  assert_snapshot!(
+  assert_token_stream!(
     "ORDER  BY",
     r#"(KeywordOrderBy "ORDER  BY")
 (Eof "")"#
@@ -111,7 +111,7 @@ fn keyword_compound_extra_spaces() {
 /// Two-word compound keyword
 #[test]
 fn keyword_compound_primary_key() {
-  assert_snapshot!(
+  assert_token_stream!(
     "PRIMARY KEY",
     r#"(KeywordPrimaryKey "PRIMARY KEY")
 (Eof "")"#
@@ -121,7 +121,7 @@ fn keyword_compound_primary_key() {
 /// GROUP alone is not a keyword, only GROUP BY is
 #[test]
 fn compound_keyword_prefix_alone_is_identifier() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP x",
     r#"(Identifier "GROUP")
 (Whitespace " ")
@@ -133,7 +133,7 @@ fn compound_keyword_prefix_alone_is_identifier() {
 /// Double-quoted identifier
 #[test]
 fn quoted_double() {
-  assert_snapshot!(
+  assert_token_stream!(
     r#""my col""#,
     r#"(Identifier "\"my col\"")
 (Eof "")"#
@@ -143,7 +143,7 @@ fn quoted_double() {
 /// Empty double-quoted identifier
 #[test]
 fn quoted_empty() {
-  assert_snapshot!(
+  assert_token_stream!(
     r#""""#,
     r#"(Identifier "\"\"")
 (Eof "")"#
@@ -153,7 +153,7 @@ fn quoted_empty() {
 /// Double-quoted identifier containing spaces
 #[test]
 fn quoted_with_spaces() {
-  assert_snapshot!(
+  assert_token_stream!(
     r#""my column""#,
     r#"(Identifier "\"my column\"")
 (Eof "")"#
@@ -163,7 +163,7 @@ fn quoted_with_spaces() {
 /// Dot-qualified identifier
 #[test]
 fn dot_qualified() {
-  assert_snapshot!(
+  assert_token_stream!(
     "a.b",
     r#"(Identifier "a")
 (Dot ".")
@@ -175,7 +175,7 @@ fn dot_qualified() {
 /// Star after dot for SELECT a.*
 #[test]
 fn star_qualified() {
-  assert_snapshot!(
+  assert_token_stream!(
     "a.*",
     r#"(Identifier "a")
 (Dot ".")
@@ -187,7 +187,7 @@ fn star_qualified() {
 /// Identifier immediately followed by string quote
 #[test]
 fn then_string_no_delimiter() {
-  assert_snapshot!(
+  assert_token_stream!(
     "col'value'",
     r#"(Identifier "col")
 (String "'value'")
@@ -198,7 +198,7 @@ fn then_string_no_delimiter() {
 /// Keyword immediately followed by string without space
 #[test]
 fn keyword_then_string_no_space() {
-  assert_snapshot!(
+  assert_token_stream!(
     "SELECT'hello'",
     r#"(KeywordSelect "SELECT")
 (String "'hello'")
@@ -209,7 +209,7 @@ fn keyword_then_string_no_space() {
 /// Keyword immediately followed by quoted identifier
 #[test]
 fn keyword_then_quoted_identifier() {
-  assert_snapshot!(
+  assert_token_stream!(
     r#"SELECT"col""#,
     r#"(KeywordSelect "SELECT")
 (Identifier "\"col\"")
@@ -220,7 +220,7 @@ fn keyword_then_quoted_identifier() {
 /// Keyword followed by alphanumeric char becomes identifier
 #[test]
 fn keyword_suffixed_with_char_is_identifier() {
-  assert_snapshot!(
+  assert_token_stream!(
     "SELECTx",
     r#"(Identifier "SELECTx")
 (Eof "")"#
@@ -230,7 +230,7 @@ fn keyword_suffixed_with_char_is_identifier() {
 /// Keyword followed by underscore becomes identifier
 #[test]
 fn keyword_suffixed_with_underscore_is_identifier() {
-  assert_snapshot!(
+  assert_token_stream!(
     "SELECT_all",
     r#"(Identifier "SELECT_all")
 (Eof "")"#
@@ -240,7 +240,7 @@ fn keyword_suffixed_with_underscore_is_identifier() {
 /// Keyword followed by digit becomes identifier
 #[test]
 fn keyword_suffixed_with_digit_is_identifier() {
-  assert_snapshot!(
+  assert_token_stream!(
     "FROM1",
     r#"(Identifier "FROM1")
 (Eof "")"#
@@ -250,7 +250,7 @@ fn keyword_suffixed_with_digit_is_identifier() {
 /// Compound keyword with tab between words
 #[test]
 fn keyword_compound_with_tab() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP\tBY",
     r#"(KeywordGroupBy "GROUP\tBY")
 (Eof "")"#
@@ -260,7 +260,7 @@ fn keyword_compound_with_tab() {
 /// Compound keyword with mixed whitespace between words
 #[test]
 fn keyword_compound_with_mixed_whitespace() {
-  assert_snapshot!(
+  assert_token_stream!(
     "ORDER \t BY",
     r#"(KeywordOrderBy "ORDER \t BY")
 (Eof "")"#
@@ -270,7 +270,7 @@ fn keyword_compound_with_mixed_whitespace() {
 /// Compound keyword with newline between words still matches
 #[test]
 fn keyword_compound_split_by_newline() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP\nBY",
     r#"(KeywordGroupBy "GROUP\nBY")
 (Eof "")"#
@@ -280,7 +280,7 @@ fn keyword_compound_split_by_newline() {
 /// Compound keyword with block comment between words still matches
 #[test]
 fn keyword_compound_split_by_comment() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP /* comment */ BY",
     r#"(KeywordGroupBy "GROUP /* comment */ BY")
 (Eof "")"#
@@ -290,7 +290,7 @@ fn keyword_compound_split_by_comment() {
 /// Compound keyword with inline comment between words still matches
 #[test]
 fn keyword_compound_split_by_inline_comment() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP -- comment\nBY",
     r#"(KeywordGroupBy "GROUP -- comment\nBY")
 (Eof "")"#
@@ -314,7 +314,7 @@ fn very_long_identifier() {
 /// Compound keyword prefix at EOF produces identifier
 #[test]
 fn compound_keyword_prefix_at_eof() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP",
     r#"(Identifier "GROUP")
 (Eof "")"#
@@ -324,7 +324,7 @@ fn compound_keyword_prefix_at_eof() {
 /// Compound keyword prefix followed by EOF after whitespace
 #[test]
 fn compound_keyword_prefix_whitespace_then_eof() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP ",
     r#"(Identifier "GROUP")
 (Whitespace " ")
@@ -335,7 +335,7 @@ fn compound_keyword_prefix_whitespace_then_eof() {
 /// Compound keyword prefix followed by word starting with matching prefix
 #[test]
 fn compound_keyword_prefix_partial_match() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP bys",
     r#"(Identifier "GROUP")
 (Whitespace " ")
@@ -347,7 +347,7 @@ fn compound_keyword_prefix_partial_match() {
 /// Compound keyword with block comment directly adjacent (no spaces)
 #[test]
 fn compound_keyword_comment_no_spaces() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP/* */BY",
     r#"(KeywordGroupBy "GROUP/* */BY")
 (Eof "")"#
@@ -357,7 +357,7 @@ fn compound_keyword_comment_no_spaces() {
 /// Compound keyword prefix with comment then non-matching word
 #[test]
 fn compound_keyword_comment_then_partial_match() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP /* comment */ BYs",
     r#"(Identifier "GROUP")
 (Whitespace " ")
@@ -371,7 +371,7 @@ fn compound_keyword_comment_then_partial_match() {
 /// Compound keyword followed immediately by punctuation
 #[test]
 fn compound_keyword_then_punctuation() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP BY)",
     r#"(KeywordGroupBy "GROUP BY")
 (RParen ")")
@@ -382,7 +382,7 @@ fn compound_keyword_then_punctuation() {
 /// Compound keyword prefix followed by bare CR
 #[test]
 fn compound_keyword_prefix_then_cr() {
-  assert_snapshot!(
+  assert_token_stream!(
     "GROUP \r",
     r#"(Identifier "GROUP")
 (Whitespace " ")

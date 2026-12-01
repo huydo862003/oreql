@@ -5,13 +5,13 @@ use crate::OreqlStringPool;
 /// Empty input produces only EOF
 #[test]
 fn empty_source() {
-  assert_snapshot!("", r#"(Eof "")"#);
+  assert_token_stream!("", r#"(Eof "")"#);
 }
 
 /// Only whitespace
 #[test]
 fn only_whitespace() {
-  assert_snapshot!(
+  assert_token_stream!(
     "   ",
     r#"(Whitespace "   ")
 (Eof "")"#
@@ -21,7 +21,7 @@ fn only_whitespace() {
 /// Only a line comment
 #[test]
 fn only_line_comment() {
-  assert_snapshot!(
+  assert_token_stream!(
     "-- just a comment",
     r#"(LineComment "-- just a comment")
 (Eof "")"#
@@ -31,7 +31,7 @@ fn only_line_comment() {
 /// Only a block comment
 #[test]
 fn only_block_comment() {
-  assert_snapshot!(
+  assert_token_stream!(
     "/* only this */",
     r#"(BlockComment "/* only this */")
 (Eof "")"#
@@ -41,7 +41,7 @@ fn only_block_comment() {
 /// Two statements separated by semicolon
 #[test]
 fn multiple_statements() {
-  assert_snapshot!(
+  assert_token_stream!(
     "SELECT 1; SELECT 2",
     r#"(KeywordSelect "SELECT")
 (Whitespace " ")
@@ -58,7 +58,7 @@ fn multiple_statements() {
 /// Full SELECT statement
 #[test]
 fn select_statement() {
-  assert_snapshot!(
+  assert_token_stream!(
     "SELECT a, b FROM t",
     r#"(KeywordSelect "SELECT")
 (Whitespace " ")
@@ -77,7 +77,7 @@ fn select_statement() {
 /// WHERE clause with comparison
 #[test]
 fn where_clause() {
-  assert_snapshot!(
+  assert_token_stream!(
     "WHERE x > 1",
     r#"(KeywordWhere "WHERE")
 (Whitespace " ")
@@ -168,7 +168,7 @@ fn string_then_identifier_with_doubled_escape() {
 /// Non-ASCII character produces Error token via advance_char
 #[test]
 fn non_ascii_character() {
-  assert_snapshot!(
+  assert_token_stream!(
     "\u{1F600}",
     r#"(Error "😀")
 (Eof "")"#
@@ -178,7 +178,7 @@ fn non_ascii_character() {
 /// Single `-` is an operator, not the start of `--` comment
 #[test]
 fn single_dash_is_operator() {
-  assert_snapshot!(
+  assert_token_stream!(
     "- 1",
     r#"(Minus "-")
 (Whitespace " ")
@@ -190,7 +190,7 @@ fn single_dash_is_operator() {
 /// Single `/` is an operator, not the start of `/*` comment
 #[test]
 fn single_slash_is_operator() {
-  assert_snapshot!(
+  assert_token_stream!(
     "/ 1",
     r#"(Slash "/")
 (Whitespace " ")
@@ -202,7 +202,7 @@ fn single_slash_is_operator() {
 /// `{` without `#` is not a jinja comment
 #[test]
 fn lone_brace_is_not_jinja() {
-  assert_snapshot!(
+  assert_token_stream!(
     "{ 1",
     r#"(LBrace "{")
 (Whitespace " ")

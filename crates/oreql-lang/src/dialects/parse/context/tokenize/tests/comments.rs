@@ -3,7 +3,7 @@ use super::*;
 /// Inline comment followed by content on next line
 #[test]
 fn inline() {
-  assert_snapshot!(
+  assert_token_stream!(
     "-- comment\n42",
     r#"(LineComment "-- comment")
 (Newline "\n")
@@ -15,7 +15,7 @@ fn inline() {
 /// Inline comment at end of file (no trailing newline)
 #[test]
 fn inline_at_eof() {
-  assert_snapshot!(
+  assert_token_stream!(
     "-- comment",
     r#"(LineComment "-- comment")
 (Eof "")"#
@@ -25,7 +25,7 @@ fn inline_at_eof() {
 /// Inline comment without space after dashes
 #[test]
 fn inline_no_space() {
-  assert_snapshot!(
+  assert_token_stream!(
     "--comment",
     r#"(LineComment "--comment")
 (Eof "")"#
@@ -35,7 +35,7 @@ fn inline_no_space() {
 /// Inline comment with nothing after dashes
 #[test]
 fn inline_empty() {
-  assert_snapshot!(
+  assert_token_stream!(
     "--",
     r#"(LineComment "--")
 (Eof "")"#
@@ -45,7 +45,7 @@ fn inline_empty() {
 /// Simple block comment
 #[test]
 fn block() {
-  assert_snapshot!(
+  assert_token_stream!(
     "/* comment */",
     r#"(BlockComment "/* comment */")
 (Eof "")"#
@@ -55,7 +55,7 @@ fn block() {
 /// Block comment with nested block comment
 #[test]
 fn block_nested() {
-  assert_snapshot!(
+  assert_token_stream!(
     "/* /* nested */ */",
     r#"(BlockComment "/* /* nested */ */")
 (Eof "")"#
@@ -65,7 +65,7 @@ fn block_nested() {
 /// Empty block comment
 #[test]
 fn block_empty() {
-  assert_snapshot!(
+  assert_token_stream!(
     "/**/",
     r#"(BlockComment "/**/")
 (Eof "")"#
@@ -75,7 +75,7 @@ fn block_empty() {
 /// Block comment spanning multiple lines
 #[test]
 fn block_with_newlines() {
-  assert_snapshot!(
+  assert_token_stream!(
     "/* line1\nline2 */",
     r#"(BlockComment "/* line1\nline2 */")
 (Eof "")"#
@@ -96,7 +96,7 @@ fn block_unterminated_emits_diagnostic() {
 /// Jinja-style block comment
 #[test]
 fn jinja() {
-  assert_snapshot!(
+  assert_token_stream!(
     "{# jinja #}",
     r#"(BlockComment "{# jinja #}")
 (Eof "")"#
@@ -106,7 +106,7 @@ fn jinja() {
 /// Multiple consecutive inline comments
 #[test]
 fn multiple_consecutive() {
-  assert_snapshot!(
+  assert_token_stream!(
     "-- first\n-- second",
     r#"(LineComment "-- first")
 (Newline "\n")
@@ -118,7 +118,7 @@ fn multiple_consecutive() {
 /// Block comment followed by inline comment
 #[test]
 fn block_then_inline() {
-  assert_snapshot!(
+  assert_token_stream!(
     "/* block */ -- inline",
     r#"(BlockComment "/* block */")
 (Whitespace " ")
@@ -130,7 +130,7 @@ fn block_then_inline() {
 /// Three levels of nested block comments
 #[test]
 fn block_nested_three_deep() {
-  assert_snapshot!(
+  assert_token_stream!(
     "/* /* /* deep */ */ */",
     r#"(BlockComment "/* /* /* deep */ */ */")
 (Eof "")"#
@@ -151,7 +151,7 @@ fn jinja_unterminated_emits_diagnostic() {
 /// Inline comment immediately followed by newline (empty body)
 #[test]
 fn inline_empty_then_newline() {
-  assert_snapshot!(
+  assert_token_stream!(
     "--\n42",
     r#"(LineComment "--")
 (Newline "\n")
@@ -163,7 +163,7 @@ fn inline_empty_then_newline() {
 /// `/*/` opens a block comment (not `/*` + `/`), closed by next `*/`
 #[test]
 fn block_comment_tricky_open() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1 /*/2 */",
     r#"(Number "1")
 (Whitespace " ")
@@ -175,7 +175,7 @@ fn block_comment_tricky_open() {
 /// Block comment between two numbers
 #[test]
 fn block_comment_between_numbers() {
-  assert_snapshot!(
+  assert_token_stream!(
     "1/* */2",
     r#"(Number "1")
 (BlockComment "/* */")
@@ -187,7 +187,7 @@ fn block_comment_between_numbers() {
 /// Block comment between two identifiers
 #[test]
 fn block_comment_between_identifiers() {
-  assert_snapshot!(
+  assert_token_stream!(
     "a/**/b",
     r#"(Identifier "a")
 (BlockComment "/**/")
