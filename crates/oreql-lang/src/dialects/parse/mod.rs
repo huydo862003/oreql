@@ -532,6 +532,13 @@ pub trait DialectParser: Sized {
   }
 
   #[inline]
+  fn scan_next_json_path_token(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
+    context.scan_next_json_path_token::<Self>(&JsonPathTokenizeConfig::from_dialect(
+      Self::tokenizer_config(),
+    ))
+  }
+
+  #[inline]
   fn tokenize_json_path_whitespace(
     context: &mut ParserContext<'_>,
   ) -> (OreqlSyntaxKind, OreqlString) {
