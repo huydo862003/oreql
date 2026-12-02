@@ -769,6 +769,7 @@ oreql_macros::define_dialect_config! {
       (&[KeywordVisible],                                                          SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::flag(VisibilityConstraint, 1, None)))),
       (&[KeywordInvisible],                                                        SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::flag(VisibilityConstraint, 1, None)))),
       (&[KeywordOptions],                                                          SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::expr(OptionsProperty, 1, None)))),
+      (&[KeywordAs, LParen],                                                       SyntaxDispatchEntry::handler(1, |context| context.parse_column_as_generated_constraint::<D>(&ColumnGeneratedConstraintConfig { storage_keywords: &[KeywordStored, KeywordVirtual] }))),
       (&[KeywordConstraint],                                                       SyntaxDispatchEntry::handler(1, |context| context.parse_column_named_constraint::<D>(&D::parser_config().column_constraints))),
     ]),
 

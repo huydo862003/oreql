@@ -229,6 +229,38 @@ fn create_table_generated_and_identity() {
   );
 }
 
+/// Bare `AS (expr) [STORED|VIRTUAL]` computed column without `GENERATED` prefix
+#[test]
+fn create_table_bare_as_computed_column() {
+  assert_tree!(
+    "CREATE TABLE t (full_name TEXT AS (first_name) VIRTUAL)",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "full_name")
+    (DataType
+      (Whitespace " ")
+      (KeywordText "TEXT"))
+    (GeneratedConstraint
+      (Whitespace " ")
+      (KeywordAs "AS")
+      (Whitespace " ")
+      (LParen "(")
+      (Identifier "first_name")
+      (RParen ")")
+      (Whitespace " ")
+      (KeywordVirtual "VIRTUAL")))
+  (RParen ")"))"#
+  );
+}
+
 #[test]
 fn create_with_modifiers() {
   assert_tree!(

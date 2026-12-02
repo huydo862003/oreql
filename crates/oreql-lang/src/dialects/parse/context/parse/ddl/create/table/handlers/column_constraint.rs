@@ -125,6 +125,30 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::GeneratedConstraint);
   }
 
+  /// [Dispatch handler] Parse bare `AS (<expr>) [STORED | VIRTUAL]` computed column (wired via `column_constraints`)
+  #[inline]
+  pub fn parse_column_as_generated_constraint<D: DialectParser>(
+    &mut self,
+    config: &ColumnGeneratedConstraintConfig,
+  ) {
+    self
+      .builder
+      .start_node(OreqlSyntaxKind::GeneratedConstraint);
+    self.eat_optional_constraint_name::<D>();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAs));
+    self.eat_next_significant_token::<D>(); // AS
+    D::parse_expression(self);
+    if config
+      .storage_keywords
+      .contains(&self.next_significant_kind::<D>())
+    {
+      self.eat_next_significant_token::<D>();
+    }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::GeneratedConstraint);
+  }
+
   /// [Dispatch handler] Parse `CONSTRAINT <name> <constraint>` column constraint (wired via `column_constraints`)
   #[inline]
   pub fn parse_column_named_constraint<D: DialectParser>(
