@@ -1,12 +1,6 @@
 mod clauses;
 mod dcl;
 mod ddl;
-pub use ddl::{
-  ColumnConstraintsConfig, ColumnGeneratedConstraintConfig, CreateConfig, CreateTableConfig,
-  CreateTablePostAliasConfig, CreateTablePostBodyConfig, CreateTablePostNameConfig,
-  CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig,
-  CreateTableSchemaConfig, TableConstraintsConfig,
-};
 mod dml;
 mod expressions;
 mod statements;

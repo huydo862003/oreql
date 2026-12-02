@@ -5,26 +5,14 @@ mod procedure;
 mod schema;
 mod sequence;
 mod table;
-pub use table::{
-  ColumnConstraintsConfig, ColumnGeneratedConstraintConfig, CreateTableConfig,
-  CreateTablePostAliasConfig, CreateTablePostBodyConfig, CreateTablePostNameConfig,
-  CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig,
-  CreateTableSchemaConfig, TableConstraintsConfig,
-};
 mod trigger;
 mod r#type;
 mod view;
 
-use oreql_utils::TrieMap;
-
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
+use crate::dialects::parse::configs::CreateConfig;
 use crate::dialects::parse::context::ParserContext;
-
-/// Config for [`ParserContext::parse_create`]
-pub struct CreateConfig<'a> {
-  pub creatable_objects: &'a TrieMap<OreqlSyntaxKind, OreqlSyntaxKind>,
-}
 
 impl ParserContext<'_> {
   /// Parse a `CREATE ...` (or dialect `REPLACE ...`) statement by peeking ahead to identify the creatable object kind

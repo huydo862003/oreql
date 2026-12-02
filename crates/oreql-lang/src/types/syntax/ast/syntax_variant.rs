@@ -222,7 +222,7 @@ group TokenGroup {
   }
 
   // SQL type name keywords
-  group TypeKeywordGroup {
+  group TypeKeywordGroup, CanBeIdentifierGroup {
     // BIT
     KeywordBit,
     // BOOLEAN, BOOL
@@ -596,10 +596,14 @@ group TokenGroup {
     KeywordCurrentTimestamp,
     // CURRENT_USER
     KeywordCurrentUser,
+    // DATA
+    KeywordData,
     // DATABASE
     KeywordDatabase,
     // DECLARE
     KeywordDeclare,
+    // DEEP
+    KeywordDeep,
     // DEFAULT
     #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup)]
     KeywordDefault,
@@ -1178,6 +1182,75 @@ group TokenGroup {
     // CLONE
     #[group(CanBeIdentifierGroup)]
     KeywordClone,
+    // CHARSET
+    #[group(CanBeIdentifierGroup)]
+    KeywordCharset,
+    // OPTIONS
+    #[group(CanBeIdentifierGroup)]
+    KeywordOptions,
+    // INHERITS
+    #[group(CanBeIdentifierGroup)]
+    KeywordInherits,
+    // WITHOUT
+    #[group(CanBeIdentifierGroup)]
+    KeywordWithout,
+    // ROWID
+    #[group(CanBeIdentifierGroup)]
+    KeywordRowid,
+    // STRICT
+    #[group(CanBeIdentifierGroup)]
+    KeywordStrict,
+    // PRESERVE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPreserve,
+    // DEFERRABLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordDeferrable,
+    // INITIALLY
+    #[group(CanBeIdentifierGroup)]
+    KeywordInitially,
+    // DEFERRED
+    #[group(CanBeIdentifierGroup)]
+    KeywordDeferred,
+    // IMMEDIATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordImmediate,
+    // ENFORCED
+    #[group(CanBeIdentifierGroup)]
+    KeywordEnforced,
+    // INHERIT
+    #[group(CanBeIdentifierGroup)]
+    KeywordInherit,
+    // INCLUDE
+    #[group(CanBeIdentifierGroup)]
+    KeywordInclude,
+    // FULLTEXT
+    #[group(CanBeIdentifierGroup)]
+    KeywordFulltext,
+    // SPATIAL
+    #[group(CanBeIdentifierGroup)]
+    KeywordSpatial,
+    // FOREIGN
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    KeywordForeign,
+    // HYBRID
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    KeywordHybrid,
+    // EVENT
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    KeywordEvent,
+    // SHARED
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TableScopeActionModifierKeywordGroup)]
+    KeywordShared,
+    // AT
+    #[group(CanBeIdentifierGroup)]
+    KeywordAt,
+    // BEFORE
+    #[group(CanBeIdentifierGroup)]
+    KeywordBefore,
+    // TO
+    #[group(CanBeIdentifierGroup)]
+    KeywordTo,
   }
 
   // Jinja template tokens
@@ -1201,6 +1274,7 @@ group NodeGroup {
   // Data manipulation: SELECT, INSERT, UPDATE, DELETE, MERGE
   group StatementGroup, DmlStatementGroup {
     // SELECT ...
+    #[group(QueryGroup)]
     SelectStatement {
       with_clause: Option<WithClause>,
       select_clause: SelectClause,
@@ -1282,35 +1356,36 @@ group NodeGroup {
       columns: Vec<ColumnDefinition>,
       constraints: Vec<ColumnConstraintGroup>,
       // CTAS path
-      as_query: Option<SelectStatement>,
+      as_query: Option<QueryGroup>,
       as_table: Option<TableReference>,
-      // LIKE/CLONE path
+      // LIKE/CLONE/COPY path
       table_copy: Option<TableCopyClause>,
+      // OF / PARTITION OF path
+      table_of: Option<TableOfClause>,
+      partition_of: Option<TablePartitionOfClause>,
       // Properties (flat, from post_name + post_schema + post_body positions)
-      with_clause: Option<WithClause>,
-      partition_by_clause: Option<PartitionByClause>,
-      settings_clause: Option<SettingsClause>,
       properties: Vec<TablePropertyGroup>,
-      // Trailing indexes (e.g. Teradata PRIMARY INDEX)
-      indexes: Vec<CreateIndexStatement>,
+      // Inline or trailing indexes
+      indexes: Vec<TableIndexGroup>,
     },
     CreateViewStatement {
 
       with_clause: Option<WithClause>,
       view: Option<TableReference>,
-      as_query: Option<SelectStatement>,
+      as_query: Option<QueryGroup>,
       properties: Vec<TablePropertyGroup>,
     },
+    #[group(TableIndexGroup)]
     CreateIndexStatement {
       index: Option<CanBeIdentifierGroup>,
       table: Option<TableReference>,
       columns: Vec<OrderByItem>,
     },
     CreateSchemaStatement {
-      name: Option<CanBeIdentifierGroup>,
+      name: Option<SchemaReference>,
     },
     CreateDatabaseStatement {
-      name: Option<CanBeIdentifierGroup>,
+      name: Option<DatabaseReference>,
       properties: Vec<TablePropertyGroup>,
     },
     CreateFunctionStatement {
@@ -1411,18 +1486,18 @@ group NodeGroup {
     AlterViewStatement {
       with_clause: Option<WithClause>,
       view: Option<TableReference>,
-      as_query: Option<SelectStatement>,
+      as_query: Option<QueryGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterIndexStatement {
       index: Option<CanBeIdentifierGroup>,
     },
     AlterSchemaStatement {
-      name: Option<CanBeIdentifierGroup>,
+      name: Option<SchemaReference>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterDatabaseStatement {
-      name: Option<CanBeIdentifierGroup>,
+      name: Option<DatabaseReference>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterFunctionStatement {
@@ -1503,10 +1578,10 @@ group NodeGroup {
       index: Option<CanBeIdentifierGroup>,
     },
     DropSchemaStatement {
-      name: Option<CanBeIdentifierGroup>,
+      name: Option<SchemaReference>,
     },
     DropDatabaseStatement {
-      name: Option<CanBeIdentifierGroup>,
+      name: Option<DatabaseReference>,
     },
     DropFunctionStatement {
       name: Option<CanBeIdentifierGroup>,
@@ -1686,11 +1761,11 @@ group NodeGroup {
       value: Option<ExpressionGroup>,
     },
     CommentSchemaStatement {
-      target: Option<CanBeIdentifierGroup>,
+      target: Option<SchemaReference>,
       value: Option<ExpressionGroup>,
     },
     CommentDatabaseStatement {
-      target: Option<CanBeIdentifierGroup>,
+      target: Option<DatabaseReference>,
       value: Option<ExpressionGroup>,
     },
     CommentFunctionStatement {
@@ -1722,7 +1797,7 @@ group NodeGroup {
   #[group(StatementGroup)]
   CacheStatement {
     table: Option<TableReference>,
-    as_query: Option<SelectStatement>,
+    as_query: Option<QueryGroup>,
   },
   // UNCACHE TABLE t
   #[group(StatementGroup)]
@@ -1739,7 +1814,6 @@ group NodeGroup {
     },
     // FROM table
     FromClause {
-      table_expression: Option<TableExpressionGroup>,
       tables: Vec<TableExpressionGroup>,
     },
     // WHERE cond
@@ -1757,7 +1831,6 @@ group NodeGroup {
     },
     // ORDER BY col ASC
     OrderByClause {
-      order_by_item: Option<OrderByItem>,
       items: Vec<OrderByItem>,
     },
     // LIMIT 10
@@ -1811,12 +1884,17 @@ group NodeGroup {
     /// - Snowflake: `CLONE other_table COPY GRANTS`
     /// - Databricks: `SHALLOW CLONE other_table`, `DEEP CLONE other_table`
     TableCopyClause {
-      shallow: Option<KeywordShallow>,
       table: Option<TableReference>,
-      // PostgreSQL: INCLUDING INDEXES, INCLUDING ALL, etc
-      including: Vec<TableCopyTargetKeywordGroup>,
-      // PostgreSQL: EXCLUDING DEFAULTS, EXCLUDING ALL, etc
-      excluding: Vec<TableCopyTargetKeywordGroup>,
+      // PostgreSQL: INCLUDING INDEXES, EXCLUDING DEFAULTS, etc
+      options: Vec<TableCopyTargetKeywordGroup>,
+    },
+    // OF type_name
+    TableOfClause {
+      type_name: Option<TypeReference>,
+    },
+    // PARTITION OF parent_table
+    TablePartitionOfClause {
+      parent: Option<TableReference>,
     },
     // WHEN cond THEN result
     WhenClause {
@@ -1831,7 +1909,7 @@ group NodeGroup {
     // USING (col)
     #[group(JoinClauseGroup)]
     JoinUsingClause {
-      columns: Vec<CanBeIdentifierGroup>,
+      columns: Vec<ColumnReference>,
     },
     // WHEN MATCHED THEN UPDATE ...
     MergeWhenClause {
@@ -1846,7 +1924,7 @@ group NodeGroup {
     // name AS (SELECT ...) inside WITH
     CommonTableExpressionClause {
       name: Option<CanBeIdentifierGroup>,
-      columns: Vec<CanBeIdentifierGroup>,
+      columns: Vec<ColumnReference>,
       select_statement: Option<SelectStatement>,
     },
     // FOR UPDATE / FOR SHARE / FOR NO KEY UPDATE
@@ -1863,7 +1941,7 @@ group NodeGroup {
     },
     // ON CONFLICT (col) DO UPDATE SET ...
     OnConflictClause {
-      columns: Vec<CanBeIdentifierGroup>,
+      columns: Vec<ColumnReference>,
       set_clause: Option<SetClause>,
       where_clause: Option<WhereClause>,
     },
@@ -1874,7 +1952,7 @@ group NodeGroup {
     // SELECT * EXCEPT(col) (BigQuery)
     SelectExceptClause {
       expression: Option<ExpressionGroup>,
-      columns: Vec<CanBeIdentifierGroup>,
+      columns: Vec<ColumnReference>,
     },
     // SELECT * REPLACE(expr AS col) (BigQuery)
     SelectReplaceClause {
@@ -2014,9 +2092,9 @@ group NodeGroup {
       },
     }
     // (SELECT ...)
-    #[group(ExpressionGroup)]
+    #[group(ExpressionGroup, QueryGroup)]
     SubqueryExpression {
-      select_statement: Option<SelectStatement>,
+      query: Option<QueryGroup>,
     },
     // array[1]
     #[group(ExpressionGroup)]
@@ -2289,29 +2367,29 @@ group NodeGroup {
 
     // Named object references
     group ExpressionGroup, ReferenceGroup {
-      // my_col
+      // my_col or t.my_col
       ColumnReference {
-        name: Option<CanBeIdentifierGroup>,
+        parts: Vec<CanBeIdentifierGroup>,
       },
-      // my_table
+      // my_table or db.schema.my_table
       TableReference {
-        name: Option<CanBeIdentifierGroup>,
+        parts: Vec<CanBeIdentifierGroup>,
       },
-      // my_schema
+      // my_schema or db.my_schema
       SchemaReference {
-        name: Option<CanBeIdentifierGroup>,
+        parts: Vec<CanBeIdentifierGroup>,
       },
       // my_db
       DatabaseReference {
-        name: Option<CanBeIdentifierGroup>,
+        parts: Vec<CanBeIdentifierGroup>,
       },
-      // my_func
+      // my_func or schema.my_func
       FunctionReference {
-        name: Option<CanBeIdentifierGroup>,
+        parts: Vec<CanBeIdentifierGroup>,
       },
-      // my_type
+      // my_type or schema.my_type
       TypeReference {
-        name: Option<CanBeIdentifierGroup>,
+        parts: Vec<CanBeIdentifierGroup>,
       },
     }
 
@@ -2374,7 +2452,7 @@ group NodeGroup {
       TableAliasExpression {
         table: Option<TableExpressionGroup>,
         alias: Option<CanBeIdentifierGroup>,
-        columns: Vec<CanBeIdentifierGroup>,
+        columns: Vec<ColumnReference>,
       },
     }
 
@@ -2406,103 +2484,132 @@ group NodeGroup {
       data_type: Option<DataType>,
       constraints: Vec<ColumnConstraintGroup>,
     },
-    // INT, VARCHAR(255)
+    // INT, VARCHAR(255), schema.my_type, ARRAY<INT>, STRUCT<a INT>
     DataType {
-      keyword: Option<TypeKeywordGroup>,
-      name: Option<CanBeIdentifierGroup>,
+      parts: Vec<CanBeIdentifierGroup>,
       data_type_parameter: Option<DataTypeParameter>,
+      type_arguments: Vec<DataType>,
+      fields: Vec<ColumnDefinition>,
     },
     // INT(11), DECIMAL(10, 2) - type parameters
     DataTypeParameter {
       parameters: Vec<ExpressionGroup>,
     },
     // INDEX idx_name (col1, col2)
+    #[group(TableIndexGroup)]
     IndexDefinition {
       name: Option<CanBeIdentifierGroup>,
       columns: Vec<OrderByItem>,
     },
-    // PARTITION BY RANGE (col) (...)
-    PartitionDefinition {
-      expressions: Vec<ExpressionGroup>,
+
+    // CONSTRAINT name (or inline MySQL constraint name)
+    ConstraintName {
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // ON DELETE CASCADE | RESTRICT | SET NULL [(cols)] | SET DEFAULT [(cols)] | NO ACTION
+    OnDeleteAction {
+      action: Option<ConflictActionKeywordGroup>,
+      columns: Vec<OrderByItem>,
+    },
+    // ON UPDATE CASCADE | RESTRICT | SET NULL [(cols)] | SET DEFAULT [(cols)] | NO ACTION
+    OnUpdateAction {
+      action: Option<ConflictActionKeywordGroup>,
+      columns: Vec<OrderByItem>,
     },
 
-    // Column-level constraints
+    // Column-level and table-level constraints
     group ColumnConstraintGroup {
       // PRIMARY KEY (id)
       PrimaryKeyConstraint {
-        columns: Vec<CanBeIdentifierGroup>,
+        constraint_name: Option<ConstraintName>,
+        columns: Vec<OrderByItem>,
       },
       // FOREIGN KEY (col) REFERENCES ...
       ForeignKeyConstraint {
-        columns: Vec<CanBeIdentifierGroup>,
+        constraint_name: Option<ConstraintName>,
+        columns: Vec<OrderByItem>,
         references_constraint: Option<ReferencesConstraint>,
       },
       // UNIQUE (col)
       UniqueConstraint {
-        columns: Vec<CanBeIdentifierGroup>,
+        constraint_name: Option<ConstraintName>,
+        columns: Vec<OrderByItem>,
       },
       // CHECK (expr)
       CheckConstraint {
+        constraint_name: Option<ConstraintName>,
         condition: Option<ExpressionGroup>,
       },
       // NOT NULL
       NotNullConstraint {
+        constraint_name: Option<ConstraintName>,
       },
       // NULL
       NullConstraint {
+        constraint_name: Option<ConstraintName>,
       },
       // DEFAULT expr
       DefaultConstraint {
+        constraint_name: Option<ConstraintName>,
         value: Option<ExpressionGroup>,
       },
       // AUTO_INCREMENT / AUTOINCREMENT / SERIAL
       AutoIncrementConstraint {
-        token: Option<CanBeIdentifierGroup>,
+        constraint_name: Option<ConstraintName>,
       },
       // GENERATED ALWAYS AS (expr) STORED/VIRTUAL
       GeneratedConstraint {
+        constraint_name: Option<ConstraintName>,
         value: Option<ExpressionGroup>,
         storage: Option<GeneratedStorageKeywordGroup>,
       },
       // GENERATED ALWAYS AS IDENTITY
       IdentityConstraint {
-        token: Option<CanBeIdentifierGroup>,
+        constraint_name: Option<ConstraintName>,
       },
       // COMMENT 'text'
       CommentConstraint {
-        value: Option<StringLiteral>,
+        constraint_name: Option<ConstraintName>,
+        value: Option<ExpressionGroup>,
       },
       // COLLATE utf8
       CollateConstraint {
+        constraint_name: Option<ConstraintName>,
         collation: Option<CanBeIdentifierGroup>,
       },
       // REFERENCES table(col) ON DELETE CASCADE
       ReferencesConstraint {
+        constraint_name: Option<ConstraintName>,
         table: Option<TableReference>,
-        columns: Vec<CanBeIdentifierGroup>,
-        on_delete_action: Option<ConflictActionKeywordGroup>,
-        on_update_action: Option<ConflictActionKeywordGroup>,
-      },
-      // CONSTRAINT name ...
-      NamedConstraint {
-        name: Option<CanBeIdentifierGroup>,
-        constraint: Option<ColumnConstraintGroup>,
+        columns: Vec<OrderByItem>,
+        on_delete: Option<OnDeleteAction>,
+        on_update: Option<OnUpdateAction>,
       },
       // ON UPDATE CURRENT_TIMESTAMP
       OnUpdateConstraint {
+        constraint_name: Option<ConstraintName>,
         value: Option<ExpressionGroup>,
       },
       // CHARACTER SET utf8
       CharacterSetConstraint {
+        constraint_name: Option<ConstraintName>,
         charset: Option<CanBeIdentifierGroup>,
       },
       // ENCODING AUTO
       EncodingConstraint {
+        constraint_name: Option<ConstraintName>,
         encoding: Option<CanBeIdentifierGroup>,
       },
       // INVISIBLE / VISIBLE
       VisibilityConstraint {
+        constraint_name: Option<ConstraintName>,
         visibility: Option<VisibilityKeywordGroup>,
+      },
+      // EXCLUDE USING method (...)
+      ExcludeConstraint {
+        constraint_name: Option<ConstraintName>,
+        method: Option<CanBeIdentifierGroup>,
+        value: Option<ExpressionGroup>,
       },
     }
 
@@ -2514,11 +2621,11 @@ group NodeGroup {
       },
       // CHARACTER SET = utf8mb4
       CharacterSetProperty {
-        value: Option<ExpressionGroup>,
+        name: Option<CanBeIdentifierGroup>,
       },
       // COLLATE = utf8mb4_unicode_ci
       CollateProperty {
-        value: Option<ExpressionGroup>,
+        name: Option<CanBeIdentifierGroup>,
       },
       // AUTO_INCREMENT = 1000
       AutoIncrementProperty {
@@ -2530,31 +2637,31 @@ group NodeGroup {
       },
       // ROW_FORMAT = DYNAMIC
       RowFormatProperty {
-        value: Option<ExpressionGroup>,
+        name: Option<CanBeIdentifierGroup>,
       },
       // TABLESPACE ts_name
       TablespaceProperty {
-        value: Option<ExpressionGroup>,
+        name: Option<CanBeIdentifierGroup>,
       },
       // PARTITION BY ...
       PartitionByProperty {
-        value: Option<ExpressionGroup>,
+        expressions: Vec<ExpressionGroup>,
       },
       // CLUSTER BY (col)
       ClusterByProperty {
-        value: Option<ExpressionGroup>,
+        expressions: Vec<ExpressionGroup>,
       },
       // DISTRIBUTED BY (col)
       DistributedByProperty {
-        value: Option<ExpressionGroup>,
+        expressions: Vec<ExpressionGroup>,
       },
       // SORT BY (col)
       SortByProperty {
-        value: Option<ExpressionGroup>,
+        expressions: Vec<ExpressionGroup>,
       },
       // STORED AS PARQUET
       StoredAsProperty {
-        value: Option<ExpressionGroup>,
+        name: Option<CanBeIdentifierGroup>,
       },
       // LOCATION '/path'
       LocationProperty {
@@ -2567,8 +2674,32 @@ group NodeGroup {
       // WITH (option = val)
       WithProperty {
         value: Option<ExpressionGroup>,
-    },
-  }
+      },
+      // OPTIONS (key = val)
+      #[group(ColumnConstraintGroup)]
+      OptionsProperty {
+        value: Option<ExpressionGroup>,
+      },
+      // ON COMMIT PRESERVE ROWS | DELETE ROWS | DROP
+      OnCommitProperty {},
+      // INHERITS (parent1, parent2)
+      InheritsProperty {
+        tables: Vec<TableReference>,
+      },
+      // USING method
+      UsingProperty {
+        name: Option<CanBeIdentifierGroup>,
+      },
+      // WITHOUT ROWID
+      WithoutRowidProperty {},
+      // STRICT
+      StrictProperty {},
+      // FOR VALUES ... | DEFAULT (PostgreSQL partition bound)
+      PartitionBoundProperty {
+        default: Option<KeywordDefault>,
+        expressions: Vec<ExpressionGroup>,
+      },
+    }
 
   // Grouping modifiers for GROUP BY
   group GroupingModifierGroup {

@@ -10,11 +10,7 @@ pub use associativity::{
 pub use dispatcher::{SyntaxDispatchEntry, SyntaxDispatchTable};
 
 pub use diagnostic::{OreqlDiagnostic, OreqlDiagnosticKind, OreqlDiagnosticSeverity};
-pub use syntax::{
-  AstNode, ChildrenSpan, OreqlSyntaxKind, OreqlSyntaxNode, OreqlSyntaxNodeId, OreqlSyntaxTree,
-  SyntaxNodeData, SyntaxTreeBuilder,
-};
-pub use syntax::{OreqlString, OreqlStringPool};
+pub use syntax::*;
 pub use text_range::TextRange;
 
 pub type SyntaxKindSet = enumset::EnumSet<OreqlSyntaxKind>;

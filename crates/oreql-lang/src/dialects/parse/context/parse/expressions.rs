@@ -1,5 +1,5 @@
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::DialectParserConfig;
+use crate::dialects::parse::configs::{DataTypeConfig, IdentifierConfig};
 use crate::dialects::parse::context::ParserContext;
 use crate::types::SyntaxKindSet;
 use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
@@ -50,32 +50,35 @@ impl ParserContext<'_> {
     self.builder.finish_node(node_kind);
   }
 
-  /// Parse a single identifier (or allowed unquoted identifier keyword), emitting `ExpectedIdentifier` on failure
+  /// [Backbone] Parse a single identifier (or allowed unquoted identifier keyword), emitting `ExpectedIdentifier` on failure
   #[inline]
-  pub fn parse_identifier<D: DialectParser>(&mut self, config: &DialectParserConfig<D>) {
+  pub fn parse_identifier<D: DialectParser>(&mut self, config: &IdentifierConfig) {
     let peek = self.peek_next_significant_token::<D>();
     let kind = peek.kind;
     let start = peek.string.start_byte_offset;
     let end = peek.string.end_byte_offset;
-    if Self::is_identifier(kind, &config.allowed_unquoted_identifier_tokens) {
+    if Self::is_identifier(kind, config.allowed_unquoted) {
       self.eat_next_significant_token::<D>();
     } else {
       self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
     }
   }
 
-  /// Parse a dotted table reference, e.g `db.schema.table`
+  /// [Backbone] Parse a dotted table reference, e.g `db.schema.table`
   #[inline]
-  pub fn parse_table_reference<D: DialectParser>(&mut self, config: &DialectParserConfig<D>) {
-    self.parse_reference::<D>(
-      &config.allowed_unquoted_identifier_tokens,
-      OreqlSyntaxKind::TableReference,
-    );
+  pub fn parse_table_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
+    self.parse_reference::<D>(config.allowed_unquoted, OreqlSyntaxKind::TableReference);
   }
 
-  /// Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `DECIMAL(10, 2)`, `ARRAY<INT>`, `INT[]`
+  /// [Backbone] Parse a dotted type reference, e.g `schema.my_type`
   #[inline]
-  pub fn parse_data_type<D: DialectParser>(&mut self, config: &DialectParserConfig<D>) {
+  pub fn parse_type_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
+    self.parse_reference::<D>(config.allowed_unquoted, OreqlSyntaxKind::TypeReference);
+  }
+
+  /// [Backbone] Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `DECIMAL(10, 2)`, `ARRAY<INT>`, `INT[]`
+  #[inline]
+  pub fn parse_data_type<D: DialectParser>(&mut self, config: &DataTypeConfig) {
     self.builder.start_node(OreqlSyntaxKind::DataType);
 
     let peek = self.peek_next_significant_token::<D>();
@@ -83,7 +86,7 @@ impl ParserContext<'_> {
     let start = peek.string.start_byte_offset;
     let end = peek.string.end_byte_offset;
     if config.data_type_keywords.contains(kind)
-      || Self::is_identifier(kind, &config.allowed_unquoted_identifier_tokens)
+      || Self::is_identifier(kind, config.allowed_unquoted)
     {
       self.eat_next_significant_token::<D>();
       // Qualified custom type name, e.g `schema.my_enum`

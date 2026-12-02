@@ -2,7 +2,10 @@ use oreql_utils::TrieMap;
 
 use crate::OreqlSyntaxKind;
 use crate::OreqlSyntaxKind::*;
-use crate::dialects::parse::{DialectParser, ParserContext};
+use crate::dialects::parse::{
+  ColumnConstraintConfig, ColumnGeneratedConstraintConfig, DialectParser, KeyConstraintConfig,
+  PropertyEquals, TablePropertyConfig,
+};
 use crate::types::{
   ExpressionKind, InfixOperator, PostfixOperator, PrefixOperator, StaticStrSet,
   SyntaxDispatchEntry, SyntaxDispatchTable, SyntaxKindMap, SyntaxKindSet,
@@ -382,6 +385,42 @@ oreql_macros::define_dialect_config! {
         KeywordCommit,
         KeywordConstraint,
         KeywordCopy,
+        KeywordData,
+        KeywordDeep,
+        KeywordOf,
+        KeywordAt,
+        KeywordBefore,
+        KeywordCharset,
+        KeywordConflict,
+        KeywordDeferrable,
+        KeywordDeferred,
+        KeywordEnforced,
+        KeywordEngine,
+        KeywordEvent,
+        KeywordExclude,
+        KeywordForeign,
+        KeywordFulltext,
+        KeywordHybrid,
+        KeywordImmediate,
+        KeywordInclude,
+        KeywordInherit,
+        KeywordInherits,
+        KeywordInitially,
+        KeywordInvisible,
+        KeywordLocation,
+        KeywordNulls,
+        KeywordOptions,
+        KeywordPreserve,
+        KeywordRowFormat,
+        KeywordRowid,
+        KeywordShared,
+        KeywordSpatial,
+        KeywordStrict,
+        KeywordTablespace,
+        KeywordTblproperties,
+        KeywordTo,
+        KeywordVisible,
+        KeywordWithout,
         KeywordCube,
         KeywordCurrentSchema,
         KeywordDefault,
@@ -572,94 +611,192 @@ oreql_macros::define_dialect_config! {
 
     pub create_table_prefix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       // Action modifiers (rank 1)
-      (&[KeywordOr, KeywordReplace], SyntaxDispatchEntry { rank: 1, parse_fn: None }),
-      (&[KeywordOr, KeywordAlter],   SyntaxDispatchEntry { rank: 1, parse_fn: None }),
-      (&[KeywordOr, KeywordRefresh], SyntaxDispatchEntry { rank: 1, parse_fn: None }),
+      (&[KeywordOr, KeywordReplace], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordOr, KeywordAlter],   SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordOr, KeywordRefresh], SyntaxDispatchEntry::keyword(1)),
       // Row multiplicity & visibility scope (rank 2)
-      (&[KeywordMultiset],  SyntaxDispatchEntry { rank: 2, parse_fn: None }),
-      (&[KeywordSet],       SyntaxDispatchEntry { rank: 2, parse_fn: None }),
-      (&[KeywordGlobal],    SyntaxDispatchEntry { rank: 2, parse_fn: None }),
-      (&[KeywordLocal],     SyntaxDispatchEntry { rank: 2, parse_fn: None }),
-      (&[KeywordPrivate],   SyntaxDispatchEntry { rank: 2, parse_fn: None }),
+      (&[KeywordMultiset],  SyntaxDispatchEntry::keyword(2)),
+      (&[KeywordSet],       SyntaxDispatchEntry::keyword(2)),
+      (&[KeywordGlobal],    SyntaxDispatchEntry::keyword(2)),
+      (&[KeywordLocal],     SyntaxDispatchEntry::keyword(2)),
+      (&[KeywordPrivate],   SyntaxDispatchEntry::keyword(2)),
+      (&[KeywordShared],    SyntaxDispatchEntry::keyword(2)),
       // Storage / persistence / table-kind modifiers (rank 3)
-      (&[KeywordDynamic],   SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordExternal],  SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordIceberg],   SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordStreaming], SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordTemp],      SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordTemporary], SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordTransient], SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordUnlogged],  SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordVirtual],   SyntaxDispatchEntry { rank: 3, parse_fn: None }),
-      (&[KeywordVolatile],  SyntaxDispatchEntry { rank: 3, parse_fn: None }),
+      (&[KeywordDynamic],   SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordEvent],     SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordExternal],  SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordForeign],   SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordHybrid],    SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordIceberg],   SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordStreaming], SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordTemp],      SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordTemporary], SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordTransient], SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordUnlogged],  SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordVirtual],   SyntaxDispatchEntry::keyword(3)),
+      (&[KeywordVolatile],  SyntaxDispatchEntry::keyword(3)),
     ]),
 
     pub create_table_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry { rank: 1, parse_fn: None }),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
     ]),
 
-    // Post-name properties, e.g BigQuery `OPTIONS(...)` after table name
-    pub create_table_post_name_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
+    // Post-name properties, e.g `OF type_name`, `PARTITION OF parent`, BigQuery `OPTIONS(...)`, Trino `WITH(...)`, `PARTITION BY`, `CLUSTER BY`
+    pub create_table_post_name_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOf],                   SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_of::<D>())),
+      (&[KeywordPartition, KeywordOf], SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_partition_of::<D>())),
+      (&[KeywordOptions],              SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(OptionsProperty, 1, PropertyEquals::None)))),
+      (&[KeywordWith, LParen],         SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(WithProperty, 1, PropertyEquals::None)))),
+      (&[KeywordPartitionBy],          SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(PartitionByProperty, 1)))),
+      (&[KeywordClusterBy],            SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(ClusterByProperty, 1)))),
+      (&[KeywordComment],              SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(CommentProperty, 1, PropertyEquals::Optional)))),
+    ]),
 
-    // Post-schema properties, e.g `ENGINE=InnoDB`, `WITH(...)`, `INDEX(...)`
-    pub create_table_post_schema_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
+    // Post-schema properties, e.g `ENGINE=InnoDB`, `WITH(...)`, `OPTIONS(...)`, `INHERITS(...)`, `PARTITION BY`
+    pub create_table_post_schema_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordEngine],                       SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(EngineProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordDefault, KeywordCharacterSet], SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CharacterSetProperty, 2, PropertyEquals::Optional)))),
+      (&[KeywordDefault, KeywordCharset],      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CharacterSetProperty, 2, PropertyEquals::Optional)))),
+      (&[KeywordCharacterSet],                 SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CharacterSetProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordCharset],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CharacterSetProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordDefault, KeywordCollate],      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CollateProperty, 2, PropertyEquals::Optional)))),
+      (&[KeywordCollate],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CollateProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordAutoIncrement],                SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(AutoIncrementProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordComment],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(CommentProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordRowFormat],                    SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(RowFormatProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordTablespace],                   SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(TablespaceProperty, 1, PropertyEquals::None)))),
+      (&[KeywordPartitionBy],                  SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(PartitionByProperty, 1)))),
+      (&[KeywordClusterBy],                    SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(ClusterByProperty, 1)))),
+      (&[KeywordDistributedBy],                SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(DistributedByProperty, 1)))),
+      (&[KeywordSortBy],                       SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(SortByProperty, 1)))),
+      (&[KeywordStored, KeywordAs],            SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(StoredAsProperty, 2, PropertyEquals::None)))),
+      (&[KeywordLocation],                     SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(LocationProperty, 1, PropertyEquals::None)))),
+      (&[KeywordTblproperties],                SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(TablePropertiesProperty, 1, PropertyEquals::None)))),
+      (&[KeywordWith, LParen],                 SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(WithProperty, 1, PropertyEquals::None)))),
+      (&[KeywordOptions],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(OptionsProperty, 1, PropertyEquals::None)))),
+      (&[KeywordOn, KeywordCommit],            SyntaxDispatchEntry::handler(1, |context| context.parse_table_on_commit_property::<D>())),
+      (&[KeywordInherits],                     SyntaxDispatchEntry::handler(1, |context| context.parse_table_inherits_property::<D>())),
+      (&[KeywordUsing],                        SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(UsingProperty, 1, PropertyEquals::None)))),
+      (&[KeywordWithout, KeywordRowid],        SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::flag(WithoutRowidProperty, 2)))),
+      (&[KeywordStrict],                       SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::flag(StrictProperty, 1)))),
+      (&[KeywordFor, KeywordValues],           SyntaxDispatchEntry::handler(1, |context| context.parse_table_partition_bound_property::<D>())),
+      (&[KeywordDefault],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_partition_bound_property::<D>())),
+    ]),
 
-    // Copy-table clauses, e.g `LIKE`, `CLONE`, `SHALLOW CLONE`, `COPY`
-    pub create_table_copy_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordLike],                  SyntaxDispatchEntry { rank: 1, parse_fn: None }),
-      (&[KeywordClone],                 SyntaxDispatchEntry { rank: 1, parse_fn: None }),
-      (&[KeywordShallow, KeywordClone], SyntaxDispatchEntry { rank: 1, parse_fn: None }),
-      (&[KeywordCopy],                  SyntaxDispatchEntry { rank: 1, parse_fn: None }),
+    // CREATE TABLE AS / CTAS / copy clauses
+    pub create_table_as_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      // Query CTAS (with or without AS)
+      (&[KeywordAs],                          SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_as_query::<D>(&D::parser_config().create_table_as_clauses))),
+      (&[KeywordSelect],                      SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[KeywordValues],                      SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[KeywordFrom],                        SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[KeywordWith],                        SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[LParen, KeywordSelect],              SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[LParen, KeywordWith],                SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[LParen, LParen],                     SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      // Table / copy forms
+      (&[KeywordAs, KeywordTable],            SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_as_table::<D>())),
+      (&[KeywordTable],                       SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_as_table::<D>())),
+      (&[KeywordLike],                        SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_like::<D>())),
+      (&[KeywordClone],                       SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_clone::<D>())),
+      (&[KeywordShallow, KeywordClone],       SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_clone::<D>())),
+      (&[KeywordDeep, KeywordClone],          SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_clone::<D>())),
+      (&[KeywordAs, KeywordClone],            SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_clone::<D>())),
+      (&[KeywordAs, KeywordClone, KeywordOf], SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_clone::<D>())),
+      (&[KeywordCopy],                        SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_copy::<D>())),
     ]),
 
     // CTAS (`[AS] SELECT ...`) support
     pub ctas_support: CtasSupport = CtasSupport::ALL,
 
-    // Post-alias properties, e.g properties between `AS` and the query
-    pub create_table_post_alias_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
+    // Post-AS properties between `AS` and the CTAS query
+    pub create_table_post_as_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
 
-    // Post-body properties, e.g `PARTITION BY`, `CLUSTER BY`
-    pub create_table_post_body_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
+    // Post-body properties, e.g `WITH [NO] DATA`, `ON COMMIT`, `PARTITION BY`, `CLUSTER BY`, `ENGINE=...`
+    pub create_table_post_body_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordWith, KeywordData],            SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordWith, KeywordNo, KeywordData], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordEngine],                       SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(EngineProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordDefault, KeywordCharacterSet], SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CharacterSetProperty, 2, PropertyEquals::Optional)))),
+      (&[KeywordDefault, KeywordCharset],      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CharacterSetProperty, 2, PropertyEquals::Optional)))),
+      (&[KeywordCharacterSet],                 SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CharacterSetProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordCharset],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CharacterSetProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordDefault, KeywordCollate],      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CollateProperty, 2, PropertyEquals::Optional)))),
+      (&[KeywordCollate],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(CollateProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordAutoIncrement],                SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(AutoIncrementProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordComment],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(CommentProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordRowFormat],                    SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(RowFormatProperty, 1, PropertyEquals::Optional)))),
+      (&[KeywordTablespace],                   SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(TablespaceProperty, 1, PropertyEquals::None)))),
+      (&[KeywordPartitionBy],                  SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(PartitionByProperty, 1)))),
+      (&[KeywordClusterBy],                    SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(ClusterByProperty, 1)))),
+      (&[KeywordDistributedBy],                SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(DistributedByProperty, 1)))),
+      (&[KeywordSortBy],                       SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr_list(SortByProperty, 1)))),
+      (&[KeywordStored, KeywordAs],            SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(StoredAsProperty, 2, PropertyEquals::None)))),
+      (&[KeywordLocation],                     SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(LocationProperty, 1, PropertyEquals::None)))),
+      (&[KeywordTblproperties],                SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(TablePropertiesProperty, 1, PropertyEquals::None)))),
+      (&[KeywordWith, LParen],                 SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(WithProperty, 1, PropertyEquals::None)))),
+      (&[KeywordOptions],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::expr(OptionsProperty, 1, PropertyEquals::None)))),
+      (&[KeywordOn, KeywordCommit],            SyntaxDispatchEntry::handler(1, |context| context.parse_table_on_commit_property::<D>())),
+      (&[KeywordInherits],                     SyntaxDispatchEntry::handler(1, |context| context.parse_table_inherits_property::<D>())),
+      (&[KeywordUsing],                        SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::ident(UsingProperty, 1, PropertyEquals::None)))),
+      (&[KeywordWithout, KeywordRowid],        SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::flag(WithoutRowidProperty, 2)))),
+      (&[KeywordStrict],                       SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig::flag(StrictProperty, 1)))),
+      (&[KeywordFor, KeywordValues],           SyntaxDispatchEntry::handler(1, |context| context.parse_table_partition_bound_property::<D>())),
+      (&[KeywordDefault],                      SyntaxDispatchEntry::handler(1, |context| context.parse_table_partition_bound_property::<D>())),
+    ]),
 
     // Column-level constraints inside `CREATE TABLE (...)`
     pub column_constraints: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordNot, KeywordNull],                                                 SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_not_null_constraint) }),
-      (&[KeywordNull],                                                             SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_null_constraint) }),
-      (&[KeywordPrimaryKey],                                                       SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_primary_key_constraint) }),
-      (&[KeywordUnique],                                                           SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_unique_constraint) }),
-      (&[KeywordDefault],                                                          SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_default_constraint) }),
-      (&[KeywordCheck],                                                            SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_check_constraint) }),
-      (&[KeywordReferences],                                                       SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_references_constraint) }),
-      (&[KeywordAutoIncrement],                                                    SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_auto_increment_constraint) }),
-      (&[KeywordIdentity],                                                         SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_identity_constraint) }),
-      (&[KeywordGenerated, KeywordAs, KeywordIdentity],                            SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_identity_constraint) }),
-      (&[KeywordGenerated, KeywordAlways, KeywordAs, KeywordIdentity],             SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_identity_constraint) }),
-      (&[KeywordGenerated, KeywordBy, KeywordDefault, KeywordAs, KeywordIdentity], SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_identity_constraint) }),
-      (&[KeywordGenerated, KeywordAs],                                             SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_generated_constraint) }),
-      (&[KeywordGenerated, KeywordAlways, KeywordAs],                              SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_generated_constraint) }),
-      (&[KeywordGenerated, KeywordBy, KeywordDefault, KeywordAs],                  SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_generated_constraint) }),
-      (&[KeywordCollate],                                                          SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_collate_constraint) }),
-      (&[KeywordComment],                                                          SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_comment_constraint) }),
-      (&[KeywordCharacterSet],                                                     SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_character_set_constraint) }),
-      (&[KeywordOn, KeywordUpdate],                                                SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_on_update_constraint) }),
-      (&[KeywordConstraint],                                                       SyntaxDispatchEntry { rank: 1, parse_fn: Some(D::parse_column_named_constraint) }),
+      (&[KeywordNot, KeywordNull],                                                 SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::flag(NotNullConstraint, 2, Some(&D::parser_config().constraint_modifiers))))),
+      (&[KeywordNull],                                                             SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::flag(NullConstraint, 1, Some(&D::parser_config().constraint_modifiers))))),
+      (&[KeywordPrimaryKey],                                                       SyntaxDispatchEntry::handler(1, |context| context.parse_column_primary_key_constraint::<D>(&KeyConstraintConfig::all(&D::parser_config().constraint_modifiers)))),
+      (&[KeywordUnique],                                                           SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::flag(UniqueConstraint, 1, Some(&D::parser_config().constraint_modifiers))))),
+      (&[KeywordDefault],                                                          SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::expr(DefaultConstraint, 1, None)))),
+      (&[KeywordCheck],                                                            SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::expr(CheckConstraint, 1, Some(&D::parser_config().constraint_modifiers))))),
+      (&[KeywordReferences],                                                       SyntaxDispatchEntry::handler(1, |context| context.parse_column_references_constraint::<D>(&D::parser_config().constraint_modifiers))),
+      (&[KeywordAutoIncrement],                                                    SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::flag(AutoIncrementConstraint, 1, None)))),
+      (&[KeywordIdentity],                                                         SyntaxDispatchEntry::handler(1, |context| context.parse_column_identity_constraint::<D>())),
+      (&[KeywordGenerated, KeywordAs, KeywordIdentity],                            SyntaxDispatchEntry::handler(1, |context| context.parse_column_identity_constraint::<D>())),
+      (&[KeywordGenerated, KeywordAlways, KeywordAs, KeywordIdentity],             SyntaxDispatchEntry::handler(1, |context| context.parse_column_identity_constraint::<D>())),
+      (&[KeywordGenerated, KeywordBy, KeywordDefault, KeywordAs, KeywordIdentity], SyntaxDispatchEntry::handler(1, |context| context.parse_column_identity_constraint::<D>())),
+      (&[KeywordGenerated, KeywordAs],                                             SyntaxDispatchEntry::handler(1, |context| context.parse_column_generated_constraint::<D>(&ColumnGeneratedConstraintConfig { storage_keywords: &[KeywordStored, KeywordVirtual] }))),
+      (&[KeywordGenerated, KeywordAlways, KeywordAs],                              SyntaxDispatchEntry::handler(1, |context| context.parse_column_generated_constraint::<D>(&ColumnGeneratedConstraintConfig { storage_keywords: &[KeywordStored, KeywordVirtual] }))),
+      (&[KeywordGenerated, KeywordBy, KeywordDefault, KeywordAs],                  SyntaxDispatchEntry::handler(1, |context| context.parse_column_generated_constraint::<D>(&ColumnGeneratedConstraintConfig { storage_keywords: &[KeywordStored, KeywordVirtual] }))),
+      (&[KeywordCollate],                                                          SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::ident(CollateConstraint, 1)))),
+      (&[KeywordComment],                                                          SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::expr(CommentConstraint, 1, None)))),
+      (&[KeywordCharacterSet],                                                     SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::ident(CharacterSetConstraint, 1)))),
+      (&[KeywordOn, KeywordUpdate],                                                SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::expr(OnUpdateConstraint, 2, None)))),
+      (&[KeywordVisible],                                                          SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::flag(VisibilityConstraint, 1, None)))),
+      (&[KeywordInvisible],                                                        SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::flag(VisibilityConstraint, 1, None)))),
+      (&[KeywordOptions],                                                          SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig::expr(OptionsProperty, 1, None)))),
+      (&[KeywordConstraint],                                                       SyntaxDispatchEntry::handler(1, |context| context.parse_column_named_constraint::<D>(&D::parser_config().column_constraints))),
     ]),
 
-    // Storage keywords allowed after `GENERATED ... AS (expr)`, e.g `STORED`, `VIRTUAL`
-    pub generated_column_storage_keywords: SyntaxKindSet = [
-      KeywordStored,
-      KeywordVirtual,
-    ].into_iter().collect(),
+    // Trailing constraint modifiers, e.g `[NOT] DEFERRABLE`, `INITIALLY DEFERRED|IMMEDIATE`, `[NOT] ENFORCED`, `NO INHERIT`, `ON CONFLICT <action>`
+    pub constraint_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordDeferrable],                  SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordNot, KeywordDeferrable],      SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordInitially, KeywordDeferred],  SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordInitially, KeywordImmediate], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordEnforced],                    SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordNot, KeywordEnforced],        SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordNo, KeywordInherit],          SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordOn, KeywordConflict],         SyntaxDispatchEntry::handler(1, |context| context.parse_constraint_on_conflict_modifier::<D>())),
+    ]),
 
-    // Table-level constraints and inline indexes inside `CREATE TABLE (...)`
-    pub table_constraints: TrieMap<OreqlSyntaxKind, fn(&mut ParserContext<'_>)> = TrieMap::from_entries(&[
-      (&[KeywordConstraint], D::parse_table_named_constraint as fn(&mut ParserContext<'_>)),
-      (&[KeywordPrimaryKey], D::parse_table_primary_key_constraint),
-      (&[KeywordForeignKey], D::parse_table_foreign_key_constraint),
-      (&[KeywordUnique],     D::parse_table_unique_constraint),
-      (&[KeywordCheck],      D::parse_table_check_constraint),
-      (&[KeywordIndex],      D::parse_table_index_definition),
-      (&[KeywordKey],        D::parse_table_index_definition),
+    // Table-level constraints, inline indexes, and inline `LIKE` inside `CREATE TABLE (...)`
+    pub table_constraints: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordLike],       SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_like::<D>())),
+      (&[KeywordConstraint], SyntaxDispatchEntry::handler(1, |context| context.parse_table_named_constraint::<D>(&D::parser_config().table_constraints))),
+      (&[KeywordPrimaryKey], SyntaxDispatchEntry::handler(1, |context| context.parse_table_primary_key_constraint::<D>(&KeyConstraintConfig::all(&D::parser_config().constraint_modifiers)))),
+      (&[KeywordForeignKey], SyntaxDispatchEntry::handler(1, |context| context.parse_table_foreign_key_constraint::<D>(&KeyConstraintConfig::all(&D::parser_config().constraint_modifiers)))),
+      (&[KeywordUnique],     SyntaxDispatchEntry::handler(1, |context| context.parse_table_unique_constraint::<D>(&KeyConstraintConfig::all(&D::parser_config().constraint_modifiers)))),
+      (&[KeywordCheck],      SyntaxDispatchEntry::handler(1, |context| context.parse_table_check_constraint::<D>(&D::parser_config().constraint_modifiers))),
+      (&[KeywordExclude],    SyntaxDispatchEntry::handler(1, |context| context.parse_table_exclude_constraint::<D>(&D::parser_config().constraint_modifiers))),
+      (&[KeywordIndex],      SyntaxDispatchEntry::handler(1, |context| context.parse_table_index_definition::<D>(&KeyConstraintConfig::index_all()))),
+      (&[KeywordKey],        SyntaxDispatchEntry::handler(1, |context| context.parse_table_index_definition::<D>(&KeyConstraintConfig::index_all()))),
+      (&[KeywordFulltext],   SyntaxDispatchEntry::handler(1, |context| context.parse_table_index_definition::<D>(&KeyConstraintConfig::index_all()))),
+      (&[KeywordSpatial],    SyntaxDispatchEntry::handler(1, |context| context.parse_table_index_definition::<D>(&KeyConstraintConfig::index_all()))),
     ]),
   }
 }
@@ -675,11 +812,8 @@ impl CtasSupport {
   pub const ALLOWED_AS_SCHEMA: Self = Self(1 << 0);
   /// `CREATE TABLE t (cols) [AS] SELECT ...` (query allowed after an explicit column schema)
   pub const ALLOWED_AFTER_SCHEMA: Self = Self(1 << 1);
-  /// Allow omitting `AS` (`CREATE TABLE t SELECT ...`, `CREATE TABLE t (cols) SELECT ...`, `CREATE TABLE t (SELECT ...)`)
-  pub const OPTIONAL_AS: Self = Self(1 << 2);
-  /// All CTAS forms supported (`ALLOWED_AS_SCHEMA | ALLOWED_AFTER_SCHEMA | OPTIONAL_AS`)
-  pub const ALL: Self =
-    Self(Self::ALLOWED_AS_SCHEMA.0 | Self::ALLOWED_AFTER_SCHEMA.0 | Self::OPTIONAL_AS.0);
+  /// All CTAS positions supported (`ALLOWED_AS_SCHEMA | ALLOWED_AFTER_SCHEMA`)
+  pub const ALL: Self = Self(Self::ALLOWED_AS_SCHEMA.0 | Self::ALLOWED_AFTER_SCHEMA.0);
 
   /// Whether no CTAS forms are enabled
   #[inline]

@@ -1,12 +1,6 @@
 mod parse;
 use std::collections::VecDeque;
 
-pub use parse::{
-  ColumnConstraintsConfig, ColumnGeneratedConstraintConfig, CreateConfig, CreateTableConfig,
-  CreateTablePostAliasConfig, CreateTablePostBodyConfig, CreateTablePostNameConfig,
-  CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig,
-  CreateTableSchemaConfig, TableConstraintsConfig,
-};
 pub mod tokenize;
 pub use tokenize::JsonPathTokenizeConfig;
 
@@ -17,6 +11,11 @@ use crate::{
   dialects::parse::context::tokenize::{PeekCache, PeekMode},
 };
 
+/// Mutable lexer and parser state for a single SQL source buffer.
+///
+/// Parsing methods on `ParserContext` fall into two distinct layers:
+/// - **Backbone methods**: structural statement and clause entry points exposed as overrideable hooks on [`DialectParser`].
+/// - **Dispatch-table handlers**: leaf parsers wired directly into [`DialectParserConfig`](super::DialectParserConfig) dispatch tables (`SyntaxDispatchTable` / `TrieMap`), not exposed on [`DialectParser`], and organized in dedicated `handlers` submodules.
 pub struct ParserContext<'a> {
   pub diagnostics: Vec<OreqlDiagnostic>,
   pub builder: SyntaxTreeBuilder,

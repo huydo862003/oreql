@@ -1,13 +1,13 @@
 use crate::OreqlDiagnosticKind;
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::DialectParserConfig;
+use crate::dialects::parse::configs::StatementConfig;
 use crate::dialects::parse::context::ParserContext;
 
 impl ParserContext<'_> {
-  /// Parse a single SQL statement by peeking its leading token and dispatching
+  /// [Backbone] Parse a single SQL statement by peeking its leading token and dispatching
   #[inline]
-  pub fn parse_statement<D: DialectParser>(&mut self, config: &DialectParserConfig<D>) {
+  pub fn parse_statement<D: DialectParser>(&mut self, config: &StatementConfig) {
     let kind = self.next_significant_kind::<D>();
     if config.ddl_keywords.contains(kind) {
       match kind {

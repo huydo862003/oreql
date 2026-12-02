@@ -8,6 +8,24 @@ pub struct SyntaxDispatchEntry {
   pub parse_fn: Option<fn(&mut ParserContext<'_>)>,
 }
 
+impl SyntaxDispatchEntry {
+  /// Keyword-only dispatch entry that consumes matched tokens without a custom handler
+  pub const fn keyword(rank: u8) -> Self {
+    Self {
+      rank,
+      parse_fn: None,
+    }
+  }
+
+  /// Dispatch entry that delegates to `parse_fn`
+  pub const fn handler(rank: u8, parse_fn: fn(&mut ParserContext<'_>)) -> Self {
+    Self {
+      rank,
+      parse_fn: Some(parse_fn),
+    }
+  }
+}
+
 /// Trie-backed dispatch table
 #[derive(Clone)]
 pub struct SyntaxDispatchTable {
@@ -27,7 +45,17 @@ impl SyntaxDispatchTable {
     &self,
     context: &mut ParserContext<'_>,
   ) -> Option<(SyntaxDispatchEntry, usize)> {
-    context.walk_trie_prefix_from::<D, _>(&self.trie, 0)
+    self.match_prefix_from::<D>(context, 0)
+  }
+
+  /// Match the longest `SyntaxDispatchEntry` prefix against significant tokens starting at raw token `start_index`
+  #[inline]
+  pub fn match_prefix_from<D: DialectParser>(
+    &self,
+    context: &mut ParserContext<'_>,
+    start_index: usize,
+  ) -> Option<(SyntaxDispatchEntry, usize)> {
+    context.walk_trie_prefix_from::<D, _>(&self.trie, start_index)
   }
 }
 
