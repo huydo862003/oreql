@@ -15,7 +15,22 @@ pub fn define_dialect_config_impl(input: TokenStream) -> TokenStream {
   let attrs = &config.attrs;
   let vis = &config.visibility;
   let name = &config.name;
+  let generics = &config.generics;
+  let (impl_generics, ty_generics, where_clause) = generics.split_for_impl();
   let builder_name = format_ident!("__{}Builder", name);
+
+  let type_params: Vec<_> = generics.type_params().map(|param| &param.ident).collect();
+  let has_generics = !type_params.is_empty();
+  let marker_field = has_generics.then(|| {
+    quote! {
+      _marker: ::core::marker::PhantomData<fn() -> (#(#type_params,)*)>,
+    }
+  });
+  let marker_init = has_generics.then(|| {
+    quote! {
+      _marker: ::core::marker::PhantomData,
+    }
+  });
 
   /* Config struct fields */
 
@@ -84,43 +99,68 @@ pub fn define_dialect_config_impl(input: TokenStream) -> TokenStream {
     }
   });
 
-  let field_names = config.fields.iter().map(|field| &field.name);
+  let field_names: Vec<_> = config.fields.iter().map(|field| &field.name).collect();
+  let clone_fields = field_names.iter().map(|field_name| {
+    quote! { #field_name: self.#field_name.clone(), }
+  });
+  let builder_default_fields = field_names.iter().map(|field_name| {
+    quote! { #field_name: None, }
+  });
 
   /* Code generation */
 
   quote! {
     #(#attrs)*
-    #[derive(Clone)]
-    #vis struct #name {
+    #vis struct #name #generics #where_clause {
       #(#struct_fields)*
+      #marker_field
     }
 
-    impl Default for #name {
+    impl #impl_generics Clone for #name #ty_generics #where_clause {
+      fn clone(&self) -> Self {
+        Self {
+          #(#clone_fields)*
+          #marker_init
+        }
+      }
+    }
+
+    impl #impl_generics Default for #name #ty_generics #where_clause {
       fn default() -> Self {
         Self::builder().build()
       }
     }
 
-    impl #name {
+    impl #impl_generics #name #ty_generics #where_clause {
       #[inline]
-      pub fn builder() -> #builder_name {
+      pub fn builder() -> #builder_name #ty_generics {
         #builder_name::default()
       }
     }
 
     #[doc(hidden)]
-    #[derive(Default)]
-    #vis struct #builder_name {
+    #vis struct #builder_name #generics #where_clause {
       #(#builder_fields)*
+      #marker_field
     }
 
-    impl #builder_name {
+    impl #impl_generics Default for #builder_name #ty_generics #where_clause {
+      fn default() -> Self {
+        Self {
+          #(#builder_default_fields)*
+          #marker_init
+        }
+      }
+    }
+
+    impl #impl_generics #builder_name #ty_generics #where_clause {
       #(#builder_methods)*
 
-      pub fn build(self) -> #name {
+      pub fn build(self) -> #name #ty_generics {
         #(#build_bindings)*
         #name {
           #(#field_names,)*
+          #marker_init
         }
       }
     }

@@ -17,15 +17,13 @@ pub struct JsonPathTokenizeConfig {
 
 impl Default for JsonPathTokenizeConfig {
   fn default() -> Self {
-    static CONFIG: std::sync::LazyLock<DialectTokenizerConfig> =
-      std::sync::LazyLock::new(DialectTokenizerConfig::default);
-    Self::from_dialect(&CONFIG)
+    Self::from_dialect(crate::dialects::parse::BaseDialect::tokenizer_config())
   }
 }
 
 impl JsonPathTokenizeConfig {
   #[inline]
-  pub fn from_dialect(config: &'static DialectTokenizerConfig) -> Self {
+  pub fn from_dialect<D: DialectParser>(config: &'static DialectTokenizerConfig<D>) -> Self {
     Self {
       single_byte_tokens: &config.json_path_single_byte_tokens,
       operators: &config.json_path_operators,

@@ -47,7 +47,7 @@ impl ParserContext<'_> {
 
   /// Parse a dotted table reference, e.g `db.schema.table`
   #[inline]
-  pub fn parse_table_reference<D: DialectParser>(&mut self, config: &DialectParserConfig) {
+  pub fn parse_table_reference<D: DialectParser>(&mut self, config: &DialectParserConfig<D>) {
     self.parse_reference::<D>(
       &config.allowed_unquoted_identifier_tokens,
       OreqlSyntaxKind::TableReference,

@@ -1,11 +1,12 @@
 use crate::OreqlSyntaxKind;
 use crate::OreqlSyntaxKind::*;
+use crate::dialects::parse::DialectParser;
 use oreql_utils::{ByteMap, ByteSet, TrieMap};
 
 pub use crate::types::DelimiterPair;
 
 oreql_macros::define_dialect_config! {
-  pub struct DialectTokenizerConfig {
+  pub struct DialectTokenizerConfig<D: DialectParser> {
     /* Core dispatch */
     pub single_byte_tokens: ByteMap<OreqlSyntaxKind> = ByteMap::from(&[
       (b'(', LParen),

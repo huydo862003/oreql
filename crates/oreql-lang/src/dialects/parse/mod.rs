@@ -23,23 +23,23 @@ pub use context::{
 pub use parser_config::DialectParserConfig;
 pub use tokenizer_config::DialectTokenizerConfig;
 
-pub trait DialectParser: Sized {
+/// Default base dialect with unmodified parser and tokenizer configs
+pub struct BaseDialect;
+impl DialectParser for BaseDialect {}
+
+pub trait DialectParser: Sized + 'static {
   /* Config */
 
-  /// Return the dialect's tokenizer config
+  /// Return the dialect's tokenizer config instantiated for `Self`
   #[inline]
-  fn tokenizer_config() -> &'static DialectTokenizerConfig {
-    static CONFIG: std::sync::LazyLock<DialectTokenizerConfig> =
-      std::sync::LazyLock::new(DialectTokenizerConfig::default);
-    &CONFIG
+  fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+    oreql_utils::singleton::<DialectTokenizerConfig<Self>>()
   }
 
-  /// Return the dialect's parser config
+  /// Return the dialect's parser config instantiated for `Self`
   #[inline]
-  fn parser_config() -> &'static DialectParserConfig {
-    static CONFIG: std::sync::LazyLock<DialectParserConfig> =
-      std::sync::LazyLock::new(DialectParserConfig::default);
-    &CONFIG
+  fn parser_config() -> &'static DialectParserConfig<Self> {
+    oreql_utils::singleton::<DialectParserConfig<Self>>()
   }
 
   /* Entrypoint - Don't override */

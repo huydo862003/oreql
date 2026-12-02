@@ -91,6 +91,9 @@ dependencies = [
 [[package]]
 name = "oreql-utils"
 version = "0.1.0"
+dependencies = [
+ "rustc-hash",
+]
 
 [[package]]
 name = "proc-macro2"

@@ -2,13 +2,14 @@ use oreql_utils::TrieMap;
 
 use crate::OreqlSyntaxKind;
 use crate::OreqlSyntaxKind::*;
+use crate::dialects::parse::DialectParser;
 use crate::types::{
   ExpressionKind, InfixOperator, PostfixOperator, PrefixOperator, StaticStrSet,
   SyntaxDispatchEntry, SyntaxDispatchTable, SyntaxKindMap, SyntaxKindSet,
 };
 
 oreql_macros::define_dialect_config! {
-  pub struct DialectParserConfig {
+  pub struct DialectParserConfig<D: DialectParser> {
     /* Identifiers & Expressions */
 
     /** Operators **/

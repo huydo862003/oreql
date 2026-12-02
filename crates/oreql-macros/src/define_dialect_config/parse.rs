@@ -1,5 +1,5 @@
 use syn::parse::{Parse, ParseStream};
-use syn::{Attribute, Block, Expr, Ident, Token, Type, Visibility};
+use syn::{Attribute, Block, Expr, Generics, Ident, Token, Type, Visibility};
 
 pub enum FieldDefault {
   /// `= expr`
@@ -23,6 +23,7 @@ pub struct ConfigStruct {
   pub attrs: Vec<Attribute>,
   pub visibility: Visibility,
   pub name: Ident,
+  pub generics: Generics,
   pub fields: Vec<ConfigField>,
 }
 
@@ -32,6 +33,8 @@ impl Parse for ConfigStruct {
     let visibility: Visibility = input.parse()?;
     input.parse::<Token![struct]>()?;
     let name: Ident = input.parse()?;
+    let mut generics: Generics = input.parse()?;
+    generics.where_clause = input.parse()?;
 
     let content;
     syn::braced!(content in input);
@@ -85,6 +88,7 @@ impl Parse for ConfigStruct {
       attrs,
       visibility,
       name,
+      generics,
       fields,
     })
   }
