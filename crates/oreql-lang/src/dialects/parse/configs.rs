@@ -2,7 +2,10 @@ use oreql_utils::TrieMap;
 
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::parser_config::CtasSupport;
-use crate::types::{SyntaxDispatchTable, SyntaxKindSet};
+use crate::types::{
+  DispatchTable, InfixOperator, PostfixOperator, PrefixOperator, SyntaxDispatchTable,
+  SyntaxKindMap, SyntaxKindSet,
+};
 
 /* Backbone configs */
 
@@ -36,6 +39,17 @@ pub struct CreateTableSchemaConfig<'a> {
   pub ctas_support: CtasSupport,
   pub as_clauses: &'a SyntaxDispatchTable,
   pub table_constraints: &'a SyntaxDispatchTable,
+}
+
+pub struct ExpressionConfig<'a> {
+  pub infix_operators: &'a DispatchTable<InfixOperator>,
+  pub prefix_operators: &'a SyntaxKindMap<PrefixOperator>,
+  pub postfix_operators: &'a SyntaxKindMap<PostfixOperator>,
+  pub prefix_atoms: &'a DispatchTable<PrefixOperator>,
+  pub function_tokens: &'a SyntaxKindSet,
+  pub allowed_no_paren_function_tokens: &'a SyntaxKindSet,
+  pub data_type_keywords: &'a SyntaxKindSet,
+  pub allowed_unquoted: &'a SyntaxKindSet,
 }
 
 /* Dispatch-handler configs */

@@ -71,7 +71,7 @@ group TokenGroup {
   }
 
   // Arithmetic, comparison, logical, bitwise operators
-  group OperatorGroup {
+  group SingleOperatorGroup {
     // +
     Plus,
     // -
@@ -87,25 +87,25 @@ group TokenGroup {
     // **
     DStar,
     // =
-    #[group(ComparatorOperatorGroup)]
+    #[group(ComparatorSingleOperatorGroup)]
     Eq,
     // != or <>
-    #[group(ComparatorOperatorGroup)]
+    #[group(ComparatorSingleOperatorGroup)]
     Neq,
     // <
-    #[group(ComparatorOperatorGroup)]
+    #[group(ComparatorSingleOperatorGroup)]
     Lt,
     // <=
-    #[group(ComparatorOperatorGroup)]
+    #[group(ComparatorSingleOperatorGroup)]
     Lte,
     // >
-    #[group(ComparatorOperatorGroup)]
+    #[group(ComparatorSingleOperatorGroup)]
     Gt,
     // >=
-    #[group(ComparatorOperatorGroup)]
+    #[group(ComparatorSingleOperatorGroup)]
     Gte,
     // <=>
-    #[group(ComparatorOperatorGroup)]
+    #[group(ComparatorSingleOperatorGroup)]
     NullSafeEq,
     // :=
     ColonEq,
@@ -507,6 +507,7 @@ group TokenGroup {
     // AS
     KeywordAs,
     // AT TIME ZONE
+    #[group(SingleOperatorGroup)]
     KeywordAtTimeZone,
     // ASC
     #[group(OrderKeywordGroup, CanBeIdentifierGroup)]
@@ -558,7 +559,7 @@ group TokenGroup {
     // CLUSTER BY
     KeywordClusterBy,
     // COLLATE
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, SingleOperatorGroup)]
     KeywordCollate,
     // COLUMN
     KeywordColumn,
@@ -573,6 +574,9 @@ group TokenGroup {
     KeywordConflict,
     // CONNECT BY
     KeywordConnectBy,
+    // CONVERT
+    #[group(CanBeIdentifierGroup)]
+    KeywordConvert,
     // CONSTRAINT
     #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup)]
     KeywordConstraint,
@@ -654,6 +658,9 @@ group TokenGroup {
     KeywordExecute,
     // EXISTS
     KeywordExists,
+    // EXTRACT
+    #[group(CanBeIdentifierGroup)]
+    KeywordExtract,
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordExternal,
     // EXPLAIN
@@ -849,6 +856,9 @@ group TokenGroup {
     // OVERLAPS
     #[group(CanBeIdentifierGroup)]
     KeywordOverlaps,
+    // OVERLAY
+    #[group(CanBeIdentifierGroup)]
+    KeywordOverlay,
     // OVERWRITE
     #[group(CanBeIdentifierGroup)]
     KeywordOverwrite,
@@ -863,6 +873,9 @@ group TokenGroup {
     // PIVOT
     #[group(CanBeIdentifierGroup)]
     KeywordPivot,
+    // POSITION
+    #[group(CanBeIdentifierGroup)]
+    KeywordPosition,
     // PRAGMA
     #[group(CanBeIdentifierGroup)]
     KeywordPragma,
@@ -999,6 +1012,9 @@ group TokenGroup {
     KeywordTrailing,
     // TRIGGER
     KeywordTrigger,
+    // TRIM
+    #[group(CanBeIdentifierGroup)]
+    KeywordTrim,
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordTransient,
     // TRUE
@@ -1093,6 +1109,9 @@ group TokenGroup {
     KeywordStorageIntegration,
     // STREAMLIT
     KeywordStreamlit,
+    // SUBSTRING
+    #[group(CanBeIdentifierGroup)]
+    KeywordSubstring,
     // TAG
     KeywordTag,
     // WAREHOUSE
@@ -1130,6 +1149,9 @@ group TokenGroup {
     // WINDOW
     #[group(CanBeIdentifierGroup)]
     KeywordWindow,
+    // WITHIN
+    #[group(CanBeIdentifierGroup)]
+    KeywordWithin,
     // WITH
     #[group(DmlKeywordGroup, PartitionBoundKindKeywordGroup)]
     KeywordWith,
@@ -1977,18 +1999,20 @@ group NodeGroup {
 
   // WITH cte AS (...)
 
+  Operator {}, // Wrapper node for operator tokens (single or multi-token)
+
   // Expressions: anything that produces a value
   // a + b, x AND y
   #[group(ExpressionGroup)]
   BinaryExpression {
     left: Option<ExpressionGroup>,
-    operator: Option<OperatorGroup>,
+    operator: Option<Operator>,
     right: Option<ExpressionGroup>,
   },
   // -x, NOT y, PRIOR col
   #[group(ExpressionGroup)]
   UnaryExpression {
-    operator: Option<OperatorGroup>,
+    operator: Option<Operator>,
     operand: Option<ExpressionGroup>,
   },
   // (expr)
@@ -2228,24 +2252,6 @@ group NodeGroup {
       // _utf8 'hello' (charset introducer)
       IntroducerExpression {
         charset: Option<CanBeIdentifierGroup>,
-        operand: Option<ExpressionGroup>,
-      },
-      // expr COLLATE utf8mb4
-      CollateExpression {
-        operand: Option<ExpressionGroup>,
-        collation: Option<CanBeIdentifierGroup>,
-      },
-      // expr AT TIME ZONE 'UTC'
-      AtTimeZoneExpression {
-        operand: Option<ExpressionGroup>,
-        time_zone: Option<ExpressionGroup>,
-      },
-      // fn() IGNORE NULLS
-      IgnoreNullsExpression {
-        operand: Option<ExpressionGroup>,
-      },
-      // fn() RESPECT NULLS
-      RespectNullsExpression {
         operand: Option<ExpressionGroup>,
       },
       // expr FORMAT JSON
@@ -2781,8 +2787,8 @@ mod tests {
   #[test]
   fn select_statement_typed_access() {
     let mut builder = SyntaxTreeBuilder::new();
-    builder.start_node(OreqlSyntaxKind::SelectStatement);
-    builder.start_node(OreqlSyntaxKind::SelectClause);
+    builder.start_node();
+    builder.start_node();
     builder.push_token(
       OreqlSyntaxKind::KeywordSelect,
       TextRange {
@@ -2791,7 +2797,7 @@ mod tests {
       },
     );
     builder.finish_node(OreqlSyntaxKind::SelectClause);
-    builder.start_node(OreqlSyntaxKind::FromClause);
+    builder.start_node();
     builder.push_token(
       OreqlSyntaxKind::KeywordFrom,
       TextRange {
@@ -2800,7 +2806,7 @@ mod tests {
       },
     );
     builder.finish_node(OreqlSyntaxKind::FromClause);
-    builder.start_node(OreqlSyntaxKind::WhereClause);
+    builder.start_node();
     builder.push_token(
       OreqlSyntaxKind::KeywordWhere,
       TextRange {
@@ -2825,7 +2831,7 @@ mod tests {
   #[test]
   fn cast_wrong_kind_returns_none() {
     let mut builder = SyntaxTreeBuilder::new();
-    builder.start_node(OreqlSyntaxKind::InsertStatement);
+    builder.start_node();
     builder.finish_node(OreqlSyntaxKind::InsertStatement);
     let tree = builder.finish();
 
@@ -2838,7 +2844,7 @@ mod tests {
   #[test]
   fn group_node_cast() {
     let mut builder = SyntaxTreeBuilder::new();
-    builder.start_node(OreqlSyntaxKind::SelectStatement);
+    builder.start_node();
     builder.finish_node(OreqlSyntaxKind::SelectStatement);
     let tree = builder.finish();
 

@@ -7,68 +7,79 @@ use crate::dialects::parse::{
   PropertyEquals, TablePropertyConfig,
 };
 use crate::types::{
-  ExpressionKind, InfixOperator, PostfixOperator, PrefixOperator, StaticStrSet,
-  SyntaxDispatchEntry, SyntaxDispatchTable, SyntaxKindMap, SyntaxKindSet,
+  DispatchTable, InfixOperator, PostfixOperator, PrefixOperator, StaticStrSet, SyntaxDispatchEntry,
+  SyntaxDispatchTable, SyntaxKindMap, SyntaxKindSet,
 };
 
 oreql_macros::define_dialect_config! {
   pub struct DialectParserConfig<D: DialectParser> {
-    /* Identifiers & Expressions */
+    /* Expression config */
 
-    /** Operators **/
-    pub infix_operator_precedence: SyntaxKindMap<InfixOperator> = [
-      (ColonEq, InfixOperator::right(10)),
-      (KeywordOr, InfixOperator::left(20)),
-      (KeywordAnd, InfixOperator::left(30)),
-      (Eq, InfixOperator::left(40)),
-      (Neq, InfixOperator::left(40)),
-      (NullSafeEq, InfixOperator::left(40)),
-      (Gt, InfixOperator::left(50)),
-      (Gte, InfixOperator::left(50)),
-      (Lt, InfixOperator::left(50)),
-      (Lte, InfixOperator::left(50)),
-      (Amp, InfixOperator::left(60)),
-      (Caret, InfixOperator::left(60)),
-      (Pipe, InfixOperator::left(60)),
-      (Minus, InfixOperator::left(70)),
-      (Plus, InfixOperator::left(70)),
-      (KeywordMod, InfixOperator::left(70)),
-      (KeywordCollate, InfixOperator::left(70)),
-      (KeywordDiv, InfixOperator::left(80)),
-      (LRArrow, InfixOperator::left(80)),
-      (Slash, InfixOperator::left(80)),
-      (Star, InfixOperator::left(80)),
-      (DotColon, InfixOperator::left(95)
-                  .with_right_expected(ExpressionKind::TYPE)),
-      (DColon, InfixOperator::left(95)
-                  .with_right_expected(ExpressionKind::TYPE)),
-    ].into_iter().collect(),
+    pub infix_operators: DispatchTable<InfixOperator> = DispatchTable::from_entries(&[
+      // Symbol operators
+      (&[ColonEq],    InfixOperator::right(10)),
+      (&[KeywordOr],  InfixOperator::left(20)),
+      (&[KeywordAnd], InfixOperator::left(30)),
+      (&[Eq],         InfixOperator::left(40)),
+      (&[Neq],        InfixOperator::left(40)),
+      (&[NullSafeEq], InfixOperator::left(40)),
+      (&[Gt],         InfixOperator::left(60)),
+      (&[Gte],        InfixOperator::left(60)),
+      (&[Lt],         InfixOperator::left(60)),
+      (&[Lte],        InfixOperator::left(60)),
+      (&[Amp],        InfixOperator::left(70)),
+      (&[Caret],      InfixOperator::left(70)),
+      (&[Pipe],       InfixOperator::left(70)),
+      (&[Minus],      InfixOperator::left(80)),
+      (&[Plus],       InfixOperator::left(80)),
+      (&[KeywordMod],     InfixOperator::left(80)),
+      (&[KeywordCollate], InfixOperator::left(80)),
+      (&[KeywordDiv], InfixOperator::left(90)),
+      (&[LRArrow],    InfixOperator::left(90)),
+      (&[Slash],      InfixOperator::left(90)),
+      (&[Star],       InfixOperator::left(90)),
+      (&[DotColon],   InfixOperator::left(120)),
+      (&[DColon],     InfixOperator::left(120)),
+      // Keyword infix operators
+      (&[KeywordBetween],              InfixOperator::handler(50, |context, config| context.parse_between_expression::<D>(config))),
+      (&[KeywordNot, KeywordBetween],  InfixOperator::handler(50, |context, config| context.parse_between_expression::<D>(config))),
+      (&[KeywordIn],                   InfixOperator::handler(50, |context, config| context.parse_in_expression::<D>(config))),
+      (&[KeywordNot, KeywordIn],       InfixOperator::handler(50, |context, config| context.parse_in_expression::<D>(config))),
+      (&[KeywordLike],                 InfixOperator::handler(50, |context, config| context.parse_like_expression::<D>(config))),
+      (&[KeywordNot, KeywordLike],     InfixOperator::handler(50, |context, config| context.parse_like_expression::<D>(config))),
+      (&[KeywordIlike],                InfixOperator::handler(50, |context, config| context.parse_ilike_expression::<D>(config))),
+      (&[KeywordNot, KeywordIlike],    InfixOperator::handler(50, |context, config| context.parse_ilike_expression::<D>(config))),
+      (&[KeywordRlike],                InfixOperator::handler(50, |context, config| context.parse_rlike_expression::<D>(config))),
+      (&[KeywordNot, KeywordRlike],    InfixOperator::handler(50, |context, config| context.parse_rlike_expression::<D>(config))),
+      (&[KeywordGlob],                 InfixOperator::handler(50, |context, config| context.parse_glob_expression::<D>(config))),
+      (&[KeywordNot, KeywordGlob],     InfixOperator::handler(50, |context, config| context.parse_glob_expression::<D>(config))),
+      (&[KeywordIs],                   InfixOperator::handler(50, |context, config| context.parse_is_expression::<D>(config))),
+      (&[KeywordIs, KeywordNot],       InfixOperator::handler(50, |context, config| context.parse_is_expression::<D>(config))),
+      (&[KeywordOverlaps],             InfixOperator::handler(50, |context, config| context.parse_overlaps_expression::<D>(config))),
+      (&[KeywordSimilarTo],            InfixOperator::handler(50, |context, config| context.parse_similar_to_expression::<D>(config))),
+      (&[KeywordNot, KeywordSimilarTo], InfixOperator::handler(50, |context, config| context.parse_similar_to_expression::<D>(config))),
+      // Post-call qualifiers (high precedence, bind tightly to preceding expression)
+      (&[KeywordFilter],               InfixOperator::handler(110, |context, config| context.parse_filter_expression::<D>(config))),
+      (&[KeywordOver],                 InfixOperator::handler(110, |context, config| context.parse_over_expression::<D>(config))),
+      (&[KeywordWithin],               InfixOperator::handler(110, |context, config| context.parse_within_group_expression::<D>(config))),
+      (&[KeywordIgnore, KeywordNulls], InfixOperator::handler(110, |context, _config| context.parse_postfix_keyword_expression::<D>(OreqlSyntaxKind::UnaryExpression))),
+      (&[KeywordRespect, KeywordNulls], InfixOperator::handler(110, |context, _config| context.parse_postfix_keyword_expression::<D>(OreqlSyntaxKind::UnaryExpression))),
+      (&[KeywordAtTimeZone],           InfixOperator::left(110)),
+    ]),
 
     pub prefix_operator_precedence: SyntaxKindMap<PrefixOperator> = [
       (KeywordNot, PrefixOperator::new(35)),
-      (Plus, PrefixOperator::new(85)),
-      (Minus, PrefixOperator::new(85)),
-      (Tilde, PrefixOperator::new(85)),
+      (Plus, PrefixOperator::new(90)),
+      (Minus, PrefixOperator::new(90)),
+      (Tilde, PrefixOperator::new(90)),
     ].into_iter().collect(),
 
     pub postfix_operator_precedence: SyntaxKindMap<PostfixOperator> = [
-      (Arrow, PostfixOperator::new(15)),
-      (FatArrow, PostfixOperator::new(15)),
-      (LParen, PostfixOperator::new(90)
-                .with_expected(ExpressionKind::SCALAR.union(ExpressionKind::TABLE))),
-      (LBracket, PostfixOperator::new(90)
-                .with_expected(ExpressionKind::SCALAR.union(ExpressionKind::TABLE))),
-      (LBrace, PostfixOperator::new(90)
-                .with_expected(ExpressionKind::SCALAR.union(ExpressionKind::TABLE))),
-    ].into_iter().collect(),
-
-    pub prefix_qualifier_operator: SyntaxKindSet = SyntaxKindSet::default(),
-    pub postfix_qualifier_operator: SyntaxKindSet = SyntaxKindSet::default(),
-
-    pub table_expression_postfix_qualifier: SyntaxKindSet = [
-      KeywordPivot,
-      KeywordUnpivot,
-      KeywordTableSample,
+      (Arrow, PostfixOperator::new(10)),
+      (FatArrow, PostfixOperator::new(10)),
+      (LParen, PostfixOperator::new(100)),
+      (LBracket, PostfixOperator::new(100)),
+      (LBrace, PostfixOperator::new(100)),
     ].into_iter().collect(),
 
     pub typed_lambda_args: bool = false,
@@ -256,7 +267,16 @@ oreql_macros::define_dialect_config! {
       KeywordSome,
     ].into_iter().collect(),
 
-    /* DMLs */
+    /* DML config */
+
+    pub prefix_qualifier_operator: SyntaxKindSet = SyntaxKindSet::default(),
+    pub postfix_qualifier_operator: SyntaxKindSet = SyntaxKindSet::default(),
+
+    pub table_expression_postfix_qualifier: SyntaxKindSet = [
+      KeywordPivot,
+      KeywordUnpivot,
+      KeywordTableSample,
+    ].into_iter().collect(),
 
     /** Joins **/
     pub join_kind_keywords: SyntaxKindSet = [
@@ -286,6 +306,8 @@ oreql_macros::define_dialect_config! {
       let mut tokens: SyntaxKindSet = [
         KeywordCollate,
         KeywordCommand,
+        KeywordConvert,
+        KeywordExtract,
         KeywordCurrentDate,
         KeywordCurrentDatetime,
         KeywordCurrentSchema,
@@ -299,6 +321,7 @@ oreql_macros::define_dialect_config! {
         KeywordGet,
         KeywordGlob,
         Identifier,
+        KeywordIf,
         KeywordIndex,
         KeywordIsnull,
         KeywordIlike,
@@ -309,11 +332,14 @@ oreql_macros::define_dialect_config! {
         KeywordMerge,
         KeywordNext,
         KeywordOffset,
+        KeywordOverlay,
+        KeywordPosition,
         KeywordPrimaryKey,
         KeywordRange,
         KeywordReplace,
         KeywordRlike,
         KeywordRow,
+        KeywordSubstring,
         KeywordSessionUser,
         KeywordUnnest,
         KeywordVar,
@@ -325,6 +351,7 @@ oreql_macros::define_dialect_config! {
         KeywordTable,
         KeywordTimestamp,
         KeywordTimestamptz,
+        KeywordTrim,
         KeywordTruncate,
         KeywordUtcDate,
         KeywordUtcTime,
@@ -358,6 +385,29 @@ oreql_macros::define_dialect_config! {
       KeywordTrailing,
       KeywordBoth,
     ].into_iter().collect(),
+
+    pub expression_prefix_atoms: DispatchTable<PrefixOperator> = DispatchTable::from_entries(&[
+      (&[KeywordCase], PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_case_expression::<D>(config)) }),
+      (&[KeywordCast],   PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_cast_expression::<D>(config)) }),
+      (&[KeywordExists], PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_exists_expression::<D>(config)) }),
+      (&[KeywordAny],    PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::AnyExpression)) }),
+      (&[KeywordSome],   PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::SomeExpression)) }),
+      (&[KeywordAll],    PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::AllExpression)) }),
+      (&[KeywordInterval],  PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_interval_literal::<D>(config)) }),
+      (&[KeywordDate],      PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::DateLiteral)) }),
+      (&[KeywordTime],      PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::TimeLiteral)) }),
+      (&[KeywordTimestamp],  PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::TimestampLiteral)) }),
+      (&[KeywordRow],       PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_row_expression::<D>(config)) }),
+      (&[KeywordArray],     PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_array_expression::<D>(config)) }),
+      (&[KeywordList],      PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_array_expression::<D>(config)) }),
+      (&[KeywordMap],       PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_map_expression::<D>(config)) }),
+      (&[KeywordStruct],    PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_struct_expression::<D>(config)) }),
+      (&[KeywordExtract],   PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_extract_expression::<D>(config)) }),
+      (&[KeywordTrim],      PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_trim_expression::<D>(config)) }),
+      (&[KeywordSubstring], PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_substring_expression::<D>(config)) }),
+      (&[KeywordPosition],  PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_position_expression::<D>(config)) }),
+      (&[KeywordOverlay],   PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_overlay_expression::<D>(config)) }),
+    ]),
 
     /* Identifiers */
     pub allowed_unquoted_identifier_tokens: SyntaxKindSet = fn(
@@ -500,6 +550,7 @@ oreql_macros::define_dialect_config! {
         KeywordUpdate,
         KeywordUse,
         KeywordWindow,
+        KeywordWithin,
       ].into_iter().collect();
       set |= *alterable_object_keywords;
       set |= *database_object_keywords;

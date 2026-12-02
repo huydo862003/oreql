@@ -22,9 +22,7 @@ impl ParserContext<'_> {
     &mut self,
     config: &KeyConstraintConfig,
   ) {
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::PrimaryKeyConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPrimaryKey));
     self.eat_next_significant_token::<D>(); // PRIMARY KEY
@@ -54,7 +52,7 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse table-level `UNIQUE [NULLS [NOT] DISTINCT] [KEY|INDEX] [name] [USING <method>] (<cols>) [INCLUDE (<cols>)] [modifiers]` (wired via `table_constraints`)
   #[inline]
   pub fn parse_table_unique_constraint<D: DialectParser>(&mut self, config: &KeyConstraintConfig) {
-    self.builder.start_node(OreqlSyntaxKind::UniqueConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUnique));
     self.eat_next_significant_token::<D>(); // UNIQUE
@@ -83,7 +81,7 @@ impl ParserContext<'_> {
         OreqlSyntaxKind::LParen | OreqlSyntaxKind::KeywordUsing
       )
     {
-      self.builder.start_node(OreqlSyntaxKind::ConstraintName);
+      self.builder.start_node();
       D::parse_identifier(self);
       self.builder.finish_node(OreqlSyntaxKind::ConstraintName);
     }
@@ -114,9 +112,7 @@ impl ParserContext<'_> {
     &mut self,
     config: &KeyConstraintConfig,
   ) {
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::ForeignKeyConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordForeignKey));
     self.eat_next_significant_token::<D>(); // FOREIGN KEY
@@ -124,7 +120,7 @@ impl ParserContext<'_> {
     if config.features.contains(KeyConstraintFeatures::INLINE_NAME)
       && !self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen)
     {
-      self.builder.start_node(OreqlSyntaxKind::ConstraintName);
+      self.builder.start_node();
       D::parse_identifier(self);
       self.builder.finish_node(OreqlSyntaxKind::ConstraintName);
     }
@@ -146,7 +142,7 @@ impl ParserContext<'_> {
     &mut self,
     constraint_modifiers: &SyntaxDispatchTable,
   ) {
-    self.builder.start_node(OreqlSyntaxKind::CheckConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCheck));
     self.eat_next_significant_token::<D>(); // CHECK
@@ -165,7 +161,7 @@ impl ParserContext<'_> {
         | OreqlSyntaxKind::KeywordIndex
         | OreqlSyntaxKind::KeywordKey
     ));
-    self.builder.start_node(OreqlSyntaxKind::IndexDefinition);
+    self.builder.start_node();
     if matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordFulltext | OreqlSyntaxKind::KeywordSpatial
@@ -208,7 +204,7 @@ impl ParserContext<'_> {
     &mut self,
     constraint_modifiers: &SyntaxDispatchTable,
   ) {
-    self.builder.start_node(OreqlSyntaxKind::ExcludeConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordExclude));
     self.eat_next_significant_token::<D>(); // EXCLUDE
@@ -225,9 +221,7 @@ impl ParserContext<'_> {
     &mut self,
     constraint_modifiers: Option<&SyntaxDispatchTable>,
   ) {
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::ReferencesConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReferences));
     self.eat_next_significant_token::<D>(); // REFERENCES
@@ -255,7 +249,7 @@ impl ParserContext<'_> {
         } else {
           OreqlSyntaxKind::OnUpdateAction
         };
-      self.builder.start_node(action_node);
+      self.builder.start_node();
       self.eat_next_significant_token::<D>(); // ON
       self.eat_next_significant_token::<D>(); // DELETE / UPDATE
       match self.next_significant_kind::<D>() {
@@ -342,7 +336,7 @@ impl ParserContext<'_> {
   #[inline]
   pub(super) fn eat_optional_constraint_name<D: DialectParser>(&mut self) {
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConstraint) {
-      self.builder.start_node(OreqlSyntaxKind::ConstraintName);
+      self.builder.start_node();
       self.eat_next_significant_token::<D>(); // CONSTRAINT
       D::parse_identifier(self);
       self.builder.finish_node(OreqlSyntaxKind::ConstraintName);
@@ -373,11 +367,11 @@ impl ParserContext<'_> {
         | OreqlSyntaxKind::CustomStatementDelimiter
         | OreqlSyntaxKind::Eof
     ) {
-      self.builder.start_node(OreqlSyntaxKind::OrderedExpression);
+      self.builder.start_node();
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         D::parse_expression(self);
       } else {
-        self.builder.start_node(OreqlSyntaxKind::ColumnReference);
+        self.builder.start_node();
         D::parse_identifier(self);
         self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
         // Optional prefix length, e.g `col(10)` in MySQL indexes
@@ -391,7 +385,7 @@ impl ParserContext<'_> {
         self.next_significant_kind::<D>(),
         OreqlSyntaxKind::KeywordAsc | OreqlSyntaxKind::KeywordDesc
       ) {
-        self.builder.start_node(OreqlSyntaxKind::OrderByQualifier);
+        self.builder.start_node();
         self.eat_next_significant_token::<D>();
         self.builder.finish_node(OreqlSyntaxKind::OrderByQualifier);
       }

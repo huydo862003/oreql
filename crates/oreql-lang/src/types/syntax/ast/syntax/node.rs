@@ -302,7 +302,7 @@ mod tests {
   #[test]
   fn flat_children() {
     let mut builder = SyntaxTreeBuilder::new();
-    builder.start_node(OreqlSyntaxKind::Program);
+    builder.start_node();
     builder.push_token(
       OreqlSyntaxKind::KeywordSelect,
       TextRange {
@@ -344,8 +344,8 @@ mod tests {
   #[test]
   fn nested_children() {
     let mut builder = SyntaxTreeBuilder::new();
-    builder.start_node(OreqlSyntaxKind::Program);
-    builder.start_node(OreqlSyntaxKind::SelectStatement);
+    builder.start_node();
+    builder.start_node();
     builder.push_token(
       OreqlSyntaxKind::KeywordSelect,
       TextRange {
@@ -377,7 +377,7 @@ mod tests {
   #[test]
   fn internal_node_text_span() {
     let mut builder = SyntaxTreeBuilder::new();
-    builder.start_node(OreqlSyntaxKind::Program);
+    builder.start_node();
     builder.push_token(
       OreqlSyntaxKind::Number,
       TextRange {
@@ -404,7 +404,7 @@ mod tests {
   #[test]
   fn find_child_of_kind() {
     let mut builder = SyntaxTreeBuilder::new();
-    builder.start_node(OreqlSyntaxKind::Program);
+    builder.start_node();
     builder.push_token(
       OreqlSyntaxKind::Whitespace,
       TextRange {

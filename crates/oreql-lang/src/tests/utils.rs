@@ -66,6 +66,44 @@ pub fn parse_and_diagnostic_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticK
   (render_sexpr(tree.root(), &pool, 0), diagnostics)
 }
 
+pub fn parse_expression_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>) {
+  let pool = OreqlStringPool::new(sql);
+  let mut ctx = ParserContext::new(&pool);
+  ctx.builder.start_node();
+  TestBaseDialect::parse_expression(&mut ctx);
+  ctx.builder.finish_node(OreqlSyntaxKind::Program);
+  let tree = ctx.builder.finish();
+  let diagnostics = ctx.diagnostics.into_iter().map(|d| d.kind).collect();
+  // Render the first child of Program (the expression itself)
+  let root = tree.root();
+  let expression_output = root
+    .children()
+    .filter(|child| !child.kind().is_trivia_group())
+    .map(|child| render_sexpr(child, &pool, 0))
+    .collect::<Vec<_>>()
+    .join("\n");
+  (expression_output, diagnostics)
+}
+
+#[macro_export]
+macro_rules! assert_expression {
+  ($input:expr, $expected:expr) => {
+    let input = $input;
+    let (output, diags) = $crate::tests::utils::parse_expression_snapshot(input);
+    assert!(
+      diags.is_empty(),
+      "\ninput: {input:?}\ndiagnostics: {diags:?}"
+    );
+    assert_eq!(output, $expected, "\ninput: {input:?}");
+  };
+  ($input:expr, $expected:expr, $expected_diags:expr) => {
+    let input = $input;
+    let (output, diags) = $crate::tests::utils::parse_expression_snapshot(input);
+    assert_eq!(output, $expected, "\ninput: {input:?}");
+    assert_eq!(diags, $expected_diags, "\ninput: {input:?}");
+  };
+}
+
 pub fn render_sexpr(node: OreqlSyntaxNode, pool: &OreqlStringPool, depth: usize) -> String {
   let indent = "  ".repeat(depth);
   let kind = node.kind();

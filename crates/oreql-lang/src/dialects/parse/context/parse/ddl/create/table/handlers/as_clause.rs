@@ -33,7 +33,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_create_table_like<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLike));
-    self.builder.start_node(OreqlSyntaxKind::TableCopyClause);
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // LIKE
     if self.eat_if::<D>(OreqlSyntaxKind::LParen) {
       D::parse_table_reference(self);
@@ -82,7 +82,7 @@ impl ParserContext<'_> {
         | OreqlSyntaxKind::KeywordDeep
         | OreqlSyntaxKind::KeywordClone
     ));
-    self.builder.start_node(OreqlSyntaxKind::TableCopyClause);
+    self.builder.start_node();
     self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
     if matches!(
       self.next_significant_kind::<D>(),
@@ -107,7 +107,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_create_table_copy<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCopy));
-    self.builder.start_node(OreqlSyntaxKind::TableCopyClause);
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // COPY
     D::parse_table_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::TableCopyClause);
@@ -129,7 +129,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_create_table_of<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOf));
-    self.builder.start_node(OreqlSyntaxKind::TableOfClause);
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // OF
     D::parse_type_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::TableOfClause);
@@ -139,9 +139,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_create_table_partition_of<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPartition));
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::TablePartitionOfClause);
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // PARTITION
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOf));
     self.eat_if::<D>(OreqlSyntaxKind::KeywordOf);

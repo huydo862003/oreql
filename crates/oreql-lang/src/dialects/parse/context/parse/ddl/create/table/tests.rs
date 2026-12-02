@@ -72,8 +72,9 @@ fn create_table_columns_and_constraints() {
     (DefaultConstraint
       (Whitespace " ")
       (KeywordDefault "DEFAULT")
-      (Whitespace " ")
-      (String "'anon'")))
+      (StringLiteral
+        (Whitespace " ")
+        (String "'anon'"))))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
@@ -121,14 +122,19 @@ fn create_table_columns_and_constraints() {
   (CheckConstraint
     (Whitespace " ")
     (KeywordCheck "CHECK")
-    (Whitespace " ")
-    (LParen "(")
-    (Identifier "id")
-    (Whitespace " ")
-    (Gt ">")
-    (Whitespace " ")
-    (Number "0")
-    (RParen ")"))
+    (ParenExpression
+      (Whitespace " ")
+      (LParen "(")
+      (BinaryExpression
+        (ColumnReference
+          (Identifier "id"))
+        (Operator
+          (Whitespace " ")
+          (Gt ">"))
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "0")))
+      (RParen ")")))
   (RParen ")"))"#
   );
 }
@@ -219,10 +225,12 @@ fn create_table_generated_and_identity() {
       (KeywordAlways "ALWAYS")
       (Whitespace " ")
       (KeywordAs "AS")
-      (Whitespace " ")
-      (LParen "(")
-      (Identifier "first_name")
-      (RParen ")")
+      (ParenExpression
+        (Whitespace " ")
+        (LParen "(")
+        (ColumnReference
+          (Identifier "first_name"))
+        (RParen ")"))
       (Whitespace " ")
       (KeywordStored "STORED")))
   (RParen ")"))"#
@@ -251,10 +259,12 @@ fn create_table_bare_as_computed_column() {
     (GeneratedConstraint
       (Whitespace " ")
       (KeywordAs "AS")
-      (Whitespace " ")
-      (LParen "(")
-      (Identifier "first_name")
-      (RParen ")")
+      (ParenExpression
+        (Whitespace " ")
+        (LParen "(")
+        (ColumnReference
+          (Identifier "first_name"))
+        (RParen ")"))
       (Whitespace " ")
       (KeywordVirtual "VIRTUAL")))
   (RParen ")"))"#
@@ -668,8 +678,9 @@ fn create_table_cta_optional_column_types() {
     (DefaultConstraint
       (Whitespace " ")
       (KeywordDefault "DEFAULT")
-      (Whitespace " ")
-      (Number "1")))
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1"))))
   (RParen ")")
   (Whitespace " ")
   (KeywordAs "AS")
@@ -897,7 +908,7 @@ fn create_table_as_parenthesized_query() {
   struct StubQueryDialect;
   impl DialectParser for StubQueryDialect {
     fn parse_dml_query_statement(context: &mut ParserContext<'_>) {
-      context.builder.start_node(OreqlSyntaxKind::SelectStatement);
+      context.builder.start_node();
       let mut depth = 0usize;
       while !matches!(
         context.next_significant_kind::<Self>(),
@@ -1227,7 +1238,7 @@ fn create_table_typed_ast_fields() {
   struct StubQueryDialect;
   impl DialectParser for StubQueryDialect {
     fn parse_select(context: &mut ParserContext<'_>) {
-      context.builder.start_node(OreqlSyntaxKind::SelectStatement);
+      context.builder.start_node();
       context.eat_next_significant_token::<Self>(); // SELECT
       context.eat_next_significant_token::<Self>(); // 1
       context

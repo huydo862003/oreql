@@ -26,38 +26,40 @@ impl SyntaxDispatchEntry {
   }
 }
 
-/// Trie-backed dispatch table
+/// Trie-backed dispatch table generic over entry type
 #[derive(Clone)]
-pub struct SyntaxDispatchTable {
-  trie: TrieMap<OreqlSyntaxKind, SyntaxDispatchEntry>,
+pub struct DispatchTable<E: Copy> {
+  trie: TrieMap<OreqlSyntaxKind, E>,
 }
 
-impl SyntaxDispatchTable {
-  pub fn from_entries(entries: &[(&[OreqlSyntaxKind], SyntaxDispatchEntry)]) -> Self {
+impl<E: Copy> DispatchTable<E> {
+  pub fn from_entries(entries: &[(&[OreqlSyntaxKind], E)]) -> Self {
     Self {
       trie: TrieMap::from_entries(entries),
     }
   }
 
-  /// Match the longest `SyntaxDispatchEntry` prefix against significant tokens at the current position
+  /// Match the longest prefix against significant tokens at the current position
   #[inline]
   pub fn match_prefix<D: DialectParser>(
     &self,
     context: &mut ParserContext<'_>,
-  ) -> Option<(SyntaxDispatchEntry, usize)> {
+  ) -> Option<(E, usize)> {
     self.match_prefix_from::<D>(context, 0)
   }
 
-  /// Match the longest `SyntaxDispatchEntry` prefix against significant tokens starting at raw token `start_index`
+  /// Match the longest prefix against significant tokens starting at raw token `start_index`
   #[inline]
   pub fn match_prefix_from<D: DialectParser>(
     &self,
     context: &mut ParserContext<'_>,
     start_index: usize,
-  ) -> Option<(SyntaxDispatchEntry, usize)> {
+  ) -> Option<(E, usize)> {
     context.walk_trie_prefix_from::<D, _>(&self.trie, start_index)
   }
 }
+
+pub type SyntaxDispatchTable = DispatchTable<SyntaxDispatchEntry>;
 
 impl From<&[(&[OreqlSyntaxKind], SyntaxDispatchEntry)]> for SyntaxDispatchTable {
   fn from(entries: &[(&[OreqlSyntaxKind], SyntaxDispatchEntry)]) -> Self {

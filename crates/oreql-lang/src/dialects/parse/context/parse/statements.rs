@@ -67,7 +67,7 @@ impl ParserContext<'_> {
     let mut bracket_depth: usize = 0;
     let mut brace_depth: usize = 0;
 
-    self.builder.start_node(OreqlSyntaxKind::ErrorNode);
+    self.builder.start_node();
     loop {
       let kind = self.peek_next_token::<D>().kind;
       if matches!(

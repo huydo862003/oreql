@@ -8,8 +8,8 @@ pub struct SyntaxTreeBuilder {
   tree: OreqlSyntaxTree,
   /// Scratch stack of direct child indices
   scratch: Vec<u32>,
-  /// Stack of (kind, scratch_start) for open nodes
-  stack: Vec<(OreqlSyntaxKind, usize)>,
+  /// Stack of scratch_start positions for open nodes
+  stack: Vec<usize>,
 }
 
 impl SyntaxTreeBuilder {
@@ -42,24 +42,20 @@ impl SyntaxTreeBuilder {
 
   /// Begin a new internal node at the current scratch position
   #[inline]
-  pub fn start_node(&mut self, kind: OreqlSyntaxKind) {
-    self.stack.push((kind, self.scratch.len()));
+  pub fn start_node(&mut self) {
+    self.stack.push(self.scratch.len());
   }
 
   /// Begin a new internal node at a previously saved checkpoint position
   #[inline]
-  pub fn start_node_at(&mut self, checkpoint: usize, kind: OreqlSyntaxKind) {
-    self.stack.push((kind, checkpoint));
+  pub fn start_node_at(&mut self, checkpoint: usize) {
+    self.stack.push(checkpoint);
   }
 
-  /// Finish the current internal node
+  /// Finish the current internal node with the given kind
   #[inline]
   pub fn finish_node(&mut self, kind: OreqlSyntaxKind) -> OreqlSyntaxNodeId {
-    let (started_kind, scratch_start) = self.stack.pop().expect("no matching start_node");
-    debug_assert_eq!(
-      kind, started_kind,
-      "finish_node kind does not match start_node kind"
-    );
+    let scratch_start = self.stack.pop().expect("no matching start_node");
 
     // Flush direct children from scratch to children vector
     let children_start = self.tree.children.len() as u32;

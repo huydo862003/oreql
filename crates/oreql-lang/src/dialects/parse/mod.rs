@@ -318,7 +318,17 @@ pub trait DialectParser: Sized + 'static {
   /// Parse a SQL expression
   #[inline]
   fn parse_expression(context: &mut ParserContext<'_>) {
-    context.parse_expression::<Self>();
+    let config = Self::parser_config();
+    context.parse_expression::<Self>(&ExpressionConfig {
+      infix_operators: &config.infix_operators,
+      prefix_operators: &config.prefix_operator_precedence,
+      postfix_operators: &config.postfix_operator_precedence,
+      prefix_atoms: &config.expression_prefix_atoms,
+      function_tokens: &config.function_tokens,
+      allowed_no_paren_function_tokens: &config.allowed_no_paren_function_tokens,
+      data_type_keywords: &config.data_type_keywords,
+      allowed_unquoted: &config.allowed_unquoted_identifier_tokens,
+    });
   }
 
   /// Parse a `GRANT ...` DCL statement, e.g `GRANT SELECT ON t TO user`

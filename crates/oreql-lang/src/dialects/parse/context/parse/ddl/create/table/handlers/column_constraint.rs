@@ -17,7 +17,7 @@ impl ParserContext<'_> {
     config: &ColumnConstraintConfig,
   ) {
     debug_assert!(config.prefix_tokens > 0);
-    self.builder.start_node(config.node_kind);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     for _ in 0..config.prefix_tokens {
       debug_assert!(!self.is_at_significant_kind::<D>(OreqlSyntaxKind::Eof));
@@ -40,9 +40,7 @@ impl ParserContext<'_> {
     &mut self,
     config: &KeyConstraintConfig,
   ) {
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::PrimaryKeyConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPrimaryKey));
     self.eat_next_significant_token::<D>(); // PRIMARY KEY
@@ -74,7 +72,7 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse `GENERATED [ALWAYS | BY DEFAULT] AS IDENTITY [(...)]` or `IDENTITY [(...)]` (wired via `column_constraints`)
   #[inline]
   pub fn parse_column_identity_constraint<D: DialectParser>(&mut self) {
-    self.builder.start_node(OreqlSyntaxKind::IdentityConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -101,9 +99,7 @@ impl ParserContext<'_> {
     &mut self,
     config: &ColumnGeneratedConstraintConfig,
   ) {
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::GeneratedConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordGenerated));
     while !matches!(
@@ -131,9 +127,7 @@ impl ParserContext<'_> {
     &mut self,
     config: &ColumnGeneratedConstraintConfig,
   ) {
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::GeneratedConstraint);
+    self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAs));
     self.eat_next_significant_token::<D>(); // AS

@@ -24,9 +24,7 @@ impl ParserContext<'_> {
   /// - [4] post-body properties (shared after dispatch)
   #[inline]
   pub fn parse_create_table<D: DialectParser>(&mut self, config: &CreateTableConfig) {
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::CreateTableStatement);
+    self.builder.start_node();
 
     // CREATE (or dialect REPLACE)
     let (create_kind, _) = self.eat_next_significant_token::<D>();
@@ -172,7 +170,7 @@ impl ParserContext<'_> {
   /// [Backbone] Parse a column definition in a non-CTAS `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`
   #[inline]
   pub fn parse_non_cta_column_definition<D: DialectParser>(&mut self) {
-    self.builder.start_node(OreqlSyntaxKind::ColumnDefinition);
+    self.builder.start_node();
     D::parse_identifier(self);
     D::parse_data_type(self);
     D::parse_column_constraints(self);
@@ -185,7 +183,7 @@ impl ParserContext<'_> {
     &mut self,
     column_constraints: &SyntaxDispatchTable,
   ) {
-    self.builder.start_node(OreqlSyntaxKind::ColumnDefinition);
+    self.builder.start_node();
     D::parse_identifier(self);
     if !matches!(
       self.next_significant_kind::<D>(),

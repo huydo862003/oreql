@@ -10,7 +10,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_table_property<D: DialectParser>(&mut self, config: &TablePropertyConfig) {
     debug_assert!(config.prefix_tokens > 0);
-    self.builder.start_node(config.node_kind);
+    self.builder.start_node();
     for _ in 0..config.prefix_tokens {
       debug_assert!(!self.is_at_significant_kind::<D>(OreqlSyntaxKind::Eof));
       self.eat_next_significant_token::<D>();
@@ -36,7 +36,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_table_on_commit_property<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
-    self.builder.start_node(OreqlSyntaxKind::OnCommitProperty);
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // ON
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCommit));
     self.eat_next_significant_token::<D>(); // COMMIT
@@ -57,7 +57,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_table_inherits_property<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInherits));
-    self.builder.start_node(OreqlSyntaxKind::InheritsProperty);
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // INHERITS
     if self.expect::<D>(
       OreqlSyntaxKind::LParen,
@@ -90,9 +90,7 @@ impl ParserContext<'_> {
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordDefault | OreqlSyntaxKind::KeywordFor
     ));
-    self
-      .builder
-      .start_node(OreqlSyntaxKind::PartitionBoundProperty);
+    self.builder.start_node();
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordDefault) {
       // `DEFAULT` partition
     } else if self.eat_if::<D>(OreqlSyntaxKind::KeywordFor) {

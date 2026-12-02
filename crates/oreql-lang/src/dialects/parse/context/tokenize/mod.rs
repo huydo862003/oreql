@@ -313,7 +313,15 @@ impl ParserContext<'_> {
 
     /* Quoted identifiers ("name", `name`, [name]) */
 
-    if byte == b'"' || byte == b'`' || byte == b'[' {
+    // `[` is only an identifier quote opener in dialects that configure it (e.g. T-SQL).
+    // For dialects that do not, `[` falls through to single_byte_tokens as LBracket.
+    let bracket_is_ident_quote = byte == b'['
+      && config
+        .identifier_quotes
+        .iter()
+        .any(|&(open, _)| open.starts_with('['));
+
+    if byte == b'"' || byte == b'`' || bracket_is_ident_quote {
       return self.tokenize_quoted_identifier(&TokenizeQuotedIdentifierConfig {
         quotes: config.identifier_quotes,
         escape_bytes: &config.identifier_escape_bytes,
