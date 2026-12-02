@@ -34,10 +34,22 @@ impl SyntaxTreeBuilder {
     OreqlSyntaxNodeId::from_index(node.index())
   }
 
-  /// Begin a new internal node
+  /// Save the current scratch position for retroactive wrapping via `start_node_at`
+  #[inline]
+  pub fn checkpoint(&self) -> usize {
+    self.scratch.len()
+  }
+
+  /// Begin a new internal node at the current scratch position
   #[inline]
   pub fn start_node(&mut self, kind: OreqlSyntaxKind) {
     self.stack.push((kind, self.scratch.len()));
+  }
+
+  /// Begin a new internal node at a previously saved checkpoint position
+  #[inline]
+  pub fn start_node_at(&mut self, checkpoint: usize, kind: OreqlSyntaxKind) {
+    self.stack.push((kind, checkpoint));
   }
 
   /// Finish the current internal node
