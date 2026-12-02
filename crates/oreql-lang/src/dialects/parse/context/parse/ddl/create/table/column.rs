@@ -38,8 +38,8 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_column_not_null_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::NotNullConstraint);
-    D::eat_next_significant_token(self); // NOT
-    D::eat_next_significant_token(self); // NULL
+    self.eat_next_significant_token::<D>(); // NOT
+    self.eat_next_significant_token::<D>(); // NULL
     self.builder.finish_node(OreqlSyntaxKind::NotNullConstraint);
   }
 
@@ -47,7 +47,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_column_null_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::NullConstraint);
-    D::eat_next_significant_token(self); // NULL
+    self.eat_next_significant_token::<D>(); // NULL
     self.builder.finish_node(OreqlSyntaxKind::NullConstraint);
   }
 
@@ -57,7 +57,7 @@ impl ParserContext<'_> {
     self
       .builder
       .start_node(OreqlSyntaxKind::PrimaryKeyConstraint);
-    D::eat_next_significant_token(self); // PRIMARY KEY
+    self.eat_next_significant_token::<D>(); // PRIMARY KEY
     self
       .builder
       .finish_node(OreqlSyntaxKind::PrimaryKeyConstraint);
@@ -67,7 +67,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_column_unique_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::UniqueConstraint);
-    D::eat_next_significant_token(self); // UNIQUE
+    self.eat_next_significant_token::<D>(); // UNIQUE
     self.builder.finish_node(OreqlSyntaxKind::UniqueConstraint);
   }
 
@@ -75,7 +75,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_column_default_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::DefaultConstraint);
-    D::eat_next_significant_token(self); // DEFAULT
+    self.eat_next_significant_token::<D>(); // DEFAULT
     D::parse_expression(self);
     self.builder.finish_node(OreqlSyntaxKind::DefaultConstraint);
   }
@@ -84,7 +84,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_column_check_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::CheckConstraint);
-    D::eat_next_significant_token(self); // CHECK
+    self.eat_next_significant_token::<D>(); // CHECK
     D::parse_expression(self);
     self.builder.finish_node(OreqlSyntaxKind::CheckConstraint);
   }
@@ -101,7 +101,7 @@ impl ParserContext<'_> {
     self
       .builder
       .start_node(OreqlSyntaxKind::AutoIncrementConstraint);
-    D::eat_next_significant_token(self);
+    self.eat_next_significant_token::<D>();
     self
       .builder
       .finish_node(OreqlSyntaxKind::AutoIncrementConstraint);
@@ -112,15 +112,15 @@ impl ParserContext<'_> {
   pub fn parse_column_identity_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::IdentityConstraint);
     while !matches!(
-      D::peek_next_significant_token(self).kind,
+      self.peek_next_significant_token::<D>().kind,
       OreqlSyntaxKind::KeywordIdentity | OreqlSyntaxKind::Eof
     ) {
-      D::eat_next_significant_token(self);
+      self.eat_next_significant_token::<D>();
     }
-    if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordIdentity {
-      D::eat_next_significant_token(self); // IDENTITY
+    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordIdentity {
+      self.eat_next_significant_token::<D>(); // IDENTITY
     }
-    if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::LParen {
+    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
       D::parse_expression(self);
     }
     self
@@ -138,20 +138,20 @@ impl ParserContext<'_> {
       .builder
       .start_node(OreqlSyntaxKind::GeneratedConstraint);
     while !matches!(
-      D::peek_next_significant_token(self).kind,
+      self.peek_next_significant_token::<D>().kind,
       OreqlSyntaxKind::KeywordAs | OreqlSyntaxKind::Eof
     ) {
-      D::eat_next_significant_token(self);
+      self.eat_next_significant_token::<D>();
     }
-    if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordAs {
-      D::eat_next_significant_token(self); // AS
+    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordAs {
+      self.eat_next_significant_token::<D>(); // AS
     }
     D::parse_expression(self);
     if config
       .storage_keywords
-      .contains(D::peek_next_significant_token(self).kind)
+      .contains(self.peek_next_significant_token::<D>().kind)
     {
-      D::eat_next_significant_token(self);
+      self.eat_next_significant_token::<D>();
     }
     self
       .builder
@@ -162,7 +162,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_column_collate_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::CollateConstraint);
-    D::eat_next_significant_token(self); // COLLATE
+    self.eat_next_significant_token::<D>(); // COLLATE
     D::parse_identifier(self);
     self.builder.finish_node(OreqlSyntaxKind::CollateConstraint);
   }
@@ -171,7 +171,7 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_column_comment_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::CommentConstraint);
-    D::eat_next_significant_token(self); // COMMENT
+    self.eat_next_significant_token::<D>(); // COMMENT
     D::parse_expression(self);
     self.builder.finish_node(OreqlSyntaxKind::CommentConstraint);
   }
@@ -182,7 +182,7 @@ impl ParserContext<'_> {
     self
       .builder
       .start_node(OreqlSyntaxKind::CharacterSetConstraint);
-    D::eat_next_significant_token(self); // CHARACTER SET
+    self.eat_next_significant_token::<D>(); // CHARACTER SET
     D::parse_identifier(self);
     self
       .builder
@@ -193,8 +193,8 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_column_on_update_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::OnUpdateConstraint);
-    D::eat_next_significant_token(self); // ON
-    D::eat_next_significant_token(self); // UPDATE
+    self.eat_next_significant_token::<D>(); // ON
+    self.eat_next_significant_token::<D>(); // UPDATE
     D::parse_expression(self);
     self
       .builder
@@ -208,14 +208,14 @@ impl ParserContext<'_> {
     config: &ColumnConstraintsConfig,
   ) {
     self.builder.start_node(OreqlSyntaxKind::NamedConstraint);
-    D::eat_next_significant_token(self); // CONSTRAINT
+    self.eat_next_significant_token::<D>(); // CONSTRAINT
     D::parse_identifier(self);
     if let Some((entry, matched_count)) = config.constraints.match_prefix::<D>(self) {
       if let Some(parse_fn) = entry.parse_fn {
         parse_fn(self);
       } else {
         for _ in 0..matched_count {
-          D::eat_next_significant_token(self);
+          self.eat_next_significant_token::<D>();
         }
       }
     }

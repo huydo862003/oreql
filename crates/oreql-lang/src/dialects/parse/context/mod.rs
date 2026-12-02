@@ -15,10 +15,7 @@ use super::DialectParser;
 use crate::{
   OreqlDiagnostic, OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind,
   OreqlSyntaxTree, SyntaxTreeBuilder, TextRange,
-  dialects::parse::{
-    TokenizeConfig,
-    context::tokenize::{PeekCache, PeekMode},
-  },
+  dialects::parse::context::tokenize::{PeekCache, PeekMode},
 };
 
 pub struct ParserContext<'a> {
@@ -141,10 +138,7 @@ impl<'a> ParserContext<'a> {
 
   /// Consume the next token (from the peek cache if available, otherwise scanning), pushing to builder
   #[inline]
-  pub fn eat_next_token<D: DialectParser>(
-    &mut self,
-    config: &TokenizeConfig,
-  ) -> (OreqlSyntaxKind, OreqlString) {
+  pub fn eat_next_token<D: DialectParser>(&mut self) -> (OreqlSyntaxKind, OreqlString) {
     if let Some(peeked) = self.peek_cache.for_mode(PeekMode::Sql).pop_front() {
       self.current_byte_offset = peeked.string.end_byte_offset as usize;
       self.active_delimiter = peeked.active_delimiter;
@@ -160,7 +154,7 @@ impl<'a> ParserContext<'a> {
       );
       return (peeked.kind, peeked.string);
     }
-    let (kind, string) = self.scan_next_token::<D>(config);
+    let (kind, string) = D::tokenize_next(self);
     self.builder.push_token(
       kind,
       crate::TextRange {
@@ -173,35 +167,32 @@ impl<'a> ParserContext<'a> {
 
   /// Consume and push all whitespace tokens (spaces, tabs) to the builder
   #[inline]
-  pub fn consume_whitespace<D: DialectParser>(&mut self, config: &TokenizeConfig) {
-    while self.peek_next_token::<D>(config).kind == crate::OreqlSyntaxKind::Whitespace {
-      self.eat_next_token::<D>(config);
+  pub fn consume_whitespace<D: DialectParser>(&mut self) {
+    while self.peek_next_token::<D>().kind == crate::OreqlSyntaxKind::Whitespace {
+      self.eat_next_token::<D>();
     }
   }
 
   /// Consume and push all trivia tokens (whitespace, newlines, comments) to the builder
   #[inline]
-  pub fn consume_trivia<D: DialectParser>(&mut self, config: &TokenizeConfig) {
-    while self.peek_next_token::<D>(config).kind.is_trivia_group() {
-      self.eat_next_token::<D>(config);
+  pub fn consume_trivia<D: DialectParser>(&mut self) {
+    while self.peek_next_token::<D>().kind.is_trivia_group() {
+      self.eat_next_token::<D>();
     }
   }
 
   /// Consume trivia, then eat and return the next significant token
   #[inline]
-  pub fn eat_next_significant_token<D: DialectParser>(
-    &mut self,
-    config: &TokenizeConfig,
-  ) -> (OreqlSyntaxKind, OreqlString) {
-    self.consume_trivia::<D>(config);
-    self.eat_next_token::<D>(config)
+  pub fn eat_next_significant_token<D: DialectParser>(&mut self) -> (OreqlSyntaxKind, OreqlString) {
+    self.consume_trivia::<D>();
+    self.eat_next_token::<D>()
   }
 
   pub fn parse<D: DialectParser>(mut self) -> OreqlSyntaxTree {
-    while D::peek_next_significant_token(&mut self).kind != OreqlSyntaxKind::Eof {
+    while self.peek_next_significant_token::<D>().kind != OreqlSyntaxKind::Eof {
       D::parse_statement(&mut self);
     }
-    D::consume_trivia(&mut self);
+    self.consume_trivia::<D>();
     self.builder.finish()
   }
 }

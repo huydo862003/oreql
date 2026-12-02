@@ -6,14 +6,12 @@ fn tokenize_with_directive(
 ) -> Vec<(OreqlSyntaxKind, String)> {
   let pool = OreqlStringPool::new(source);
   let mut ctx = ParserContext::new(&pool);
-  let config = TokenizeConfig {
-    dynamic_delimiter_directive: Some(directive),
-    ..TokenizeConfig::default()
-  };
+  let mut config = DialectTokenizerConfig::<TestDialect>::default();
+  config.dynamic_delimiter_directive = Some(directive);
 
   let mut tokens = Vec::new();
   loop {
-    let (kind, token) = ctx.scan_next_token::<TestDialect>(&config);
+    let (kind, token) = ctx.tokenize_next(&config);
     if kind == OreqlSyntaxKind::Eof {
       break;
     }

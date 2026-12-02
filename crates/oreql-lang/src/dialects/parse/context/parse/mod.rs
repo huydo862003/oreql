@@ -36,7 +36,7 @@ impl ParserContext<'_> {
     let mut best: Option<(V, usize)> = None;
 
     loop {
-      let kind = D::peek_nth_token(self, token_index).kind;
+      let kind = self.peek_nth_token::<D>(token_index).kind;
       token_index += 1;
       if kind.is_trivia_group() {
         continue;
@@ -123,7 +123,7 @@ impl ParserContext<'_> {
     diagnostic: OreqlDiagnosticKind,
     mut stop: impl FnMut(OreqlSyntaxKind) -> bool,
   ) {
-    let first = D::peek_next_significant_token(self);
+    let first = self.peek_next_significant_token::<D>();
     let start = first.string.start_byte_offset;
     let mut end = first.string.end_byte_offset;
 
@@ -145,7 +145,7 @@ impl ParserContext<'_> {
 
     self.builder.start_node(OreqlSyntaxKind::ErrorNode);
     loop {
-      let kind = D::peek_next_significant_token(self).kind;
+      let kind = self.peek_next_significant_token::<D>().kind;
       if matches!(
         kind,
         OreqlSyntaxKind::CustomStatementDelimiter
@@ -166,7 +166,7 @@ impl ParserContext<'_> {
         OreqlSyntaxKind::RBrace => brace_depth = brace_depth.saturating_sub(1),
         _ => {}
       }
-      let (_, text) = D::eat_next_significant_token(self);
+      let (_, text) = self.eat_next_significant_token::<D>();
       end = text.end_byte_offset;
     }
     self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
@@ -191,7 +191,7 @@ impl ParserContext<'_> {
         parse_fn(self);
       } else {
         for _ in 0..matched_count {
-          D::eat_next_significant_token(self);
+          self.eat_next_significant_token::<D>();
         }
       }
     }

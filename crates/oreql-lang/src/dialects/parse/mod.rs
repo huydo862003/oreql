@@ -3,16 +3,13 @@ pub mod parser_config;
 pub mod tokenizer_config;
 
 use crate::types::SyntaxDispatchTable;
-use crate::{
-  OreqlDiagnosticKind, OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNodeId,
-  OreqlSyntaxTree,
-};
+use crate::{OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNodeId, OreqlSyntaxTree};
 
 pub use context::ParserContext;
 pub use context::tokenize::{
-  PeekResult, SkipTriviaConfig, TokenizeConfig, TokenizeIdentifierConfig,
-  TokenizeInlineCommentConfig, TokenizeOperatorConfig, TokenizePrefixedStringConfig,
-  TokenizeQuotedIdentifierConfig, TokenizeStringConfig, TokenizeVariableConfig,
+  PeekResult, SkipTriviaConfig, TokenizeIdentifierConfig, TokenizeInlineCommentConfig,
+  TokenizeOperatorConfig, TokenizePrefixedStringConfig, TokenizeQuotedIdentifierConfig,
+  TokenizeStringConfig, TokenizeVariableConfig,
 };
 pub use context::{
   ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
@@ -499,233 +496,16 @@ pub trait DialectParser: Sized + 'static {
 
   /* Tokenizer methods - override to customize dialect behavior */
 
-  /// Peek at the next token without consuming it
+  /// Tokenize the next SQL token
   #[inline]
-  fn peek_next_token<'a>(context: &'a mut ParserContext<'_>) -> &'a PeekResult {
-    let config = Self::tokenizer_config();
-    context.peek_next_token::<Self>(&TokenizeConfig::from_dialect(config))
+  fn tokenize_next(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_next(Self::tokenizer_config())
   }
 
-  /// Peek at the `n`-th token ahead without consuming it
+  /// Tokenize the next JSONPath token
   #[inline]
-  fn peek_nth_token<'a>(context: &'a mut ParserContext<'_>, n: usize) -> &'a PeekResult {
-    let config = Self::tokenizer_config();
-    context.peek_nth_token::<Self>(n, &TokenizeConfig::from_dialect(config))
-  }
-
-  /// Peek at the next non-trivia token without consuming it
-  #[inline]
-  fn peek_next_significant_token<'a>(context: &'a mut ParserContext<'_>) -> &'a PeekResult {
-    let config = Self::tokenizer_config();
-    context.peek_next_significant_token::<Self>(&TokenizeConfig::from_dialect(config))
-  }
-
-  /// Peek ahead to check whether the upcoming significant tokens match `sequence` in order
-  #[inline]
-  fn peek_significant_sequence(
-    context: &mut ParserContext<'_>,
-    sequence: &[OreqlSyntaxKind],
-  ) -> bool {
-    let config = Self::tokenizer_config();
-    context.peek_significant_sequence::<Self>(sequence, &TokenizeConfig::from_dialect(config))
-  }
-
-  /// Consume a sequence of significant tokens matching `sequence` in order, otherwise optionally emit `diagnostic`
-  #[inline]
-  fn eat_significant_sequence(
-    context: &mut ParserContext<'_>,
-    sequence: &[OreqlSyntaxKind],
-    diagnostic: Option<OreqlDiagnosticKind>,
-  ) -> bool {
-    let config = Self::tokenizer_config();
-    context.eat_significant_sequence::<Self>(
-      sequence,
-      &TokenizeConfig::from_dialect(config),
-      diagnostic,
-    )
-  }
-
-  /// Consume and return the next token (including trivia)
-  #[inline]
-  fn eat_next_token(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    let config = Self::tokenizer_config();
-    context.eat_next_token::<Self>(&TokenizeConfig::from_dialect(config))
-  }
-
-  /// Consume any leading trivia, then consume and return the next significant token
-  #[inline]
-  fn eat_next_significant_token(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    let config = Self::tokenizer_config();
-    context.eat_next_significant_token::<Self>(&TokenizeConfig::from_dialect(config))
-  }
-
-  /// Consume consecutive whitespace tokens
-  #[inline]
-  fn consume_whitespace(context: &mut ParserContext<'_>) {
-    let config = Self::tokenizer_config();
-    context.consume_whitespace::<Self>(&TokenizeConfig::from_dialect(config))
-  }
-
-  /// Consume consecutive trivia tokens (whitespace, newlines, and comments)
-  #[inline]
-  fn consume_trivia(context: &mut ParserContext<'_>) {
-    let config = Self::tokenizer_config();
-    context.consume_trivia::<Self>(&TokenizeConfig::from_dialect(config))
-  }
-
-  /// Tokenize a run of horizontal whitespace, e.g spaces or tabs
-  #[inline]
-  fn tokenize_whitespace(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_whitespace()
-  }
-
-  /// Tokenize a newline sequence, e.g `\n` or `\r\n`
-  #[inline]
-  fn tokenize_newline(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_newline()
-  }
-
-  /// Tokenize a numeric literal, e.g `42`, `3.14`, or `1e-5`
-  #[inline]
-  fn tokenize_number_lit(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_number_lit()
-  }
-
-  /// Tokenize an unquoted identifier or keyword, e.g `SELECT` or `my_col`
-  #[inline]
-  fn tokenize_identifier_or_keyword(
-    context: &mut ParserContext<'_>,
-  ) -> (OreqlSyntaxKind, OreqlString) {
-    let config = Self::tokenizer_config();
-    context.tokenize_identifier_or_keyword(&TokenizeIdentifierConfig {
-      keywords: &config.keywords,
-      inline_comment_starts: config.inline_comment_starts,
-      block_comment_delimiters: config.block_comment_delimiters,
-    })
-  }
-
-  /// Tokenize a string literal, e.g `'hello'`
-  #[inline]
-  fn tokenize_string_lit(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    let config = Self::tokenizer_config();
-    context.tokenize_string_lit(&TokenizeStringConfig {
-      quotes: config.string_quotes,
-      escape_bytes: &config.string_escape_bytes,
-    })
-  }
-
-  /// Tokenize a quoted identifier, e.g `"my_col"` or `` `my_col` ``
-  #[inline]
-  fn tokenize_quoted_identifier(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    let config = Self::tokenizer_config();
-    context.tokenize_quoted_identifier(&TokenizeQuotedIdentifierConfig {
-      quotes: config.identifier_quotes,
-      escape_bytes: &config.identifier_escape_bytes,
-    })
-  }
-
-  /// Tokenize a single-line comment, e.g `-- comment`
-  #[inline]
-  fn tokenize_inline_comment(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    let config = Self::tokenizer_config();
-    context.tokenize_inline_comment(&TokenizeInlineCommentConfig {
-      start_patterns: config.inline_comment_starts,
-    })
-  }
-
-  /// Skip leading trivia (whitespace, newlines, and comments)
-  #[inline]
-  fn skip_trivia(context: &mut ParserContext<'_>) {
-    let config = Self::tokenizer_config();
-    context.skip_trivia(&SkipTriviaConfig {
-      inline_comment_starts: config.inline_comment_starts,
-      block_comment_delimiters: config.block_comment_delimiters,
-    });
-  }
-
-  /// Tokenize a block comment between `open` and `close`, e.g `/* comment */`
-  #[inline]
-  fn tokenize_block_comment(
-    context: &mut ParserContext<'_>,
-    open: &[u8],
-    close: &[u8],
-  ) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_nested_block_comment(open, close)
-  }
-
-  /// Tokenize an operator or punctuation sequence, e.g `>=` or `||`
-  #[inline]
-  fn tokenize_operator(context: &mut ParserContext<'_>) -> Option<(OreqlSyntaxKind, OreqlString)> {
-    context.tokenize_operator(&TokenizeOperatorConfig {
-      operators: &Self::tokenizer_config().operators,
-    })
-  }
-
-  /// Tokenize a prefixed string literal, e.g `X'1A'`, `B'01'`, or `N'abc'`
-  #[inline]
-  fn tokenize_prefixed_string(
-    context: &mut ParserContext<'_>,
-  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
-    let config = Self::tokenizer_config();
-    context.tokenize_prefixed_string(&TokenizePrefixedStringConfig {
-      bit_strings: config.bit_string_delimiters,
-      hex_strings: config.hex_string_delimiters,
-      byte_strings: config.byte_string_delimiters,
-      raw_strings: config.raw_string_delimiters,
-      national_strings: config.national_string_delimiters,
-      unicode_strings: config.unicode_string_delimiters,
-      heredoc_strings: config.heredoc_delimiters,
-      string_escape_bytes: &config.string_escape_bytes,
-      byte_string_escape_bytes: &config.byte_string_escape_bytes,
-      are_escapes_allowed_in_raw_strings: &config.are_escapes_allowed_in_raw_strings,
-    })
-  }
-
-  /// Tokenize a variable reference, e.g `@var` or `$1`
-  #[inline]
-  fn tokenize_variable(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_variable(&TokenizeVariableConfig {
-      allowed_bytes: &Self::tokenizer_config().variable_allowed_bytes,
-    })
-  }
-
-  /* JSONPath tokenizer methods */
-
-  #[inline]
-  fn tokenize_json_path_whitespace(
-    context: &mut ParserContext<'_>,
-  ) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_json_path_whitespace()
-  }
-
-  #[inline]
-  fn tokenize_json_path_quoted(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_json_path_quoted(&JsonPathTokenizeConfig::from_dialect(
-      Self::tokenizer_config(),
-    ))
-  }
-
-  #[inline]
-  fn tokenize_json_path_operator(
-    context: &mut ParserContext<'_>,
-  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
-    context.tokenize_json_path_operator(&JsonPathTokenizeConfig::from_dialect(
-      Self::tokenizer_config(),
-    ))
-  }
-
-  #[inline]
-  fn tokenize_json_path_number_lit(
-    context: &mut ParserContext<'_>,
-  ) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_json_path_number_lit()
-  }
-
-  #[inline]
-  fn tokenize_json_path_identifier(
-    context: &mut ParserContext<'_>,
-  ) -> (OreqlSyntaxKind, OreqlString) {
-    context.tokenize_json_path_identifier(&JsonPathTokenizeConfig::from_dialect(
+  fn tokenize_json_path_next(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_json_path_next(&JsonPathTokenizeConfig::from_dialect(
       Self::tokenizer_config(),
     ))
   }

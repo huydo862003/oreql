@@ -28,7 +28,7 @@ impl ParserContext<'_> {
       .start_node(OreqlSyntaxKind::CreateTableStatement);
 
     // CREATE (or dialect REPLACE)
-    let (create_kind, _) = D::eat_next_significant_token(self);
+    let (create_kind, _) = self.eat_next_significant_token::<D>();
     debug_assert!(
       matches!(
         create_kind,
@@ -41,12 +41,12 @@ impl ParserContext<'_> {
     D::parse_create_table_prefix_modifier(self);
 
     // TABLE
-    if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordTable {
-      D::eat_next_significant_token(self);
+    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordTable {
+      self.eat_next_significant_token::<D>();
     } else {
       self.synchronize_to_table_keyword::<D>();
-      if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordTable {
-        D::eat_next_significant_token(self);
+      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordTable {
+        self.eat_next_significant_token::<D>();
       }
     }
 
@@ -64,7 +64,7 @@ impl ParserContext<'_> {
       && self.is_ctas_start::<D>(config.ctas_support)
     {
       D::parse_create_table_as(self);
-    } else if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::LParen {
+    } else if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
       D::parse_create_table_schema(self);
     } else {
       self.parse_create_table_copy_clause::<D>(config.copy_clauses);
@@ -75,7 +75,7 @@ impl ParserContext<'_> {
 
     // Recover any trailing unrecognized tokens on this statement
     if !matches!(
-      D::peek_next_significant_token(self).kind,
+      self.peek_next_significant_token::<D>().kind,
       OreqlSyntaxKind::Semicolon | OreqlSyntaxKind::CustomStatementDelimiter | OreqlSyntaxKind::Eof
     ) {
       self.synchronize_create_table_tail::<D>();
@@ -90,7 +90,7 @@ impl ParserContext<'_> {
   /// Check if the current position starts a CTAS clause (`[AS] SELECT/WITH/VALUES/FROM/(SELECT ...)`)
   #[inline]
   fn is_ctas_start<D: DialectParser>(&mut self, ctas_support: CtasSupport) -> bool {
-    let kind = D::peek_next_significant_token(self).kind;
+    let kind = self.peek_next_significant_token::<D>().kind;
     if kind == OreqlSyntaxKind::KeywordAs {
       return true;
     }
@@ -107,7 +107,7 @@ impl ParserContext<'_> {
         let mut index = 0usize;
         let mut seen_lparen = false;
         loop {
-          let next = D::peek_nth_token(self, index).kind;
+          let next = self.peek_nth_token::<D>(index).kind;
           index += 1;
           if next.is_trivia_group() {
             continue;
@@ -139,15 +139,15 @@ impl ParserContext<'_> {
   /// Schema path: `(column_or_constraint, ...) [post_schema] [[AS] query]`
   #[inline]
   pub fn parse_create_table_schema<D: DialectParser>(&mut self, config: &CreateTableSchemaConfig) {
-    D::eat_next_significant_token(self); // consume LParen
+    self.eat_next_significant_token::<D>(); // consume LParen
     while !matches!(
-      D::peek_next_significant_token(self).kind,
+      self.peek_next_significant_token::<D>().kind,
       OreqlSyntaxKind::RParen
         | OreqlSyntaxKind::Semicolon
         | OreqlSyntaxKind::CustomStatementDelimiter
         | OreqlSyntaxKind::Eof
     ) {
-      if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordLike {
+      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordLike {
         self.parse_create_table_copy_clause::<D>(config.copy_clauses);
       } else if let Some((parse_fn, _)) =
         self.match_trie_prefix_at::<D, _>(config.table_constraints, 0)
@@ -158,7 +158,7 @@ impl ParserContext<'_> {
       }
 
       if !matches!(
-        D::peek_next_significant_token(self).kind,
+        self.peek_next_significant_token::<D>().kind,
         OreqlSyntaxKind::Comma
           | OreqlSyntaxKind::RParen
           | OreqlSyntaxKind::Semicolon
@@ -168,18 +168,18 @@ impl ParserContext<'_> {
         self.synchronize_schema_item::<D>();
       }
 
-      if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::Comma {
-        D::eat_next_significant_token(self);
+      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Comma {
+        self.eat_next_significant_token::<D>();
       } else {
         break;
       }
     }
-    let close = D::peek_next_significant_token(self);
+    let close = self.peek_next_significant_token::<D>();
     let close_kind = close.kind;
     let close_start = close.string.start_byte_offset;
     let close_end = close.string.end_byte_offset;
     if close_kind == OreqlSyntaxKind::RParen {
-      D::eat_next_significant_token(self); // consume RParen
+      self.eat_next_significant_token::<D>(); // consume RParen
     } else {
       self.emit_error(
         OreqlDiagnosticKind::ExpectedToken { expected: ")" },
@@ -223,12 +223,12 @@ impl ParserContext<'_> {
   /// CTAS path: `[AS] [post_alias] { query | table_name }`
   #[inline]
   pub fn parse_create_table_as<D: DialectParser>(&mut self) {
-    let has_as = D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordAs;
+    let has_as = self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordAs;
     if has_as {
-      D::eat_next_significant_token(self); // consume AS
+      self.eat_next_significant_token::<D>(); // consume AS
       D::parse_create_table_post_alias(self);
     }
-    match D::peek_next_significant_token(self).kind {
+    match self.peek_next_significant_token::<D>().kind {
       OreqlSyntaxKind::KeywordSelect
       | OreqlSyntaxKind::KeywordWith
       | OreqlSyntaxKind::KeywordValues
@@ -250,18 +250,18 @@ impl ParserContext<'_> {
     };
     self.builder.start_node(OreqlSyntaxKind::TableCopyClause);
     let is_like = keyword_count == 1
-      && D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordLike;
+      && self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordLike;
     for _ in 0..keyword_count {
-      D::eat_next_significant_token(self);
+      self.eat_next_significant_token::<D>();
     }
     D::parse_table_reference(self);
     if is_like {
       while matches!(
-        D::peek_next_significant_token(self).kind,
+        self.peek_next_significant_token::<D>().kind,
         OreqlSyntaxKind::KeywordIncluding | OreqlSyntaxKind::KeywordExcluding
       ) {
-        D::eat_next_significant_token(self); // INCLUDING / EXCLUDING
-        let option = D::peek_next_significant_token(self);
+        self.eat_next_significant_token::<D>(); // INCLUDING / EXCLUDING
+        let option = self.peek_next_significant_token::<D>();
         let option_kind = option.kind;
         let option_start = option.string.start_byte_offset;
         let option_end = option.string.end_byte_offset;
@@ -279,7 +279,7 @@ impl ParserContext<'_> {
           );
           break;
         }
-        D::eat_next_significant_token(self);
+        self.eat_next_significant_token::<D>();
       }
     }
     self.builder.finish_node(OreqlSyntaxKind::TableCopyClause);

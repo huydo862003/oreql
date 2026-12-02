@@ -1,7 +1,6 @@
 use super::*;
-use crate::OreqlString;
-use crate::dialects::parse::TokenizeQuotedIdentifierConfig;
 use crate::types::DelimiterPair;
+use std::sync::LazyLock;
 
 /// Plain identifier
 #[test]
@@ -396,15 +395,14 @@ fn compound_keyword_prefix_then_cr() {
 fn bracket_quoted_identifier() {
   struct BracketDialect;
   impl DialectParser for BracketDialect {
-    fn tokenize_quoted_identifier(
-      context: &mut ParserContext<'_>,
-    ) -> (OreqlSyntaxKind, OreqlString) {
+    fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
       static QUOTES: &[DelimiterPair] = &[("\"", "\""), ("[", "]")];
-      let config = Self::tokenizer_config();
-      context.tokenize_quoted_identifier(&TokenizeQuotedIdentifierConfig {
-        quotes: QUOTES,
-        escape_bytes: &config.identifier_escape_bytes,
-      })
+      static CONFIG: LazyLock<DialectTokenizerConfig<BracketDialect>> = LazyLock::new(|| {
+        let mut config = DialectTokenizerConfig::default();
+        config.identifier_quotes = QUOTES;
+        config
+      });
+      &CONFIG
     }
   }
 

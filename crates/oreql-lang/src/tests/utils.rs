@@ -1,4 +1,4 @@
-use crate::dialects::parse::{DialectParser, ParserContext, TokenizeConfig};
+use crate::dialects::parse::{DialectParser, ParserContext};
 use crate::types::{OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNode};
 
 pub struct TestBaseDialect;
@@ -8,10 +8,9 @@ impl DialectParser for TestBaseDialect {}
 pub fn tokenize_snapshot<D: DialectParser>(source: &str) -> String {
   let pool = OreqlStringPool::new(source);
   let mut context = ParserContext::new(&pool);
-  let config = TokenizeConfig::default();
   let mut lines = Vec::new();
   loop {
-    let (kind, string) = context.eat_next_token::<D>(&config);
+    let (kind, string) = context.eat_next_token::<D>();
     let text = std::str::from_utf8(string.get(&pool)).unwrap();
     lines.push(format!("({kind:?} {text:?})"));
     if kind == OreqlSyntaxKind::Eof {
@@ -24,10 +23,9 @@ pub fn tokenize_snapshot<D: DialectParser>(source: &str) -> String {
 pub fn tokenize_and_diagnostic_snapshot<D: DialectParser>(source: &str) -> (String, Vec<String>) {
   let pool = OreqlStringPool::new(source);
   let mut context = ParserContext::new(&pool);
-  let config = TokenizeConfig::default();
   let mut lines = Vec::new();
   loop {
-    let (kind, string) = context.eat_next_token::<D>(&config);
+    let (kind, string) = context.eat_next_token::<D>();
     let text = std::str::from_utf8(string.get(&pool)).unwrap();
     lines.push(format!("({kind:?} {text:?})"));
     if kind == OreqlSyntaxKind::Eof {

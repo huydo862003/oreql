@@ -1,6 +1,7 @@
 use super::*;
 use crate::types::DelimiterPair;
 use oreql_utils::ByteSet;
+use std::sync::LazyLock;
 
 /* Regular string literals */
 
@@ -152,13 +153,13 @@ fn only_escaped_quotes() {
 
 struct BackslashEscapeDialect;
 impl DialectParser for BackslashEscapeDialect {
-  fn tokenize_string_lit(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, crate::OreqlString) {
-    static ESCAPE_BYTES: ByteSet = ByteSet::new().insert(b'\'').insert(b'\\');
-    let config = Self::tokenizer_config();
-    context.tokenize_string_lit(&TokenizeStringConfig {
-      quotes: config.string_quotes,
-      escape_bytes: &ESCAPE_BYTES,
-    })
+  fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+    static CONFIG: LazyLock<DialectTokenizerConfig<BackslashEscapeDialect>> = LazyLock::new(|| {
+      let mut config = DialectTokenizerConfig::default();
+      config.string_escape_bytes = ByteSet::new().insert(b'\'').insert(b'\\');
+      config
+    });
+    &CONFIG
   }
 }
 
@@ -217,9 +218,7 @@ fn backslash_escape_at_eof() {
 
 struct PrefixedStringDialect;
 impl DialectParser for PrefixedStringDialect {
-  fn tokenize_prefixed_string(
-    context: &mut ParserContext<'_>,
-  ) -> Option<(OreqlSyntaxKind, crate::OreqlString)> {
+  fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
     static BIT: &[DelimiterPair] = &[("b'", "'"), ("B'", "'")];
     static HEX: &[DelimiterPair] = &[("x'", "'"), ("X'", "'")];
     static BYTE: &[DelimiterPair] = &[("b'", "'")];
@@ -227,21 +226,20 @@ impl DialectParser for PrefixedStringDialect {
     static NATIONAL: &[DelimiterPair] = &[("N'", "'"), ("n'", "'")];
     static UNICODE: &[DelimiterPair] = &[("U&'", "'")];
     static HEREDOC: &[DelimiterPair] = &[("$$", "$$")];
-    static RAW_ESCAPES: bool = false;
 
-    let config = Self::tokenizer_config();
-    context.tokenize_prefixed_string(&TokenizePrefixedStringConfig {
-      bit_strings: BIT,
-      hex_strings: HEX,
-      byte_strings: BYTE,
-      raw_strings: RAW,
-      national_strings: NATIONAL,
-      unicode_strings: UNICODE,
-      heredoc_strings: HEREDOC,
-      string_escape_bytes: &config.string_escape_bytes,
-      byte_string_escape_bytes: &config.byte_string_escape_bytes,
-      are_escapes_allowed_in_raw_strings: &RAW_ESCAPES,
-    })
+    static CONFIG: LazyLock<DialectTokenizerConfig<PrefixedStringDialect>> = LazyLock::new(|| {
+      let mut config = DialectTokenizerConfig::default();
+      config.bit_string_delimiters = BIT;
+      config.hex_string_delimiters = HEX;
+      config.byte_string_delimiters = BYTE;
+      config.raw_string_delimiters = RAW;
+      config.national_string_delimiters = NATIONAL;
+      config.unicode_string_delimiters = UNICODE;
+      config.heredoc_delimiters = HEREDOC;
+      config.are_escapes_allowed_in_raw_strings = false;
+      config
+    });
+    &CONFIG
   }
 }
 

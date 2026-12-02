@@ -18,28 +18,36 @@ impl ParserContext<'_> {
     node_kind: OreqlSyntaxKind,
   ) {
     self.builder.start_node(node_kind);
-    let kind = D::peek_next_significant_token(self).kind;
+    let kind = self.peek_next_significant_token::<D>().kind;
     if Self::is_identifier(kind, allowed) {
-      D::eat_next_significant_token(self);
-      while D::peek_next_significant_token(self).kind == OreqlSyntaxKind::Dot {
-        D::eat_next_significant_token(self);
-        let after_dot_kind = D::peek_next_significant_token(self).kind;
+      self.eat_next_significant_token::<D>();
+      while self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Dot {
+        self.eat_next_significant_token::<D>();
+        let after_dot_kind = self.peek_next_significant_token::<D>().kind;
         if Self::is_identifier(after_dot_kind, allowed) {
-          D::eat_next_significant_token(self);
+          self.eat_next_significant_token::<D>();
         } else {
-          let start = D::peek_next_significant_token(self)
+          let start = self
+            .peek_next_significant_token::<D>()
             .string
             .start_byte_offset;
-          let end = D::peek_next_significant_token(self).string.end_byte_offset;
+          let end = self
+            .peek_next_significant_token::<D>()
+            .string
+            .end_byte_offset;
           self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
           break;
         }
       }
     } else {
-      let start = D::peek_next_significant_token(self)
+      let start = self
+        .peek_next_significant_token::<D>()
         .string
         .start_byte_offset;
-      let end = D::peek_next_significant_token(self).string.end_byte_offset;
+      let end = self
+        .peek_next_significant_token::<D>()
+        .string
+        .end_byte_offset;
       self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
     }
     self.builder.finish_node(node_kind);
@@ -48,12 +56,12 @@ impl ParserContext<'_> {
   /// Parse a single identifier (or allowed unquoted identifier keyword), emitting `ExpectedIdentifier` on failure
   #[inline]
   pub fn parse_identifier<D: DialectParser>(&mut self, config: &DialectParserConfig<D>) {
-    let peek = D::peek_next_significant_token(self);
+    let peek = self.peek_next_significant_token::<D>();
     let kind = peek.kind;
     let start = peek.string.start_byte_offset;
     let end = peek.string.end_byte_offset;
     if Self::is_identifier(kind, &config.allowed_unquoted_identifier_tokens) {
-      D::eat_next_significant_token(self);
+      self.eat_next_significant_token::<D>();
     } else {
       self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
     }
@@ -73,39 +81,39 @@ impl ParserContext<'_> {
   pub fn parse_data_type<D: DialectParser>(&mut self, config: &DialectParserConfig<D>) {
     self.builder.start_node(OreqlSyntaxKind::DataType);
 
-    let peek = D::peek_next_significant_token(self);
+    let peek = self.peek_next_significant_token::<D>();
     let kind = peek.kind;
     let start = peek.string.start_byte_offset;
     let end = peek.string.end_byte_offset;
     if config.data_type_keywords.contains(kind)
       || Self::is_identifier(kind, &config.allowed_unquoted_identifier_tokens)
     {
-      D::eat_next_significant_token(self);
+      self.eat_next_significant_token::<D>();
       // Qualified custom type name, e.g `schema.my_enum`
-      while D::peek_next_significant_token(self).kind == OreqlSyntaxKind::Dot {
-        D::eat_next_significant_token(self);
+      while self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Dot {
+        self.eat_next_significant_token::<D>();
         D::parse_identifier(self);
       }
 
       // Optional parenthesized type parameters, e.g `VARCHAR(255)`, `DECIMAL(10, 2)`
-      if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::LParen {
+      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
         self.builder.start_node(OreqlSyntaxKind::DataTypeParameter);
         self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::LParen, OreqlSyntaxKind::RParen);
         self.builder.finish_node(OreqlSyntaxKind::DataTypeParameter);
       }
 
       // Optional angle-bracket type parameters, e.g `ARRAY<INT>`, `MAP<TEXT, INT>`
-      if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::Lt {
+      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Lt {
         self.builder.start_node(OreqlSyntaxKind::DataTypeParameter);
         self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::Lt, OreqlSyntaxKind::Gt);
         self.builder.finish_node(OreqlSyntaxKind::DataTypeParameter);
       }
 
       // Optional array suffix `[]`
-      while D::peek_next_significant_token(self).kind == OreqlSyntaxKind::LBracket {
-        D::eat_next_significant_token(self);
-        if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::RBracket {
-          D::eat_next_significant_token(self);
+      while self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LBracket {
+        self.eat_next_significant_token::<D>();
+        if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::RBracket {
+          self.eat_next_significant_token::<D>();
         }
       }
     } else {
@@ -121,13 +129,13 @@ impl ParserContext<'_> {
     // TODO: full Pratt expression parser
     // Optional unary prefix operator
     if matches!(
-      D::peek_next_significant_token(self).kind,
+      self.peek_next_significant_token::<D>().kind,
       OreqlSyntaxKind::Plus | OreqlSyntaxKind::Minus | OreqlSyntaxKind::KeywordNot
     ) {
-      D::eat_next_significant_token(self);
+      self.eat_next_significant_token::<D>();
     }
 
-    let kind = D::peek_next_significant_token(self).kind;
+    let kind = self.peek_next_significant_token::<D>().kind;
     match kind {
       OreqlSyntaxKind::LParen => {
         self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::LParen, OreqlSyntaxKind::RParen);
@@ -138,9 +146,9 @@ impl ParserContext<'_> {
       | OreqlSyntaxKind::Semicolon
       | OreqlSyntaxKind::CustomStatementDelimiter => {}
       _ => {
-        D::eat_next_significant_token(self);
+        self.eat_next_significant_token::<D>();
         // Optional call arguments, e.g `now()`, `coalesce(a, b)`
-        if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::LParen {
+        if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
           self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::LParen, OreqlSyntaxKind::RParen);
         }
       }
@@ -154,10 +162,10 @@ impl ParserContext<'_> {
     open: OreqlSyntaxKind,
     close: OreqlSyntaxKind,
   ) {
-    D::eat_next_significant_token(self); // consume `open`
+    self.eat_next_significant_token::<D>(); // consume `open`
     let mut depth = 1usize;
     while depth > 0 {
-      let next = D::peek_next_significant_token(self).kind;
+      let next = self.peek_next_significant_token::<D>().kind;
       if next == OreqlSyntaxKind::Eof {
         break;
       }
@@ -166,7 +174,7 @@ impl ParserContext<'_> {
       } else if next == close {
         depth -= 1;
       }
-      D::eat_next_significant_token(self);
+      self.eat_next_significant_token::<D>();
     }
   }
 }

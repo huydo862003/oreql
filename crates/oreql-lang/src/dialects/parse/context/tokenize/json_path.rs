@@ -36,20 +36,13 @@ impl JsonPathTokenizeConfig {
 impl ParserContext<'_> {
   /// Peek the next JSONPath token without consuming it
   #[inline]
-  pub fn peek_next_json_path_token<D: DialectParser>(
-    &mut self,
-    config: &JsonPathTokenizeConfig,
-  ) -> &PeekResult {
-    self.peek_nth_json_path_token::<D>(0, config)
+  pub fn peek_next_json_path_token<D: DialectParser>(&mut self) -> &PeekResult {
+    self.peek_nth_json_path_token::<D>(0)
   }
 
   /// Peek the `n`-th JSONPath token ahead (0-indexed) without consuming it
   #[inline]
-  pub fn peek_nth_json_path_token<D: DialectParser>(
-    &mut self,
-    n: usize,
-    config: &JsonPathTokenizeConfig,
-  ) -> &PeekResult {
+  pub fn peek_nth_json_path_token<D: DialectParser>(&mut self, n: usize) -> &PeekResult {
     while self.peek_cache.for_mode(PeekMode::JsonPath).len() <= n {
       let saved_offset = self.current_byte_offset;
       let saved_delimiter = self.active_delimiter;
@@ -61,7 +54,7 @@ impl ParserContext<'_> {
       self.current_byte_offset = scan_offset;
 
       let diagnostics_before = self.diagnostics.len();
-      let (kind, string) = self.scan_next_json_path_token::<D>(config);
+      let (kind, string) = D::tokenize_json_path_next(self);
       let diagnostic = if self.diagnostics.len() > diagnostics_before {
         self.diagnostics.pop()
       } else {
@@ -87,10 +80,7 @@ impl ParserContext<'_> {
 
   /// Consume and return the next JSONPath token.
   #[inline]
-  pub fn eat_next_json_path_token<D: DialectParser>(
-    &mut self,
-    config: &JsonPathTokenizeConfig,
-  ) -> (OreqlSyntaxKind, OreqlString) {
+  pub fn eat_next_json_path_token<D: DialectParser>(&mut self) -> (OreqlSyntaxKind, OreqlString) {
     if let Some(peeked) = self.peek_cache.for_mode(PeekMode::JsonPath).pop_front() {
       self.current_byte_offset = peeked.string.end_byte_offset as usize;
       if let Some(diag) = peeked.diagnostic {
@@ -105,7 +95,7 @@ impl ParserContext<'_> {
       );
       return (peeked.kind, peeked.string);
     }
-    let (kind, string) = self.scan_next_json_path_token::<D>(config);
+    let (kind, string) = D::tokenize_json_path_next(self);
     self.builder.push_token(
       kind,
       TextRange {
@@ -118,13 +108,10 @@ impl ParserContext<'_> {
 
   /// Peek the next non-whitespace JSONPath token without consuming it
   #[inline]
-  pub fn peek_next_significant_json_path_token<D: DialectParser>(
-    &mut self,
-    config: &JsonPathTokenizeConfig,
-  ) -> &PeekResult {
+  pub fn peek_next_significant_json_path_token<D: DialectParser>(&mut self) -> &PeekResult {
     let mut i = 0;
     loop {
-      let kind = self.peek_nth_json_path_token::<D>(i, config).kind;
+      let kind = self.peek_nth_json_path_token::<D>(i).kind;
       if kind != OreqlSyntaxKind::Whitespace {
         return &self.peek_cache.for_mode(PeekMode::JsonPath)[i];
       }
@@ -136,17 +123,16 @@ impl ParserContext<'_> {
   #[inline]
   pub fn eat_next_significant_json_path_token<D: DialectParser>(
     &mut self,
-    config: &JsonPathTokenizeConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
     loop {
-      let (kind, string) = self.eat_next_json_path_token::<D>(config);
+      let (kind, string) = self.eat_next_json_path_token::<D>();
       if kind != OreqlSyntaxKind::Whitespace {
         return (kind, string);
       }
     }
   }
 
-  pub fn scan_next_json_path_token<D: DialectParser>(
+  pub fn tokenize_json_path_next(
     &mut self,
     config: &JsonPathTokenizeConfig,
   ) -> (OreqlSyntaxKind, OreqlString) {
@@ -165,14 +151,14 @@ impl ParserContext<'_> {
     let first = bytes[start];
 
     if matches!(first, b' ' | b'\t' | b'\n' | b'\r') {
-      return D::tokenize_json_path_whitespace(self);
+      return self.tokenize_json_path_whitespace();
     }
 
     if first == b'\'' || first == b'"' {
-      return D::tokenize_json_path_quoted(self);
+      return self.tokenize_json_path_quoted(config);
     }
 
-    if let Some(tok) = D::tokenize_json_path_operator(self) {
+    if let Some(tok) = self.tokenize_json_path_operator(config) {
       return tok;
     }
 
@@ -189,10 +175,10 @@ impl ParserContext<'_> {
     }
 
     if first.is_ascii_digit() {
-      return D::tokenize_json_path_number_lit(self);
+      return self.tokenize_json_path_number_lit();
     }
 
-    D::tokenize_json_path_identifier(self)
+    self.tokenize_json_path_identifier(config)
   }
 
   pub fn tokenize_json_path_whitespace(&mut self) -> (OreqlSyntaxKind, OreqlString) {
@@ -330,11 +316,10 @@ mod tests {
   fn json_path_tokenize_basic() {
     let pool = OreqlStringPool::new("$.store.book[0].author");
     let mut ctx = ParserContext::new(&pool);
-    let config = JsonPathTokenizeConfig::default();
 
     let mut tokens = Vec::new();
     loop {
-      let (kind, s) = ctx.eat_next_json_path_token::<TestDialect>(&config);
+      let (kind, s) = ctx.eat_next_json_path_token::<TestDialect>();
       if kind == OreqlSyntaxKind::Eof {
         break;
       }

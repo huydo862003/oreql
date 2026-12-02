@@ -33,7 +33,7 @@ impl ParserContext<'_> {
   pub fn parse_create<D: DialectParser>(&mut self, config: &CreateConfig) {
     debug_assert!(
       matches!(
-        D::peek_next_significant_token(self).kind,
+        self.peek_next_significant_token::<D>().kind,
         OreqlSyntaxKind::KeywordCreate | OreqlSyntaxKind::KeywordReplace
       ),
       "parse_create called on non-CREATE/REPLACE token"
@@ -41,7 +41,7 @@ impl ParserContext<'_> {
 
     let mut index = 0usize;
     loop {
-      let kind = D::peek_nth_token(self, index).kind;
+      let kind = self.peek_nth_token::<D>(index).kind;
       if kind.is_trivia_group() {
         index += 1;
         continue;

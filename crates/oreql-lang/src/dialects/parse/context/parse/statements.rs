@@ -8,7 +8,7 @@ impl ParserContext<'_> {
   /// Parse a single SQL statement by peeking its leading token and dispatching
   #[inline]
   pub fn parse_statement<D: DialectParser>(&mut self, config: &DialectParserConfig<D>) {
-    let kind = D::peek_next_significant_token(self).kind;
+    let kind = self.peek_next_significant_token::<D>().kind;
     if config.ddl_keywords.contains(kind) {
       match kind {
         OreqlSyntaxKind::KeywordCreate | OreqlSyntaxKind::KeywordReplace => D::parse_create(self),
@@ -60,7 +60,7 @@ impl ParserContext<'_> {
 
   /// Synchronize past an unexpected statement by consuming tokens into an [`OreqlSyntaxKind::ErrorNode`] until a statement delimiter, `;`, newline, or EOF (respecting balanced `()`, `[]`, and `{}`), and emit an [`OreqlDiagnosticKind::ExpectedStatement`] error
   pub(crate) fn synchronize_statement<D: DialectParser>(&mut self) {
-    let first = D::peek_next_significant_token(self);
+    let first = self.peek_next_significant_token::<D>();
     let start = first.string.start_byte_offset;
     let mut end = first.string.end_byte_offset;
     let mut paren_depth: usize = 0;
@@ -69,7 +69,7 @@ impl ParserContext<'_> {
 
     self.builder.start_node(OreqlSyntaxKind::ErrorNode);
     loop {
-      let kind = D::peek_next_token(self).kind;
+      let kind = self.peek_next_token::<D>().kind;
       if matches!(
         kind,
         OreqlSyntaxKind::CustomStatementDelimiter
@@ -94,7 +94,7 @@ impl ParserContext<'_> {
         OreqlSyntaxKind::RBrace => brace_depth = brace_depth.saturating_sub(1),
         _ => {}
       }
-      let (_, text) = D::eat_next_token(self);
+      let (_, text) = self.eat_next_token::<D>();
       end = text.end_byte_offset;
     }
     self.builder.finish_node(OreqlSyntaxKind::ErrorNode);

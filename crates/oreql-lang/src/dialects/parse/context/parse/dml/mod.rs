@@ -12,7 +12,7 @@ impl ParserContext<'_> {
   /// Parse a query/DML statement (`SELECT`, `WITH`, `VALUES`, `FROM`, `(...)`)
   #[inline]
   pub fn parse_dml_query_statement<D: DialectParser>(&mut self) {
-    let kind = D::peek_next_significant_token(self).kind;
+    let kind = self.peek_next_significant_token::<D>().kind;
     debug_assert!(
       matches!(
         kind,
