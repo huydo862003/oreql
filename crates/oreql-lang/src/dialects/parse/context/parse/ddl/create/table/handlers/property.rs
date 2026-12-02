@@ -22,10 +22,7 @@ impl ParserContext<'_> {
       PropertyValue::None => {}
       PropertyValue::Expression => D::parse_expression(self),
       PropertyValue::ExpressionList => {
-        D::parse_expression(self);
-        while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
-          D::parse_expression(self);
-        }
+        self.parse_comma_separated_expressions::<D>();
       }
       PropertyValue::Identifier => D::parse_identifier(self),
     }

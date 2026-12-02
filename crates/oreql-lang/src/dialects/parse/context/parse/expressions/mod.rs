@@ -3,7 +3,9 @@ mod handlers;
 mod tests;
 
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::configs::{DataTypeConfig, ExpressionConfig, IdentifierConfig};
+use crate::dialects::parse::configs::{
+  DataTypeConfig, ExpressionConfig, IdentifierConfig, TableExpressionConfig,
+};
 use crate::dialects::parse::context::ParserContext;
 use crate::types::{Associativity, SyntaxKindSet};
 use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
@@ -16,6 +18,7 @@ impl ParserContext<'_> {
   }
 
   /// Parse a dotted name reference, e.g `a.b.c`
+  #[inline]
   fn parse_reference<D: DialectParser>(
     &mut self,
     allowed: &SyntaxKindSet,
@@ -28,27 +31,17 @@ impl ParserContext<'_> {
         if Self::is_identifier(self.next_significant_kind::<D>(), allowed) {
           self.eat_next_significant_token::<D>();
         } else {
-          let start = self
-            .peek_next_significant_token::<D>()
-            .string
-            .start_byte_offset;
-          let end = self
-            .peek_next_significant_token::<D>()
-            .string
-            .end_byte_offset;
+          let peek = self.peek_next_significant_token::<D>();
+          let start = peek.string.start_byte_offset;
+          let end = peek.string.end_byte_offset;
           self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
           break;
         }
       }
     } else {
-      let start = self
-        .peek_next_significant_token::<D>()
-        .string
-        .start_byte_offset;
-      let end = self
-        .peek_next_significant_token::<D>()
-        .string
-        .end_byte_offset;
+      let peek = self.peek_next_significant_token::<D>();
+      let start = peek.string.start_byte_offset;
+      let end = peek.string.end_byte_offset;
       self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
     }
     self.builder.finish_node(node_kind);
@@ -72,6 +65,76 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_table_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
     self.parse_reference::<D>(config.allowed_unquoted, OreqlSyntaxKind::TableReference);
+  }
+
+  /// [Backbone] Parse a table expression: `[LATERAL|UNNEST] table_ref|(subquery) [TABLESAMPLE|PIVOT|UNPIVOT] [AS alias [(cols)]]`
+  #[inline]
+  pub fn parse_table_expression<D: DialectParser>(&mut self, config: &TableExpressionConfig) {
+    let table_checkpoint = self.builder.checkpoint();
+    // Prefix table expressions (`LATERAL (...)`, `UNNEST(...)`), subquery, or table reference
+    if let Some((entry, _)) = config.prefixes.match_prefix::<D>(self)
+      && let Some(parse_fn) = entry.parse_fn
+    {
+      parse_fn(self);
+    } else if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+      let after_paren = self.get_token_index_of_nth_significant::<D>(1);
+      let inner_kind = self.peek_nth_token::<D>(after_paren).kind;
+      if matches!(
+        inner_kind,
+        OreqlSyntaxKind::KeywordSelect
+          | OreqlSyntaxKind::KeywordWith
+          | OreqlSyntaxKind::KeywordValues
+      ) {
+        self.builder.start_node();
+        self.eat_next_significant_token::<D>(); // (
+        D::parse_dml_query_statement(self);
+        self.expect::<D>(
+          OreqlSyntaxKind::RParen,
+          OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+        );
+        self
+          .builder
+          .finish_node(OreqlSyntaxKind::SubqueryExpression);
+      } else {
+        D::parse_table_reference(self);
+      }
+    } else {
+      D::parse_table_reference(self);
+    }
+    // Postfix table expressions (`TABLESAMPLE (...)`, `PIVOT (...)`, `UNPIVOT (...)`)
+    while let Some((entry, _)) = config.postfixes.match_prefix::<D>(self) {
+      if let Some(parse_fn) = entry.parse_fn {
+        self.builder.start_node_at(table_checkpoint);
+        parse_fn(self);
+      } else {
+        break;
+      }
+    }
+    // Optional alias: `AS name [(col1, col2)]` or bare identifier
+    let has_explicit_as = self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
+    if has_explicit_as
+      || config
+        .table_alias_tokens
+        .contains(self.next_significant_kind::<D>())
+    {
+      self.builder.start_node_at(table_checkpoint);
+      D::parse_identifier(self);
+      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+        self.parse_parenthesized_column_reference_list::<D>();
+      }
+      self
+        .builder
+        .finish_node(OreqlSyntaxKind::TableAliasExpression);
+    }
+    // Postfix table expressions appearing after an alias (`FROM t AS alias TABLESAMPLE (...)`)
+    while let Some((entry, _)) = config.postfixes.match_prefix::<D>(self) {
+      if let Some(parse_fn) = entry.parse_fn {
+        self.builder.start_node_at(table_checkpoint);
+        parse_fn(self);
+      } else {
+        break;
+      }
+    }
   }
 
   /// [Backbone] Parse a dotted type reference, e.g `schema.my_type`
@@ -101,15 +164,32 @@ impl ParserContext<'_> {
       // Optional parenthesized type parameters, e.g `VARCHAR(255)`, `DECIMAL(10, 2)`
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         self.builder.start_node();
-        self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::LParen, OreqlSyntaxKind::RParen);
+        self.eat_next_significant_token::<D>(); // (
+        if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::RParen) {
+          self.parse_comma_separated_expressions::<D>();
+        }
+        self.expect::<D>(
+          OreqlSyntaxKind::RParen,
+          OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+        );
         self.builder.finish_node(OreqlSyntaxKind::DataTypeParameter);
       }
 
-      // Optional angle-bracket type parameters, e.g `ARRAY<INT>`, `MAP<TEXT, INT>`
-      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::Lt) {
-        self.builder.start_node();
-        self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::Lt, OreqlSyntaxKind::Gt);
-        self.builder.finish_node(OreqlSyntaxKind::DataTypeParameter);
+      // Optional angle-bracket type arguments for nested types, e.g `ARRAY<INT>`, `MAP<TEXT, INT>`
+      if config.nested_type_keywords.contains(kind)
+        && self.is_at_significant_kind::<D>(OreqlSyntaxKind::Lt)
+      {
+        self.eat_next_significant_token::<D>(); // <
+        if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::Gt) {
+          D::parse_data_type(self);
+          while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+            D::parse_data_type(self);
+          }
+        }
+        self.expect::<D>(
+          OreqlSyntaxKind::Gt,
+          OreqlDiagnosticKind::ExpectedToken { expected: ">" },
+        );
       }
 
       // Optional array suffix `[]`
@@ -145,24 +225,20 @@ impl ParserContext<'_> {
   }
 
   /// Parse an expression with a minimum binding power (Pratt core)
+  #[inline]
   pub fn parse_expression_binding_power<D: DialectParser>(
     &mut self,
     config: &ExpressionConfig,
     min_binding_power: u8,
   ) {
-    let checkpoint = self.builder.checkpoint();
+    let expression_checkpoint = self.builder.checkpoint();
 
     // Parse left-hand side (prefix operator, keyword atom, or plain atom)
     let kind = self.next_significant_kind::<D>();
     if Self::is_expression_boundary(kind) {
-      let start = self
-        .peek_next_significant_token::<D>()
-        .string
-        .start_byte_offset;
-      let end = self
-        .peek_next_significant_token::<D>()
-        .string
-        .end_byte_offset;
+      let peek = self.peek_next_significant_token::<D>();
+      let start = peek.string.start_byte_offset;
+      let end = peek.string.end_byte_offset;
       self.emit_error(OreqlDiagnosticKind::ExpectedExpression, start, end);
       return;
     } else if let Some(prefix_operator) = config.prefix_operators.get(&kind) {
@@ -178,7 +254,7 @@ impl ParserContext<'_> {
         parse_fn(self, config);
       }
     } else {
-      self.parse_atom::<D>(config);
+      D::parse_atom(self);
     }
 
     // Extend with infix and postfix operators while binding power allows
@@ -195,7 +271,7 @@ impl ParserContext<'_> {
         .match_prefix::<D>(self)
         .filter(|(entry, _)| entry.precedence >= min_binding_power)
       {
-        self.builder.start_node_at(checkpoint);
+        self.builder.start_node_at(expression_checkpoint);
         if let Some(parse_fn) = entry.parse_fn {
           parse_fn(self, config);
         } else {
@@ -219,18 +295,18 @@ impl ParserContext<'_> {
         if postfix_operator.precedence < min_binding_power {
           break;
         }
-        self.builder.start_node_at(checkpoint);
+        self.builder.start_node_at(expression_checkpoint);
         if let Some(parse_fn) = postfix_operator.parse_fn {
           parse_fn(self, config);
         } else {
           match kind {
             OreqlSyntaxKind::LParen => {
-              self.parse_function_call_args::<D>(config);
+              self.parse_function_call_args::<D>();
               self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
             }
             OreqlSyntaxKind::LBracket => {
               self.eat_next_significant_token::<D>(); // [
-              self.parse_expression_binding_power::<D>(config, 0);
+              D::parse_expression(self);
               self.expect::<D>(
                 OreqlSyntaxKind::RBracket,
                 OreqlDiagnosticKind::ExpectedToken { expected: "]" },
@@ -244,7 +320,11 @@ impl ParserContext<'_> {
               self.builder.finish_node(OreqlSyntaxKind::LambdaExpression);
             }
             _ => {
-              // Unknown postfix - undo the start_node_at by finishing immediately
+              // Unknown postfix - wrap in ErrorNode and report
+              let peek = self.peek_next_significant_token::<D>();
+              let start = peek.string.start_byte_offset;
+              let end = peek.string.end_byte_offset;
+              self.emit_error(OreqlDiagnosticKind::UnexpectedToken, start, end);
               self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
               break;
             }
@@ -257,8 +337,9 @@ impl ParserContext<'_> {
     }
   }
 
-  /// Parse an atom (literal, identifier, column reference, paren expression, star, placeholder)
-  fn parse_atom<D: DialectParser>(&mut self, config: &ExpressionConfig) {
+  /// [Backbone] Parse an atom expression (literal, identifier, paren, star, placeholder)
+  #[inline]
+  pub fn parse_atom<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     let kind = self.next_significant_kind::<D>();
     match kind {
       // Numeric literal
@@ -291,26 +372,73 @@ impl ParserContext<'_> {
         self.eat_next_significant_token::<D>();
         self.builder.finish_node(OreqlSyntaxKind::StarExpression);
       }
-      // Placeholder `?`
-      OreqlSyntaxKind::Question => {
+      // Charset introducer `_utf8 'hello'`
+      OreqlSyntaxKind::Introducer => {
+        self.builder.start_node();
+        self.eat_next_significant_token::<D>();
+        D::parse_expression(self);
+        self
+          .builder
+          .finish_node(OreqlSyntaxKind::IntroducerExpression);
+      }
+      // Placeholder `?`, `@param`, `@@session_var`
+      OreqlSyntaxKind::Question
+      | OreqlSyntaxKind::Parameter
+      | OreqlSyntaxKind::SessionParameter => {
         self.builder.start_node();
         self.eat_next_significant_token::<D>();
         self
           .builder
           .finish_node(OreqlSyntaxKind::PlaceholderExpression);
       }
-      // Parenthesized expression
+      // Parenthesized expression, tuple `(a, b, ...)`, or scalar subquery `(SELECT ...)`
       OreqlSyntaxKind::LParen => {
-        self.builder.start_node();
-        self.eat_next_significant_token::<D>(); // (
-        if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::RParen) {
-          self.parse_expression_binding_power::<D>(config, 0);
+        let after_paren = self.get_token_index_of_nth_significant::<D>(1);
+        let inner_kind = self.peek_nth_token::<D>(after_paren).kind;
+        if matches!(
+          inner_kind,
+          OreqlSyntaxKind::KeywordSelect | OreqlSyntaxKind::KeywordWith
+        ) {
+          self.builder.start_node();
+          self.eat_next_significant_token::<D>(); // (
+          D::parse_dml_query_statement(self);
+          self.expect::<D>(
+            OreqlSyntaxKind::RParen,
+            OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+          );
+          self
+            .builder
+            .finish_node(OreqlSyntaxKind::SubqueryExpression);
+        } else {
+          self.builder.start_node();
+          self.eat_next_significant_token::<D>(); // (
+          let mut is_tuple = false;
+          if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::RParen) {
+            D::parse_expression(self);
+            while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+              is_tuple = true;
+              D::parse_expression(self);
+            }
+          }
+          self.expect::<D>(
+            OreqlSyntaxKind::RParen,
+            OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+          );
+          let node_kind = if is_tuple {
+            OreqlSyntaxKind::TupleExpression
+          } else {
+            OreqlSyntaxKind::ParenExpression
+          };
+          self.builder.finish_node(node_kind);
         }
-        self.expect::<D>(
-          OreqlSyntaxKind::RParen,
-          OreqlDiagnosticKind::ExpectedToken { expected: ")" },
-        );
-        self.builder.finish_node(OreqlSyntaxKind::ParenExpression);
+      }
+      // No-paren functions (CURRENT_DATE, CURRENT_TIMESTAMP, etc.)
+      _ if config.allowed_no_paren_function_tokens.contains(kind) => {
+        self.builder.start_node(); // FunctionCall
+        self.builder.start_node(); // ColumnReference for function name
+        self.eat_next_significant_token::<D>();
+        self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
+        self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
       }
       // Identifier, function keyword, or column reference (possibly dotted, possibly qualified star `t.*`)
       _ if Self::is_identifier(kind, config.allowed_unquoted)
@@ -332,14 +460,9 @@ impl ParserContext<'_> {
           if Self::is_identifier(self.next_significant_kind::<D>(), config.allowed_unquoted) {
             self.eat_next_significant_token::<D>();
           } else {
-            let start = self
-              .peek_next_significant_token::<D>()
-              .string
-              .start_byte_offset;
-            let end = self
-              .peek_next_significant_token::<D>()
-              .string
-              .end_byte_offset;
+            let peek = self.peek_next_significant_token::<D>();
+            let start = peek.string.start_byte_offset;
+            let end = peek.string.end_byte_offset;
             self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
             break;
           }
@@ -348,54 +471,38 @@ impl ParserContext<'_> {
       }
       // Unrecognized token in atom position - emit error without consuming
       _ => {
-        let start = self
-          .peek_next_significant_token::<D>()
-          .string
-          .start_byte_offset;
-        let end = self
-          .peek_next_significant_token::<D>()
-          .string
-          .end_byte_offset;
+        let peek = self.peek_next_significant_token::<D>();
+        let start = peek.string.start_byte_offset;
+        let end = peek.string.end_byte_offset;
         self.emit_error(OreqlDiagnosticKind::UnexpectedToken, start, end);
       }
     }
   }
 
   /// Parse function call arguments `(arg1, arg2, ...)`
-  fn parse_function_call_args<D: DialectParser>(&mut self, config: &ExpressionConfig) {
+  #[inline]
+  fn parse_function_call_args<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen));
     self.eat_next_significant_token::<D>(); // (
+    // Optional set quantifier (DISTINCT / ALL) for aggregates
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordDistinct | OreqlSyntaxKind::KeywordAll
+    ) {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>();
+      self.builder.finish_node(OreqlSyntaxKind::SetQuantifier);
+    }
     if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::RParen) {
-      self.parse_expression_binding_power::<D>(config, 0);
-      while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
-        self.parse_expression_binding_power::<D>(config, 0);
-      }
+      self.parse_comma_separated_expressions::<D>();
+    }
+    // Optional ORDER BY for aggregates like STRING_AGG(x, ',' ORDER BY y)
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOrderBy) {
+      D::parse_order_by_clause(self);
     }
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-  }
-
-  /// Consume a balanced pair of delimiters (`open` .. `close`)
-  /// TODO: remove once full type-parameter parsing is implemented
-  fn eat_balanced_delimiters<D: DialectParser>(
-    &mut self,
-    open: OreqlSyntaxKind,
-    close: OreqlSyntaxKind,
-  ) {
-    self.eat_next_significant_token::<D>(); // consume `open`
-    let mut depth = 1usize;
-    while depth > 0 {
-      let next = self.next_significant_kind::<D>();
-      if next == OreqlSyntaxKind::Eof {
-        break;
-      }
-      if next == open {
-        depth += 1;
-      } else if next == close {
-        depth -= 1;
-      }
-      self.eat_next_significant_token::<D>();
-    }
   }
 }

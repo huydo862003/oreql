@@ -349,7 +349,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_with_dispatch_table::<D>(modifiers);
+    self.parse_repeatable_dispatch::<D>(modifiers);
   }
 
   /// Parse a parenthesized column/expression list `(col1 [ASC|DESC], (a + b), ...)`

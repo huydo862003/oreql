@@ -1,4 +1,5 @@
 use crate::assert_expression;
+use crate::tests::utils::parse_expression_snapshot;
 
 /// Number literal
 #[test]
@@ -473,17 +474,16 @@ fn lambda_expression() {
   );
 }
 
-/// Type cast `::` operator
+/// Type cast `::` operator produces TypeCastExpression with DataType on the right
 #[test]
 fn type_cast_operator() {
   assert_expression!(
     "x::INT",
-    r#"(BinaryExpression
+    r#"(TypeCastExpression
   (ColumnReference
     (Identifier "x"))
-  (Operator
-    (DColon "::"))
-  (ColumnReference
+  (DColon "::")
+  (DataType
     (KeywordInt "INT")))"#
   );
 }
@@ -567,6 +567,99 @@ fn position_expression() {
     (Whitespace " ")
     (Identifier "s"))
   (RParen ")"))"#
+  );
+}
+
+/// DATE without string literal emits a diagnostic
+#[test]
+fn date_missing_string_emits_error() {
+  let (_, diags) = parse_expression_snapshot("DATE 42");
+  assert!(
+    !diags.is_empty(),
+    "expected diagnostics for DATE without string literal"
+  );
+}
+
+/// ARRAY without bracket or paren emits a diagnostic
+#[test]
+fn array_missing_delimiter_emits_error() {
+  let (_, diags) = parse_expression_snapshot("ARRAY foo");
+  assert!(
+    !diags.is_empty(),
+    "expected diagnostics for ARRAY without [ or ("
+  );
+}
+
+/// IS DISTINCT without FROM emits a diagnostic
+#[test]
+fn is_distinct_missing_from_emits_error() {
+  let (_, diags) = parse_expression_snapshot("x IS DISTINCT 1");
+  assert!(
+    !diags.is_empty(),
+    "expected diagnostics for IS DISTINCT missing FROM"
+  );
+}
+
+/// FILTER without WHERE emits a diagnostic
+#[test]
+fn filter_missing_where_emits_error() {
+  let (_, diags) = parse_expression_snapshot("count(*) FILTER (1 + 2)");
+  assert!(
+    !diags.is_empty(),
+    "expected diagnostics for FILTER without WHERE"
+  );
+}
+
+/// MATCH without AGAINST emits a diagnostic
+#[test]
+fn match_missing_against_emits_error() {
+  let (_, diags) = parse_expression_snapshot("MATCH(a)");
+  assert!(
+    !diags.is_empty(),
+    "expected diagnostics for MATCH without AGAINST"
+  );
+}
+
+/// Window function with PARTITION BY and ORDER BY
+#[test]
+fn window_function_partition_order() {
+  let (_, diags) =
+    parse_expression_snapshot("row_number() OVER (PARTITION BY dept ORDER BY salary DESC)");
+  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+}
+
+/// Window function with frame clause
+#[test]
+fn window_function_with_frame() {
+  let (_, diags) = parse_expression_snapshot(
+    "sum(x) OVER (ORDER BY y ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
+  );
+  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+}
+
+/// Data type with parenthesized parameters
+#[test]
+fn cast_varchar_255() {
+  let (output, diags) = parse_expression_snapshot("CAST(x AS VARCHAR(255))");
+  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+  assert!(
+    output.contains("DataTypeParameter"),
+    "should contain DataTypeParameter"
+  );
+  assert!(
+    output.contains("NumberLiteral"),
+    "should contain NumberLiteral inside DataTypeParameter"
+  );
+}
+
+/// Data type with angle bracket type arguments
+#[test]
+fn cast_array_int() {
+  let (output, diags) = parse_expression_snapshot("CAST(x AS ARRAY<INT>)");
+  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+  assert!(
+    output.contains("DataType"),
+    "should contain nested DataType for INT"
   );
 }
 

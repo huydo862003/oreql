@@ -206,7 +206,7 @@ impl ParserContext<'_> {
     &mut self,
     column_constraints: &SyntaxDispatchTable,
   ) {
-    self.parse_with_dispatch_table::<D>(column_constraints);
+    self.parse_repeatable_dispatch::<D>(column_constraints);
   }
 
   /// [Backbone] Parse CTAS / copy clause by dispatching against `create_table_as_clauses`
@@ -233,7 +233,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_with_dispatch_table::<D>(modifiers);
+    self.parse_repeatable_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse postfix modifiers after `TABLE`, e.g `IF NOT EXISTS`
@@ -242,7 +242,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_with_dispatch_table::<D>(modifiers);
+    self.parse_repeatable_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties before body dispatch
@@ -251,7 +251,7 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_with_dispatch_table::<D>(properties);
+    self.parse_repeatable_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse post-schema properties after `(columns)`
@@ -260,13 +260,13 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_with_dispatch_table::<D>(properties);
+    self.parse_repeatable_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse post-AS properties between `AS` and the CTAS query
   #[inline]
   pub fn parse_create_table_post_as<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_with_dispatch_table::<D>(properties);
+    self.parse_repeatable_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse post-body properties after schema, CTAS, or copy clause
@@ -275,7 +275,7 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_with_dispatch_table::<D>(properties);
+    self.parse_repeatable_dispatch::<D>(properties);
   }
 
   /* Private helpers */

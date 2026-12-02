@@ -3,7 +3,6 @@ mod context;
 pub mod parser_config;
 pub mod tokenizer_config;
 
-use crate::types::SyntaxDispatchTable;
 use crate::{OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxTree};
 
 pub use configs::*;
@@ -21,10 +20,9 @@ pub use tokenizer_config::DialectTokenizerConfig;
 pub struct BaseDialect;
 impl DialectParser for BaseDialect {}
 
-/// Dialect customization trait exposing backbone parsing hooks and tokenizers.
+/// Dialect customization trait exposing backbone parsing hooks and tokenizers
 ///
-/// Methods on `DialectParser` are **backbone** structural hooks that dialects may override.
-/// Leaf parsers (e.g. individual table properties, column/table constraints, and CTAS/copy clauses) are **dispatch-table handlers** on [`ParserContext`] wired through [`DialectParserConfig`] instead of being exposed on this trait.
+/// Backbone hooks are overridable structural parse points; leaf handlers are wired through [`DialectParserConfig`]
 pub trait DialectParser: Sized + 'static {
   /* Config */
 
@@ -47,30 +45,17 @@ pub trait DialectParser: Sized + 'static {
   }
 
   /* Parser methods - override to customize dialect behavior */
-  #[inline]
-  fn parse_with_dispatch_table(context: &mut ParserContext<'_>, table: &SyntaxDispatchTable) {
-    context.parse_with_dispatch_table::<Self>(table);
-  }
 
   /// Parse a single SQL statement, e.g `SELECT ...`, `CREATE TABLE ...`, `INSERT INTO ...`
   #[inline]
   fn parse_statement(context: &mut ParserContext<'_>) {
-    let config = Self::parser_config();
-    context.parse_statement::<Self>(&StatementConfig {
-      ddl_keywords: &config.ddl_keywords,
-      dml_keywords: &config.dml_keywords,
-      dcl_keywords: &config.dcl_keywords,
-      tcl_keywords: &config.tcl_keywords,
-      command_keywords: &config.command_keywords,
-    });
+    context.parse_statement::<Self>(&Self::parser_config().statements);
   }
 
   /// Parse a `CREATE ...` DDL statement, e.g `CREATE TABLE t (...)`, `CREATE VIEW v AS ...`
   #[inline]
   fn parse_create(context: &mut ParserContext<'_>) {
-    context.parse_create::<Self>(&CreateConfig {
-      creatable_objects: &Self::parser_config().creatable_objects,
-    });
+    context.parse_create::<Self>(&Self::parser_config().creatable_objects);
   }
 
   /// Parse `CREATE [1] TABLE [2] name [3] { schema | [AS] query | LIKE | CLONE | COPY } [4]`
@@ -240,37 +225,151 @@ pub trait DialectParser: Sized + 'static {
   /// Parse an `INSERT ...` DML statement, e.g `INSERT INTO t (a, b) VALUES (1, 2)`
   #[inline]
   fn parse_insert(context: &mut ParserContext<'_>) {
-    context.parse_insert();
+    context.parse_insert::<Self>(&InsertConfig::from_dialect::<Self>());
   }
 
   /// Parse an `UPDATE ...` DML statement, e.g `UPDATE t SET a = 1 WHERE b = 2`
   #[inline]
   fn parse_update(context: &mut ParserContext<'_>) {
-    context.parse_update();
+    context.parse_update::<Self>(&UpdateConfig::from_dialect::<Self>());
   }
 
   /// Parse a `DELETE ...` DML statement, e.g `DELETE FROM t WHERE id = 1`
   #[inline]
   fn parse_delete(context: &mut ParserContext<'_>) {
-    context.parse_delete();
+    context.parse_delete::<Self>(&DeleteConfig::from_dialect::<Self>());
   }
 
   /// Parse a `MERGE ...` DML statement, e.g `MERGE INTO t USING s ON ...`
   #[inline]
   fn parse_merge(context: &mut ParserContext<'_>) {
-    context.parse_merge();
+    context.parse_merge::<Self>(&MergeConfig::from_dialect::<Self>());
+  }
+
+  /// Parse a `SET col = expr, ...` clause
+  #[inline]
+  fn parse_set_clause(context: &mut ParserContext<'_>) {
+    context.parse_set_clause::<Self>();
+  }
+
+  /// Parse a `VALUES (...), (...)` or `DEFAULT VALUES` clause
+  #[inline]
+  fn parse_values_clause(context: &mut ParserContext<'_>) {
+    context.parse_values_clause::<Self>();
+  }
+
+  /// Parse a `RETURNING expr [AS alias], ...` clause
+  #[inline]
+  fn parse_returning_clause(context: &mut ParserContext<'_>) {
+    context.parse_returning_clause::<Self>();
+  }
+
+  /// Parse a `WITH ...` CTE-prefixed DML statement (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`)
+  #[inline]
+  fn parse_with_statement(context: &mut ParserContext<'_>) {
+    context.parse_with_statement::<Self>(&WithStatementConfig::from_dialect::<Self>());
   }
 
   /// Parse a `SELECT ...` query, e.g `SELECT a, b FROM t WHERE a > 0`
   #[inline]
   fn parse_select(context: &mut ParserContext<'_>) {
-    context.parse_select();
+    context.parse_select::<Self>(&Self::parser_config().select_post_from_clauses);
+  }
+
+  /// Parse `WITH [modifiers] name [(cols)] AS (SELECT ...) [, ...]`
+  #[inline]
+  fn parse_with_clause(context: &mut ParserContext<'_>) {
+    context.parse_with_clause::<Self>(&WithClauseConfig::from_dialect::<Self>());
+  }
+
+  /// Parse `SELECT [DISTINCT|ALL] [TOP n] expr [AS alias], ...`
+  #[inline]
+  fn parse_select_clause(context: &mut ParserContext<'_>) {
+    context.parse_select_clause::<Self>(&Self::parser_config().select_clause_modifiers);
+  }
+
+  /// Parse optional `FROM table [, table] ...`
+  #[inline]
+  fn parse_from_clause(context: &mut ParserContext<'_>) {
+    context.parse_from_clause::<Self>();
+  }
+
+  /// Parse comma-separated table expressions with optional `JOIN`s
+  #[inline]
+  fn parse_from_tables(context: &mut ParserContext<'_>) {
+    context.parse_from_tables::<Self>(&FromTablesConfig::from_dialect::<Self>());
+  }
+
+  /// Parse a single select item: `expr [EXCEPT|REPLACE] [AS alias]`
+  #[inline]
+  fn parse_select_item(context: &mut ParserContext<'_>) {
+    context.parse_select_item::<Self>(&SelectItemConfig::from_dialect::<Self>());
+  }
+
+  /// Parse a `WHERE condition` clause
+  #[inline]
+  fn parse_where_clause(context: &mut ParserContext<'_>) {
+    context.parse_where_clause::<Self>();
+  }
+
+  /// Parse a `GROUP BY expr, ...` clause
+  #[inline]
+  fn parse_group_by_clause(context: &mut ParserContext<'_>) {
+    context.parse_group_by_clause::<Self>();
+  }
+
+  /// Parse a `HAVING condition` clause
+  #[inline]
+  fn parse_having_clause(context: &mut ParserContext<'_>) {
+    context.parse_having_clause::<Self>();
+  }
+
+  /// Parse an `ORDER BY expr [ASC|DESC], ...` clause
+  #[inline]
+  fn parse_order_by_clause(context: &mut ParserContext<'_>) {
+    context.parse_order_by_clause::<Self>();
+  }
+
+  /// Parse a `LIMIT count [, offset]` clause
+  #[inline]
+  fn parse_limit_clause(context: &mut ParserContext<'_>) {
+    context.parse_limit_clause::<Self>();
+  }
+
+  /// Parse an `OFFSET count` clause
+  #[inline]
+  fn parse_offset_clause(context: &mut ParserContext<'_>) {
+    context.parse_offset_clause::<Self>();
+  }
+
+  /// Parse a `FETCH FIRST|NEXT count ROWS|ROW ONLY` clause
+  #[inline]
+  fn parse_fetch_clause(context: &mut ParserContext<'_>) {
+    context.parse_fetch_clause::<Self>();
+  }
+
+  /// Parse a `WINDOW name AS (...)` clause
+  #[inline]
+  fn parse_window_clause(context: &mut ParserContext<'_>) {
+    context.parse_window_clause::<Self>();
+  }
+
+  /// Parse a parenthesized window specification `([base_window] [PARTITION BY ...] [ORDER BY ...] [ROWS|RANGE ...])`
+  #[inline]
+  fn parse_window_specification(context: &mut ParserContext<'_>) {
+    context.parse_window_specification::<Self>();
+  }
+
+  /// Parse a `QUALIFY condition` clause
+  #[inline]
+  fn parse_qualify_clause(context: &mut ParserContext<'_>) {
+    context.parse_qualify_clause::<Self>();
   }
 
   /// Parse a DML query statement, e.g `SELECT ...`, `WITH ...`, `VALUES ...`, `FROM ...`, or `(SELECT ...)`
   #[inline]
   fn parse_dml_query_statement(context: &mut ParserContext<'_>) {
-    context.parse_dml_query_statement::<Self>();
+    context.parse_dml_query_statement::<Self>(&Self::parser_config().set_operation_post_clauses);
   }
 
   /// Parse an expression or utility/command statement, e.g `SHOW TABLES` or `1 + 2`
@@ -297,6 +396,12 @@ pub trait DialectParser: Sized + 'static {
     });
   }
 
+  /// Parse a table expression: `[LATERAL|UNNEST] table_ref|(subquery) [TABLESAMPLE|PIVOT|UNPIVOT] [AS alias [(cols)]]`
+  #[inline]
+  fn parse_table_expression(context: &mut ParserContext<'_>) {
+    context.parse_table_expression::<Self>(&TableExpressionConfig::from_dialect::<Self>());
+  }
+
   /// Parse a dotted type reference, e.g `schema.my_type`
   #[inline]
   fn parse_type_reference(context: &mut ParserContext<'_>) {
@@ -311,6 +416,7 @@ pub trait DialectParser: Sized + 'static {
     let config = Self::parser_config();
     context.parse_data_type::<Self>(&DataTypeConfig {
       data_type_keywords: &config.data_type_keywords,
+      nested_type_keywords: &config.nested_type_keywords,
       allowed_unquoted: &config.allowed_unquoted_identifier_tokens,
     });
   }
@@ -318,17 +424,13 @@ pub trait DialectParser: Sized + 'static {
   /// Parse a SQL expression
   #[inline]
   fn parse_expression(context: &mut ParserContext<'_>) {
-    let config = Self::parser_config();
-    context.parse_expression::<Self>(&ExpressionConfig {
-      infix_operators: &config.infix_operators,
-      prefix_operators: &config.prefix_operator_precedence,
-      postfix_operators: &config.postfix_operator_precedence,
-      prefix_atoms: &config.expression_prefix_atoms,
-      function_tokens: &config.function_tokens,
-      allowed_no_paren_function_tokens: &config.allowed_no_paren_function_tokens,
-      data_type_keywords: &config.data_type_keywords,
-      allowed_unquoted: &config.allowed_unquoted_identifier_tokens,
-    });
+    context.parse_expression::<Self>(&ExpressionConfig::from_dialect::<Self>());
+  }
+
+  /// Parse an atom expression (literal, identifier, paren, star, placeholder)
+  #[inline]
+  fn parse_atom(context: &mut ParserContext<'_>) {
+    context.parse_atom::<Self>(&ExpressionConfig::from_dialect::<Self>());
   }
 
   /// Parse a `GRANT ...` DCL statement, e.g `GRANT SELECT ON t TO user`

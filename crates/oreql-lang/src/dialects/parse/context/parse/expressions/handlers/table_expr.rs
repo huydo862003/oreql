@@ -1,0 +1,137 @@
+//! Dispatch-table handlers for table expression prefixes (`LATERAL`, `UNNEST`) and postfixes (`TABLESAMPLE`, `PIVOT`, `UNPIVOT`).
+
+use crate::dialects::parse::DialectParser;
+use crate::dialects::parse::context::ParserContext;
+use crate::types::SyntaxDispatchTable;
+use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
+
+impl ParserContext<'_> {
+  /// [Dispatch handler] Parse `LATERAL (query)` or `LATERAL <prefix|expr>` (wired via `table_expression_prefixes`)
+  #[inline]
+  pub fn parse_lateral_table_expression<D: DialectParser>(
+    &mut self,
+    prefixes: &SyntaxDispatchTable,
+  ) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLateral));
+    self.eat_next_significant_token::<D>(); // LATERAL
+    // Subquery `(query)`, nested table prefix (`UNNEST(...)`), or table-valued function expression
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // (
+      D::parse_dml_query_statement(self);
+      self.expect::<D>(
+        OreqlSyntaxKind::RParen,
+        OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+      );
+      self
+        .builder
+        .finish_node(OreqlSyntaxKind::SubqueryExpression);
+    } else if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLateral)
+      && let Some((entry, _)) = prefixes.match_prefix::<D>(self)
+      && let Some(parse_fn) = entry.parse_fn
+    {
+      parse_fn(self);
+    } else {
+      D::parse_expression(self);
+    }
+    self.builder.finish_node(OreqlSyntaxKind::LateralExpression);
+  }
+
+  /// [Dispatch handler] Parse `UNNEST(expr)` (wired via `table_expression_prefixes`)
+  #[inline]
+  pub fn parse_unnest_table_expression<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUnnest));
+    self.eat_next_significant_token::<D>(); // UNNEST
+    self.expect::<D>(
+      OreqlSyntaxKind::LParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: "(" },
+    );
+    D::parse_expression(self);
+    self.expect::<D>(
+      OreqlSyntaxKind::RParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+    );
+    self.builder.finish_node(OreqlSyntaxKind::UnnestExpression);
+  }
+
+  /// [Dispatch handler] Parse `TABLESAMPLE [method] (expr [PERCENT|ROWS])` (wired via `table_expression_postfixes`)
+  #[inline]
+  pub fn parse_table_sample_postfix<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTableSample));
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // TABLESAMPLE
+    // Optional sampling method name before `(` (e.g. BERNOULLI, SYSTEM)
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+      D::parse_identifier(self);
+    }
+    self.expect::<D>(
+      OreqlSyntaxKind::LParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: "(" },
+    );
+    D::parse_expression(self);
+    // Optional unit (PERCENT / ROWS)
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordPercent | OreqlSyntaxKind::KeywordRows | OreqlSyntaxKind::KeywordRow
+    ) {
+      self.eat_next_significant_token::<D>();
+    }
+    self.expect::<D>(
+      OreqlSyntaxKind::RParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+    );
+    self.builder.finish_node(OreqlSyntaxKind::TableSampleClause);
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::TableSampleExpression);
+  }
+
+  /// [Dispatch handler] Parse `PIVOT (agg FOR col IN (...))` (wired via `table_expression_postfixes`)
+  #[inline]
+  pub fn parse_pivot_postfix<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPivot));
+    self.parse_pivot_or_unpivot_body::<D>(
+      OreqlSyntaxKind::PivotClause,
+      OreqlSyntaxKind::PivotExpression,
+    );
+  }
+
+  /// [Dispatch handler] Parse `UNPIVOT (val FOR col IN (...))` (wired via `table_expression_postfixes`)
+  #[inline]
+  pub fn parse_unpivot_postfix<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUnpivot));
+    self.parse_pivot_or_unpivot_body::<D>(
+      OreqlSyntaxKind::UnpivotClause,
+      OreqlSyntaxKind::UnpivotExpression,
+    );
+  }
+
+  /// Shared body parser for `PIVOT (...)` and `UNPIVOT (...)`
+  #[inline]
+  fn parse_pivot_or_unpivot_body<D: DialectParser>(
+    &mut self,
+    clause_kind: OreqlSyntaxKind,
+    expression_kind: OreqlSyntaxKind,
+  ) {
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // PIVOT / UNPIVOT
+    self.expect::<D>(
+      OreqlSyntaxKind::LParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: "(" },
+    );
+    // Aggregate or value expression
+    D::parse_expression(self);
+    // FOR pivot_col IN (val1, val2, ...)
+    if self.eat_if::<D>(OreqlSyntaxKind::KeywordFor) {
+      D::parse_expression(self);
+    }
+    self.expect::<D>(
+      OreqlSyntaxKind::RParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+    );
+    self.builder.finish_node(clause_kind);
+    self.builder.finish_node(expression_kind);
+  }
+}

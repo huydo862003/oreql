@@ -345,7 +345,6 @@ impl ParserContext<'_> {
         raw_strings: config.raw_string_delimiters,
         national_strings: config.national_string_delimiters,
         unicode_strings: config.unicode_string_delimiters,
-        heredoc_strings: config.heredoc_delimiters,
         string_escape_bytes: &config.string_escape_bytes,
         byte_string_escape_bytes: &config.byte_string_escape_bytes,
         are_escapes_allowed_in_raw_strings: &config.are_escapes_allowed_in_raw_strings,
@@ -367,6 +366,25 @@ impl ParserContext<'_> {
         inline_comment_starts: config.inline_comment_starts,
         block_comment_delimiters: config.block_comment_delimiters,
       });
+    }
+
+    /* Heredoc / dollar-quoted strings */
+
+    {
+      let remaining = &self.source_bytes()[self.current_byte_offset..];
+      if let Some(&(open, close)) = config
+        .heredoc_delimiters
+        .iter()
+        .find(|&&(open, _)| remaining.starts_with(open.as_bytes()))
+        && let Some(result) = self.tokenize_heredoc_string(
+          open,
+          close,
+          config.heredoc_tag_is_identifier,
+          config.heredoc_fallback_kind,
+        )
+      {
+        return result;
+      }
     }
 
     /* Operators (multi-char first, then single-byte punctuation) */
@@ -962,11 +980,6 @@ impl ParserContext<'_> {
         OreqlSyntaxKind::UnicodeString,
         config.string_escape_bytes,
       ),
-      (
-        config.heredoc_strings,
-        OreqlSyntaxKind::HeredocString,
-        &ByteSet::new(),
-      ),
     ];
 
     for &(delimiters, kind, escape_bytes) in delimiter_sets {
@@ -993,6 +1006,110 @@ impl ParserContext<'_> {
     }
 
     None
+  }
+
+  /// Scan a tagged heredoc string like `$tag$body$tag$` or `$$body$$`
+  ///
+  /// `open`/`close` are the delimiter characters (e.g. `"$"`, `"$"`)
+  /// The scanner reads: open + optional tag + close, then body, then close + tag + close
+  /// Returns `None` if the sequence is not a valid heredoc
+  fn tokenize_heredoc_string(
+    &mut self,
+    open: &str,
+    close: &str,
+    tag_is_identifier: bool,
+    fallback_kind: OreqlSyntaxKind,
+  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    debug_assert!(!open.is_empty() && !close.is_empty());
+    let start = self.current_byte_offset as u32;
+    let close_bytes = close.as_bytes();
+    let close_len = close_bytes.len();
+
+    // Advance past the opening delimiter
+    self.advance_bytes(open.len());
+
+    // Read tag: empty if remaining starts with close delimiter, otherwise scan until close
+    let tag_start = self.current_byte_offset;
+    let at_close = self.source_bytes()[self.current_byte_offset..].starts_with(close_bytes);
+    if at_close {
+      // Empty tag (e.g. `$$`)
+      self.advance_bytes(close_len);
+    } else {
+      // Scan tag characters until closing delimiter
+      loop {
+        if self.is_at_end() {
+          // EOF before tag closes, emit fallback for the open delimiter
+          self.current_byte_offset = start as usize;
+          self.advance_bytes(open.len());
+          return Some((
+            fallback_kind,
+            self
+              .string_pool
+              .create_string(start, self.current_byte_offset as u32),
+          ));
+        }
+        let remaining = &self.source_bytes()[self.current_byte_offset..];
+        if remaining.starts_with(close_bytes) {
+          // Validate tag if required
+          if tag_is_identifier {
+            let tag_text = &self.source_bytes()[tag_start..self.current_byte_offset];
+            let valid = !tag_text.is_empty()
+              && tag_text
+                .iter()
+                .all(|byte| byte.is_ascii_alphanumeric() || *byte == b'_');
+            if !valid {
+              self.current_byte_offset = start as usize;
+              self.advance_bytes(open.len());
+              return Some((
+                fallback_kind,
+                self
+                  .string_pool
+                  .create_string(start, self.current_byte_offset as u32),
+              ));
+            }
+          }
+          self.advance_bytes(close_len);
+          break;
+        }
+        let byte = self.source_bytes()[self.current_byte_offset];
+        if byte.is_ascii_alphanumeric() || byte == b'_' {
+          self.advance_byte();
+        } else {
+          // Invalid tag character, emit fallback
+          self.current_byte_offset = start as usize;
+          self.advance_bytes(open.len());
+          return Some((
+            fallback_kind,
+            self
+              .string_pool
+              .create_string(start, self.current_byte_offset as u32),
+          ));
+        }
+      }
+    }
+
+    // Build body closing delimiter: close + tag + close
+    let tag_text = self.source_bytes()[tag_start..self.current_byte_offset - close_len].to_vec();
+    let mut body_close = Vec::with_capacity(close_len + tag_text.len() + close_len);
+    body_close.extend_from_slice(close_bytes);
+    body_close.extend_from_slice(&tag_text);
+    body_close.extend_from_slice(close_bytes);
+
+    // Scan body until closing delimiter
+    self.scan_until_delimiter(
+      &body_close,
+      &ByteSet::new(),
+      OreqlDiagnosticKind::UnterminatedStringLiteral {
+        expected: String::from_utf8_lossy(&body_close).into_owned(),
+      },
+    );
+
+    Some((
+      OreqlSyntaxKind::HeredocString,
+      self
+        .string_pool
+        .create_string(start, self.current_byte_offset as u32),
+    ))
   }
 
   /// Scan a variable name (@var, $var, etc)
@@ -1283,7 +1400,6 @@ pub struct TokenizePrefixedStringConfig<'a> {
   pub raw_strings: &'a [DelimiterPair],
   pub national_strings: &'a [DelimiterPair],
   pub unicode_strings: &'a [DelimiterPair],
-  pub heredoc_strings: &'a [DelimiterPair],
   pub string_escape_bytes: &'a ByteSet,
   pub byte_string_escape_bytes: &'a ByteSet,
   pub are_escapes_allowed_in_raw_strings: &'a bool,

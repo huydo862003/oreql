@@ -7,35 +7,69 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `CASE [operand] WHEN cond THEN result ... [ELSE default] END`
-  pub fn parse_case_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
+  #[inline]
+  pub fn parse_case_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCase));
     self.eat_next_significant_token::<D>(); // CASE
     // Optional simple-case operand (not present if next token is WHEN)
     if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWhen) {
-      self.parse_expression_binding_power::<D>(config, 0);
+      D::parse_expression(self);
     }
     // WHEN ... THEN ... clauses
     while self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWhen) {
       self.builder.start_node();
       self.eat_next_significant_token::<D>(); // WHEN
-      self.parse_expression_binding_power::<D>(config, 0);
-      self.eat_if::<D>(OreqlSyntaxKind::KeywordThen);
-      self.parse_expression_binding_power::<D>(config, 0);
+      D::parse_expression(self);
+      self.expect::<D>(
+        OreqlSyntaxKind::KeywordThen,
+        OreqlDiagnosticKind::ExpectedToken { expected: "THEN" },
+      );
+      D::parse_expression(self);
       self.builder.finish_node(OreqlSyntaxKind::WhenClause);
     }
     // Optional ELSE clause
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordElse) {
       self.builder.start_node();
       self.eat_next_significant_token::<D>(); // ELSE
-      self.parse_expression_binding_power::<D>(config, 0);
+      D::parse_expression(self);
       self.builder.finish_node(OreqlSyntaxKind::ElseClause);
     }
-    self.eat_if::<D>(OreqlSyntaxKind::KeywordEnd);
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordEnd,
+      OreqlDiagnosticKind::ExpectedToken { expected: "END" },
+    );
     self.builder.finish_node(OreqlSyntaxKind::CaseExpression);
   }
 
+  /// [Dispatch handler] Parse `TRY_CAST(expr AS type)` or `SAFE_CAST(expr AS type)`
+  #[inline]
+  pub fn parse_try_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
+    self.builder.start_node();
+    debug_assert!(matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordTryCast | OreqlSyntaxKind::KeywordSafeCast
+    ));
+    self.eat_next_significant_token::<D>(); // TRY_CAST / SAFE_CAST
+    self.expect::<D>(
+      OreqlSyntaxKind::LParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: "(" },
+    );
+    D::parse_expression(self);
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordAs,
+      OreqlDiagnosticKind::ExpectedToken { expected: "AS" },
+    );
+    D::parse_data_type(self);
+    self.expect::<D>(
+      OreqlSyntaxKind::RParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+    );
+    self.builder.finish_node(OreqlSyntaxKind::TryCastExpression);
+  }
+
   /// [Dispatch handler] Parse `CAST(expr AS type)`
+  #[inline]
   pub fn parse_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCast));
@@ -45,7 +79,10 @@ impl ParserContext<'_> {
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
     D::parse_expression(self);
-    self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordAs,
+      OreqlDiagnosticKind::ExpectedToken { expected: "AS" },
+    );
     D::parse_data_type(self);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
@@ -55,27 +92,60 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `EXISTS (SELECT ...)`
+  #[inline]
   pub fn parse_exists_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordExists));
     self.eat_next_significant_token::<D>(); // EXISTS
-    D::parse_expression(self); // subquery as parenthesized expression for now
+    self.parse_parenthesized_subquery_or_expression::<D>();
     self.builder.finish_node(OreqlSyntaxKind::ExistsExpression);
   }
 
   /// [Dispatch handler] Parse `ANY|SOME|ALL (SELECT ...)`
+  #[inline]
   pub fn parse_quantified_expression<D: DialectParser>(
     &mut self,
     _config: &ExpressionConfig,
     node_kind: OreqlSyntaxKind,
   ) {
     self.builder.start_node();
+    debug_assert!(matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordAny | OreqlSyntaxKind::KeywordSome | OreqlSyntaxKind::KeywordAll
+    ));
     self.eat_next_significant_token::<D>(); // ANY / SOME / ALL
-    D::parse_expression(self); // subquery as parenthesized expression for now
+    self.parse_parenthesized_subquery_or_expression::<D>();
     self.builder.finish_node(node_kind);
   }
 
+  /// Parse `(SELECT ...)` as a SubqueryExpression or fall back to a regular expression
+  #[inline]
+  fn parse_parenthesized_subquery_or_expression<D: DialectParser>(&mut self) {
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+      let after_paren = self.get_token_index_of_nth_significant::<D>(1);
+      let inner_kind = self.peek_nth_token::<D>(after_paren).kind;
+      if matches!(
+        inner_kind,
+        OreqlSyntaxKind::KeywordSelect | OreqlSyntaxKind::KeywordWith
+      ) {
+        self.builder.start_node(); // SubqueryExpression
+        self.eat_next_significant_token::<D>(); // (
+        D::parse_dml_query_statement(self);
+        self.expect::<D>(
+          OreqlSyntaxKind::RParen,
+          OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+        );
+        self
+          .builder
+          .finish_node(OreqlSyntaxKind::SubqueryExpression);
+        return;
+      }
+    }
+    D::parse_expression(self);
+  }
+
   /// [Dispatch handler] Parse `INTERVAL 'value' unit` or `INTERVAL value unit`
+  #[inline]
   pub fn parse_interval_literal<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInterval));
@@ -90,54 +160,60 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `DATE|TIME|TIMESTAMP 'string'`
+  #[inline]
   pub fn parse_typed_literal<D: DialectParser>(
     &mut self,
     _config: &ExpressionConfig,
     node_kind: OreqlSyntaxKind,
   ) {
     self.builder.start_node();
+    debug_assert!(matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordDate
+        | OreqlSyntaxKind::KeywordTime
+        | OreqlSyntaxKind::KeywordTimestamp
+    ));
     self.eat_next_significant_token::<D>(); // DATE / TIME / TIMESTAMP
-    // Expect a string literal value
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::String) {
       self.builder.start_node();
       self.eat_next_significant_token::<D>();
       self.builder.finish_node(OreqlSyntaxKind::StringLiteral);
+    } else {
+      self.expect::<D>(
+        OreqlSyntaxKind::String,
+        OreqlDiagnosticKind::ExpectedToken {
+          expected: "string literal",
+        },
+      );
     }
     self.builder.finish_node(node_kind);
   }
 
   /// [Dispatch handler] Parse `ROW(expr1, expr2, ...)`
-  pub fn parse_row_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
+  #[inline]
+  pub fn parse_row_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRow));
     self.eat_next_significant_token::<D>(); // ROW
-    self.expect::<D>(
-      OreqlSyntaxKind::LParen,
-      OreqlDiagnosticKind::ExpectedToken { expected: "(" },
-    );
-    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::RParen) {
-      self.parse_expression_binding_power::<D>(config, 0);
-      while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
-        self.parse_expression_binding_power::<D>(config, 0);
-      }
-    }
-    self.expect::<D>(
-      OreqlSyntaxKind::RParen,
-      OreqlDiagnosticKind::ExpectedToken { expected: ")" },
-    );
+    self.parse_parenthesized_expression_list::<D>();
     self.builder.finish_node(OreqlSyntaxKind::RowExpression);
   }
 
   /// [Dispatch handler] Parse `ARRAY[expr1, expr2, ...]` or `ARRAY(subquery)`
-  pub fn parse_array_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
+  #[inline]
+  pub fn parse_array_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
+    debug_assert!(matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordArray | OreqlSyntaxKind::KeywordList
+    ));
     self.eat_next_significant_token::<D>(); // ARRAY / LIST
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LBracket) {
       self.eat_next_significant_token::<D>(); // [
       if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::RBracket) {
-        self.parse_expression_binding_power::<D>(config, 0);
+        D::parse_expression(self);
         while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
-          self.parse_expression_binding_power::<D>(config, 0);
+          D::parse_expression(self);
         }
       }
       self.expect::<D>(
@@ -145,21 +221,28 @@ impl ParserContext<'_> {
         OreqlDiagnosticKind::ExpectedToken { expected: "]" },
       );
     } else if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
-      self.parse_function_call_args::<D>(config);
+      self.parse_function_call_args::<D>();
+    } else {
+      self.expect::<D>(
+        OreqlSyntaxKind::LBracket,
+        OreqlDiagnosticKind::ExpectedToken { expected: "[" },
+      );
     }
     self.builder.finish_node(OreqlSyntaxKind::ArrayExpression);
   }
 
   /// [Dispatch handler] Parse `MAP { k: v, ... }` or `MAP(k, v, ...)`
-  pub fn parse_map_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
+  #[inline]
+  pub fn parse_map_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordMap));
     self.eat_next_significant_token::<D>(); // MAP
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LBrace) {
       self.eat_next_significant_token::<D>(); // {
       if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::RBrace) {
-        self.parse_expression_binding_power::<D>(config, 0);
+        D::parse_expression(self);
         while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
-          self.parse_expression_binding_power::<D>(config, 0);
+          D::parse_expression(self);
         }
       }
       self.expect::<D>(
@@ -167,17 +250,29 @@ impl ParserContext<'_> {
         OreqlDiagnosticKind::ExpectedToken { expected: "}" },
       );
     } else if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
-      self.parse_function_call_args::<D>(config);
+      self.parse_function_call_args::<D>();
+    } else {
+      self.expect::<D>(
+        OreqlSyntaxKind::LBrace,
+        OreqlDiagnosticKind::ExpectedToken { expected: "{" },
+      );
     }
     self.builder.finish_node(OreqlSyntaxKind::MapExpression);
   }
 
   /// [Dispatch handler] Parse `STRUCT(expr1 AS name1, ...)` or `STRUCT<type>(values)`
-  pub fn parse_struct_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
+  #[inline]
+  pub fn parse_struct_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordStruct));
     self.eat_next_significant_token::<D>(); // STRUCT
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
-      self.parse_function_call_args::<D>(config);
+      self.parse_function_call_args::<D>();
+    } else {
+      self.expect::<D>(
+        OreqlSyntaxKind::LParen,
+        OreqlDiagnosticKind::ExpectedToken { expected: "(" },
+      );
     }
     self.builder.finish_node(OreqlSyntaxKind::StructExpression);
   }

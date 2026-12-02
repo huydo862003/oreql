@@ -216,6 +216,8 @@ group TokenGroup {
     Parameter,
     // @@global_var
     SessionParameter,
+    // _utf8, _latin1 (charset introducer, dialect-specific)
+    Introducer,
     // unresolved name
     #[group(CanBeIdentifierGroup)]
     Variable,
@@ -445,6 +447,7 @@ group TokenGroup {
     // IPV6
     KeywordIpv6,
     // NOTHING
+    #[group(CanBeIdentifierGroup, MergeActionKeywordGroup, OnConflictActionKeywordGroup)]
     KeywordNothing,
     // NAME
     KeywordName,
@@ -612,7 +615,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup, PartitionBoundKindKeywordGroup)]
     KeywordDefault,
     // DELETE
-    #[group(DmlKeywordGroup, CanBeIdentifierGroup, OnCommitActionKeywordGroup)]
+    #[group(DmlKeywordGroup, CanBeIdentifierGroup, OnCommitActionKeywordGroup, MergeActionKeywordGroup)]
     KeywordDelete,
     // DESC
     #[group(OrderKeywordGroup, CanBeIdentifierGroup)]
@@ -740,7 +743,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup, JoinKindGroup)]
     KeywordInner,
     // INSERT
-    #[group(DmlKeywordGroup)]
+    #[group(DmlKeywordGroup, MergeActionKeywordGroup)]
     KeywordInsert,
     // INTERSECT
     KeywordIntersect,
@@ -868,7 +871,7 @@ group TokenGroup {
     // PARTITION BY
     KeywordPartitionBy,
     // PERCENT
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TableSampleUnitKeywordGroup)]
     KeywordPercent,
     // PIVOT
     #[group(CanBeIdentifierGroup)]
@@ -923,10 +926,10 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordRollup,
     // ROW
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TableSampleUnitKeywordGroup)]
     KeywordRow,
     // ROWS
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TableSampleUnitKeywordGroup)]
     KeywordRows,
     // ROW_FORMAT
     #[group(CanBeIdentifierGroup)]
@@ -1012,6 +1015,12 @@ group TokenGroup {
     KeywordTrailing,
     // TRIGGER
     KeywordTrigger,
+    // TRY_CAST
+    #[group(CanBeIdentifierGroup)]
+    KeywordTryCast,
+    // SAFE_CAST
+    #[group(CanBeIdentifierGroup)]
+    KeywordSafeCast,
     // TRIM
     #[group(CanBeIdentifierGroup)]
     KeywordTrim,
@@ -1061,7 +1070,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordUnpivot,
     // UPDATE
-    #[group(DmlKeywordGroup, CanBeIdentifierGroup)]
+    #[group(DmlKeywordGroup, CanBeIdentifierGroup, MergeActionKeywordGroup, OnConflictActionKeywordGroup)]
     KeywordUpdate,
     // USE
     #[group(CanBeIdentifierGroup)]
@@ -1096,6 +1105,7 @@ group TokenGroup {
     // SINK
     KeywordSink,
     // SOURCE
+    #[group(CanBeIdentifierGroup, MergeMatchTargetKeywordGroup)]
     KeywordSource,
     // STAGE
     KeywordStage,
@@ -1149,9 +1159,9 @@ group TokenGroup {
     // WINDOW
     #[group(CanBeIdentifierGroup)]
     KeywordWindow,
-    // WITHIN
+    // WITHIN GROUP
     #[group(CanBeIdentifierGroup)]
-    KeywordWithin,
+    KeywordWithinGroup,
     // WITH
     #[group(DmlKeywordGroup, PartitionBoundKindKeywordGroup)]
     KeywordWith,
@@ -1274,6 +1284,30 @@ group TokenGroup {
     // TO
     #[group(CanBeIdentifierGroup)]
     KeywordTo,
+    // DO
+    #[group(CanBeIdentifierGroup)]
+    KeywordDo,
+    // DUPLICATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordDuplicate,
+    // TARGET
+    #[group(CanBeIdentifierGroup, MergeMatchTargetKeywordGroup)]
+    KeywordTarget,
+    // OUTPUT
+    #[group(CanBeIdentifierGroup)]
+    KeywordOutput,
+    // OVERRIDING
+    #[group(CanBeIdentifierGroup)]
+    KeywordOverriding,
+    // SYSTEM
+    #[group(CanBeIdentifierGroup)]
+    KeywordSystem,
+    // USER
+    #[group(CanBeIdentifierGroup)]
+    KeywordUser,
+    // VALUE
+    #[group(CanBeIdentifierGroup)]
+    KeywordValue,
   }
 
   // Jinja template tokens
@@ -1300,7 +1334,7 @@ group NodeGroup {
     #[group(QueryGroup)]
     SelectStatement {
       with_clause: Option<WithClause>,
-      select_clause: SelectClause,
+      select_clause: Option<SelectClause>,
       from_clause: Option<FromClause>,
       where_clause: Option<WhereClause>,
       group_by_clause: Option<GroupByClause>,
@@ -1320,8 +1354,10 @@ group NodeGroup {
     InsertStatement {
       with_clause: Option<WithClause>,
       into_clause: Option<IntoClause>,
-      select_clause: Option<SelectClause>,
+      output_clause: Option<OutputClause>,
+      query: Option<QueryGroup>,
       values_clause: Option<ValuesClause>,
+      set_clause: Option<SetClause>,
       returning_clause: Option<ReturningClause>,
       on_conflict_clause: Option<OnConflictClause>,
       on_duplicate_key_clause: Option<OnDuplicateKeyClause>,
@@ -1330,8 +1366,9 @@ group NodeGroup {
     // UPDATE ... SET ...
     UpdateStatement {
       with_clause: Option<WithClause>,
-      table: Option<TableReference>,
-      set_clause: SetClause,
+      table: Option<TableExpressionGroup>,
+      set_clause: Option<SetClause>,
+      output_clause: Option<OutputClause>,
       from_clause: Option<FromClause>,
       where_clause: Option<WhereClause>,
       order_by_clause: Option<OrderByClause>,
@@ -1341,7 +1378,10 @@ group NodeGroup {
     // DELETE FROM ...
     DeleteStatement {
       with_clause: Option<WithClause>,
+      tables: Vec<TableReference>,
       from_clause: Option<FromClause>,
+      output_clause: Option<OutputClause>,
+      using_clause: Option<UsingClause>,
       where_clause: Option<WhereClause>,
       order_by_clause: Option<OrderByClause>,
       limit_clause: Option<LimitClause>,
@@ -1350,10 +1390,11 @@ group NodeGroup {
     // MERGE INTO ...
     MergeStatement {
       with_clause: Option<WithClause>,
-      target: Option<TableReference>,
+      target: Option<TableExpressionGroup>,
       source: Option<TableExpressionGroup>,
-      merge_when_clause: Option<MergeWhenClause>,
-      merge_insert_clause: Option<MergeInsertClause>,
+      on_clause: Option<JoinOnClause>,
+      when_clauses: Vec<MergeWhenClause>,
+      output_clause: Option<OutputClause>,
       returning_clause: Option<ReturningClause>,
     },
   }
@@ -1830,10 +1871,17 @@ group NodeGroup {
 
   // Clauses: structural parts of statements
   group ClauseGroup {
-    // SELECT a, b
+    // SELECT [DISTINCT|ALL] [TOP n] a, b
     SelectClause {
       set_quantifier: Option<SetQuantifier>,
+      top_clause: Option<TopClause>,
       expressions: Vec<ExpressionGroup>,
+    },
+    // TOP n [PERCENT] [WITH TIES]
+    TopClause {
+      count: Option<ExpressionGroup>,
+      percent: Option<KeywordPercent>,
+      with_ties: Option<KeywordTies>,
     },
     // FROM table
     FromClause {
@@ -1843,9 +1891,10 @@ group NodeGroup {
     WhereClause {
       condition: Option<ExpressionGroup>,
     },
-    // GROUP BY col
+    // GROUP BY [ALL|DISTINCT] col
     GroupByClause {
-      grouping_modifier: Option<GroupingModifierGroup>,
+      set_quantifier: Option<SetQuantifier>,
+      grouping_modifiers: Vec<GroupingModifierGroup>,
       expressions: Vec<ExpressionGroup>,
     },
     // HAVING cond
@@ -1856,11 +1905,12 @@ group NodeGroup {
     OrderByClause {
       items: Vec<OrderedExpression>,
     },
-    // LIMIT 10
+    // LIMIT 10 [, 20]
     LimitClause {
       count: Option<ExpressionGroup>,
+      offset: Option<ExpressionGroup>,
     },
-    // OFFSET 5
+    // OFFSET 5 [ROWS]
     OffsetClause {
       count: Option<ExpressionGroup>,
     },
@@ -1868,8 +1918,12 @@ group NodeGroup {
     FetchClause {
       count: Option<ExpressionGroup>,
     },
-    // WINDOW w AS (...)
+    // WINDOW w AS (...) [, w2 AS (...)]
     WindowClause {
+      definitions: Vec<WindowDefinition>,
+    },
+    // w AS (PARTITION BY ... ORDER BY ...)
+    WindowDefinition {
       name: Option<CanBeIdentifierGroup>,
       window_specification: Option<WindowSpecification>,
     },
@@ -1877,9 +1931,14 @@ group NodeGroup {
     QualifyClause {
       condition: Option<ExpressionGroup>,
     },
-    // INTO target
+    // INTO target [(col1, col2)]
     IntoClause {
-      table: Option<TableReference>,
+      table: Option<TableExpressionGroup>,
+      columns: Vec<ColumnReference>,
+    },
+    // USING table1, table2 (PostgreSQL DELETE ... USING)
+    UsingClause {
+      tables: Vec<TableExpressionGroup>,
     },
     // SET col = val
     SetClause {
@@ -1892,6 +1951,11 @@ group NodeGroup {
     // RETURNING *
     ReturningClause {
       expressions: Vec<ExpressionGroup>,
+    },
+    // OUTPUT INSERTED.* [INTO target [(cols)]] (SQL Server)
+    OutputClause {
+      expressions: Vec<ExpressionGroup>,
+      into_clause: Option<IntoClause>,
     },
     WithClause {
       ctes: Vec<CommonTableExpressionClause>,
@@ -1934,21 +1998,21 @@ group NodeGroup {
     JoinUsingClause {
       columns: Vec<ColumnReference>,
     },
-    // WHEN MATCHED THEN UPDATE ...
+    // WHEN [NOT] MATCHED [BY TARGET|SOURCE] [AND cond] THEN { UPDATE SET ... | DELETE | INSERT ... | DO NOTHING }
     MergeWhenClause {
+      negated: Option<KeywordNot>,
+      match_target: Option<MergeMatchTargetKeywordGroup>,
       condition: Option<ExpressionGroup>,
+      action: Option<MergeActionKeywordGroup>,
+      columns: Vec<ColumnReference>,
       set_clause: Option<SetClause>,
-    },
-    // WHEN NOT MATCHED THEN INSERT ...
-    MergeInsertClause {
-      condition: Option<ExpressionGroup>,
       values_clause: Option<ValuesClause>,
     },
     // name AS (SELECT ...) inside WITH
     CommonTableExpressionClause {
       name: Option<CanBeIdentifierGroup>,
       columns: Vec<ColumnReference>,
-      select_statement: Option<SelectStatement>,
+      query: Option<QueryGroup>,
     },
     // FOR UPDATE / FOR SHARE / FOR NO KEY UPDATE
     ForUpdateClause {
@@ -1962,22 +2026,26 @@ group NodeGroup {
     StartWithClause {
       condition: Option<ExpressionGroup>,
     },
-    // ON CONFLICT (col) DO UPDATE SET ...
+    // ON CONFLICT [(col)] [ON CONSTRAINT name] DO UPDATE SET ...
     OnConflictClause {
       columns: Vec<ColumnReference>,
+      constraint_name: Option<ConstraintName>,
+      action: Option<OnConflictActionKeywordGroup>,
       set_clause: Option<SetClause>,
-      where_clause: Option<WhereClause>,
+      where_clauses: Vec<WhereClause>,
     },
     // ON DUPLICATE KEY UPDATE col = val (MySQL)
     OnDuplicateKeyClause {
       set_clause: Option<SetClause>,
     },
-    // SELECT * EXCEPT(col) (BigQuery)
+    // SELECT * EXCEPT(col) (BigQuery / DuckDB / Snowflake)
+    #[group(ExpressionGroup)]
     SelectExceptClause {
       expression: Option<ExpressionGroup>,
       columns: Vec<ColumnReference>,
     },
-    // SELECT * REPLACE(expr AS col) (BigQuery)
+    // SELECT * REPLACE(expr AS col) (BigQuery / DuckDB / Snowflake)
+    #[group(ExpressionGroup)]
     SelectReplaceClause {
       expression: Option<ExpressionGroup>,
       expressions: Vec<ExpressionGroup>,
@@ -1986,6 +2054,22 @@ group NodeGroup {
     MatchRecognizeClause {
       partition_by_clause: Option<PartitionByClause>,
       order_by_clause: Option<OrderByClause>,
+    },
+    // TABLESAMPLE [method] (size [PERCENT|ROWS])
+    TableSampleClause {
+      method: Option<CanBeIdentifierGroup>,
+      size: Option<ExpressionGroup>,
+      unit: Option<TableSampleUnitKeywordGroup>,
+    },
+    // PIVOT (agg FOR col IN (...))
+    PivotClause {
+      aggregate: Option<ExpressionGroup>,
+      for_expression: Option<ExpressionGroup>,
+    },
+    // UNPIVOT (val FOR col IN (...))
+    UnpivotClause {
+      value: Option<ExpressionGroup>,
+      for_expression: Option<ExpressionGroup>,
     },
     // SETTINGS key = val (ClickHouse)
     SettingsClause {
@@ -2117,7 +2201,7 @@ group NodeGroup {
       },
     }
     // (SELECT ...)
-    #[group(ExpressionGroup, QueryGroup)]
+    #[group(ExpressionGroup, QueryGroup, TableExpressionGroup)]
     SubqueryExpression {
       query: Option<QueryGroup>,
     },
@@ -2379,6 +2463,7 @@ group NodeGroup {
         parts: Vec<CanBeIdentifierGroup>,
       },
       // my_table or db.schema.my_table
+      #[group(TableExpressionGroup)]
       TableReference {
         parts: Vec<CanBeIdentifierGroup>,
       },
@@ -2411,9 +2496,10 @@ group NodeGroup {
         join_method: Option<JoinMethodGroup>,
         join_clause: Option<JoinClauseGroup>,
       },
-      // LATERAL (...)
+      // LATERAL (...) or LATERAL func(...)
       LateralExpression {
         subquery: Option<SubqueryExpression>,
+        expression: Option<ExpressionGroup>,
       },
       // UNNEST(array)
       UnnestExpression {
@@ -2422,17 +2508,17 @@ group NodeGroup {
       // PIVOT (...)
       PivotExpression {
         table: Option<TableExpressionGroup>,
-        operand: Option<ExpressionGroup>,
+        pivot_clause: Option<PivotClause>,
       },
       // UNPIVOT (...)
       UnpivotExpression {
         table: Option<TableExpressionGroup>,
-        operand: Option<ExpressionGroup>,
+        unpivot_clause: Option<UnpivotClause>,
       },
       // TABLESAMPLE (10 PERCENT)
       TableSampleExpression {
         table: Option<TableExpressionGroup>,
-        operand: Option<ExpressionGroup>,
+        table_sample_clause: Option<TableSampleClause>,
       },
       // CROSS APPLY / OUTER APPLY (SQL Server)
       ApplyExpression {
@@ -2464,24 +2550,36 @@ group NodeGroup {
     }
 
     // Set operations: combine query results
-    group ExpressionGroup, SetOperationGroup {
+    group ExpressionGroup, SetOperationGroup, QueryGroup {
       // SELECT ... UNION SELECT ...
       UnionExpression {
-        left: Option<DmlStatementGroup>,
+        left: Option<QueryGroup>,
         set_quantifier: Option<SetQuantifier>,
-        right: Option<DmlStatementGroup>,
+        right: Option<QueryGroup>,
+        order_by_clause: Option<OrderByClause>,
+        limit_clause: Option<LimitClause>,
+        offset_clause: Option<OffsetClause>,
+        fetch_clause: Option<FetchClause>,
       },
       // SELECT ... INTERSECT SELECT ...
       IntersectExpression {
-        left: Option<DmlStatementGroup>,
+        left: Option<QueryGroup>,
         set_quantifier: Option<SetQuantifier>,
-        right: Option<DmlStatementGroup>,
+        right: Option<QueryGroup>,
+        order_by_clause: Option<OrderByClause>,
+        limit_clause: Option<LimitClause>,
+        offset_clause: Option<OffsetClause>,
+        fetch_clause: Option<FetchClause>,
       },
       // SELECT ... EXCEPT SELECT ...
       ExceptExpression {
-        left: Option<DmlStatementGroup>,
+        left: Option<QueryGroup>,
         set_quantifier: Option<SetQuantifier>,
-        right: Option<DmlStatementGroup>,
+        right: Option<QueryGroup>,
+        order_by_clause: Option<OrderByClause>,
+        limit_clause: Option<LimitClause>,
+        offset_clause: Option<OffsetClause>,
+        fetch_clause: Option<FetchClause>,
       },
     }
 
@@ -2764,6 +2862,7 @@ group NodeGroup {
     // DISTINCT / ALL modifier on function args
     SetQuantifier {
       quantifier: Option<SetQuantifierKeywordGroup>,
+      on_expressions: Vec<ExpressionGroup>,
     },
   }
 

@@ -11,13 +11,13 @@ mod view;
 
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::configs::CreateConfig;
 use crate::dialects::parse::context::ParserContext;
+use crate::types::SyntaxDispatchTable;
 
 impl ParserContext<'_> {
-  /// Parse a `CREATE ...` (or dialect `REPLACE ...`) statement by peeking ahead to identify the creatable object kind
+  /// [Backbone] Parse a `CREATE ...` (or dialect `REPLACE ...`) statement by peeking ahead to match in `creatable_objects`
   #[inline]
-  pub fn parse_create<D: DialectParser>(&mut self, config: &CreateConfig) {
+  pub fn parse_create<D: DialectParser>(&mut self, creatable_objects: &SyntaxDispatchTable) {
     debug_assert!(
       matches!(
         self.next_significant_kind::<D>(),
@@ -43,22 +43,11 @@ impl ParserContext<'_> {
         return;
       }
 
-      if let Some((object_kind, _)) =
-        self.walk_trie_prefix_from::<D, _>(config.creatable_objects, index)
+      if let Some((entry, _)) = creatable_objects.match_prefix_from::<D>(self, index)
+        && let Some(parse_fn) = entry.parse_fn
       {
-        return match object_kind {
-          OreqlSyntaxKind::KeywordTable => D::parse_create_table(self),
-          OreqlSyntaxKind::KeywordView => D::parse_create_view(self),
-          OreqlSyntaxKind::KeywordIndex => D::parse_create_index(self),
-          OreqlSyntaxKind::KeywordDatabase => D::parse_create_database(self),
-          OreqlSyntaxKind::KeywordSchema => D::parse_create_schema(self),
-          OreqlSyntaxKind::KeywordSequence => D::parse_create_sequence(self),
-          OreqlSyntaxKind::KeywordFunction => D::parse_create_function(self),
-          OreqlSyntaxKind::KeywordProcedure => D::parse_create_procedure(self),
-          OreqlSyntaxKind::KeywordTrigger => D::parse_create_trigger(self),
-          OreqlSyntaxKind::KeywordType => D::parse_create_type(self),
-          _ => todo!("parse_create_object"),
-        };
+        parse_fn(self);
+        return;
       }
 
       index += 1;

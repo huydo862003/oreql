@@ -1,8 +1,50 @@
+#[cfg(test)]
+mod tests;
+
+use crate::dialects::parse::DialectParser;
+use crate::dialects::parse::configs::UpdateConfig;
 use crate::dialects::parse::context::ParserContext;
+use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
+  /// [Backbone] Parse `UPDATE [modifiers] target SET col = expr [, ...] [FROM ...] [WHERE ...] [ORDER BY ...] [LIMIT ...] [RETURNING ...]`
   #[inline]
-  pub fn parse_update(&mut self) {
-    todo!("parse_update")
+  pub fn parse_update<D: DialectParser>(&mut self, config: &UpdateConfig) {
+    let checkpoint = self.builder.checkpoint();
+    self.parse_update_body_at::<D>(checkpoint, config);
+  }
+
+  /// Parse the `UPDATE ...` body starting at `checkpoint` (supporting leading `WITH` CTEs)
+  #[inline]
+  pub(super) fn parse_update_body_at<D: DialectParser>(
+    &mut self,
+    checkpoint: usize,
+    config: &UpdateConfig,
+  ) {
+    self.builder.start_node_at(checkpoint);
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUpdate));
+    self.eat_next_significant_token::<D>(); // UPDATE
+    self.parse_repeatable_dispatch::<D>(config.modifiers);
+
+    // Target table expression (supports aliases and MySQL multi-table JOINs)
+    D::parse_from_tables(self);
+
+    // Required SET clause
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet) {
+      D::parse_set_clause(self);
+    } else {
+      let peek = self.peek_next_significant_token::<D>();
+      let start = peek.string.start_byte_offset;
+      let end = peek.string.end_byte_offset;
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedToken { expected: "SET" },
+        start,
+        end,
+      );
+    }
+
+    // Post-SET clauses: FROM, WHERE, ORDER BY, LIMIT, RETURNING
+    self.parse_unique_dispatch::<D>(config.post_set_clauses);
+    self.builder.finish_node(OreqlSyntaxKind::UpdateStatement);
   }
 }

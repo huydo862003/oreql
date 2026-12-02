@@ -62,7 +62,8 @@ fn create_table_columns_and_constraints() {
       (KeywordVarchar "VARCHAR")
       (DataTypeParameter
         (LParen "(")
-        (Number "255")
+        (NumberLiteral
+          (Number "255"))
         (RParen ")")))
     (NotNullConstraint
       (Whitespace " ")

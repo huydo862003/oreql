@@ -1,54 +1,46 @@
 use crate::OreqlDiagnosticKind;
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
-use crate::dialects::parse::configs::StatementConfig;
 use crate::dialects::parse::context::ParserContext;
+use crate::types::SyntaxDispatchTable;
 
 impl ParserContext<'_> {
-  /// [Backbone] Parse a single SQL statement by peeking its leading token and dispatching
+  /// [Backbone] Parse a single SQL statement by matching its leading token(s) in `statements`
   #[inline]
-  pub fn parse_statement<D: DialectParser>(&mut self, config: &StatementConfig) {
-    let kind = self.next_significant_kind::<D>();
-    if config.ddl_keywords.contains(kind) {
-      match kind {
-        OreqlSyntaxKind::KeywordCreate | OreqlSyntaxKind::KeywordReplace => D::parse_create(self),
-        OreqlSyntaxKind::KeywordAlter => D::parse_alter(self),
-        OreqlSyntaxKind::KeywordDrop => D::parse_drop(self),
-        OreqlSyntaxKind::KeywordTruncate => D::parse_truncate(self),
-        _ => todo!("parse_ddl_statement"),
-      }
-    } else if config.dml_keywords.contains(kind) || kind == OreqlSyntaxKind::LParen {
-      match kind {
-        OreqlSyntaxKind::KeywordInsert => D::parse_insert(self),
-        OreqlSyntaxKind::KeywordUpdate => D::parse_update(self),
-        OreqlSyntaxKind::KeywordDelete => D::parse_delete(self),
-        OreqlSyntaxKind::KeywordMerge => D::parse_merge(self),
-        OreqlSyntaxKind::KeywordSelect
-        | OreqlSyntaxKind::KeywordWith
-        | OreqlSyntaxKind::KeywordValues
-        | OreqlSyntaxKind::KeywordFrom
-        | OreqlSyntaxKind::LParen => {
-          D::parse_dml_query_statement(self);
-        }
-        _ => todo!("parse_dml_statement"),
-      }
-    } else if config.dcl_keywords.contains(kind) {
-      match kind {
-        OreqlSyntaxKind::KeywordGrant => D::parse_grant(self),
-        OreqlSyntaxKind::KeywordRevoke => D::parse_revoke(self),
-        _ => todo!("parse_dcl_statement"),
-      }
-    } else if config.tcl_keywords.contains(kind) {
-      match kind {
-        OreqlSyntaxKind::KeywordBegin => D::parse_begin(self),
-        OreqlSyntaxKind::KeywordCommit => D::parse_commit(self),
-        OreqlSyntaxKind::KeywordRollback => D::parse_rollback(self),
-        _ => todo!("parse_tcl_statement"),
-      }
-    } else if config.command_keywords.contains(kind) {
-      D::parse_expression_or_command_statement(self);
+  pub fn parse_statement<D: DialectParser>(&mut self, statements: &SyntaxDispatchTable) {
+    if let Some((entry, _)) = statements.match_prefix::<D>(self)
+      && let Some(parse_fn) = entry.parse_fn
+    {
+      parse_fn(self);
     } else {
       self.synchronize_statement::<D>();
+      return;
+    }
+    // Synchronize any trailing tokens after the statement
+    if !matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::Eof | OreqlSyntaxKind::Semicolon | OreqlSyntaxKind::CustomStatementDelimiter
+    ) {
+      let start = self
+        .peek_next_significant_token::<D>()
+        .string
+        .start_byte_offset;
+      let mut end = start;
+      self.builder.start_node();
+      while !matches!(
+        self.next_significant_kind::<D>(),
+        OreqlSyntaxKind::Eof
+          | OreqlSyntaxKind::Semicolon
+          | OreqlSyntaxKind::CustomStatementDelimiter
+      ) {
+        end = self
+          .peek_next_significant_token::<D>()
+          .string
+          .end_byte_offset;
+        self.eat_next_significant_token::<D>();
+      }
+      self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
+      self.emit_error(OreqlDiagnosticKind::UnexpectedToken, start, end);
     }
   }
 
@@ -59,6 +51,7 @@ impl ParserContext<'_> {
   }
 
   /// Synchronize past an unexpected statement by consuming tokens into an [`OreqlSyntaxKind::ErrorNode`] until a statement delimiter, `;`, newline, or EOF (respecting balanced `()`, `[]`, and `{}`), and emit an [`OreqlDiagnosticKind::ExpectedStatement`] error
+  #[inline]
   pub(crate) fn synchronize_statement<D: DialectParser>(&mut self) {
     let first = self.peek_next_significant_token::<D>();
     let start = first.string.start_byte_offset;

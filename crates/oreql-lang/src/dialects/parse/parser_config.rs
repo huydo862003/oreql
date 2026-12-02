@@ -1,13 +1,11 @@
-use oreql_utils::TrieMap;
-
 use crate::OreqlSyntaxKind;
 use crate::OreqlSyntaxKind::*;
 use crate::dialects::parse::{
-  ColumnConstraintConfig, ColumnGeneratedConstraintConfig, DialectParser, KeyConstraintConfig,
-  PropertyEquals, TablePropertyConfig,
+  ColumnConstraintConfig, ColumnGeneratedConstraintConfig, DialectParser, IdentifierConfig,
+  KeyConstraintConfig, PropertyEquals, TablePropertyConfig,
 };
 use crate::types::{
-  DispatchTable, InfixOperator, PostfixOperator, PrefixOperator, StaticStrSet, SyntaxDispatchEntry,
+  DispatchTable, InfixOperator, PostfixOperator, PrefixOperator, SyntaxDispatchEntry,
   SyntaxDispatchTable, SyntaxKindMap, SyntaxKindSet,
 };
 
@@ -33,13 +31,13 @@ oreql_macros::define_dialect_config! {
       (&[Minus],      InfixOperator::left(80)),
       (&[Plus],       InfixOperator::left(80)),
       (&[KeywordMod],     InfixOperator::left(80)),
-      (&[KeywordCollate], InfixOperator::left(80)),
+      (&[KeywordCollate], InfixOperator::left(95)),
       (&[KeywordDiv], InfixOperator::left(90)),
       (&[LRArrow],    InfixOperator::left(90)),
       (&[Slash],      InfixOperator::left(90)),
       (&[Star],       InfixOperator::left(90)),
-      (&[DotColon],   InfixOperator::left(120)),
-      (&[DColon],     InfixOperator::left(120)),
+      (&[DotColon],   InfixOperator::handler(120, |context, config| context.parse_type_cast_expression::<D>(config))),
+      (&[DColon],     InfixOperator::handler(120, |context, config| context.parse_type_cast_expression::<D>(config))),
       // Keyword infix operators
       (&[KeywordBetween],              InfixOperator::handler(50, |context, config| context.parse_between_expression::<D>(config))),
       (&[KeywordNot, KeywordBetween],  InfixOperator::handler(50, |context, config| context.parse_between_expression::<D>(config))),
@@ -59,11 +57,12 @@ oreql_macros::define_dialect_config! {
       (&[KeywordSimilarTo],            InfixOperator::handler(50, |context, config| context.parse_similar_to_expression::<D>(config))),
       (&[KeywordNot, KeywordSimilarTo], InfixOperator::handler(50, |context, config| context.parse_similar_to_expression::<D>(config))),
       // Post-call qualifiers (high precedence, bind tightly to preceding expression)
+      (&[KeywordFormat],               InfixOperator::handler(110, |context, config| context.parse_format_expression::<D>(config))),
       (&[KeywordFilter],               InfixOperator::handler(110, |context, config| context.parse_filter_expression::<D>(config))),
       (&[KeywordOver],                 InfixOperator::handler(110, |context, config| context.parse_over_expression::<D>(config))),
-      (&[KeywordWithin],               InfixOperator::handler(110, |context, config| context.parse_within_group_expression::<D>(config))),
-      (&[KeywordIgnore, KeywordNulls], InfixOperator::handler(110, |context, _config| context.parse_postfix_keyword_expression::<D>(OreqlSyntaxKind::UnaryExpression))),
-      (&[KeywordRespect, KeywordNulls], InfixOperator::handler(110, |context, _config| context.parse_postfix_keyword_expression::<D>(OreqlSyntaxKind::UnaryExpression))),
+      (&[KeywordWithinGroup],               InfixOperator::handler(110, |context, config| context.parse_within_group_expression::<D>(config))),
+      (&[KeywordIgnore, KeywordNulls], InfixOperator::handler(110, |context, config| context.parse_postfix_keyword_expression::<D>(config))),
+      (&[KeywordRespect, KeywordNulls], InfixOperator::handler(110, |context, config| context.parse_postfix_keyword_expression::<D>(config))),
       (&[KeywordAtTimeZone],           InfixOperator::left(110)),
     ]),
 
@@ -79,12 +78,9 @@ oreql_macros::define_dialect_config! {
       (FatArrow, PostfixOperator::new(10)),
       (LParen, PostfixOperator::new(100)),
       (LBracket, PostfixOperator::new(100)),
-      (LBrace, PostfixOperator::new(100)),
     ].into_iter().collect(),
 
-    pub typed_lambda_args: bool = false,
-
-    /** Types **/
+    /* Types */
 
     pub struct_type_keywords: SyntaxKindSet = [
       KeywordNested,
@@ -240,26 +236,7 @@ oreql_macros::define_dialect_config! {
       set
     },
 
-    pub signed_to_unsigned_type_map: SyntaxKindMap<OreqlSyntaxKind> = [
-      (KeywordBigint, KeywordUbigint),
-      (KeywordInt, KeywordUint),
-      (KeywordMediumint, KeywordUmediumint),
-      (KeywordSmallint, KeywordUsmallint),
-      (KeywordTinyint, KeywordUtinyint),
-      (KeywordDecimal, KeywordUdecimal),
-      (KeywordDouble, KeywordUdouble),
-    ].into_iter().collect(),
-
-    pub timestamp_type_keywords: SyntaxKindSet = [
-      KeywordTimestamp,
-      KeywordTimestampntz,
-      KeywordTimestamptz,
-      KeywordTimestampltz,
-      KeywordTime,
-      KeywordTimetz,
-    ].into_iter().collect(),
-
-    /** Subquery **/
+    /* Subquery */
     pub subquery_predicate_keywords: SyntaxKindSet = [
       KeywordAny,
       KeywordAll,
@@ -269,16 +246,198 @@ oreql_macros::define_dialect_config! {
 
     /* DML config */
 
-    pub prefix_qualifier_operator: SyntaxKindSet = SyntaxKindSet::default(),
-    pub postfix_qualifier_operator: SyntaxKindSet = SyntaxKindSet::default(),
+    /* SELECT */
 
-    pub table_expression_postfix_qualifier: SyntaxKindSet = [
-      KeywordPivot,
-      KeywordUnpivot,
-      KeywordTableSample,
-    ].into_iter().collect(),
+    // Modifiers immediately after SELECT: DISTINCT [ON (...)], ALL, TOP n [PERCENT] [WITH TIES]
+    pub select_clause_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordDistinct], SyntaxDispatchEntry::handler(10, |context| context.parse_select_distinct_modifier::<D>())),
+      (&[KeywordAll],      SyntaxDispatchEntry::handler(10, |context| context.parse_select_all_modifier::<D>())),
+      (&[KeywordTop],      SyntaxDispatchEntry::handler(20, |context| context.parse_select_top_modifier::<D>())),
+    ]),
 
-    /** Joins **/
+    // Star-item modifiers: `* EXCEPT (cols)`, `* EXCLUDE (cols)`, `* REPLACE (expr AS col)`
+    pub select_star_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordExcept],  SyntaxDispatchEntry::handler(10, |context| context.parse_select_except_modifier::<D>())),
+      (&[KeywordExclude], SyntaxDispatchEntry::handler(10, |context| context.parse_select_except_modifier::<D>())),
+      (&[KeywordReplace], SyntaxDispatchEntry::handler(20, |context| context.parse_select_replace_modifier::<D>())),
+    ]),
+
+    // Trailing clauses after set operations (`UNION` / `INTERSECT` / `EXCEPT`)
+    pub set_operation_post_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOrderBy], SyntaxDispatchEntry::handler(60, D::parse_order_by_clause)),
+      (&[KeywordLimit],   SyntaxDispatchEntry::handler(70, D::parse_limit_clause)),
+      (&[KeywordOffset],  SyntaxDispatchEntry::handler(75, D::parse_offset_clause)),
+      (&[KeywordFetch],   SyntaxDispatchEntry::handler(80, D::parse_fetch_clause)),
+      (&[KeywordFor],     SyntaxDispatchEntry::handler(85, |context| context.parse_for_update_clause::<D>(&IdentifierConfig {
+        allowed_unquoted: &D::parser_config().allowed_unquoted_identifier_tokens,
+      }))),
+    ]),
+
+    // Table expression prefix forms: `LATERAL (...)`, `UNNEST(...)`
+    pub table_expression_prefixes: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordLateral], SyntaxDispatchEntry::handler(10, |context| context.parse_lateral_table_expression::<D>(&D::parser_config().table_expression_prefixes))),
+      (&[KeywordUnnest],  SyntaxDispatchEntry::handler(10, |context| context.parse_unnest_table_expression::<D>())),
+    ]),
+
+    // Table expression postfix forms: `TABLESAMPLE (...)`, `PIVOT (...)`, `UNPIVOT (...)`
+    pub table_expression_postfixes: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordTableSample], SyntaxDispatchEntry::handler(10, |context| context.parse_table_sample_postfix::<D>())),
+      (&[KeywordPivot],       SyntaxDispatchEntry::handler(10, |context| context.parse_pivot_postfix::<D>())),
+      (&[KeywordUnpivot],     SyntaxDispatchEntry::handler(10, |context| context.parse_unpivot_postfix::<D>())),
+    ]),
+
+    // Post-FROM clauses dispatched by position (rank enforces clause ordering)
+    // Gaps between ranks leave room for dialect-specific clauses (e.g. QUALIFY, WINDOW, PREWHERE)
+    pub select_post_from_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordWhere],   SyntaxDispatchEntry::handler(10, D::parse_where_clause)),
+      (&[KeywordGroupBy], SyntaxDispatchEntry::handler(20, D::parse_group_by_clause)),
+      (&[KeywordHaving],  SyntaxDispatchEntry::handler(30, D::parse_having_clause)),
+      (&[KeywordWindow],  SyntaxDispatchEntry::handler(40, D::parse_window_clause)),
+      (&[KeywordQualify], SyntaxDispatchEntry::handler(50, D::parse_qualify_clause)),
+      (&[KeywordOrderBy], SyntaxDispatchEntry::handler(60, D::parse_order_by_clause)),
+      (&[KeywordLimit],   SyntaxDispatchEntry::handler(70, D::parse_limit_clause)),
+      (&[KeywordOffset],  SyntaxDispatchEntry::handler(75, D::parse_offset_clause)),
+      (&[KeywordFetch],   SyntaxDispatchEntry::handler(80, D::parse_fetch_clause)),
+      (&[KeywordFor],     SyntaxDispatchEntry::handler(85, |context| context.parse_for_update_clause::<D>(&IdentifierConfig {
+        allowed_unquoted: &D::parser_config().allowed_unquoted_identifier_tokens,
+      }))),
+    ]),
+
+    // Tokens that can serve as bare table aliases (without AS)
+    // Excludes clause-starting keywords so `FROM t WHERE` does not parse WHERE as an alias
+    pub table_alias_tokens: SyntaxKindSet = fn(allowed_unquoted_identifier_tokens) {
+      let mut set = *allowed_unquoted_identifier_tokens;
+      set.remove(KeywordWhere);
+      set.remove(KeywordGroupBy);
+      set.remove(KeywordHaving);
+      set.remove(KeywordOrderBy);
+      set.remove(KeywordLimit);
+      set.remove(KeywordOffset);
+      set.remove(KeywordUnion);
+      set.remove(KeywordIntersect);
+      set.remove(KeywordExcept);
+      set.remove(KeywordOn);
+      set.remove(KeywordUsing);
+      set.remove(KeywordJoin);
+      set.remove(KeywordLeft);
+      set.remove(KeywordRight);
+      set.remove(KeywordFull);
+      set.remove(KeywordInner);
+      set.remove(KeywordOuter);
+      set.remove(KeywordCross);
+      set.remove(KeywordNatural);
+      set.remove(KeywordAnti);
+      set.remove(KeywordSemi);
+      set.remove(KeywordStraightJoin);
+      set.remove(KeywordAsof);
+      set.remove(KeywordWindow);
+      set.remove(KeywordQualify);
+      set.remove(KeywordFor);
+      set.remove(KeywordInto);
+      set.remove(KeywordReturning);
+      set.remove(KeywordSet);
+      set.remove(KeywordValues);
+      set.remove(KeywordDefault);
+      set.remove(KeywordWhen);
+      set.remove(KeywordSelect);
+      set.remove(KeywordWith);
+      set.remove(KeywordFrom);
+      set.remove(KeywordOutput);
+      set.remove(KeywordOverriding);
+      set.remove(KeywordPivot);
+      set.remove(KeywordUnpivot);
+      set.remove(KeywordTableSample);
+      set.remove(KeywordExclude);
+      set.remove(KeywordReplace);
+      set
+    },
+
+    /* DML (INSERT / UPDATE / DELETE / MERGE) */
+
+    pub insert_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordIgnore],                  SyntaxDispatchEntry::keyword(10)),
+      (&[KeywordOr],                      SyntaxDispatchEntry::handler(10, |context| context.parse_dml_or_conflict_modifier::<D>())),
+      (&[KeywordOverwrite],               SyntaxDispatchEntry::keyword(20)),
+      (&[KeywordOverwrite, KeywordTable], SyntaxDispatchEntry::keyword(20)),
+    ]),
+
+    pub insert_pre_body_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOverriding], SyntaxDispatchEntry::handler(10, |context| context.parse_insert_overriding_clause::<D>())),
+      (&[KeywordOutput],     SyntaxDispatchEntry::handler(20, |context| context.parse_output_clause::<D>())),
+    ]),
+
+    pub insert_body_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordValues],                  SyntaxDispatchEntry::handler(10, D::parse_values_clause)),
+      (&[KeywordDefault, KeywordValues],  SyntaxDispatchEntry::handler(10, D::parse_values_clause)),
+      (&[KeywordSet],                     SyntaxDispatchEntry::handler(10, D::parse_set_clause)),
+      (&[KeywordSelect],                  SyntaxDispatchEntry::handler(10, D::parse_dml_query_statement)),
+      (&[KeywordWith],                    SyntaxDispatchEntry::handler(10, D::parse_with_statement)),
+      (&[LParen],                         SyntaxDispatchEntry::handler(10, |context| context.parse_insert_subquery::<D>())),
+    ]),
+
+    pub insert_post_body_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOn, KeywordConflict],                             SyntaxDispatchEntry::handler(10, |context| context.parse_on_conflict_clause::<D>())),
+      (&[KeywordOn, KeywordDuplicate, KeywordKey, KeywordUpdate], SyntaxDispatchEntry::handler(10, |context| context.parse_on_duplicate_key_clause::<D>())),
+      (&[KeywordReturning],                                       SyntaxDispatchEntry::handler(20, D::parse_returning_clause)),
+    ]),
+
+    pub update_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordIgnore], SyntaxDispatchEntry::keyword(10)),
+      (&[KeywordOr],     SyntaxDispatchEntry::handler(10, |context| context.parse_dml_or_conflict_modifier::<D>())),
+      (&[KeywordOnly],   SyntaxDispatchEntry::keyword(20)),
+    ]),
+
+    pub update_post_set_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOutput],    SyntaxDispatchEntry::handler(5,  |context| context.parse_output_clause::<D>())),
+      (&[KeywordFrom],      SyntaxDispatchEntry::handler(10, D::parse_from_clause)),
+      (&[KeywordWhere],     SyntaxDispatchEntry::handler(20, D::parse_where_clause)),
+      (&[KeywordOrderBy],   SyntaxDispatchEntry::handler(30, D::parse_order_by_clause)),
+      (&[KeywordLimit],     SyntaxDispatchEntry::handler(40, D::parse_limit_clause)),
+      (&[KeywordReturning], SyntaxDispatchEntry::handler(50, D::parse_returning_clause)),
+    ]),
+
+    pub delete_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordIgnore], SyntaxDispatchEntry::keyword(10)),
+    ]),
+
+    pub delete_from_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOnly], SyntaxDispatchEntry::keyword(10)),
+    ]),
+
+    pub delete_post_from_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOutput],    SyntaxDispatchEntry::handler(5,  |context| context.parse_output_clause::<D>())),
+      (&[KeywordUsing],     SyntaxDispatchEntry::handler(10, |context| context.parse_using_clause::<D>())),
+      (&[KeywordWhere],     SyntaxDispatchEntry::handler(20, D::parse_where_clause)),
+      (&[KeywordOrderBy],   SyntaxDispatchEntry::handler(30, D::parse_order_by_clause)),
+      (&[KeywordLimit],     SyntaxDispatchEntry::handler(40, D::parse_limit_clause)),
+      (&[KeywordReturning], SyntaxDispatchEntry::handler(50, D::parse_returning_clause)),
+    ]),
+
+    pub merge_when_actions: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordUpdate],              SyntaxDispatchEntry::handler(10, |context| context.parse_merge_update_action::<D>())),
+      (&[KeywordUpdate, KeywordRow],  SyntaxDispatchEntry::keyword(10)),
+      (&[KeywordDelete],              SyntaxDispatchEntry::keyword(10)),
+      (&[KeywordInsert],              SyntaxDispatchEntry::handler(10, |context| context.parse_merge_insert_action::<D>())),
+      (&[KeywordInsert, KeywordRow],  SyntaxDispatchEntry::keyword(10)),
+      (&[KeywordDo, KeywordNothing],  SyntaxDispatchEntry::keyword(10)),
+    ]),
+
+    pub merge_post_when_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOutput],    SyntaxDispatchEntry::handler(10, |context| context.parse_output_clause::<D>())),
+      (&[KeywordReturning], SyntaxDispatchEntry::handler(10, D::parse_returning_clause)),
+    ]),
+
+    pub cte_as_required: bool = true,
+
+    // Modifiers after WITH keyword, e.g. RECURSIVE
+    pub with_clause_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordRecursive], SyntaxDispatchEntry::keyword(1)),
+    ]),
+
+    // Per-CTE modifiers after AS, e.g. NOT MATERIALIZED, MATERIALIZED
+    pub cte_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
+
+    /* Joins */
     pub join_kind_keywords: SyntaxKindSet = [
       KeywordAnti,
       KeywordCross,
@@ -298,8 +457,6 @@ oreql_macros::define_dialect_config! {
       KeywordRight,
       KeywordFull,
     ].into_iter().collect(),
-
-    pub join_hint_keywords: StaticStrSet = StaticStrSet::default(),
 
     /* Functions */
     pub function_tokens: SyntaxKindSet = fn(data_type_keywords, subquery_predicate_keywords) {
@@ -352,6 +509,8 @@ oreql_macros::define_dialect_config! {
         KeywordTimestamp,
         KeywordTimestamptz,
         KeywordTrim,
+        KeywordTryCast,
+        KeywordSafeCast,
         KeywordTruncate,
         KeywordUtcDate,
         KeywordUtcTime,
@@ -375,38 +534,31 @@ oreql_macros::define_dialect_config! {
       KeywordCurrentRole,
     ].into_iter().collect(),
 
-    pub array_constructor_keywords: SyntaxKindSet = [
-      KeywordArray,
-      KeywordList,
-    ].into_iter().collect(),
-
-    pub trim_position_keywords: SyntaxKindSet = [
-      KeywordLeading,
-      KeywordTrailing,
-      KeywordBoth,
-    ].into_iter().collect(),
-
     pub expression_prefix_atoms: DispatchTable<PrefixOperator> = DispatchTable::from_entries(&[
-      (&[KeywordCase], PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_case_expression::<D>(config)) }),
-      (&[KeywordCast],   PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_cast_expression::<D>(config)) }),
-      (&[KeywordExists], PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_exists_expression::<D>(config)) }),
-      (&[KeywordAny],    PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::AnyExpression)) }),
-      (&[KeywordSome],   PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::SomeExpression)) }),
-      (&[KeywordAll],    PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::AllExpression)) }),
-      (&[KeywordInterval],  PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_interval_literal::<D>(config)) }),
-      (&[KeywordDate],      PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::DateLiteral)) }),
-      (&[KeywordTime],      PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::TimeLiteral)) }),
-      (&[KeywordTimestamp],  PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::TimestampLiteral)) }),
-      (&[KeywordRow],       PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_row_expression::<D>(config)) }),
-      (&[KeywordArray],     PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_array_expression::<D>(config)) }),
-      (&[KeywordList],      PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_array_expression::<D>(config)) }),
-      (&[KeywordMap],       PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_map_expression::<D>(config)) }),
-      (&[KeywordStruct],    PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_struct_expression::<D>(config)) }),
-      (&[KeywordExtract],   PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_extract_expression::<D>(config)) }),
-      (&[KeywordTrim],      PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_trim_expression::<D>(config)) }),
-      (&[KeywordSubstring], PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_substring_expression::<D>(config)) }),
-      (&[KeywordPosition],  PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_position_expression::<D>(config)) }),
-      (&[KeywordOverlay],   PrefixOperator { precedence: 0, parse_fn: Some(|context, config| context.parse_overlay_expression::<D>(config)) }),
+      (&[KeywordCase],      PrefixOperator::handler(0, |context, config| context.parse_case_expression::<D>(config))),
+      (&[KeywordCast],      PrefixOperator::handler(0, |context, config| context.parse_cast_expression::<D>(config))),
+      (&[KeywordTryCast],   PrefixOperator::handler(0, |context, config| context.parse_try_cast_expression::<D>(config))),
+      (&[KeywordSafeCast],  PrefixOperator::handler(0, |context, config| context.parse_try_cast_expression::<D>(config))),
+      (&[KeywordExists],    PrefixOperator::handler(0, |context, config| context.parse_exists_expression::<D>(config))),
+      (&[KeywordAny],       PrefixOperator::handler(0, |context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::AnyExpression))),
+      (&[KeywordSome],      PrefixOperator::handler(0, |context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::SomeExpression))),
+      (&[KeywordAll],       PrefixOperator::handler(0, |context, config| context.parse_quantified_expression::<D>(config, OreqlSyntaxKind::AllExpression))),
+      (&[KeywordInterval],  PrefixOperator::handler(0, |context, config| context.parse_interval_literal::<D>(config))),
+      (&[KeywordDate],      PrefixOperator::handler(0, |context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::DateLiteral))),
+      (&[KeywordTime],      PrefixOperator::handler(0, |context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::TimeLiteral))),
+      (&[KeywordTimestamp], PrefixOperator::handler(0, |context, config| context.parse_typed_literal::<D>(config, OreqlSyntaxKind::TimestampLiteral))),
+      (&[KeywordRow],       PrefixOperator::handler(0, |context, config| context.parse_row_expression::<D>(config))),
+      (&[KeywordArray],     PrefixOperator::handler(0, |context, config| context.parse_array_expression::<D>(config))),
+      (&[KeywordList],      PrefixOperator::handler(0, |context, config| context.parse_array_expression::<D>(config))),
+      (&[KeywordMap],       PrefixOperator::handler(0, |context, config| context.parse_map_expression::<D>(config))),
+      (&[KeywordStruct],    PrefixOperator::handler(0, |context, config| context.parse_struct_expression::<D>(config))),
+      (&[KeywordExtract],   PrefixOperator::handler(0, |context, config| context.parse_extract_expression::<D>(config))),
+      (&[KeywordTrim],      PrefixOperator::handler(0, |context, config| context.parse_trim_expression::<D>(config))),
+      (&[KeywordSubstring], PrefixOperator::handler(0, |context, config| context.parse_substring_expression::<D>(config))),
+      (&[KeywordPosition],  PrefixOperator::handler(0, |context, config| context.parse_position_expression::<D>(config))),
+      (&[KeywordOverlay],   PrefixOperator::handler(0, |context, config| context.parse_overlay_expression::<D>(config))),
+      (&[KeywordConvert],   PrefixOperator::handler(0, |context, config| context.parse_convert_expression::<D>(config))),
+      (&[KeywordMatch],     PrefixOperator::handler(0, |context, config| context.parse_match_against_expression::<D>(config))),
     ]),
 
     /* Identifiers */
@@ -550,7 +702,18 @@ oreql_macros::define_dialect_config! {
         KeywordUpdate,
         KeywordUse,
         KeywordWindow,
-        KeywordWithin,
+        KeywordWithinGroup,
+        KeywordDo,
+        KeywordDuplicate,
+        KeywordMatched,
+        KeywordNothing,
+        KeywordTarget,
+        KeywordTies,
+        KeywordOutput,
+        KeywordOverriding,
+        KeywordSystem,
+        KeywordUser,
+        KeywordValue,
       ].into_iter().collect();
       set |= *alterable_object_keywords;
       set |= *database_object_keywords;
@@ -561,42 +724,37 @@ oreql_macros::define_dialect_config! {
       set
     },
     /* Top-level statement dispatch */
-    pub ddl_keywords: SyntaxKindSet = [
-      KeywordCreate,
-      KeywordAlter,
-      KeywordDrop,
-      KeywordTruncate,
-      KeywordRename,
-    ].into_iter().collect(),
-
-    pub dml_keywords: SyntaxKindSet = [
-      KeywordInsert,
-      KeywordUpdate,
-      KeywordDelete,
-      KeywordMerge,
-      KeywordSelect,
-      KeywordWith,
-      KeywordValues,
-      KeywordFrom,
-    ].into_iter().collect(),
-
-    pub dcl_keywords: SyntaxKindSet = [
-      KeywordGrant,
-      KeywordRevoke,
-    ].into_iter().collect(),
-
-    pub tcl_keywords: SyntaxKindSet = [
-      KeywordBegin,
-      KeywordCommit,
-      KeywordRollback,
-    ].into_iter().collect(),
-
-    pub command_keywords: SyntaxKindSet = [
-      KeywordCommand,
-      KeywordExecute,
-      KeywordFetch,
-      KeywordShow,
-    ].into_iter().collect(),
+    pub statements: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      // DDL
+      (&[KeywordCreate],   SyntaxDispatchEntry::handler(1, D::parse_create)),
+      (&[KeywordReplace],  SyntaxDispatchEntry::handler(1, D::parse_create)),
+      (&[KeywordAlter],    SyntaxDispatchEntry::handler(1, D::parse_alter)),
+      (&[KeywordDrop],     SyntaxDispatchEntry::handler(1, D::parse_drop)),
+      (&[KeywordTruncate], SyntaxDispatchEntry::handler(1, D::parse_truncate)),
+      // DML
+      (&[KeywordInsert],               SyntaxDispatchEntry::handler(1, D::parse_insert)),
+      (&[KeywordReplace, KeywordInto], SyntaxDispatchEntry::handler(1, D::parse_insert)),
+      (&[KeywordUpdate],               SyntaxDispatchEntry::handler(1, D::parse_update)),
+      (&[KeywordDelete],   SyntaxDispatchEntry::handler(1, D::parse_delete)),
+      (&[KeywordMerge],    SyntaxDispatchEntry::handler(1, D::parse_merge)),
+      (&[KeywordWith],     SyntaxDispatchEntry::handler(1, D::parse_with_statement)),
+      (&[KeywordSelect],   SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[KeywordValues],   SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[KeywordFrom],     SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      (&[LParen],          SyntaxDispatchEntry::handler(1, D::parse_dml_query_statement)),
+      // DCL
+      (&[KeywordGrant],    SyntaxDispatchEntry::handler(1, D::parse_grant)),
+      (&[KeywordRevoke],   SyntaxDispatchEntry::handler(1, D::parse_revoke)),
+      // TCL
+      (&[KeywordBegin],    SyntaxDispatchEntry::handler(1, D::parse_begin)),
+      (&[KeywordCommit],   SyntaxDispatchEntry::handler(1, D::parse_commit)),
+      (&[KeywordRollback], SyntaxDispatchEntry::handler(1, D::parse_rollback)),
+      // Commands
+      (&[KeywordCommand],  SyntaxDispatchEntry::handler(1, D::parse_expression_or_command_statement)),
+      (&[KeywordExecute],  SyntaxDispatchEntry::handler(1, D::parse_expression_or_command_statement)),
+      (&[KeywordFetch],    SyntaxDispatchEntry::handler(1, D::parse_expression_or_command_statement)),
+      (&[KeywordShow],     SyntaxDispatchEntry::handler(1, D::parse_expression_or_command_statement)),
+    ]),
 
     /* Entity dispatch for various statements */
     pub top_level_database_object_keywords: SyntaxKindSet = [
@@ -643,22 +801,22 @@ oreql_macros::define_dialect_config! {
 
     /* CREATE statement */
 
-    pub creatable_objects: TrieMap<OreqlSyntaxKind, OreqlSyntaxKind> = TrieMap::from_entries(&[
-      (&[KeywordDatabase], KeywordDatabase),
-      (&[KeywordFunction], KeywordFunction),
-      (&[KeywordTable, KeywordFunction], KeywordFunction),
-      (&[KeywordIndex], KeywordIndex),
-      (&[KeywordProcedure], KeywordProcedure),
-      (&[KeywordSchema], KeywordSchema),
-      (&[KeywordSequence], KeywordSequence),
-      (&[KeywordTable], KeywordTable),
-      (&[KeywordTrigger], KeywordTrigger),
-      (&[KeywordConstraint, KeywordTrigger], KeywordTrigger),
-      (&[KeywordType], KeywordType),
-      (&[KeywordView], KeywordView),
+    pub creatable_objects: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordDatabase],                  SyntaxDispatchEntry::handler(1, D::parse_create_database)),
+      (&[KeywordFunction],                  SyntaxDispatchEntry::handler(1, D::parse_create_function)),
+      (&[KeywordTable, KeywordFunction],    SyntaxDispatchEntry::handler(1, D::parse_create_function)),
+      (&[KeywordIndex],                     SyntaxDispatchEntry::handler(1, D::parse_create_index)),
+      (&[KeywordProcedure],                 SyntaxDispatchEntry::handler(1, D::parse_create_procedure)),
+      (&[KeywordSchema],                    SyntaxDispatchEntry::handler(1, D::parse_create_schema)),
+      (&[KeywordSequence],                  SyntaxDispatchEntry::handler(1, D::parse_create_sequence)),
+      (&[KeywordTable],                     SyntaxDispatchEntry::handler(1, D::parse_create_table)),
+      (&[KeywordTrigger],                   SyntaxDispatchEntry::handler(1, D::parse_create_trigger)),
+      (&[KeywordConstraint, KeywordTrigger], SyntaxDispatchEntry::handler(1, D::parse_create_trigger)),
+      (&[KeywordType],                      SyntaxDispatchEntry::handler(1, D::parse_create_type)),
+      (&[KeywordView],                      SyntaxDispatchEntry::handler(1, D::parse_create_view)),
     ]),
 
-    /** CREATE TABLE statement **/
+    /* CREATE TABLE */
 
     pub create_table_prefix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       // Action modifiers (rank 1)

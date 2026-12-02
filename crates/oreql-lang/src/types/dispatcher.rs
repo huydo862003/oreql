@@ -60,9 +60,3 @@ impl<E: Copy> DispatchTable<E> {
 }
 
 pub type SyntaxDispatchTable = DispatchTable<SyntaxDispatchEntry>;
-
-impl From<&[(&[OreqlSyntaxKind], SyntaxDispatchEntry)]> for SyntaxDispatchTable {
-  fn from(entries: &[(&[OreqlSyntaxKind], SyntaxDispatchEntry)]) -> Self {
-    Self::from_entries(entries)
-  }
-}

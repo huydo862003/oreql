@@ -225,7 +225,7 @@ impl DialectParser for PrefixedStringDialect {
     static RAW: &[DelimiterPair] = &[("r'", "'"), ("R'", "'")];
     static NATIONAL: &[DelimiterPair] = &[("N'", "'"), ("n'", "'")];
     static UNICODE: &[DelimiterPair] = &[("U&'", "'")];
-    static HEREDOC: &[DelimiterPair] = &[("$$", "$$")];
+    static HEREDOC: &[DelimiterPair] = &[("$", "$")];
 
     static CONFIG: LazyLock<DialectTokenizerConfig<PrefixedStringDialect>> = LazyLock::new(|| {
       let mut config = DialectTokenizerConfig::default();
@@ -338,6 +338,122 @@ fn prefixed_no_match_falls_through_to_identifier() {
   assert_prefixed!(
     "count",
     r#"(Identifier "count")
+(Eof "")"#
+  );
+}
+
+/* Dollar-quoted / heredoc strings */
+
+/// Basic empty-tag dollar-quoted string `$$body$$`
+#[test]
+fn dollar_quoted_empty_tag() {
+  assert_prefixed!(
+    "$$hello world$$",
+    r#"(HeredocString "$$hello world$$")
+(Eof "")"#
+  );
+}
+
+/// Tagged dollar-quoted string `$fn$body$fn$`
+#[test]
+fn dollar_quoted_with_tag() {
+  assert_prefixed!(
+    "$fn$SELECT 1$fn$",
+    r#"(HeredocString "$fn$SELECT 1$fn$")
+(Eof "")"#
+  );
+}
+
+/// Empty body dollar-quoted string `$$$$`
+#[test]
+fn dollar_quoted_empty_body() {
+  assert_prefixed!(
+    "$$$$",
+    r#"(HeredocString "$$$$")
+(Eof "")"#
+  );
+}
+
+/// Dollar-quoted string followed by other tokens
+#[test]
+fn dollar_quoted_followed_by_tokens() {
+  assert_prefixed!(
+    "$$body$$ + 1",
+    r#"(HeredocString "$$body$$")
+(Whitespace " ")
+(Plus "+")
+(Whitespace " ")
+(Number "1")
+(Eof "")"#
+  );
+}
+
+/// Bare `$` without a valid tag falls back to Variable
+#[test]
+fn dollar_bare_fallback() {
+  assert_prefixed!(
+    "$ + 1",
+    r#"(Variable "$")
+(Whitespace " ")
+(Plus "+")
+(Whitespace " ")
+(Number "1")
+(Eof "")"#
+  );
+}
+
+/// Tagged dollar-quoted with underscore in tag
+#[test]
+fn dollar_quoted_underscore_tag() {
+  assert_prefixed!(
+    "$my_tag$content$my_tag$",
+    r#"(HeredocString "$my_tag$content$my_tag$")
+(Eof "")"#
+  );
+}
+
+/* Heredoc with identifier tag validation */
+
+struct HeredocIdentDialect;
+impl DialectParser for HeredocIdentDialect {
+  fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+    static HEREDOC: &[DelimiterPair] = &[("$", "$")];
+
+    static CONFIG: LazyLock<DialectTokenizerConfig<HeredocIdentDialect>> = LazyLock::new(|| {
+      let mut config = DialectTokenizerConfig::default();
+      config.heredoc_delimiters = HEREDOC;
+      config.heredoc_tag_is_identifier = true;
+      config
+    });
+    &CONFIG
+  }
+}
+
+macro_rules! assert_heredoc_ident {
+  ($input:expr, $expected:expr) => {
+    let input = $input;
+    let expected = $expected;
+    let output = tokenize_snapshot::<HeredocIdentDialect>(input);
+    assert_eq!(output, expected, "\ninput: {input:?}");
+  };
+}
+
+/// Valid identifier tag with tag_is_identifier enabled
+#[test]
+fn heredoc_ident_valid_tag() {
+  assert_heredoc_ident!(
+    "$abc$body$abc$",
+    r#"(HeredocString "$abc$body$abc$")
+(Eof "")"#
+  );
+}
+
+/// Empty tag is valid even with tag_is_identifier
+#[test]
+fn heredoc_ident_empty_tag() {
+  assert_heredoc_ident!(
+    "$$body$$",
+    r#"(HeredocString "$$body$$")
 (Eof "")"#
   );
 }

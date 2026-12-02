@@ -1,6 +1,5 @@
-use oreql_utils::TrieMap;
-
 use crate::OreqlSyntaxKind;
+use crate::dialects::parse::DialectParser;
 use crate::dialects::parse::parser_config::CtasSupport;
 use crate::types::{
   DispatchTable, InfixOperator, PostfixOperator, PrefixOperator, SyntaxDispatchTable,
@@ -9,25 +8,187 @@ use crate::types::{
 
 /* Backbone configs */
 
-pub struct StatementConfig<'a> {
-  pub ddl_keywords: &'a SyntaxKindSet,
-  pub dml_keywords: &'a SyntaxKindSet,
-  pub dcl_keywords: &'a SyntaxKindSet,
-  pub tcl_keywords: &'a SyntaxKindSet,
-  pub command_keywords: &'a SyntaxKindSet,
-}
-
 pub struct IdentifierConfig<'a> {
   pub allowed_unquoted: &'a SyntaxKindSet,
 }
 
 pub struct DataTypeConfig<'a> {
   pub data_type_keywords: &'a SyntaxKindSet,
+  pub nested_type_keywords: &'a SyntaxKindSet,
   pub allowed_unquoted: &'a SyntaxKindSet,
 }
 
-pub struct CreateConfig<'a> {
-  pub creatable_objects: &'a TrieMap<OreqlSyntaxKind, OreqlSyntaxKind>,
+#[derive(Clone, Copy)]
+pub struct SelectItemConfig<'a> {
+  pub table_alias_tokens: &'a SyntaxKindSet,
+  pub star_modifiers: &'a SyntaxDispatchTable,
+}
+
+impl SelectItemConfig<'static> {
+  /// Construct a `SelectItemConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      table_alias_tokens: &config.table_alias_tokens,
+      star_modifiers: &config.select_star_modifiers,
+    }
+  }
+}
+
+#[derive(Clone, Copy)]
+pub struct TableExpressionConfig<'a> {
+  pub prefixes: &'a SyntaxDispatchTable,
+  pub postfixes: &'a SyntaxDispatchTable,
+  pub table_alias_tokens: &'a SyntaxKindSet,
+}
+
+impl TableExpressionConfig<'static> {
+  /// Construct a `TableExpressionConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      prefixes: &config.table_expression_prefixes,
+      postfixes: &config.table_expression_postfixes,
+      table_alias_tokens: &config.table_alias_tokens,
+    }
+  }
+}
+
+#[derive(Clone, Copy)]
+pub struct FromTablesConfig<'a> {
+  pub join_kind_keywords: &'a SyntaxKindSet,
+  pub join_side_keywords: &'a SyntaxKindSet,
+  pub join_method_keywords: &'a SyntaxKindSet,
+}
+
+impl FromTablesConfig<'static> {
+  /// Construct a `FromTablesConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      join_kind_keywords: &config.join_kind_keywords,
+      join_side_keywords: &config.join_side_keywords,
+      join_method_keywords: &config.join_method_keywords,
+    }
+  }
+}
+
+#[derive(Clone, Copy)]
+pub struct WithClauseConfig<'a> {
+  pub cte_as_required: bool,
+  pub with_clause_modifiers: &'a SyntaxDispatchTable,
+  pub cte_modifiers: &'a SyntaxDispatchTable,
+}
+
+impl WithClauseConfig<'static> {
+  /// Construct a `WithClauseConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      cte_as_required: config.cte_as_required,
+      with_clause_modifiers: &config.with_clause_modifiers,
+      cte_modifiers: &config.cte_modifiers,
+    }
+  }
+}
+
+#[derive(Clone, Copy)]
+pub struct InsertConfig<'a> {
+  pub modifiers: &'a SyntaxDispatchTable,
+  pub pre_body_clauses: &'a SyntaxDispatchTable,
+  pub body_clauses: &'a SyntaxDispatchTable,
+  pub post_body_clauses: &'a SyntaxDispatchTable,
+}
+
+impl InsertConfig<'static> {
+  /// Construct an `InsertConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      modifiers: &config.insert_modifiers,
+      pre_body_clauses: &config.insert_pre_body_clauses,
+      body_clauses: &config.insert_body_clauses,
+      post_body_clauses: &config.insert_post_body_clauses,
+    }
+  }
+}
+
+#[derive(Clone, Copy)]
+pub struct UpdateConfig<'a> {
+  pub modifiers: &'a SyntaxDispatchTable,
+  pub post_set_clauses: &'a SyntaxDispatchTable,
+}
+
+impl UpdateConfig<'static> {
+  /// Construct an `UpdateConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      modifiers: &config.update_modifiers,
+      post_set_clauses: &config.update_post_set_clauses,
+    }
+  }
+}
+
+#[derive(Clone, Copy)]
+pub struct DeleteConfig<'a> {
+  pub modifiers: &'a SyntaxDispatchTable,
+  pub from_modifiers: &'a SyntaxDispatchTable,
+  pub post_from_clauses: &'a SyntaxDispatchTable,
+}
+
+impl DeleteConfig<'static> {
+  /// Construct a `DeleteConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      modifiers: &config.delete_modifiers,
+      from_modifiers: &config.delete_from_modifiers,
+      post_from_clauses: &config.delete_post_from_clauses,
+    }
+  }
+}
+
+#[derive(Clone, Copy)]
+pub struct MergeConfig<'a> {
+  pub when_actions: &'a SyntaxDispatchTable,
+  pub post_when_clauses: &'a SyntaxDispatchTable,
+}
+
+impl MergeConfig<'static> {
+  /// Construct a `MergeConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      when_actions: &config.merge_when_actions,
+      post_when_clauses: &config.merge_post_when_clauses,
+    }
+  }
+}
+
+#[derive(Clone, Copy)]
+pub struct WithStatementConfig<'a> {
+  pub select_post_from_clauses: &'a SyntaxDispatchTable,
+  pub set_operation_post_clauses: &'a SyntaxDispatchTable,
+  pub insert: InsertConfig<'a>,
+  pub update: UpdateConfig<'a>,
+  pub delete: DeleteConfig<'a>,
+  pub merge: MergeConfig<'a>,
+}
+
+impl WithStatementConfig<'static> {
+  /// Construct a `WithStatementConfig` from a dialect's parser config
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      select_post_from_clauses: &config.select_post_from_clauses,
+      set_operation_post_clauses: &config.set_operation_post_clauses,
+      insert: InsertConfig::from_dialect::<D>(),
+      update: UpdateConfig::from_dialect::<D>(),
+      delete: DeleteConfig::from_dialect::<D>(),
+      merge: MergeConfig::from_dialect::<D>(),
+    }
+  }
 }
 
 pub struct CreateTableConfig<'a> {
@@ -50,6 +211,22 @@ pub struct ExpressionConfig<'a> {
   pub allowed_no_paren_function_tokens: &'a SyntaxKindSet,
   pub data_type_keywords: &'a SyntaxKindSet,
   pub allowed_unquoted: &'a SyntaxKindSet,
+}
+
+impl ExpressionConfig<'static> {
+  pub fn from_dialect<D: DialectParser>() -> Self {
+    let config = D::parser_config();
+    Self {
+      infix_operators: &config.infix_operators,
+      prefix_operators: &config.prefix_operator_precedence,
+      postfix_operators: &config.postfix_operator_precedence,
+      prefix_atoms: &config.expression_prefix_atoms,
+      function_tokens: &config.function_tokens,
+      allowed_no_paren_function_tokens: &config.allowed_no_paren_function_tokens,
+      data_type_keywords: &config.data_type_keywords,
+      allowed_unquoted: &config.allowed_unquoted_identifier_tokens,
+    }
+  }
 }
 
 /* Dispatch-handler configs */
@@ -192,7 +369,7 @@ impl<'a> ColumnConstraintConfig<'a> {
   }
 }
 
-/* Feature-flag handler configs */
+// Feature-flag handler configs
 
 /// Shared feature flags for key/index constraints (`PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `INDEX`)
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
