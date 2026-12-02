@@ -58,9 +58,8 @@ impl ParserContext<'_> {
     todo!("parse_expression_or_command_statement")
   }
 
-  /// Synchronize past an unexpected statement by consuming tokens until a statement delimiter, `;`, newline, or EOF
-  /// (respecting balanced `()`, `[]`, and `{}`), and emit an [`OreqlDiagnosticKind::ExpectedStatement`] error
-  fn synchronize_statement<D: DialectParser>(&mut self) {
+  /// Synchronize past an unexpected statement by consuming tokens into an [`OreqlSyntaxKind::ErrorNode`] until a statement delimiter, `;`, newline, or EOF (respecting balanced `()`, `[]`, and `{}`), and emit an [`OreqlDiagnosticKind::ExpectedStatement`] error
+  pub(crate) fn synchronize_statement<D: DialectParser>(&mut self) {
     let first = D::peek_next_significant_token(self);
     let start = first.string.start_byte_offset;
     let mut end = first.string.end_byte_offset;
@@ -68,6 +67,7 @@ impl ParserContext<'_> {
     let mut bracket_depth: usize = 0;
     let mut brace_depth: usize = 0;
 
+    self.builder.start_node(OreqlSyntaxKind::ErrorNode);
     loop {
       let kind = D::peek_next_token(self).kind;
       if matches!(
@@ -97,6 +97,7 @@ impl ParserContext<'_> {
       let (_, text) = D::eat_next_token(self);
       end = text.end_byte_offset;
     }
+    self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
     self.emit_error(OreqlDiagnosticKind::ExpectedStatement, start, end);
   }
 }

@@ -52,7 +52,8 @@ impl ParserContext<'_> {
           | OreqlSyntaxKind::Semicolon
           | OreqlSyntaxKind::Eof
       ) {
-        todo!("unexpected end of CREATE")
+        self.synchronize_statement::<D>();
+        return;
       }
 
       if let Some((object_kind, _)) =

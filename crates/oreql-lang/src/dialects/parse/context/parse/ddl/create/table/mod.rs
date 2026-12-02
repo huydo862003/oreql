@@ -73,6 +73,14 @@ impl ParserContext<'_> {
     // [4] post-body
     D::parse_create_table_post_body(self);
 
+    // Recover any trailing unrecognized tokens on this statement
+    if !matches!(
+      D::peek_next_significant_token(self).kind,
+      OreqlSyntaxKind::Semicolon | OreqlSyntaxKind::CustomStatementDelimiter | OreqlSyntaxKind::Eof
+    ) {
+      self.synchronize_create_table_tail::<D>();
+    }
+
     let node = self
       .builder
       .finish_node(OreqlSyntaxKind::CreateTableStatement);
@@ -204,6 +212,12 @@ impl ParserContext<'_> {
     self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
       matches!(kind, OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen)
     });
+  }
+
+  /// Synchronize past trailing unexpected tokens after a `CREATE TABLE` body until statement boundary
+  #[inline]
+  fn synchronize_create_table_tail<D: DialectParser>(&mut self) {
+    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |_| false);
   }
 
   /// CTAS path: `[AS] [post_alias] { query | table_name }`
@@ -956,6 +970,65 @@ mod tests {
     (Identifier "b")
     (RParen ")"))
   (RParen ")"))"#
+    );
+  }
+
+  #[test]
+  fn create_table_trailing_garbage_wrapped_in_error_node() {
+    let pool = OreqlStringPool::new("CREATE TABLE t (id INT) GARBAGE ???");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::UnexpectedToken
+    );
+
+    assert_tree!(
+      "CREATE TABLE t (id INT) GARBAGE ???",
+      r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
+  (RParen ")")
+  (ErrorNode
+    (Whitespace " ")
+    (Identifier "GARBAGE")
+    (Whitespace " ")
+    (DQuestion "??")
+    (Question "?")))"#
+    );
+  }
+
+  #[test]
+  fn create_unknown_object_wrapped_in_error_node() {
+    let pool = OreqlStringPool::new("CREATE UNKNOWN_THING foo");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::ExpectedStatement
+    );
+
+    assert_tree!(
+      "CREATE UNKNOWN_THING foo",
+      r#"(ErrorNode
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (Identifier "UNKNOWN_THING")
+  (Whitespace " ")
+  (Identifier "foo"))"#
     );
   }
 
