@@ -981,5 +981,15 @@ mod tests {
       ctx.diagnostics[0].kind,
       crate::OreqlDiagnosticKind::ConflictingModifiers
     );
+
+    // NamedConstraint wrapping NOT NULL also conflicts with NULL
+    let pool = OreqlStringPool::new("CREATE TABLE t (a INT CONSTRAINT nn NOT NULL NULL)");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::ConflictingModifiers
+    );
   }
 }
