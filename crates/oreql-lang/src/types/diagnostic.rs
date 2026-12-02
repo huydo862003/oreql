@@ -20,6 +20,10 @@ pub enum OreqlDiagnosticKind {
   ExpectedIdentifier,
   #[message("expected keyword `{expected}`")]
   ExpectedKeyword { expected: &'static str },
+  #[message("expected `{expected}`")]
+  ExpectedToken { expected: &'static str },
+  #[message("unexpected token")]
+  UnexpectedToken,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

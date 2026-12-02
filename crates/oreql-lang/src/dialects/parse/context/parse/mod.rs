@@ -2,9 +2,11 @@ mod clauses;
 mod dcl;
 mod ddl;
 pub use ddl::{
+  ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
   CreateConfig, CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
   CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
   CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+  TableConstraintsConfig,
 };
 mod dml;
 mod expressions;
@@ -112,6 +114,63 @@ impl ParserContext<'_> {
         range.end_byte_offset,
       );
     }
+  }
+
+  /// Consume unexpected tokens into an [`OreqlSyntaxKind::ErrorNode`] until `stop` returns `true`
+  /// at delimiter depth 0 (or a statement boundary is reached), emitting `diagnostic`
+  pub(crate) fn synchronize_until<D: DialectParser>(
+    &mut self,
+    diagnostic: OreqlDiagnosticKind,
+    mut stop: impl FnMut(OreqlSyntaxKind) -> bool,
+  ) {
+    let first = D::peek_next_significant_token(self);
+    let start = first.string.start_byte_offset;
+    let mut end = first.string.end_byte_offset;
+
+    if stop(first.kind)
+      || matches!(
+        first.kind,
+        OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::Semicolon
+          | OreqlSyntaxKind::Eof
+      )
+    {
+      self.emit_error(diagnostic, start, end);
+      return;
+    }
+
+    let mut paren_depth: usize = 0;
+    let mut bracket_depth: usize = 0;
+    let mut brace_depth: usize = 0;
+
+    self.builder.start_node(OreqlSyntaxKind::ErrorNode);
+    loop {
+      let kind = D::peek_next_significant_token(self).kind;
+      if matches!(
+        kind,
+        OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::Semicolon
+          | OreqlSyntaxKind::Eof
+      ) {
+        break;
+      }
+      if paren_depth == 0 && bracket_depth == 0 && brace_depth == 0 && stop(kind) {
+        break;
+      }
+      match kind {
+        OreqlSyntaxKind::LParen => paren_depth += 1,
+        OreqlSyntaxKind::RParen => paren_depth = paren_depth.saturating_sub(1),
+        OreqlSyntaxKind::LBracket => bracket_depth += 1,
+        OreqlSyntaxKind::RBracket => bracket_depth = bracket_depth.saturating_sub(1),
+        OreqlSyntaxKind::LBrace => brace_depth += 1,
+        OreqlSyntaxKind::RBrace => brace_depth = brace_depth.saturating_sub(1),
+        _ => {}
+      }
+      let (_, text) = D::eat_next_significant_token(self);
+      end = text.end_byte_offset;
+    }
+    self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
+    self.emit_error(diagnostic, start, end);
   }
 
   /// Parse ranked dispatch table entries, pushing matched tokens into the current node

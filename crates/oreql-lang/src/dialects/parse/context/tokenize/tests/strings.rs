@@ -94,12 +94,14 @@ fn unicode_content() {
   );
 }
 
-/// With doubled-quote escape, `'a' 'b'` is one string: `'` escapes `'`
+/// Two consecutive single-quoted strings separated by whitespace are two separate String tokens
 #[test]
 fn consecutive_with_doubled_escape() {
   assert_token_stream!(
     "'a' 'b'",
-    r#"(String "'a' 'b'")
+    r#"(String "'a'")
+(Whitespace " ")
+(String "'b'")
 (Eof "")"#
   );
 }

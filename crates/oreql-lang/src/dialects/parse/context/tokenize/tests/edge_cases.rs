@@ -153,15 +153,14 @@ fn peek_caches_token_and_eat_consumes_cache() {
 
 /* Token boundary transitions */
 
-/// With doubled-quote escape, `'hello'world` is one string
-/// because `'w` is treated as an escaped quote + following char
+/// Single-quoted string immediately followed by identifier produces String then Identifier
 #[test]
 fn string_then_identifier_with_doubled_escape() {
-  let (output, diagnostics) = tokenize_and_diagnostic_snapshot::<TestDialect>("'hello'world");
-  assert!(output.starts_with("(String"), "expected String token");
-  assert!(
-    !diagnostics.is_empty(),
-    "unterminated because no closing quote"
+  assert_token_stream!(
+    "'hello'world",
+    r#"(String "'hello'")
+(Identifier "world")
+(Eof "")"#
   );
 }
 

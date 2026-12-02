@@ -6,9 +6,11 @@ mod schema;
 mod sequence;
 mod table;
 pub use table::{
+  ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
   CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
   CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
   CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
+  TableConstraintsConfig,
 };
 mod trigger;
 mod r#type;

@@ -1,3 +1,11 @@
+mod column;
+mod constraint;
+
+pub use column::{
+  ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
+};
+pub use constraint::TableConstraintsConfig;
+
 use oreql_utils::TrieMap;
 
 use crate::dialects::parse::DialectParser;
@@ -33,18 +41,13 @@ impl ParserContext<'_> {
     D::parse_create_table_prefix_modifier(self);
 
     // TABLE
-    let table_peek = D::peek_next_significant_token(self);
-    let table_kind = table_peek.kind;
-    let table_start = table_peek.string.start_byte_offset;
-    let table_end = table_peek.string.end_byte_offset;
-    if table_kind == OreqlSyntaxKind::KeywordTable {
+    if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordTable {
       D::eat_next_significant_token(self);
     } else {
-      self.emit_error(
-        OreqlDiagnosticKind::ExpectedKeyword { expected: "TABLE" },
-        table_start,
-        table_end,
-      );
+      self.synchronize_to_table_keyword::<D>();
+      if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordTable {
+        D::eat_next_significant_token(self);
+      }
     }
 
     // [2] postfix modifiers
@@ -125,22 +128,56 @@ impl ParserContext<'_> {
     self.check_conflict_groups(config.conflict_groups, node_id);
   }
 
-  /// Schema path: `(columns) [post_schema] [[AS] query]`
+  /// Schema path: `(column_or_constraint, ...) [post_schema] [[AS] query]`
   #[inline]
   pub fn parse_create_table_schema<D: DialectParser>(&mut self, config: &CreateTableSchemaConfig) {
     D::eat_next_significant_token(self); // consume LParen
-    let mut depth = 1usize;
-    while depth > 0 {
-      let next = D::peek_next_significant_token(self).kind;
-      if next == OreqlSyntaxKind::Eof {
+    while !matches!(
+      D::peek_next_significant_token(self).kind,
+      OreqlSyntaxKind::RParen
+        | OreqlSyntaxKind::Semicolon
+        | OreqlSyntaxKind::CustomStatementDelimiter
+        | OreqlSyntaxKind::Eof
+    ) {
+      if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::KeywordLike {
+        self.parse_create_table_copy_clause::<D>(config.copy_clauses);
+      } else if let Some((parse_fn, _)) =
+        self.match_trie_prefix_at::<D, _>(config.table_constraints, 0)
+      {
+        parse_fn(self);
+      } else {
+        D::parse_column_definition(self);
+      }
+
+      if !matches!(
+        D::peek_next_significant_token(self).kind,
+        OreqlSyntaxKind::Comma
+          | OreqlSyntaxKind::RParen
+          | OreqlSyntaxKind::Semicolon
+          | OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::Eof
+      ) {
+        self.synchronize_schema_item::<D>();
+      }
+
+      if D::peek_next_significant_token(self).kind == OreqlSyntaxKind::Comma {
+        D::eat_next_significant_token(self);
+      } else {
         break;
       }
-      match next {
-        OreqlSyntaxKind::LParen => depth += 1,
-        OreqlSyntaxKind::RParen => depth -= 1,
-        _ => {}
-      }
-      D::eat_next_significant_token(self);
+    }
+    let close = D::peek_next_significant_token(self);
+    let close_kind = close.kind;
+    let close_start = close.string.start_byte_offset;
+    let close_end = close.string.end_byte_offset;
+    if close_kind == OreqlSyntaxKind::RParen {
+      D::eat_next_significant_token(self); // consume RParen
+    } else {
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+        close_start,
+        close_end,
+      );
     }
     D::parse_create_table_post_schema(self);
     if config
@@ -150,6 +187,23 @@ impl ParserContext<'_> {
     {
       D::parse_create_table_as(self);
     }
+  }
+
+  /// Synchronize past unexpected prefix tokens until `TABLE` (or statement boundary)
+  #[inline]
+  fn synchronize_to_table_keyword<D: DialectParser>(&mut self) {
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::ExpectedKeyword { expected: "TABLE" },
+      |kind| kind == OreqlSyntaxKind::KeywordTable,
+    );
+  }
+
+  /// Synchronize past unexpected tokens inside `CREATE TABLE (...)` until `,` or `)`
+  #[inline]
+  fn synchronize_schema_item<D: DialectParser>(&mut self) {
+    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
+      matches!(kind, OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen)
+    });
   }
 
   /// CTAS path: `[AS] [post_alias] { query | table_name }`
@@ -284,8 +338,10 @@ pub struct CreateTableConflictGroupsConfig<'a> {
   pub conflict_groups: &'a TrieMap<OreqlSyntaxKind, CreateTableStatementConflictGroup>,
 }
 
-pub struct CreateTableSchemaConfig {
+pub struct CreateTableSchemaConfig<'a> {
   pub ctas_support: CtasSupport,
+  pub copy_clauses: &'a SyntaxDispatchTable<CreateTableStatementConflictGroup>,
+  pub table_constraints: &'a TrieMap<OreqlSyntaxKind, fn(&mut ParserContext<'_>)>,
 }
 
 pub struct CreateTablePrefixModifierConfig<'a> {
@@ -333,9 +389,204 @@ mod tests {
     (Identifier "t"))
   (Whitespace " ")
   (LParen "(")
-  (Identifier "id")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
+  (RParen ")"))"#
+    );
+  }
+
+  #[test]
+  fn create_table_columns_and_constraints() {
+    assert_tree!(
+      "CREATE TABLE users (id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(255) NOT NULL DEFAULT 'anon', email TEXT UNIQUE, CONSTRAINT fk_org FOREIGN KEY (org_id) REFERENCES orgs(id) ON DELETE CASCADE, CHECK (id > 0))",
+      r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
   (Whitespace " ")
-  (KeywordInt "INT")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "users"))
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT"))
+    (PrimaryKeyConstraint
+      (Whitespace " ")
+      (KeywordPrimaryKey "PRIMARY KEY"))
+    (AutoIncrementConstraint
+      (Whitespace " ")
+      (KeywordAutoIncrement "AUTO_INCREMENT")))
+  (Comma ",")
+  (ColumnDefinition
+    (Whitespace " ")
+    (Identifier "name")
+    (DataType
+      (Whitespace " ")
+      (KeywordVarchar "VARCHAR")
+      (DataTypeParameter
+        (LParen "(")
+        (Number "255")
+        (RParen ")")))
+    (NotNullConstraint
+      (Whitespace " ")
+      (KeywordNot "NOT")
+      (Whitespace " ")
+      (KeywordNull "NULL"))
+    (DefaultConstraint
+      (Whitespace " ")
+      (KeywordDefault "DEFAULT")
+      (Whitespace " ")
+      (String "'anon'")))
+  (Comma ",")
+  (ColumnDefinition
+    (Whitespace " ")
+    (Identifier "email")
+    (DataType
+      (Whitespace " ")
+      (KeywordText "TEXT"))
+    (UniqueConstraint
+      (Whitespace " ")
+      (KeywordUnique "UNIQUE")))
+  (Comma ",")
+  (NamedConstraint
+    (Whitespace " ")
+    (KeywordConstraint "CONSTRAINT")
+    (Whitespace " ")
+    (Identifier "fk_org")
+    (ForeignKeyConstraint
+      (Whitespace " ")
+      (KeywordForeignKey "FOREIGN KEY")
+      (Whitespace " ")
+      (LParen "(")
+      (Identifier "org_id")
+      (RParen ")")
+      (ReferencesConstraint
+        (Whitespace " ")
+        (KeywordReferences "REFERENCES")
+        (TableReference
+          (Whitespace " ")
+          (Identifier "orgs"))
+        (LParen "(")
+        (Identifier "id")
+        (RParen ")")
+        (Whitespace " ")
+        (KeywordOn "ON")
+        (Whitespace " ")
+        (KeywordDelete "DELETE")
+        (Whitespace " ")
+        (KeywordCascade "CASCADE"))))
+  (Comma ",")
+  (CheckConstraint
+    (Whitespace " ")
+    (KeywordCheck "CHECK")
+    (Whitespace " ")
+    (LParen "(")
+    (Identifier "id")
+    (Whitespace " ")
+    (Gt ">")
+    (Whitespace " ")
+    (Number "0")
+    (RParen ")"))
+  (RParen ")"))"#
+    );
+  }
+
+  #[test]
+  fn create_table_inline_like_and_index() {
+    assert_tree!(
+      "CREATE TABLE t (LIKE other INCLUDING DEFAULTS, id INT, INDEX idx_id (id))",
+      r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (LParen "(")
+  (TableCopyClause
+    (KeywordLike "LIKE")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "other"))
+    (Whitespace " ")
+    (KeywordIncluding "INCLUDING")
+    (Whitespace " ")
+    (Identifier "DEFAULTS"))
+  (Comma ",")
+  (ColumnDefinition
+    (Whitespace " ")
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
+  (Comma ",")
+  (IndexDefinition
+    (Whitespace " ")
+    (KeywordIndex "INDEX")
+    (Whitespace " ")
+    (Identifier "idx_id")
+    (Whitespace " ")
+    (LParen "(")
+    (Identifier "id")
+    (RParen ")"))
+  (RParen ")"))"#
+    );
+  }
+
+  #[test]
+  fn create_table_generated_and_identity() {
+    assert_tree!(
+      "CREATE TABLE t (id INT GENERATED ALWAYS AS IDENTITY, full_name TEXT GENERATED ALWAYS AS (first_name) STORED)",
+      r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT"))
+    (IdentityConstraint
+      (Whitespace " ")
+      (KeywordGenerated "GENERATED")
+      (Whitespace " ")
+      (KeywordAlways "ALWAYS")
+      (Whitespace " ")
+      (KeywordAs "AS")
+      (Whitespace " ")
+      (KeywordIdentity "IDENTITY")))
+  (Comma ",")
+  (ColumnDefinition
+    (Whitespace " ")
+    (Identifier "full_name")
+    (DataType
+      (Whitespace " ")
+      (KeywordText "TEXT"))
+    (GeneratedConstraint
+      (Whitespace " ")
+      (KeywordGenerated "GENERATED")
+      (Whitespace " ")
+      (KeywordAlways "ALWAYS")
+      (Whitespace " ")
+      (KeywordAs "AS")
+      (Whitespace " ")
+      (LParen "(")
+      (Identifier "first_name")
+      (RParen ")")
+      (Whitespace " ")
+      (KeywordStored "STORED")))
   (RParen ")"))"#
     );
   }
@@ -365,9 +616,11 @@ mod tests {
     (Identifier "t"))
   (Whitespace " ")
   (LParen "(")
-  (Identifier "id")
-  (Whitespace " ")
-  (KeywordInt "INT")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
   (RParen ")"))"#
     );
   }
@@ -389,9 +642,11 @@ mod tests {
     (Identifier "t"))
   (Whitespace " ")
   (LParen "(")
-  (Identifier "id")
-  (Whitespace " ")
-  (KeywordInt "INT")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
   (RParen ")"))"#
     );
   }
@@ -516,6 +771,15 @@ mod tests {
   }
 
   #[test]
+  fn create_table_column_named_like_modifier_does_not_conflict() {
+    // Column named `local` inside ColumnDefinition must not conflict with `GLOBAL`
+    let pool = OreqlStringPool::new("CREATE GLOBAL TABLE t (local INT)");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert!(ctx.diagnostics.is_empty());
+  }
+
+  #[test]
   fn create_table_set_multiset_conflict() {
     // SET and MULTISET both belong to ROW_MULTIPLICITY
     let pool = OreqlStringPool::new("CREATE SET MULTISET TABLE t (a INT)");
@@ -568,13 +832,154 @@ mod tests {
   }
 
   #[test]
-  fn create_table_unrecognized_prefix_modifier_emits_diagnostic() {
-    // Unknown prefix modifier before TABLE should emit ExpectedKeyword("TABLE") instead of panicking
+  fn create_table_unrecognized_prefix_modifier_recovers_to_table() {
+    // Unknown prefix modifier before TABLE is wrapped in ErrorNode, then TABLE t (a INT) still parses
     let pool = OreqlStringPool::new("CREATE UNKNOWN TABLE t (a INT)");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
-    assert!(ctx.diagnostics.iter().any(|diagnostic| {
-      diagnostic.kind == crate::OreqlDiagnosticKind::ExpectedKeyword { expected: "TABLE" }
-    }));
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::ExpectedKeyword { expected: "TABLE" }
+    );
+
+    assert_tree!(
+      "CREATE UNKNOWN TABLE t (a INT)",
+      r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (ErrorNode
+    (Whitespace " ")
+    (KeywordUnknown "UNKNOWN"))
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "a")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
+  (RParen ")"))"#
+    );
+  }
+
+  #[test]
+  fn create_table_schema_recovers_from_unexpected_tokens() {
+    let pool = OreqlStringPool::new("CREATE TABLE t (id INT ???, name TEXT)");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::UnexpectedToken
+    );
+
+    assert_tree!(
+      "CREATE TABLE t (id INT ???, name TEXT)",
+      r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
+  (ErrorNode
+    (Whitespace " ")
+    (DQuestion "??")
+    (Question "?"))
+  (Comma ",")
+  (ColumnDefinition
+    (Whitespace " ")
+    (Identifier "name")
+    (DataType
+      (Whitespace " ")
+      (KeywordText "TEXT")))
+  (RParen ")"))"#
+    );
+  }
+
+  #[test]
+  fn create_table_schema_unclosed_paren_emits_diagnostic() {
+    let pool = OreqlStringPool::new("CREATE TABLE t (id INT");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::ExpectedToken { expected: ")" }
+    );
+  }
+
+  #[test]
+  fn create_table_column_list_recovers_from_unexpected_tokens() {
+    let pool = OreqlStringPool::new("CREATE TABLE t (PRIMARY KEY (a ???, b))");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::UnexpectedToken
+    );
+
+    assert_tree!(
+      "CREATE TABLE t (PRIMARY KEY (a ???, b))",
+      r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (LParen "(")
+  (PrimaryKeyConstraint
+    (KeywordPrimaryKey "PRIMARY KEY")
+    (Whitespace " ")
+    (LParen "(")
+    (Identifier "a")
+    (ErrorNode
+      (Whitespace " ")
+      (DQuestion "??")
+      (Question "?"))
+    (Comma ",")
+    (Whitespace " ")
+    (Identifier "b")
+    (RParen ")"))
+  (RParen ")"))"#
+    );
+  }
+
+  #[test]
+  fn create_table_column_conflicting_constraints() {
+    // NOT NULL and NULL both belong to ColumnDefinitionConflictGroup::NULLABILITY
+    let pool = OreqlStringPool::new("CREATE TABLE t (a INT NOT NULL NULL)");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::ConflictingModifiers
+    );
+
+    // DEFAULT and GENERATED both belong to ColumnDefinitionConflictGroup::VALUE_GENERATION
+    let pool =
+      OreqlStringPool::new("CREATE TABLE t (a INT DEFAULT 1 GENERATED ALWAYS AS (2) STORED)");
+    let mut ctx = ParserContext::new(&pool);
+    TestBaseDialect::parse_statement(&mut ctx);
+    assert_eq!(ctx.diagnostics.len(), 1);
+    assert_eq!(
+      ctx.diagnostics[0].kind,
+      crate::OreqlDiagnosticKind::ConflictingModifiers
+    );
   }
 }

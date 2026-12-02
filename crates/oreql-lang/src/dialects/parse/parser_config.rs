@@ -2,7 +2,7 @@ use oreql_utils::TrieMap;
 
 use crate::OreqlSyntaxKind;
 use crate::OreqlSyntaxKind::*;
-use crate::dialects::parse::DialectParser;
+use crate::dialects::parse::{DialectParser, ParserContext};
 use crate::types::{
   ExpressionKind, InfixOperator, PostfixOperator, PrefixOperator, StaticStrSet,
   SyntaxDispatchEntry, SyntaxDispatchTable, SyntaxKindMap, SyntaxKindSet,
@@ -404,10 +404,12 @@ oreql_macros::define_dialect_config! {
         KeywordExport,
         KeywordFile,
         KeywordGet,
+        KeywordGlobal,
         KeywordInout,
         KeywordIsnull,
         KeywordKeep,
         KeywordKill,
+        KeywordLocal,
         KeywordLock,
         KeywordOperator,
         KeywordOrdinality,
@@ -619,6 +621,54 @@ oreql_macros::define_dialect_config! {
     // Post-body properties, e.g `PARTITION BY`, `CLUSTER BY`
     pub create_table_post_body_properties: SyntaxDispatchTable<CreateTableStatementConflictGroup> = SyntaxDispatchTable::from_entries(&[]),
 
+    // Column-level constraints inside `CREATE TABLE (...)`
+    pub column_constraints: SyntaxDispatchTable<ColumnDefinitionConflictGroup> = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordNot, KeywordNull],                                                SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::NULLABILITY),      parse_fn: Some(D::parse_column_not_null_constraint) }),
+      (&[KeywordNull],                                                            SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::NULLABILITY),      parse_fn: Some(D::parse_column_null_constraint) }),
+      (&[KeywordPrimaryKey],                                                      SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_primary_key_constraint) }),
+      (&[KeywordUnique],                                                          SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_unique_constraint) }),
+      (&[KeywordDefault],                                                         SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::VALUE_GENERATION), parse_fn: Some(D::parse_column_default_constraint) }),
+      (&[KeywordCheck],                                                           SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_check_constraint) }),
+      (&[KeywordReferences],                                                      SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_references_constraint) }),
+      (&[KeywordAutoIncrement],                                                   SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_auto_increment_constraint) }),
+      (&[KeywordIdentity],                                                        SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::VALUE_GENERATION), parse_fn: Some(D::parse_column_identity_constraint) }),
+      (&[KeywordGenerated, KeywordAs, KeywordIdentity],                           SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::VALUE_GENERATION), parse_fn: Some(D::parse_column_identity_constraint) }),
+      (&[KeywordGenerated, KeywordAlways, KeywordAs, KeywordIdentity],            SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::VALUE_GENERATION), parse_fn: Some(D::parse_column_identity_constraint) }),
+      (&[KeywordGenerated, KeywordBy, KeywordDefault, KeywordAs, KeywordIdentity], SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::VALUE_GENERATION), parse_fn: Some(D::parse_column_identity_constraint) }),
+      (&[KeywordGenerated, KeywordAs],                                            SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::VALUE_GENERATION), parse_fn: Some(D::parse_column_generated_constraint) }),
+      (&[KeywordGenerated, KeywordAlways, KeywordAs],                             SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::VALUE_GENERATION), parse_fn: Some(D::parse_column_generated_constraint) }),
+      (&[KeywordGenerated, KeywordBy, KeywordDefault, KeywordAs],                 SyntaxDispatchEntry { rank: 1, conflict_group: Some(ColumnDefinitionConflictGroup::VALUE_GENERATION), parse_fn: Some(D::parse_column_generated_constraint) }),
+      (&[KeywordCollate],                                                         SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_collate_constraint) }),
+      (&[KeywordComment],                                                         SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_comment_constraint) }),
+      (&[KeywordCharacterSet],                                                    SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_character_set_constraint) }),
+      (&[KeywordOn, KeywordUpdate],                                               SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_on_update_constraint) }),
+      (&[KeywordConstraint],                                                      SyntaxDispatchEntry { rank: 1, conflict_group: None,                                                    parse_fn: Some(D::parse_column_named_constraint) }),
+    ]),
+
+    // Storage keywords allowed after `GENERATED ... AS (expr)`, e.g `STORED`, `VIRTUAL`
+    pub generated_column_storage_keywords: SyntaxKindSet = [
+      KeywordStored,
+      KeywordVirtual,
+    ].into_iter().collect(),
+
+    // Merged column definition clauses for conflict group lookup
+    pub column_definition_conflict_groups: TrieMap<OreqlSyntaxKind, ColumnDefinitionConflictGroup> = fn(
+      column_constraints,
+    ) {
+      SyntaxDispatchTable::merge_conflict_groups(&[column_constraints])
+    },
+
+    // Table-level constraints and inline indexes inside `CREATE TABLE (...)`
+    pub table_constraints: TrieMap<OreqlSyntaxKind, fn(&mut ParserContext<'_>)> = TrieMap::from_entries(&[
+      (&[KeywordConstraint], D::parse_table_named_constraint as fn(&mut ParserContext<'_>)),
+      (&[KeywordPrimaryKey], D::parse_table_primary_key_constraint),
+      (&[KeywordForeignKey], D::parse_table_foreign_key_constraint),
+      (&[KeywordUnique],     D::parse_table_unique_constraint),
+      (&[KeywordCheck],      D::parse_table_check_constraint),
+      (&[KeywordIndex],      D::parse_table_index_definition),
+      (&[KeywordKey],        D::parse_table_index_definition),
+    ]),
+
     // Merged CREATE TABLE clauses for conflict group lookup
     pub create_table_statement_conflict_groups: TrieMap<OreqlSyntaxKind, CreateTableStatementConflictGroup> = fn(
       create_table_prefix_modifiers,
@@ -708,6 +758,30 @@ impl CreateTableStatementConflictGroup {
 impl From<CreateTableStatementConflictGroup> for u8 {
   #[inline]
   fn from(group: CreateTableStatementConflictGroup) -> Self {
+    group.0
+  }
+}
+
+/// Conflict groups for constraints within a single [`ColumnDefinition`](OreqlSyntaxKind::ColumnDefinition)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ColumnDefinitionConflictGroup(u8);
+
+impl ColumnDefinitionConflictGroup {
+  /// `NOT NULL` vs `NULL`
+  pub const NULLABILITY: Self = Self(0);
+  /// `DEFAULT` vs `GENERATED` vs `IDENTITY`
+  pub const VALUE_GENERATION: Self = Self(1);
+
+  /// Custom conflict group for dialect overrides
+  #[inline]
+  pub const fn custom(id: u8) -> Self {
+    Self(128 | (id & 0x7F))
+  }
+}
+
+impl From<ColumnDefinitionConflictGroup> for u8 {
+  #[inline]
+  fn from(group: ColumnDefinitionConflictGroup) -> Self {
     group.0
   }
 }

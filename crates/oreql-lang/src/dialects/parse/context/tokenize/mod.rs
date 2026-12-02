@@ -1093,27 +1093,29 @@ impl ParserContext<'_> {
           break;
         }
         Some(byte) => {
-          // Check escape
+          // Check delimiter first (handling doubled-delimiter self-escape like `''` or `""`)
+          if delimiter_len == 1 && byte == delimiter[0] {
+            self.advance_byte();
+            if escape_bytes.contains(byte) && self.peek_byte() == Some(byte) {
+              self.advance_byte();
+              continue;
+            }
+            return;
+          } else if delimiter_len > 1 {
+            let remaining = &self.source_bytes()[(self.current_byte_offset)..];
+            if remaining.starts_with(delimiter) {
+              self.advance_bytes(delimiter_len);
+              return;
+            }
+          }
+
+          // Check non-delimiter escape (e.g. `\` in `'it\'s'`)
           if escape_bytes.contains(byte) {
             self.advance_byte();
             if self.peek_byte().is_some() {
               self.advance_byte();
             }
             continue;
-          }
-
-          // Check delimiter
-          if delimiter_len == 1 {
-            if byte == delimiter[0] {
-              self.advance_byte();
-              return;
-            }
-          } else {
-            let remaining = &self.source_bytes()[(self.current_byte_offset)..];
-            if remaining.starts_with(delimiter) {
-              self.advance_bytes(delimiter_len);
-              return;
-            }
           }
 
           self.advance_byte();

@@ -15,10 +15,11 @@ pub use context::tokenize::{
   TokenizeQuotedIdentifierConfig, TokenizeStringConfig, TokenizeVariableConfig,
 };
 pub use context::{
+  ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
   CreateConfig, CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
   CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
   CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
-  JsonPathTokenizeConfig,
+  JsonPathTokenizeConfig, TableConstraintsConfig,
 };
 pub use parser_config::DialectParserConfig;
 pub use tokenizer_config::DialectTokenizerConfig;
@@ -116,9 +117,172 @@ pub trait DialectParser: Sized + 'static {
   /// Schema path: `(columns) [post_schema] [[AS] query]`
   #[inline]
   fn parse_create_table_schema(context: &mut ParserContext<'_>) {
+    let config = Self::parser_config();
     context.parse_create_table_schema::<Self>(&CreateTableSchemaConfig {
-      ctas_support: Self::parser_config().ctas_support,
+      ctas_support: config.ctas_support,
+      copy_clauses: &config.create_table_copy_clauses,
+      table_constraints: &config.table_constraints,
     });
+  }
+
+  /// Parse a single column definition inside `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`
+  #[inline]
+  fn parse_column_definition(context: &mut ParserContext<'_>) {
+    context.parse_column_definition::<Self>();
+  }
+
+  /// Parse all column-level constraints using the dialect's column constraint dispatch table
+  #[inline]
+  fn parse_column_constraints(context: &mut ParserContext<'_>) {
+    context.parse_column_constraints::<Self>(&ColumnConstraintsConfig {
+      constraints: &Self::parser_config().column_constraints,
+    });
+  }
+
+  /// Check for conflicting constraint groups on a `ColumnDefinition`
+  #[inline]
+  fn parse_column_definition_check_conflict_groups(
+    context: &mut ParserContext<'_>,
+    node: OreqlSyntaxNodeId,
+  ) {
+    context.parse_column_definition_check_conflict_groups(
+      &ColumnDefinitionConflictGroupsConfig {
+        conflict_groups: &Self::parser_config().column_definition_conflict_groups,
+      },
+      node,
+    );
+  }
+
+  /// Parse `NOT NULL` column constraint
+  #[inline]
+  fn parse_column_not_null_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_not_null_constraint::<Self>();
+  }
+
+  /// Parse `NULL` column constraint
+  #[inline]
+  fn parse_column_null_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_null_constraint::<Self>();
+  }
+
+  /// Parse inline `PRIMARY KEY` column constraint
+  #[inline]
+  fn parse_column_primary_key_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_primary_key_constraint::<Self>();
+  }
+
+  /// Parse inline `UNIQUE` column constraint
+  #[inline]
+  fn parse_column_unique_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_unique_constraint::<Self>();
+  }
+
+  /// Parse `DEFAULT <expr>` column constraint
+  #[inline]
+  fn parse_column_default_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_default_constraint::<Self>();
+  }
+
+  /// Parse `CHECK (<expr>)` column constraint
+  #[inline]
+  fn parse_column_check_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_check_constraint::<Self>();
+  }
+
+  /// Parse `REFERENCES ...` column constraint
+  #[inline]
+  fn parse_column_references_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_references_constraint::<Self>();
+  }
+
+  /// Parse `AUTO_INCREMENT` / `AUTOINCREMENT` column constraint
+  #[inline]
+  fn parse_column_auto_increment_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_auto_increment_constraint::<Self>();
+  }
+
+  /// Parse `GENERATED [ALWAYS | BY DEFAULT] AS IDENTITY [(...)]` or `IDENTITY [(...)]`
+  #[inline]
+  fn parse_column_identity_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_identity_constraint::<Self>();
+  }
+
+  /// Parse `GENERATED [ALWAYS | BY DEFAULT] AS (<expr>) [STORED | VIRTUAL]`
+  #[inline]
+  fn parse_column_generated_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_generated_constraint::<Self>(&ColumnGeneratedConstraintConfig {
+      storage_keywords: Self::parser_config().generated_column_storage_keywords,
+    });
+  }
+
+  /// Parse `COLLATE <collation>` column constraint
+  #[inline]
+  fn parse_column_collate_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_collate_constraint::<Self>();
+  }
+
+  /// Parse `COMMENT '<text>'` column constraint
+  #[inline]
+  fn parse_column_comment_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_comment_constraint::<Self>();
+  }
+
+  /// Parse `CHARACTER SET <charset>` column constraint
+  #[inline]
+  fn parse_column_character_set_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_character_set_constraint::<Self>();
+  }
+
+  /// Parse `ON UPDATE <expr>` column constraint
+  #[inline]
+  fn parse_column_on_update_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_on_update_constraint::<Self>();
+  }
+
+  /// Parse `CONSTRAINT <name> <constraint>` column constraint
+  #[inline]
+  fn parse_column_named_constraint(context: &mut ParserContext<'_>) {
+    context.parse_column_named_constraint::<Self>(&ColumnConstraintsConfig {
+      constraints: &Self::parser_config().column_constraints,
+    });
+  }
+
+  /// Parse table-level `CONSTRAINT <name> <constraint>`
+  #[inline]
+  fn parse_table_named_constraint(context: &mut ParserContext<'_>) {
+    context.parse_table_named_constraint::<Self>(&TableConstraintsConfig {
+      constraints: &Self::parser_config().table_constraints,
+    });
+  }
+
+  /// Parse table-level `PRIMARY KEY (<cols>)`
+  #[inline]
+  fn parse_table_primary_key_constraint(context: &mut ParserContext<'_>) {
+    context.parse_table_primary_key_constraint::<Self>();
+  }
+
+  /// Parse table-level `UNIQUE [KEY|INDEX] [name] (<cols>)`
+  #[inline]
+  fn parse_table_unique_constraint(context: &mut ParserContext<'_>) {
+    context.parse_table_unique_constraint::<Self>();
+  }
+
+  /// Parse table-level `FOREIGN KEY [name] (<cols>) REFERENCES ...`
+  #[inline]
+  fn parse_table_foreign_key_constraint(context: &mut ParserContext<'_>) {
+    context.parse_table_foreign_key_constraint::<Self>();
+  }
+
+  /// Parse table-level `CHECK (<expr>)`
+  #[inline]
+  fn parse_table_check_constraint(context: &mut ParserContext<'_>) {
+    context.parse_table_check_constraint::<Self>();
+  }
+
+  /// Parse inline `INDEX | KEY [name] (<cols>)` inside `CREATE TABLE (...)`
+  #[inline]
+  fn parse_table_index_definition(context: &mut ParserContext<'_>) {
+    context.parse_table_index_definition::<Self>();
   }
 
   /// CTAS path: `[AS] [post_alias] { query | table_name }`
@@ -279,10 +443,28 @@ pub trait DialectParser: Sized + 'static {
 
   /* Expression */
 
+  /// Parse a single identifier (or allowed unquoted identifier keyword)
+  #[inline]
+  fn parse_identifier(context: &mut ParserContext<'_>) {
+    context.parse_identifier::<Self>(Self::parser_config());
+  }
+
   /// Parse a dotted table reference, e.g `db.schema.table`
   #[inline]
   fn parse_table_reference(context: &mut ParserContext<'_>) {
     context.parse_table_reference::<Self>(Self::parser_config());
+  }
+
+  /// Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `ARRAY<INT>`
+  #[inline]
+  fn parse_data_type(context: &mut ParserContext<'_>) {
+    context.parse_data_type::<Self>(Self::parser_config());
+  }
+
+  /// Parse a SQL expression
+  #[inline]
+  fn parse_expression(context: &mut ParserContext<'_>) {
+    context.parse_expression::<Self>();
   }
 
   /// Parse a `GRANT ...` DCL statement, e.g `GRANT SELECT ON t TO user`
