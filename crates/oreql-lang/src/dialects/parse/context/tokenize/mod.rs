@@ -124,7 +124,6 @@ impl ParserContext<'_> {
   }
 
   /// Peek past any leading trivia to the next significant token without consuming it
-  #[allow(dead_code)]
   #[inline]
   pub fn peek_next_significant_token<D: DialectParser>(
     &mut self,
