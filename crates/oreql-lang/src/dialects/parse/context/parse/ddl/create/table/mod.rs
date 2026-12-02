@@ -1,7 +1,7 @@
-//! Backbone parsing methods for `CREATE TABLE`.
+//! Backbone parsing methods for `CREATE TABLE`
 //!
-//! Every public method here corresponds to an overrideable hook on [`DialectParser`](crate::dialects::parse::DialectParser).
-//! Non-backbone leaf handlers wired from [`DialectParserConfig`](crate::dialects::parse::DialectParserConfig) dispatch tables live in [`handlers`].
+//! Every public method here corresponds to an overrideable hook on [`DialectParser`](crate::dialects::parse::DialectParser)
+//! Non-backbone leaf handlers wired from [`DialectParserConfig`](crate::dialects::parse::DialectParserConfig) dispatch tables live in [`handlers`]
 
 mod handlers;
 

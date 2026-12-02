@@ -1,4 +1,4 @@
-//! Dispatch-table handlers for table-level constraints and inline indexes inside `CREATE TABLE (...)`.
+//! Dispatch-table handlers for table-level constraints and inline indexes inside `CREATE TABLE (...)`
 
 use crate::dialects::parse::DialectParser;
 use crate::dialects::parse::configs::{KeyConstraintConfig, KeyConstraintFeatures};
@@ -319,33 +319,12 @@ impl ParserContext<'_> {
     constraints: &SyntaxDispatchTable,
   ) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConstraint));
-    // Locate raw token index immediately after `CONSTRAINT <name>` (2 significant tokens)
-    let mut raw_index = 0usize;
-    let mut skipped_significant = 0usize;
-    while skipped_significant < 2 {
-      let kind = self.peek_nth_token::<D>(raw_index).kind;
-      if kind == OreqlSyntaxKind::Eof {
-        break;
-      }
-      raw_index += 1;
-      if !kind.is_trivia_group() {
-        skipped_significant += 1;
-      }
-    }
-    // Guard against nested `CONSTRAINT` recursion
-    let next_after_name = {
-      let mut probe = raw_index;
-      loop {
-        let kind = self.peek_nth_token::<D>(probe).kind;
-        if !kind.is_trivia_group() {
-          break kind;
-        }
-        probe += 1;
-      }
-    };
-    if skipped_significant == 2
-      && next_after_name != OreqlSyntaxKind::KeywordConstraint
-      && let Some((entry, _)) = constraints.match_prefix_from::<D>(self, raw_index)
+    // Peek past `CONSTRAINT <name>` (2 significant tokens) to the constraint body
+    let body_raw_index = self.get_token_index_of_nth_significant::<D>(2);
+    let body_kind = self.peek_nth_token::<D>(body_raw_index).kind;
+    if body_kind != OreqlSyntaxKind::Eof
+      && body_kind != OreqlSyntaxKind::KeywordConstraint
+      && let Some((entry, _)) = constraints.match_prefix_from::<D>(self, body_raw_index)
       && let Some(parse_fn) = entry.parse_fn
     {
       parse_fn(self);
@@ -394,7 +373,7 @@ impl ParserContext<'_> {
         | OreqlSyntaxKind::CustomStatementDelimiter
         | OreqlSyntaxKind::Eof
     ) {
-      self.builder.start_node(OreqlSyntaxKind::OrderByItem);
+      self.builder.start_node(OreqlSyntaxKind::OrderedExpression);
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         D::parse_expression(self);
       } else {
@@ -412,9 +391,11 @@ impl ParserContext<'_> {
         self.next_significant_kind::<D>(),
         OreqlSyntaxKind::KeywordAsc | OreqlSyntaxKind::KeywordDesc
       ) {
+        self.builder.start_node(OreqlSyntaxKind::OrderByQualifier);
         self.eat_next_significant_token::<D>();
+        self.builder.finish_node(OreqlSyntaxKind::OrderByQualifier);
       }
-      self.builder.finish_node(OreqlSyntaxKind::OrderByItem);
+      self.builder.finish_node(OreqlSyntaxKind::OrderedExpression);
       if !matches!(
         self.next_significant_kind::<D>(),
         OreqlSyntaxKind::Comma

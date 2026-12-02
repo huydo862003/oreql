@@ -95,7 +95,7 @@ fn create_table_columns_and_constraints() {
     (KeywordForeignKey "FOREIGN KEY")
     (Whitespace " ")
     (LParen "(")
-    (OrderByItem
+    (OrderedExpression
       (ColumnReference
         (Identifier "org_id")))
     (RParen ")")
@@ -106,7 +106,7 @@ fn create_table_columns_and_constraints() {
         (Whitespace " ")
         (Identifier "orgs"))
       (LParen "(")
-      (OrderByItem
+      (OrderedExpression
         (ColumnReference
           (Identifier "id")))
       (RParen ")")
@@ -170,7 +170,7 @@ fn create_table_inline_like_and_index() {
     (Identifier "idx_id")
     (Whitespace " ")
     (LParen "(")
-    (OrderByItem
+    (OrderedExpression
       (ColumnReference
         (Identifier "id")))
     (RParen ")"))
@@ -526,7 +526,7 @@ fn create_table_column_list_recovers_from_unexpected_tokens() {
     (KeywordPrimaryKey "PRIMARY KEY")
     (Whitespace " ")
     (LParen "(")
-    (OrderByItem
+    (OrderedExpression
       (ColumnReference
         (Identifier "a")))
     (ErrorNode
@@ -534,7 +534,7 @@ fn create_table_column_list_recovers_from_unexpected_tokens() {
       (DQuestion "??")
       (Question "?"))
     (Comma ",")
-    (OrderByItem
+    (OrderedExpression
       (ColumnReference
         (Whitespace " ")
         (Identifier "b")))
@@ -1248,7 +1248,7 @@ fn create_table_typed_ast_fields() {
     .properties()
     .find_map(|property| PartitionBoundProperty::cast(property.syntax()))
     .unwrap();
-  assert!(bound.default().is_some());
+  assert!(bound.kind().is_some());
 
   // Named constraints expose `constraint_name()` directly on the concrete constraint node
   use crate::types::{NotNullConstraint, PrimaryKeyConstraint, UniqueConstraint};

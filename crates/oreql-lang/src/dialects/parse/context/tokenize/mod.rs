@@ -136,6 +136,26 @@ impl ParserContext<'_> {
     }
   }
 
+  /// Raw peek-buffer index of the `n`-th significant (non-trivia) token ahead (0-indexed)
+  ///
+  /// Returns the raw index suitable for passing to `peek_nth_token` or `match_prefix_from`
+  /// At EOF the returned index points to the EOF token
+  #[inline]
+  pub fn get_token_index_of_nth_significant<D: DialectParser>(&mut self, n: usize) -> usize {
+    let mut index = 0;
+    let mut seen = 0;
+    loop {
+      let kind = self.peek_nth_token::<D>(index).kind;
+      if !kind.is_trivia_group() {
+        if seen == n || kind == OreqlSyntaxKind::Eof {
+          return index;
+        }
+        seen += 1;
+      }
+      index += 1;
+    }
+  }
+
   /// Peek past any leading trivia to the next significant token without consuming it
   #[inline]
   pub fn peek_next_significant_token<D: DialectParser>(&mut self) -> &PeekResult {

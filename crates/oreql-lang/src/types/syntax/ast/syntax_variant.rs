@@ -605,10 +605,10 @@ group TokenGroup {
     // DEEP
     KeywordDeep,
     // DEFAULT
-    #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup)]
+    #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup, PartitionBoundKindKeywordGroup)]
     KeywordDefault,
     // DELETE
-    #[group(DmlKeywordGroup, CanBeIdentifierGroup)]
+    #[group(DmlKeywordGroup, CanBeIdentifierGroup, OnCommitActionKeywordGroup)]
     KeywordDelete,
     // DESC
     #[group(OrderKeywordGroup, CanBeIdentifierGroup)]
@@ -627,7 +627,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordDiv,
     // DROP
-    #[group(DdlKeywordGroup)]
+    #[group(DdlKeywordGroup, OnCommitActionKeywordGroup)]
     KeywordDrop,
     // DUPLICATE KEY
     KeywordDuplicateKey,
@@ -684,7 +684,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordFormat,
     // FROM
-    #[group(DmlKeywordGroup)]
+    #[group(DmlKeywordGroup, PartitionBoundKindKeywordGroup)]
     KeywordFrom,
     // FULL
     #[group(CanBeIdentifierGroup, JoinSideGroup)]
@@ -724,6 +724,7 @@ group TokenGroup {
     // ILIKE
     KeywordIlike,
     // IN
+    #[group(PartitionBoundKindKeywordGroup)]
     KeywordIn,
     // INDEX
     #[group(TableCopyTargetKeywordGroup)]
@@ -1130,7 +1131,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordWindow,
     // WITH
-    #[group(DmlKeywordGroup)]
+    #[group(DmlKeywordGroup, PartitionBoundKindKeywordGroup)]
     KeywordWith,
     // XOR
     KeywordXor,
@@ -1201,7 +1202,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordStrict,
     // PRESERVE
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, OnCommitActionKeywordGroup)]
     KeywordPreserve,
     // DEFERRABLE
     #[group(CanBeIdentifierGroup)]
@@ -1379,7 +1380,7 @@ group NodeGroup {
     CreateIndexStatement {
       index: Option<CanBeIdentifierGroup>,
       table: Option<TableReference>,
-      columns: Vec<OrderByItem>,
+      columns: Vec<OrderedExpression>,
     },
     CreateSchemaStatement {
       name: Option<SchemaReference>,
@@ -1831,7 +1832,7 @@ group NodeGroup {
     },
     // ORDER BY col ASC
     OrderByClause {
-      items: Vec<OrderByItem>,
+      items: Vec<OrderedExpression>,
     },
     // LIMIT 10
     LimitClause {
@@ -2499,7 +2500,7 @@ group NodeGroup {
     #[group(TableIndexGroup)]
     IndexDefinition {
       name: Option<CanBeIdentifierGroup>,
-      columns: Vec<OrderByItem>,
+      columns: Vec<OrderedExpression>,
     },
 
     // CONSTRAINT name (or inline MySQL constraint name)
@@ -2509,12 +2510,12 @@ group NodeGroup {
     // ON DELETE CASCADE | RESTRICT | SET NULL [(cols)] | SET DEFAULT [(cols)] | NO ACTION
     OnDeleteAction {
       action: Option<ConflictActionKeywordGroup>,
-      columns: Vec<OrderByItem>,
+      columns: Vec<OrderedExpression>,
     },
     // ON UPDATE CASCADE | RESTRICT | SET NULL [(cols)] | SET DEFAULT [(cols)] | NO ACTION
     OnUpdateAction {
       action: Option<ConflictActionKeywordGroup>,
-      columns: Vec<OrderByItem>,
+      columns: Vec<OrderedExpression>,
     },
 
     // Column-level and table-level constraints
@@ -2522,18 +2523,18 @@ group NodeGroup {
       // PRIMARY KEY (id)
       PrimaryKeyConstraint {
         constraint_name: Option<ConstraintName>,
-        columns: Vec<OrderByItem>,
+        columns: Vec<OrderedExpression>,
       },
       // FOREIGN KEY (col) REFERENCES ...
       ForeignKeyConstraint {
         constraint_name: Option<ConstraintName>,
-        columns: Vec<OrderByItem>,
+        columns: Vec<OrderedExpression>,
         references_constraint: Option<ReferencesConstraint>,
       },
       // UNIQUE (col)
       UniqueConstraint {
         constraint_name: Option<ConstraintName>,
-        columns: Vec<OrderByItem>,
+        columns: Vec<OrderedExpression>,
       },
       // CHECK (expr)
       CheckConstraint {
@@ -2581,7 +2582,7 @@ group NodeGroup {
       ReferencesConstraint {
         constraint_name: Option<ConstraintName>,
         table: Option<TableReference>,
-        columns: Vec<OrderByItem>,
+        columns: Vec<OrderedExpression>,
         on_delete: Option<OnDeleteAction>,
         on_update: Option<OnUpdateAction>,
       },
@@ -2681,7 +2682,9 @@ group NodeGroup {
         value: Option<ExpressionGroup>,
       },
       // ON COMMIT PRESERVE ROWS | DELETE ROWS | DROP
-      OnCommitProperty {},
+      OnCommitProperty {
+        action: Option<OnCommitActionKeywordGroup>,
+      },
       // INHERITS (parent1, parent2)
       InheritsProperty {
         tables: Vec<TableReference>,
@@ -2696,7 +2699,7 @@ group NodeGroup {
       StrictProperty {},
       // FOR VALUES ... | DEFAULT (PostgreSQL partition bound)
       PartitionBoundProperty {
-        default: Option<KeywordDefault>,
+        kind: Option<PartitionBoundKindKeywordGroup>,
         expressions: Vec<ExpressionGroup>,
       },
     }
@@ -2742,11 +2745,15 @@ group NodeGroup {
     WindowExclude {
       keyword: Option<WindowExcludeKeywordGroup>,
     },
-    // col ASC NULLS FIRST
-    OrderByItem {
-      value: Option<ExpressionGroup>,
+    // ASC NULLS FIRST
+    OrderByQualifier {
       order: Option<OrderKeywordGroup>,
       nulls_order: Option<NullsOrderKeywordGroup>,
+    },
+    // col ASC NULLS FIRST
+    OrderedExpression {
+      expression: Option<ExpressionGroup>,
+      qualifier: Option<OrderByQualifier>,
     },
     // DISTINCT / ALL modifier on function args
     SetQuantifier {
