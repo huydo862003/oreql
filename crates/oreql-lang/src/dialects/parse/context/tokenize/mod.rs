@@ -119,19 +119,44 @@ impl ParserContext<'_> {
     &self.peek_cache.for_mode(PeekMode::Sql)[n]
   }
 
+  /// Peek the `n`-th significant (non-trivia) token ahead (0-indexed) without consuming it
+  #[inline]
+  pub fn peek_nth_significant_token<D: DialectParser>(&mut self, n: usize) -> &PeekResult {
+    let mut index = 0;
+    let mut seen = 0;
+    loop {
+      let kind = self.peek_nth_token::<D>(index).kind;
+      if !kind.is_trivia_group() {
+        if seen == n || kind == OreqlSyntaxKind::Eof {
+          return self.peek_nth_token::<D>(index);
+        }
+        seen += 1;
+      }
+      index += 1;
+    }
+  }
+
   /// Peek past any leading trivia to the next significant token without consuming it
   #[inline]
   pub fn peek_next_significant_token<D: DialectParser>(&mut self) -> &PeekResult {
-    let mut index = 0;
-    while self.peek_nth_token::<D>(index).kind.is_trivia_group() {
-      index += 1;
-    }
-    self.peek_nth_token::<D>(index)
+    self.peek_nth_significant_token::<D>(0)
   }
 
-  /// Peek ahead to check whether the upcoming significant tokens match `sequence` in order
+  /// Kind of the next significant (non-trivia) token without consuming it
   #[inline]
-  pub fn peek_significant_sequence<D: DialectParser>(
+  pub fn next_significant_kind<D: DialectParser>(&mut self) -> OreqlSyntaxKind {
+    self.peek_next_significant_token::<D>().kind
+  }
+
+  /// Return whether the next significant token has kind `kind`
+  #[inline]
+  pub fn is_at_significant_kind<D: DialectParser>(&mut self, kind: OreqlSyntaxKind) -> bool {
+    self.next_significant_kind::<D>() == kind
+  }
+
+  /// Return whether the upcoming significant tokens match `sequence` in order
+  #[inline]
+  pub fn matches_significant_sequence<D: DialectParser>(
     &mut self,
     sequence: &[OreqlSyntaxKind],
   ) -> bool {

@@ -2,11 +2,10 @@ mod parse;
 use std::collections::VecDeque;
 
 pub use parse::{
-  ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
-  CreateConfig, CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
-  CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
-  CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
-  TableConstraintsConfig,
+  ColumnConstraintsConfig, ColumnGeneratedConstraintConfig, CreateConfig, CreateTableConfig,
+  CreateTablePostAliasConfig, CreateTablePostBodyConfig, CreateTablePostNameConfig,
+  CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig,
+  CreateTableSchemaConfig, TableConstraintsConfig,
 };
 pub mod tokenize;
 pub use tokenize::JsonPathTokenizeConfig;
@@ -188,8 +187,39 @@ impl<'a> ParserContext<'a> {
     self.eat_next_token::<D>()
   }
 
+  /// Consume the next significant token if its kind matches `kind`
+  #[inline]
+  pub fn eat_if<D: DialectParser>(&mut self, kind: OreqlSyntaxKind) -> bool {
+    if self.is_at_significant_kind::<D>(kind) {
+      self.eat_next_significant_token::<D>();
+      true
+    } else {
+      false
+    }
+  }
+
+  /// Consume the next significant token if its kind matches `kind`, otherwise emit `diagnostic` at that token
+  #[inline]
+  pub fn expect<D: DialectParser>(
+    &mut self,
+    kind: OreqlSyntaxKind,
+    diagnostic: OreqlDiagnosticKind,
+  ) -> bool {
+    let peek = self.peek_next_significant_token::<D>();
+    let peek_kind = peek.kind;
+    let start = peek.string.start_byte_offset;
+    let end = peek.string.end_byte_offset;
+    if peek_kind == kind {
+      self.eat_next_significant_token::<D>();
+      true
+    } else {
+      self.emit_error(diagnostic, start, end);
+      false
+    }
+  }
+
   pub fn parse<D: DialectParser>(mut self) -> OreqlSyntaxTree {
-    while self.peek_next_significant_token::<D>().kind != OreqlSyntaxKind::Eof {
+    while !self.is_at_significant_kind::<D>(OreqlSyntaxKind::Eof) {
       D::parse_statement(&mut self);
     }
     self.consume_trivia::<D>();

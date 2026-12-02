@@ -2,30 +2,28 @@ mod clauses;
 mod dcl;
 mod ddl;
 pub use ddl::{
-  ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
-  CreateConfig, CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
-  CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
-  CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
-  TableConstraintsConfig,
+  ColumnConstraintsConfig, ColumnGeneratedConstraintConfig, CreateConfig, CreateTableConfig,
+  CreateTablePostAliasConfig, CreateTablePostBodyConfig, CreateTablePostNameConfig,
+  CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig,
+  CreateTableSchemaConfig, TableConstraintsConfig,
 };
 mod dml;
 mod expressions;
 mod statements;
 mod transactions;
 
-use oreql_utils::{ByteSet, TrieMap};
+use oreql_utils::TrieMap;
 
 use crate::dialects::parse::DialectParser;
-use crate::types::{OreqlSyntaxNodeId, SyntaxDispatchTable, TextRange};
+use crate::types::SyntaxDispatchTable;
 use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 use super::ParserContext;
 
 impl ParserContext<'_> {
-  /// Match the longest prefix in `trie` over significant tokens starting at `start_index`,
-  /// returning `(value, matched_significant_count)`
+  /// Match the longest prefix in `trie` over significant tokens starting at `start_index`, returning `(value, matched_significant_count)`
   #[inline]
-  pub(crate) fn match_trie_prefix_at<D: DialectParser, V: Copy>(
+  pub(crate) fn walk_trie_prefix_from<D: DialectParser, V: Copy>(
     &mut self,
     trie: &TrieMap<OreqlSyntaxKind, V>,
     start_index: usize,
@@ -57,65 +55,6 @@ impl ParserContext<'_> {
     best
   }
 
-  /// Check direct non-trivia children of `node_id` for duplicate conflict groups in `conflict_groups`
-  pub(crate) fn check_conflict_groups<G: Copy + Into<u8>>(
-    &mut self,
-    conflict_groups: &TrieMap<OreqlSyntaxKind, G>,
-    node_id: OreqlSyntaxNodeId,
-  ) {
-    let mut seen_conflicts = ByteSet::new();
-    let mut trie_node = 0usize;
-    let mut match_start = 0u32;
-    let mut conflict_ranges: Vec<TextRange> = Vec::new();
-
-    let node = self.builder.get_node(node_id);
-    for child in node.children() {
-      let kind = child.kind();
-      if kind.is_trivia_group() {
-        continue;
-      }
-      let range = child.text_range();
-
-      let next_node = match conflict_groups.step(trie_node, kind) {
-        Some(next_node) => {
-          if trie_node == 0 {
-            match_start = range.start_byte_offset;
-          }
-          next_node
-        }
-        None => {
-          trie_node = 0;
-          match conflict_groups.step(0, kind) {
-            Some(next_node) => {
-              match_start = range.start_byte_offset;
-              next_node
-            }
-            None => continue,
-          }
-        }
-      };
-
-      trie_node = next_node;
-      if let Some(group) = conflict_groups.value_at(trie_node) {
-        if seen_conflicts.test_and_insert(group.into()) {
-          conflict_ranges.push(TextRange {
-            start_byte_offset: match_start,
-            end_byte_offset: range.end_byte_offset,
-          });
-        }
-        trie_node = 0;
-      }
-    }
-
-    for range in conflict_ranges {
-      self.emit_error(
-        OreqlDiagnosticKind::ConflictingModifiers,
-        range.start_byte_offset,
-        range.end_byte_offset,
-      );
-    }
-  }
-
   /// Consume unexpected tokens into an [`OreqlSyntaxKind::ErrorNode`] until `stop` returns `true`
   /// at delimiter depth 0 (or a statement boundary is reached), emitting `diagnostic`
   pub(crate) fn synchronize_until<D: DialectParser>(
@@ -145,7 +84,7 @@ impl ParserContext<'_> {
 
     self.builder.start_node(OreqlSyntaxKind::ErrorNode);
     loop {
-      let kind = self.peek_next_significant_token::<D>().kind;
+      let kind = self.next_significant_kind::<D>();
       if matches!(
         kind,
         OreqlSyntaxKind::CustomStatementDelimiter
@@ -173,13 +112,9 @@ impl ParserContext<'_> {
     self.emit_error(diagnostic, start, end);
   }
 
-  /// Parse ranked dispatch table entries, pushing matched tokens into the current node
-  /// or delegating to `entry.parse_fn` when present
+  /// Parse ranked dispatch table entries, pushing matched tokens into the current node or delegating to `entry.parse_fn` when present
   #[inline]
-  pub fn parse_with_dispatch_table<D: DialectParser, G: Copy + Into<u8>>(
-    &mut self,
-    table: &SyntaxDispatchTable<G>,
-  ) {
+  pub fn parse_with_dispatch_table<D: DialectParser>(&mut self, table: &SyntaxDispatchTable) {
     let mut last_rank = 0u8;
 
     while let Some((entry, matched_count)) = table

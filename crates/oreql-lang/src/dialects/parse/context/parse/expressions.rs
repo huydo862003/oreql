@@ -18,13 +18,10 @@ impl ParserContext<'_> {
     node_kind: OreqlSyntaxKind,
   ) {
     self.builder.start_node(node_kind);
-    let kind = self.peek_next_significant_token::<D>().kind;
-    if Self::is_identifier(kind, allowed) {
+    if Self::is_identifier(self.next_significant_kind::<D>(), allowed) {
       self.eat_next_significant_token::<D>();
-      while self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Dot {
-        self.eat_next_significant_token::<D>();
-        let after_dot_kind = self.peek_next_significant_token::<D>().kind;
-        if Self::is_identifier(after_dot_kind, allowed) {
+      while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
+        if Self::is_identifier(self.next_significant_kind::<D>(), allowed) {
           self.eat_next_significant_token::<D>();
         } else {
           let start = self
@@ -90,31 +87,27 @@ impl ParserContext<'_> {
     {
       self.eat_next_significant_token::<D>();
       // Qualified custom type name, e.g `schema.my_enum`
-      while self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Dot {
-        self.eat_next_significant_token::<D>();
+      while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
         D::parse_identifier(self);
       }
 
       // Optional parenthesized type parameters, e.g `VARCHAR(255)`, `DECIMAL(10, 2)`
-      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
+      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         self.builder.start_node(OreqlSyntaxKind::DataTypeParameter);
         self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::LParen, OreqlSyntaxKind::RParen);
         self.builder.finish_node(OreqlSyntaxKind::DataTypeParameter);
       }
 
       // Optional angle-bracket type parameters, e.g `ARRAY<INT>`, `MAP<TEXT, INT>`
-      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Lt {
+      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::Lt) {
         self.builder.start_node(OreqlSyntaxKind::DataTypeParameter);
         self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::Lt, OreqlSyntaxKind::Gt);
         self.builder.finish_node(OreqlSyntaxKind::DataTypeParameter);
       }
 
       // Optional array suffix `[]`
-      while self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LBracket {
-        self.eat_next_significant_token::<D>();
-        if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::RBracket {
-          self.eat_next_significant_token::<D>();
-        }
+      while self.eat_if::<D>(OreqlSyntaxKind::LBracket) {
+        self.eat_if::<D>(OreqlSyntaxKind::RBracket);
       }
     } else {
       self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
@@ -129,14 +122,13 @@ impl ParserContext<'_> {
     // TODO: full Pratt expression parser
     // Optional unary prefix operator
     if matches!(
-      self.peek_next_significant_token::<D>().kind,
+      self.next_significant_kind::<D>(),
       OreqlSyntaxKind::Plus | OreqlSyntaxKind::Minus | OreqlSyntaxKind::KeywordNot
     ) {
       self.eat_next_significant_token::<D>();
     }
 
-    let kind = self.peek_next_significant_token::<D>().kind;
-    match kind {
+    match self.next_significant_kind::<D>() {
       OreqlSyntaxKind::LParen => {
         self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::LParen, OreqlSyntaxKind::RParen);
       }
@@ -148,7 +140,7 @@ impl ParserContext<'_> {
       _ => {
         self.eat_next_significant_token::<D>();
         // Optional call arguments, e.g `now()`, `coalesce(a, b)`
-        if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
+        if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
           self.eat_balanced_delimiters::<D>(OreqlSyntaxKind::LParen, OreqlSyntaxKind::RParen);
         }
       }
@@ -165,7 +157,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // consume `open`
     let mut depth = 1usize;
     while depth > 0 {
-      let next = self.peek_next_significant_token::<D>().kind;
+      let next = self.next_significant_kind::<D>();
       if next == OreqlSyntaxKind::Eof {
         break;
       }

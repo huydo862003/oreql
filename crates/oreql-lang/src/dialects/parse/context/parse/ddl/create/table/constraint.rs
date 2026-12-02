@@ -14,7 +14,7 @@ impl ParserContext<'_> {
     self.builder.start_node(OreqlSyntaxKind::NamedConstraint);
     self.eat_next_significant_token::<D>(); // CONSTRAINT
     D::parse_identifier(self);
-    if let Some((parse_fn, _)) = self.match_trie_prefix_at::<D, _>(config.constraints, 0) {
+    if let Some((parse_fn, _)) = self.walk_trie_prefix_from::<D, _>(config.constraints, 0) {
       parse_fn(self);
     }
     self.builder.finish_node(OreqlSyntaxKind::NamedConstraint);
@@ -39,13 +39,13 @@ impl ParserContext<'_> {
     self.builder.start_node(OreqlSyntaxKind::UniqueConstraint);
     self.eat_next_significant_token::<D>(); // UNIQUE
     if matches!(
-      self.peek_next_significant_token::<D>().kind,
+      self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordKey | OreqlSyntaxKind::KeywordIndex
     ) {
       self.eat_next_significant_token::<D>();
     }
     // Optional index/constraint name before `(`
-    if self.peek_next_significant_token::<D>().kind != OreqlSyntaxKind::LParen {
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       D::parse_identifier(self);
     }
     self.parse_parenthesized_column_list::<D>();
@@ -60,11 +60,11 @@ impl ParserContext<'_> {
       .start_node(OreqlSyntaxKind::ForeignKeyConstraint);
     self.eat_next_significant_token::<D>(); // FOREIGN KEY
     // Optional constraint name before `(` (MySQL)
-    if self.peek_next_significant_token::<D>().kind != OreqlSyntaxKind::LParen {
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       D::parse_identifier(self);
     }
     self.parse_parenthesized_column_list::<D>();
-    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordReferences {
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReferences) {
       self.parse_references_constraint::<D>();
     }
     self
@@ -86,7 +86,7 @@ impl ParserContext<'_> {
   pub fn parse_table_index_definition<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::IndexDefinition);
     self.eat_next_significant_token::<D>(); // INDEX / KEY
-    if self.peek_next_significant_token::<D>().kind != OreqlSyntaxKind::LParen {
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       D::parse_identifier(self);
     }
     self.parse_parenthesized_column_list::<D>();
@@ -100,31 +100,28 @@ impl ParserContext<'_> {
       .start_node(OreqlSyntaxKind::ReferencesConstraint);
     self.eat_next_significant_token::<D>(); // REFERENCES
     D::parse_table_reference(self);
-    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.parse_parenthesized_column_list::<D>();
     }
-    while self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordOn {
-      self.eat_next_significant_token::<D>(); // ON
+    while self.eat_if::<D>(OreqlSyntaxKind::KeywordOn) {
       if matches!(
-        self.peek_next_significant_token::<D>().kind,
+        self.next_significant_kind::<D>(),
         OreqlSyntaxKind::KeywordDelete | OreqlSyntaxKind::KeywordUpdate
       ) {
         self.eat_next_significant_token::<D>(); // DELETE / UPDATE
       }
-      match self.peek_next_significant_token::<D>().kind {
+      match self.next_significant_kind::<D>() {
         OreqlSyntaxKind::KeywordCascade | OreqlSyntaxKind::KeywordRestrict => {
           self.eat_next_significant_token::<D>();
         }
         OreqlSyntaxKind::KeywordNo => {
           self.eat_next_significant_token::<D>(); // NO
-          if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Identifier {
-            self.eat_next_significant_token::<D>(); // ACTION
-          }
+          self.eat_if::<D>(OreqlSyntaxKind::Identifier); // ACTION
         }
         OreqlSyntaxKind::KeywordSet => {
           self.eat_next_significant_token::<D>(); // SET
           if matches!(
-            self.peek_next_significant_token::<D>().kind,
+            self.next_significant_kind::<D>(),
             OreqlSyntaxKind::KeywordNull | OreqlSyntaxKind::KeywordDefault
           ) {
             self.eat_next_significant_token::<D>();
@@ -140,12 +137,11 @@ impl ParserContext<'_> {
 
   /// Parse a parenthesized column list `(col1 [ASC|DESC], col2, ...)`
   pub(super) fn parse_parenthesized_column_list<D: DialectParser>(&mut self) {
-    if self.peek_next_significant_token::<D>().kind != OreqlSyntaxKind::LParen {
+    if !self.eat_if::<D>(OreqlSyntaxKind::LParen) {
       return;
     }
-    self.eat_next_significant_token::<D>(); // (
     while !matches!(
-      self.peek_next_significant_token::<D>().kind,
+      self.next_significant_kind::<D>(),
       OreqlSyntaxKind::RParen
         | OreqlSyntaxKind::Semicolon
         | OreqlSyntaxKind::CustomStatementDelimiter
@@ -153,22 +149,19 @@ impl ParserContext<'_> {
     ) {
       D::parse_identifier(self);
       // Optional prefix length, e.g `col(10)` in MySQL indexes
-      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
-        self.eat_next_significant_token::<D>(); // (
+      if self.eat_if::<D>(OreqlSyntaxKind::LParen) {
         D::parse_expression(self);
-        if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::RParen {
-          self.eat_next_significant_token::<D>(); // )
-        }
+        self.eat_if::<D>(OreqlSyntaxKind::RParen);
       }
       // Optional sort direction `ASC` / `DESC`
       if matches!(
-        self.peek_next_significant_token::<D>().kind,
+        self.next_significant_kind::<D>(),
         OreqlSyntaxKind::KeywordAsc | OreqlSyntaxKind::KeywordDesc
       ) {
         self.eat_next_significant_token::<D>();
       }
       if !matches!(
-        self.peek_next_significant_token::<D>().kind,
+        self.next_significant_kind::<D>(),
         OreqlSyntaxKind::Comma
           | OreqlSyntaxKind::RParen
           | OreqlSyntaxKind::Semicolon
@@ -177,25 +170,14 @@ impl ParserContext<'_> {
       ) {
         self.synchronize_column_list_item::<D>();
       }
-      if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::Comma {
-        self.eat_next_significant_token::<D>();
-      } else {
+      if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
         break;
       }
     }
-    let close = self.peek_next_significant_token::<D>();
-    let close_kind = close.kind;
-    let close_start = close.string.start_byte_offset;
-    let close_end = close.string.end_byte_offset;
-    if close_kind == OreqlSyntaxKind::RParen {
-      self.eat_next_significant_token::<D>(); // )
-    } else {
-      self.emit_error(
-        OreqlDiagnosticKind::ExpectedToken { expected: ")" },
-        close_start,
-        close_end,
-      );
-    }
+    self.expect::<D>(
+      OreqlSyntaxKind::RParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+    );
   }
 
   /// Synchronize past unexpected tokens inside a parenthesized column list until `,` or `)`

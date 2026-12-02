@@ -1,37 +1,46 @@
-use oreql_utils::TrieMap;
-
 use crate::OreqlSyntaxKind;
 use crate::dialects::parse::DialectParser;
 use crate::dialects::parse::context::ParserContext;
-use crate::dialects::parse::parser_config::ColumnDefinitionConflictGroup;
-use crate::types::{OreqlSyntaxNodeId, SyntaxDispatchTable, SyntaxKindSet};
+use crate::types::{SyntaxDispatchTable, SyntaxKindSet};
 
 impl ParserContext<'_> {
-  /// Parse a single column definition inside `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`
+  /// Parse a column definition in a non-CTAS `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`
   #[inline]
-  pub fn parse_column_definition<D: DialectParser>(&mut self) {
+  pub fn parse_non_cta_column_definition<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::ColumnDefinition);
     D::parse_identifier(self);
     D::parse_data_type(self);
     D::parse_column_constraints(self);
-    let node = self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
-    D::parse_column_definition_check_conflict_groups(self, node);
+    self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
+  }
+
+  /// Parse a column definition in a CTAS `CREATE TABLE (...) AS ...`, where the data type is optional
+  #[inline]
+  pub fn parse_cta_column_definition<D: DialectParser>(
+    &mut self,
+    config: &ColumnConstraintsConfig,
+  ) {
+    self.builder.start_node(OreqlSyntaxKind::ColumnDefinition);
+    D::parse_identifier(self);
+    if !matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::Comma
+        | OreqlSyntaxKind::RParen
+        | OreqlSyntaxKind::Semicolon
+        | OreqlSyntaxKind::CustomStatementDelimiter
+        | OreqlSyntaxKind::Eof
+    ) && config.constraints.match_prefix::<D>(self).is_none()
+    {
+      D::parse_data_type(self);
+    }
+    D::parse_column_constraints(self);
+    self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
   }
 
   /// Parse all column-level constraints using the dialect's column constraint dispatch table
   #[inline]
   pub fn parse_column_constraints<D: DialectParser>(&mut self, config: &ColumnConstraintsConfig) {
-    self.parse_with_dispatch_table::<D, _>(config.constraints);
-  }
-
-  /// Check for conflicting constraint groups on a [`ColumnDefinition`](OreqlSyntaxKind::ColumnDefinition)
-  #[inline]
-  pub fn parse_column_definition_check_conflict_groups(
-    &mut self,
-    config: &ColumnDefinitionConflictGroupsConfig,
-    node_id: OreqlSyntaxNodeId,
-  ) {
-    self.check_conflict_groups(config.conflict_groups, node_id);
+    self.parse_with_dispatch_table::<D>(config.constraints);
   }
 
   /// Parse `NOT NULL` column constraint
@@ -112,15 +121,13 @@ impl ParserContext<'_> {
   pub fn parse_column_identity_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node(OreqlSyntaxKind::IdentityConstraint);
     while !matches!(
-      self.peek_next_significant_token::<D>().kind,
+      self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordIdentity | OreqlSyntaxKind::Eof
     ) {
       self.eat_next_significant_token::<D>();
     }
-    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordIdentity {
-      self.eat_next_significant_token::<D>(); // IDENTITY
-    }
-    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::LParen {
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordIdentity);
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       D::parse_expression(self);
     }
     self
@@ -138,18 +145,16 @@ impl ParserContext<'_> {
       .builder
       .start_node(OreqlSyntaxKind::GeneratedConstraint);
     while !matches!(
-      self.peek_next_significant_token::<D>().kind,
+      self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordAs | OreqlSyntaxKind::Eof
     ) {
       self.eat_next_significant_token::<D>();
     }
-    if self.peek_next_significant_token::<D>().kind == OreqlSyntaxKind::KeywordAs {
-      self.eat_next_significant_token::<D>(); // AS
-    }
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
     D::parse_expression(self);
     if config
       .storage_keywords
-      .contains(self.peek_next_significant_token::<D>().kind)
+      .contains(self.next_significant_kind::<D>())
     {
       self.eat_next_significant_token::<D>();
     }
@@ -226,11 +231,7 @@ impl ParserContext<'_> {
 /* Per-method config wrappers */
 
 pub struct ColumnConstraintsConfig<'a> {
-  pub constraints: &'a SyntaxDispatchTable<ColumnDefinitionConflictGroup>,
-}
-
-pub struct ColumnDefinitionConflictGroupsConfig<'a> {
-  pub conflict_groups: &'a TrieMap<OreqlSyntaxKind, ColumnDefinitionConflictGroup>,
+  pub constraints: &'a SyntaxDispatchTable,
 }
 
 pub struct ColumnGeneratedConstraintConfig {

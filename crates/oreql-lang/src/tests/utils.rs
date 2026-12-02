@@ -1,5 +1,5 @@
 use crate::dialects::parse::{DialectParser, ParserContext};
-use crate::types::{OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNode};
+use crate::types::{OreqlDiagnosticKind, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNode};
 
 pub struct TestBaseDialect;
 impl DialectParser for TestBaseDialect {}
@@ -54,11 +54,16 @@ macro_rules! assert_token_stream {
 /* Parse snapshot */
 
 pub fn parse_snapshot(sql: &str) -> String {
+  parse_and_diagnostic_snapshot(sql).0
+}
+
+pub fn parse_and_diagnostic_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>) {
   let pool = OreqlStringPool::new(sql);
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
   let tree = ctx.builder.finish();
-  render_sexpr(tree.root(), &pool, 0)
+  let diagnostics = ctx.diagnostics.into_iter().map(|d| d.kind).collect();
+  (render_sexpr(tree.root(), &pool, 0), diagnostics)
 }
 
 pub fn render_sexpr(node: OreqlSyntaxNode, pool: &OreqlStringPool, depth: usize) -> String {
@@ -89,5 +94,11 @@ macro_rules! assert_tree {
     let input = $input;
     let output = $crate::tests::utils::parse_snapshot(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
+  };
+  ($input:expr, $expected:expr, $expected_diags:expr) => {
+    let input = $input;
+    let (output, diags) = $crate::tests::utils::parse_and_diagnostic_snapshot(input);
+    assert_eq!(output, $expected, "\ninput: {input:?}");
+    assert_eq!(diags, $expected_diags, "\ninput: {input:?}");
   };
 }

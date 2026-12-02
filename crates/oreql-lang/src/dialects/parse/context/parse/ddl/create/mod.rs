@@ -6,11 +6,10 @@ mod schema;
 mod sequence;
 mod table;
 pub use table::{
-  ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
-  CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
-  CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
-  CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
-  TableConstraintsConfig,
+  ColumnConstraintsConfig, ColumnGeneratedConstraintConfig, CreateTableConfig,
+  CreateTablePostAliasConfig, CreateTablePostBodyConfig, CreateTablePostNameConfig,
+  CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig,
+  CreateTableSchemaConfig, TableConstraintsConfig,
 };
 mod trigger;
 mod r#type;
@@ -33,7 +32,7 @@ impl ParserContext<'_> {
   pub fn parse_create<D: DialectParser>(&mut self, config: &CreateConfig) {
     debug_assert!(
       matches!(
-        self.peek_next_significant_token::<D>().kind,
+        self.next_significant_kind::<D>(),
         OreqlSyntaxKind::KeywordCreate | OreqlSyntaxKind::KeywordReplace
       ),
       "parse_create called on non-CREATE/REPLACE token"
@@ -57,7 +56,7 @@ impl ParserContext<'_> {
       }
 
       if let Some((object_kind, _)) =
-        self.match_trie_prefix_at::<D, _>(config.creatable_objects, index)
+        self.walk_trie_prefix_from::<D, _>(config.creatable_objects, index)
       {
         return match object_kind {
           OreqlSyntaxKind::KeywordTable => D::parse_create_table(self),

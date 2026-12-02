@@ -3,7 +3,7 @@ pub mod parser_config;
 pub mod tokenizer_config;
 
 use crate::types::SyntaxDispatchTable;
-use crate::{OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNodeId, OreqlSyntaxTree};
+use crate::{OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxTree};
 
 pub use context::ParserContext;
 pub use context::tokenize::{
@@ -12,11 +12,10 @@ pub use context::tokenize::{
   TokenizeStringConfig, TokenizeVariableConfig,
 };
 pub use context::{
-  ColumnConstraintsConfig, ColumnDefinitionConflictGroupsConfig, ColumnGeneratedConstraintConfig,
-  CreateConfig, CreateTableConfig, CreateTableConflictGroupsConfig, CreateTablePostAliasConfig,
-  CreateTablePostBodyConfig, CreateTablePostNameConfig, CreateTablePostSchemaConfig,
-  CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig, CreateTableSchemaConfig,
-  JsonPathTokenizeConfig, TableConstraintsConfig,
+  ColumnConstraintsConfig, ColumnGeneratedConstraintConfig, CreateConfig, CreateTableConfig,
+  CreateTablePostAliasConfig, CreateTablePostBodyConfig, CreateTablePostNameConfig,
+  CreateTablePostSchemaConfig, CreateTablePostfixModifierConfig, CreateTablePrefixModifierConfig,
+  CreateTableSchemaConfig, JsonPathTokenizeConfig, TableConstraintsConfig,
 };
 pub use parser_config::DialectParserConfig;
 pub use tokenizer_config::DialectTokenizerConfig;
@@ -48,11 +47,8 @@ pub trait DialectParser: Sized + 'static {
 
   /* Parser methods - override to customize dialect behavior */
   #[inline]
-  fn parse_with_dispatch_table<G: Copy + Into<u8>>(
-    context: &mut ParserContext<'_>,
-    table: &SyntaxDispatchTable<G>,
-  ) {
-    context.parse_with_dispatch_table::<Self, G>(table);
+  fn parse_with_dispatch_table(context: &mut ParserContext<'_>, table: &SyntaxDispatchTable) {
+    context.parse_with_dispatch_table::<Self>(table);
   }
 
   /// Parse a single SQL statement, e.g `SELECT ...`, `CREATE TABLE ...`, `INSERT INTO ...`
@@ -77,20 +73,6 @@ pub trait DialectParser: Sized + 'static {
       ctas_support: config.ctas_support,
       copy_clauses: &config.create_table_copy_clauses,
     });
-  }
-
-  /// Check for conflicting modifier/property groups in a `CREATE TABLE` statement
-  #[inline]
-  fn parse_create_table_check_conflict_groups(
-    context: &mut ParserContext<'_>,
-    node: OreqlSyntaxNodeId,
-  ) {
-    context.parse_create_table_check_conflict_groups(
-      &CreateTableConflictGroupsConfig {
-        conflict_groups: &Self::parser_config().create_table_statement_conflict_groups,
-      },
-      node,
-    );
   }
 
   /// Parse prefix modifiers before `TABLE`, e.g `OR REPLACE GLOBAL TEMPORARY`
@@ -122,10 +104,18 @@ pub trait DialectParser: Sized + 'static {
     });
   }
 
-  /// Parse a single column definition inside `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`
+  /// Parse a column definition in a non-CTAS `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`
   #[inline]
-  fn parse_column_definition(context: &mut ParserContext<'_>) {
-    context.parse_column_definition::<Self>();
+  fn parse_non_cta_column_definition(context: &mut ParserContext<'_>) {
+    context.parse_non_cta_column_definition::<Self>();
+  }
+
+  /// Parse a column definition in a CTAS `CREATE TABLE (...) AS ...`, where the data type is optional
+  #[inline]
+  fn parse_cta_column_definition(context: &mut ParserContext<'_>) {
+    context.parse_cta_column_definition::<Self>(&ColumnConstraintsConfig {
+      constraints: &Self::parser_config().column_constraints,
+    });
   }
 
   /// Parse all column-level constraints using the dialect's column constraint dispatch table
@@ -134,20 +124,6 @@ pub trait DialectParser: Sized + 'static {
     context.parse_column_constraints::<Self>(&ColumnConstraintsConfig {
       constraints: &Self::parser_config().column_constraints,
     });
-  }
-
-  /// Check for conflicting constraint groups on a `ColumnDefinition`
-  #[inline]
-  fn parse_column_definition_check_conflict_groups(
-    context: &mut ParserContext<'_>,
-    node: OreqlSyntaxNodeId,
-  ) {
-    context.parse_column_definition_check_conflict_groups(
-      &ColumnDefinitionConflictGroupsConfig {
-        conflict_groups: &Self::parser_config().column_definition_conflict_groups,
-      },
-      node,
-    );
   }
 
   /// Parse `NOT NULL` column constraint
