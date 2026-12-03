@@ -1,0 +1,36 @@
+mod alter;
+mod create;
+mod drop;
+mod truncate;
+pub use create::{
+  ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
+  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, KeyConstraintFeatures,
+  PropertyEquals, PropertyValue, TablePropertyConfig,
+};
+
+use crate::OreqlSyntaxKind;
+
+/// Target reference shape parsed after a DDL/comment object keyword (shared by `DROP`, `ALTER`, `COMMENT ON`)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ObjectTargetKind {
+  /// Comma-separated table/view references (`DROP TABLE t1, t2`)
+  TableList,
+  /// Single table-style reference (`DROP INDEX idx`, `ALTER VIEW v`, `COMMENT ON TABLE t`)
+  Table,
+  /// Single schema reference (`DROP SCHEMA s`, `ALTER SCHEMA s`, `COMMENT ON SCHEMA s`)
+  Schema,
+  /// Single database reference (`DROP DATABASE db`, `ALTER DATABASE db`)
+  Database,
+  /// Single function/procedure reference (`DROP FUNCTION fn_name`, `COMMENT ON FUNCTION fn_name`)
+  Function,
+  /// Single type reference (`DROP TYPE my_type`, `ALTER TYPE my_type`)
+  Type,
+}
+
+/// Config for dispatch handlers that parse `<object_tokens> [modifiers] target [post]`
+#[derive(Debug, Clone, Copy)]
+pub struct ObjectHandlerConfig {
+  pub prefix_tokens: usize,
+  pub node_kind: OreqlSyntaxKind,
+  pub target_kind: ObjectTargetKind,
+}

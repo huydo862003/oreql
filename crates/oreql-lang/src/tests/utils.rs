@@ -1,4 +1,4 @@
-use crate::dialects::parse::{DialectParser, ParserContext};
+use crate::base_dialect::{DialectParser, ParserContext};
 use crate::types::{OreqlDiagnosticKind, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNode};
 
 pub struct TestBaseDialect;

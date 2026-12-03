@@ -1,4 +1,4 @@
-use crate::dialects::parse::{ExpressionConfig, ParserContext};
+use crate::base_dialect::{ExpressionConfig, ParserContext};
 
 /// Associativity of a binary operator in Pratt parsing
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

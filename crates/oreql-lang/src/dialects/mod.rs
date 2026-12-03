@@ -1,1 +1,1 @@
-pub mod parse;
+//! SQL dialect implementations

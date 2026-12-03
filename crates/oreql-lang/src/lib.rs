@@ -1,5 +1,6 @@
 extern crate self as oreql_lang;
 
+pub mod base_dialect;
 pub mod dialects;
 #[cfg(test)]
 mod tests;

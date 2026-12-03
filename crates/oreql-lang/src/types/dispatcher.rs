@@ -1,5 +1,5 @@
 use crate::OreqlSyntaxKind;
-use crate::dialects::parse::{DialectParser, ParserContext};
+use crate::base_dialect::{DialectParser, ParserContext};
 use oreql_utils::TrieMap;
 
 #[derive(Debug, Clone, Copy)]
