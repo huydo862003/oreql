@@ -23,7 +23,18 @@ pub use tokenizer_config::DialectTokenizerConfig;
 
 /// Default base dialect with unmodified parser and tokenizer configs
 pub struct BaseDialect;
-impl DialectParser for BaseDialect {}
+impl DialectParser for BaseDialect {
+  fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+    static CONFIG: std::sync::LazyLock<DialectTokenizerConfig<BaseDialect>> =
+      std::sync::LazyLock::new(DialectTokenizerConfig::default);
+    &CONFIG
+  }
+  fn parser_config() -> &'static DialectParserConfig<Self> {
+    static CONFIG: std::sync::LazyLock<DialectParserConfig<BaseDialect>> =
+      std::sync::LazyLock::new(DialectParserConfig::default);
+    &CONFIG
+  }
+}
 
 /// Dialect customization trait exposing backbone parsing hooks and tokenizers
 ///
@@ -32,16 +43,10 @@ pub trait DialectParser: Sized + 'static {
   /* Config */
 
   /// Return the dialect's tokenizer config instantiated for `Self`
-  #[inline]
-  fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
-    oreql_utils::singleton::<DialectTokenizerConfig<Self>>()
-  }
+  fn tokenizer_config() -> &'static DialectTokenizerConfig<Self>;
 
   /// Return the dialect's parser config instantiated for `Self`
-  #[inline]
-  fn parser_config() -> &'static DialectParserConfig<Self> {
-    oreql_utils::singleton::<DialectParserConfig<Self>>()
-  }
+  fn parser_config() -> &'static DialectParserConfig<Self>;
 
   /* Entrypoint - Don't override */
   #[inline]

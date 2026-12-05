@@ -1,6 +1,8 @@
 use crate::assert_tree;
 use crate::base_dialect::context::ParserContext;
-use crate::base_dialect::{DialectParser, WithClauseConfig};
+use crate::base_dialect::{
+  DialectParser, DialectParserConfig, DialectTokenizerConfig, WithClauseConfig,
+};
 use crate::tests::utils::{TestBaseDialect, render_sexpr};
 use crate::types::{
   AstNode, ExceptExpression, JoinExpression, JoinOnClause, JoinUsingClause, LateralExpression,
@@ -1242,7 +1244,18 @@ fn select_window_multiple_definitions() {
 #[test]
 fn select_cte_as_optional() {
   struct OptionalAsDialect;
+
   impl DialectParser for OptionalAsDialect {
+    fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+      static CONFIG: std::sync::LazyLock<DialectTokenizerConfig<OptionalAsDialect>> =
+        std::sync::LazyLock::new(DialectTokenizerConfig::default);
+      &CONFIG
+    }
+    fn parser_config() -> &'static DialectParserConfig<Self> {
+      static CONFIG: std::sync::LazyLock<DialectParserConfig<OptionalAsDialect>> =
+        std::sync::LazyLock::new(DialectParserConfig::default);
+      &CONFIG
+    }
     fn parse_with_clause(context: &mut ParserContext<'_>) {
       let mut config = WithClauseConfig::from_dialect::<Self>();
       config.cte_as_required = false;

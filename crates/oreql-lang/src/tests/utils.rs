@@ -1,8 +1,23 @@
-use crate::base_dialect::{DialectParser, ParserContext};
+use std::sync::LazyLock;
+
+use crate::base_dialect::{
+  DialectParser, DialectParserConfig, DialectTokenizerConfig, ParserContext,
+};
 use crate::types::{OreqlDiagnosticKind, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxNode};
 
 pub struct TestBaseDialect;
-impl DialectParser for TestBaseDialect {}
+impl DialectParser for TestBaseDialect {
+  fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+    static CONFIG: LazyLock<DialectTokenizerConfig<TestBaseDialect>> =
+      LazyLock::new(DialectTokenizerConfig::default);
+    &CONFIG
+  }
+  fn parser_config() -> &'static DialectParserConfig<Self> {
+    static CONFIG: LazyLock<DialectParserConfig<TestBaseDialect>> =
+      LazyLock::new(DialectParserConfig::default);
+    &CONFIG
+  }
+}
 
 /* Tokenize snapshot */
 pub fn tokenize_snapshot<D: DialectParser>(source: &str) -> String {

@@ -404,6 +404,11 @@ fn bracket_quoted_identifier() {
       });
       &CONFIG
     }
+    fn parser_config() -> &'static DialectParserConfig<Self> {
+      static CONFIG: LazyLock<DialectParserConfig<BracketDialect>> =
+        LazyLock::new(DialectParserConfig::default);
+      &CONFIG
+    }
   }
 
   let output = tokenize_snapshot::<BracketDialect>("[my col]");

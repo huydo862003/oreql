@@ -305,12 +305,25 @@ impl ParserContext<'_> {
 
 #[cfg(test)]
 mod tests {
+  use std::sync::LazyLock;
+
   use super::*;
-  use crate::base_dialect::DialectParser;
+  use crate::base_dialect::{DialectParser, DialectParserConfig, DialectTokenizerConfig};
   use crate::types::OreqlStringPool;
 
   struct TestDialect;
-  impl DialectParser for TestDialect {}
+  impl DialectParser for TestDialect {
+    fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+      static CONFIG: LazyLock<DialectTokenizerConfig<TestDialect>> =
+        LazyLock::new(DialectTokenizerConfig::default);
+      &CONFIG
+    }
+    fn parser_config() -> &'static DialectParserConfig<Self> {
+      static CONFIG: LazyLock<DialectParserConfig<TestDialect>> =
+        LazyLock::new(DialectParserConfig::default);
+      &CONFIG
+    }
+  }
 
   #[test]
   fn json_path_tokenize_basic() {

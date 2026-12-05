@@ -1,6 +1,8 @@
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
-use crate::base_dialect::{DialectParserConfig, KeyConstraintConfig, KeyConstraintFeatures};
+use crate::base_dialect::{
+  DialectParserConfig, DialectTokenizerConfig, KeyConstraintConfig, KeyConstraintFeatures,
+};
 use crate::tests::utils::{TestBaseDialect, render_sexpr};
 use crate::types::{
   AstNode, CharacterSetProperty, CreateTableStatement, ExcludeConstraint, NotNullConstraint,
@@ -910,6 +912,16 @@ fn create_table_with_data_and_with_no_data() {
 fn create_table_as_parenthesized_query() {
   struct StubQueryDialect;
   impl DialectParser for StubQueryDialect {
+    fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+      static CONFIG: std::sync::LazyLock<DialectTokenizerConfig<StubQueryDialect>> =
+        std::sync::LazyLock::new(DialectTokenizerConfig::default);
+      &CONFIG
+    }
+    fn parser_config() -> &'static DialectParserConfig<Self> {
+      static CONFIG: std::sync::LazyLock<DialectParserConfig<StubQueryDialect>> =
+        std::sync::LazyLock::new(DialectParserConfig::default);
+      &CONFIG
+    }
     fn parse_dml_query_statement(context: &mut ParserContext<'_>) {
       context.builder.start_node();
       let mut depth = 0usize;
@@ -1235,6 +1247,16 @@ fn create_table_typed_ast_fields() {
   // CTAS `AS SELECT ...`
   struct StubQueryDialect;
   impl DialectParser for StubQueryDialect {
+    fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+      static CONFIG: std::sync::LazyLock<DialectTokenizerConfig<StubQueryDialect>> =
+        std::sync::LazyLock::new(DialectTokenizerConfig::default);
+      &CONFIG
+    }
+    fn parser_config() -> &'static DialectParserConfig<Self> {
+      static CONFIG: std::sync::LazyLock<DialectParserConfig<StubQueryDialect>> =
+        std::sync::LazyLock::new(DialectParserConfig::default);
+      &CONFIG
+    }
     fn parse_select(context: &mut ParserContext<'_>) {
       context.builder.start_node();
       context.eat_next_significant_token::<Self>(); // SELECT
@@ -1341,6 +1363,11 @@ fn create_table_typed_ast_fields() {
 fn create_table_handler_feature_flags_tune_dialect_behavior() {
   struct MinimalKeyDialect;
   impl DialectParser for MinimalKeyDialect {
+    fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
+      static CONFIG: std::sync::LazyLock<DialectTokenizerConfig<MinimalKeyDialect>> =
+        std::sync::LazyLock::new(DialectTokenizerConfig::default);
+      &CONFIG
+    }
     fn parser_config() -> &'static DialectParserConfig<Self> {
       static CONFIG: std::sync::OnceLock<DialectParserConfig<MinimalKeyDialect>> =
         std::sync::OnceLock::new();

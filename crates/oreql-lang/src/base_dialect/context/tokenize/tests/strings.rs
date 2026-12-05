@@ -161,6 +161,11 @@ impl DialectParser for BackslashEscapeDialect {
     });
     &CONFIG
   }
+  fn parser_config() -> &'static DialectParserConfig<Self> {
+    static CONFIG: LazyLock<DialectParserConfig<BackslashEscapeDialect>> =
+      LazyLock::new(DialectParserConfig::default);
+    &CONFIG
+  }
 }
 
 /// Backslash before n keeps both bytes in the string
@@ -239,6 +244,11 @@ impl DialectParser for PrefixedStringDialect {
       config.are_escapes_allowed_in_raw_strings = false;
       config
     });
+    &CONFIG
+  }
+  fn parser_config() -> &'static DialectParserConfig<Self> {
+    static CONFIG: LazyLock<DialectParserConfig<PrefixedStringDialect>> =
+      LazyLock::new(DialectParserConfig::default);
     &CONFIG
   }
 }
@@ -425,6 +435,11 @@ impl DialectParser for HeredocIdentDialect {
       config.heredoc_tag_is_identifier = true;
       config
     });
+    &CONFIG
+  }
+  fn parser_config() -> &'static DialectParserConfig<Self> {
+    static CONFIG: LazyLock<DialectParserConfig<HeredocIdentDialect>> =
+      LazyLock::new(DialectParserConfig::default);
     &CONFIG
   }
 }
