@@ -1,3 +1,6 @@
+#[cfg(test)]
+mod tests;
+
 use oreql_utils::TrieMap;
 
 use crate::OreqlSyntaxKind::*;
