@@ -728,7 +728,9 @@ pub trait DialectParser: Sized + 'static {
   /// Parse a table expression: `[LATERAL|UNNEST] table_ref|(subquery) [TABLESAMPLE|PIVOT|UNPIVOT] [AS alias [(cols)]]`
   #[inline]
   fn parse_table_expression(context: &mut ParserContext<'_>) {
-    context.parse_table_expression::<Self>(&TableExpressionConfig::from_dialect::<Self>());
+    context.parse_table_expression::<Self>(&TableExpressionConfig::from_dialect::<
+      Self,
+    >());
   }
 
   /// Parse a dotted type reference, e.g `schema.my_type`

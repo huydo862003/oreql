@@ -65,16 +65,26 @@ impl ParserContext<'_> {
     node_kind: OreqlSyntaxKind,
   ) {
     self.builder.start_node();
-    if Self::is_identifier(self.next_significant_kind::<D>(), allowed) {
+    if Self::is_identifier(
+      self.next_significant_kind::<D>(),
+      allowed,
+    ) {
       self.eat_next_significant_token::<D>();
       while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
-        if Self::is_identifier(self.next_significant_kind::<D>(), allowed) {
+        if Self::is_identifier(
+          self.next_significant_kind::<D>(),
+          allowed,
+        ) {
           self.eat_next_significant_token::<D>();
         } else {
           let peek = self.peek_next_significant_token::<D>();
           let start = peek.string.start_byte_offset;
           let end = peek.string.end_byte_offset;
-          self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
+          self.emit_error(
+            OreqlDiagnosticKind::ExpectedIdentifier,
+            start,
+            end,
+          );
           break;
         }
       }
@@ -82,7 +92,11 @@ impl ParserContext<'_> {
       let peek = self.peek_next_significant_token::<D>();
       let start = peek.string.start_byte_offset;
       let end = peek.string.end_byte_offset;
-      self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedIdentifier,
+        start,
+        end,
+      );
     }
     self.builder.finish_node(node_kind);
   }
@@ -97,14 +111,21 @@ impl ParserContext<'_> {
     if Self::is_identifier(kind, config.allowed_unquoted) {
       self.eat_next_significant_token::<D>();
     } else {
-      self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedIdentifier,
+        start,
+        end,
+      );
     }
   }
 
   /// [Backbone] Parse a dotted table reference, e.g `db.schema.table`
   #[inline]
   pub fn parse_table_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(config.allowed_unquoted, OreqlSyntaxKind::TableReference);
+    self.parse_reference::<D>(
+      config.allowed_unquoted,
+      OreqlSyntaxKind::TableReference,
+    );
   }
 
   /// [Backbone] Parse a table expression: `[LATERAL|UNNEST] table_ref|(subquery) [TABLESAMPLE|PIVOT|UNPIVOT] [AS alias [(cols)]]`
@@ -180,25 +201,37 @@ impl ParserContext<'_> {
   /// [Backbone] Parse a dotted type reference, e.g `schema.my_type`
   #[inline]
   pub fn parse_type_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(config.allowed_unquoted, OreqlSyntaxKind::TypeReference);
+    self.parse_reference::<D>(
+      config.allowed_unquoted,
+      OreqlSyntaxKind::TypeReference,
+    );
   }
 
   /// [Backbone] Parse a dotted function reference, e.g `schema.my_func`
   #[inline]
   pub fn parse_function_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(config.allowed_unquoted, OreqlSyntaxKind::FunctionReference);
+    self.parse_reference::<D>(
+      config.allowed_unquoted,
+      OreqlSyntaxKind::FunctionReference,
+    );
   }
 
   /// [Backbone] Parse a schema reference, e.g `my_schema`
   #[inline]
   pub fn parse_schema_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(config.allowed_unquoted, OreqlSyntaxKind::SchemaReference);
+    self.parse_reference::<D>(
+      config.allowed_unquoted,
+      OreqlSyntaxKind::SchemaReference,
+    );
   }
 
   /// [Backbone] Parse a dotted database reference, e.g `my_database`
   #[inline]
   pub fn parse_database_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(config.allowed_unquoted, OreqlSyntaxKind::DatabaseReference);
+    self.parse_reference::<D>(
+      config.allowed_unquoted,
+      OreqlSyntaxKind::DatabaseReference,
+    );
   }
 
   /// [Backbone] Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `DECIMAL(10, 2)`, `ARRAY<INT>`, `INT[]`
@@ -261,7 +294,11 @@ impl ParserContext<'_> {
       // Optional postfix type modifiers, e.g `UNSIGNED`
       self.parse_repeatable_dispatch::<D>(config.postfix_modifiers);
     } else {
-      self.emit_error(OreqlDiagnosticKind::ExpectedIdentifier, start, end);
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedIdentifier,
+        start,
+        end,
+      );
     }
 
     self.builder.finish_node(OreqlSyntaxKind::DataType);
@@ -303,7 +340,11 @@ impl ParserContext<'_> {
       let peek = self.peek_next_significant_token::<D>();
       let start = peek.string.start_byte_offset;
       let end = peek.string.end_byte_offset;
-      self.emit_error(OreqlDiagnosticKind::ExpectedExpression, start, end);
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedExpression,
+        start,
+        end,
+      );
       return;
     } else if let Some(prefix_operator) = config.prefix_operators.get(&kind) {
       let power = prefix_operator.precedence;
@@ -388,7 +429,11 @@ impl ParserContext<'_> {
               let peek = self.peek_next_significant_token::<D>();
               let start = peek.string.start_byte_offset;
               let end = peek.string.end_byte_offset;
-              self.emit_error(OreqlDiagnosticKind::UnexpectedToken, start, end);
+              self.emit_error(
+                OreqlDiagnosticKind::UnexpectedToken,
+                start,
+                end,
+              );
               self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
               break;
             }
@@ -517,7 +562,11 @@ impl ParserContext<'_> {
         let peek = self.peek_next_significant_token::<D>();
         let start = peek.string.start_byte_offset;
         let end = peek.string.end_byte_offset;
-        self.emit_error(OreqlDiagnosticKind::UnexpectedToken, start, end);
+        self.emit_error(
+          OreqlDiagnosticKind::UnexpectedToken,
+          start,
+          end,
+        );
       }
     }
   }

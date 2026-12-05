@@ -293,16 +293,19 @@ impl ParserContext<'_> {
     ) {
       return;
     }
-    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
-      matches!(
-        kind,
-        OreqlSyntaxKind::Comma
-          | OreqlSyntaxKind::KeywordAdd
-          | OreqlSyntaxKind::KeywordDrop
-          | OreqlSyntaxKind::KeywordAlter
-          | OreqlSyntaxKind::KeywordRename
-          | OreqlSyntaxKind::KeywordSet
-      )
-    });
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::UnexpectedToken,
+      |kind| {
+        matches!(
+          kind,
+          OreqlSyntaxKind::Comma
+            | OreqlSyntaxKind::KeywordAdd
+            | OreqlSyntaxKind::KeywordDrop
+            | OreqlSyntaxKind::KeywordAlter
+            | OreqlSyntaxKind::KeywordRename
+            | OreqlSyntaxKind::KeywordSet
+        )
+      },
+    );
   }
 }

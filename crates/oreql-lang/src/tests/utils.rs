@@ -78,7 +78,10 @@ pub fn parse_and_diagnostic_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticK
   TestBaseDialect::parse_statement(&mut ctx);
   let tree = ctx.builder.finish();
   let diagnostics = ctx.diagnostics.into_iter().map(|d| d.kind).collect();
-  (render_sexpr(tree.root(), &pool, 0), diagnostics)
+  (
+    render_sexpr(tree.root(), &pool, 0),
+    diagnostics,
+  )
 }
 
 pub fn parse_expression_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>) {
@@ -115,7 +118,10 @@ macro_rules! assert_expression {
     let input = $input;
     let (output, diags) = $crate::tests::utils::parse_expression_snapshot(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
-    assert_eq!(diags, $expected_diags, "\ninput: {input:?}");
+    assert_eq!(
+      diags, $expected_diags,
+      "\ninput: {input:?}"
+    );
   };
 }
 
@@ -136,7 +142,10 @@ pub fn render_sexpr(node: OreqlSyntaxNode, pool: &OreqlStringPool, depth: usize)
     if children.is_empty() {
       format!("{indent}({kind:?})")
     } else {
-      format!("{indent}({kind:?}\n{})", children.join("\n"))
+      format!(
+        "{indent}({kind:?}\n{})",
+        children.join("\n")
+      )
     }
   }
 }
@@ -152,6 +161,9 @@ macro_rules! assert_tree {
     let input = $input;
     let (output, diags) = $crate::tests::utils::parse_and_diagnostic_snapshot(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
-    assert_eq!(diags, $expected_diags, "\ninput: {input:?}");
+    assert_eq!(
+      diags, $expected_diags,
+      "\ninput: {input:?}"
+    );
   };
 }

@@ -106,7 +106,10 @@ impl<'a> ParserContext<'a> {
   /// INVARIANT: must not be at end
   #[inline]
   pub(crate) fn advance_byte(&mut self) {
-    debug_assert!(!self.is_at_end(), "advance_byte called at end of source");
+    debug_assert!(
+      !self.is_at_end(),
+      "advance_byte called at end of source"
+    );
     self.current_byte_offset += 1;
   }
 

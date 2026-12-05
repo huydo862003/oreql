@@ -196,15 +196,24 @@ fn backslash_escaped_quote() {
 #[test]
 fn unterminated_emits_diagnostic() {
   let (output, diagnostics) = tokenize_and_diagnostic_snapshot::<TestDialect>("'unterminated");
-  assert!(output.starts_with("(String"), "expected String token");
-  assert!(!diagnostics.is_empty(), "expected diagnostic");
+  assert!(
+    output.starts_with("(String"),
+    "expected String token"
+  );
+  assert!(
+    !diagnostics.is_empty(),
+    "expected diagnostic"
+  );
 }
 
 /// Escape consumes a quote but string still unterminated at EOF
 #[test]
 fn unterminated_with_escape() {
   let (output, diagnostics) = tokenize_and_diagnostic_snapshot::<TestDialect>("'it''s");
-  assert!(output.starts_with("(String"), "expected String token");
+  assert!(
+    output.starts_with("(String"),
+    "expected String token"
+  );
   assert!(
     !diagnostics.is_empty(),
     "expected diagnostic for unterminated string"
@@ -216,7 +225,10 @@ fn unterminated_with_escape() {
 fn backslash_escape_at_eof() {
   // In backslash-escape dialect: `'hello\` - backslash consumes itself, peek is None, then EOF
   let output = tokenize_snapshot::<BackslashEscapeDialect>("'hello\\");
-  assert!(output.starts_with("(String"), "expected String token");
+  assert!(
+    output.starts_with("(String"),
+    "expected String token"
+  );
 }
 
 /* Prefixed strings */

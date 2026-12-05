@@ -81,7 +81,10 @@ impl ParserContext<'_> {
 
       // Resume scanning from the end of the last peeked token (or current position)
       let (scan_offset, scan_delimiter) = match self.peek_cache.for_mode(PeekMode::Sql).back() {
-        Some(last) => (last.string.end_byte_offset as usize, last.active_delimiter),
+        Some(last) => (
+          last.string.end_byte_offset as usize,
+          last.active_delimiter,
+        ),
         None => (saved_offset, saved_delimiter),
       };
       self.current_byte_offset = scan_offset;
@@ -196,7 +199,11 @@ impl ParserContext<'_> {
         self.eat_next_significant_token::<D>();
       }
       if let Some(diag) = diagnostic {
-        self.emit_error(diag, mismatch.start_byte_offset, mismatch.end_byte_offset);
+        self.emit_error(
+          diag,
+          mismatch.start_byte_offset,
+          mismatch.end_byte_offset,
+        );
       }
       false
     } else {
@@ -702,7 +709,10 @@ impl ParserContext<'_> {
     self.current_byte_offset = best_end as usize;
     let kind = best_kind.unwrap_or(OreqlSyntaxKind::Identifier);
 
-    (kind, self.string_pool.create_string(start, best_end))
+    (
+      kind,
+      self.string_pool.create_string(start, best_end),
+    )
   }
 
   /// Scan a quoted string literal
@@ -956,7 +966,11 @@ impl ParserContext<'_> {
     let source = self.source_bytes();
     let remaining = &source[(start as usize)..];
 
-    let delimiter_sets: &[(&[DelimiterPair], OreqlSyntaxKind, &ByteSet)] = &[
+    let delimiter_sets: &[(
+      &[DelimiterPair],
+      OreqlSyntaxKind,
+      &ByteSet,
+    )] = &[
       (
         config.bit_strings,
         OreqlSyntaxKind::BitString,
@@ -1366,16 +1380,18 @@ impl ParserContext<'_> {
 
     let delimiter = &self.source_bytes()[delimiter_start..self.current_byte_offset];
     self.active_delimiter = (delimiter != b";").then(|| {
-      self
-        .string_pool
-        .create_string(delimiter_start as u32, self.current_byte_offset as u32)
+      self.string_pool.create_string(
+        delimiter_start as u32,
+        self.current_byte_offset as u32,
+      )
     });
 
     Some((
       OreqlSyntaxKind::DelimiterLine,
-      self
-        .string_pool
-        .create_string(saved_offset as u32, self.current_byte_offset as u32),
+      self.string_pool.create_string(
+        saved_offset as u32,
+        self.current_byte_offset as u32,
+      ),
     ))
   }
 }

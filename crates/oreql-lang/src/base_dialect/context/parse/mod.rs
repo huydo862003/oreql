@@ -263,9 +263,15 @@ impl ParserContext<'_> {
             | OreqlSyntaxKind::CustomStatementDelimiter
             | OreqlSyntaxKind::Eof
         ) {
-          self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
-            matches!(kind, OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen)
-          });
+          self.synchronize_until::<D>(
+            OreqlDiagnosticKind::UnexpectedToken,
+            |kind| {
+              matches!(
+                kind,
+                OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen
+              )
+            },
+          );
         }
         if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
           break;
@@ -298,9 +304,15 @@ impl ParserContext<'_> {
             | OreqlSyntaxKind::CustomStatementDelimiter
             | OreqlSyntaxKind::Eof
         ) {
-          self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
-            matches!(kind, OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen)
-          });
+          self.synchronize_until::<D>(
+            OreqlDiagnosticKind::UnexpectedToken,
+            |kind| {
+              matches!(
+                kind,
+                OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen
+              )
+            },
+          );
         }
         if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
           break;

@@ -96,7 +96,10 @@ impl SyntaxTreeBuilder {
 
   /// Finish building and return the syntax tree
   pub fn finish(mut self) -> OreqlSyntaxTree {
-    assert!(self.stack.is_empty(), "unclosed nodes remain");
+    assert!(
+      self.stack.is_empty(),
+      "unclosed nodes remain"
+    );
     let root = RawSyntaxNode::from_index(self.tree.nodes.len() - 1);
     self.tree.root = root;
     self.tree

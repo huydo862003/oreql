@@ -184,7 +184,10 @@ fn topo_sort_fields(fields: &[ConfigField]) -> syn::Result<Vec<usize>> {
         let Some(&dependency_index) = name_to_index.get(&dependency.to_string()) else {
           return Err(syn::Error::new(
             dependency.span(),
-            format!("unknown dependency `{}` in dialect config", dependency),
+            format!(
+              "unknown dependency `{}` in dialect config",
+              dependency
+            ),
           ));
         };
         in_degree[index] += 1;

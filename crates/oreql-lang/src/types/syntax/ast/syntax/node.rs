@@ -154,7 +154,11 @@ impl<'a> OreqlSyntaxNode<'a> {
     if parent_index == NO_PARENT {
       return None;
     }
-    Some(self.tree.node(OreqlSyntaxNodeId::from_index(parent_index)))
+    Some(
+      self.tree.node(OreqlSyntaxNodeId::from_index(
+        parent_index,
+      )),
+    )
   }
 
   /// Iterator over direct children
@@ -197,7 +201,11 @@ impl<'a> OreqlSyntaxNode<'a> {
       return None;
     }
     let child_index = self.tree.children[span.start as usize + index];
-    Some(self.tree.node(OreqlSyntaxNodeId::from_index(child_index)))
+    Some(
+      self.tree.node(OreqlSyntaxNodeId::from_index(
+        child_index,
+      )),
+    )
   }
 
   /// First child
@@ -333,8 +341,14 @@ mod tests {
     assert_eq!(root.child_count(), 3);
 
     let first = root.first_child().unwrap();
-    assert_eq!(first.kind(), OreqlSyntaxKind::KeywordSelect);
-    assert_eq!(first.parent_node().unwrap().id.index(), root.id.index());
+    assert_eq!(
+      first.kind(),
+      OreqlSyntaxKind::KeywordSelect
+    );
+    assert_eq!(
+      first.parent_node().unwrap().id.index(),
+      root.id.index()
+    );
 
     let last = root.last_child().unwrap();
     assert_eq!(last.kind(), OreqlSyntaxKind::Number);
@@ -361,16 +375,25 @@ mod tests {
     assert_eq!(root.child_count(), 1);
 
     let statement = root.first_child().unwrap();
-    assert_eq!(statement.kind(), OreqlSyntaxKind::SelectStatement);
+    assert_eq!(
+      statement.kind(),
+      OreqlSyntaxKind::SelectStatement
+    );
     assert_eq!(statement.child_count(), 1);
 
     let keyword = statement.first_child().unwrap();
-    assert_eq!(keyword.kind(), OreqlSyntaxKind::KeywordSelect);
+    assert_eq!(
+      keyword.kind(),
+      OreqlSyntaxKind::KeywordSelect
+    );
     assert_eq!(
       keyword.parent_node().unwrap().id.index(),
       statement.id.index()
     );
-    assert_eq!(statement.parent_node().unwrap().id.index(), root.id.index());
+    assert_eq!(
+      statement.parent_node().unwrap().id.index(),
+      root.id.index()
+    );
   }
 
   /// Text span of internal node spans its children
@@ -424,7 +447,10 @@ mod tests {
 
     let found = tree.root().first_child_of_kind(OreqlSyntaxKind::Number);
     assert!(found.is_some());
-    assert_eq!(found.unwrap().kind(), OreqlSyntaxKind::Number);
+    assert_eq!(
+      found.unwrap().kind(),
+      OreqlSyntaxKind::Number
+    );
 
     let not_found = tree.root().first_child_of_kind(OreqlSyntaxKind::String);
     assert!(not_found.is_none());

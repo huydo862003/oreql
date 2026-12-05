@@ -120,9 +120,15 @@ impl ParserContext<'_> {
   /// Synchronize past unexpected tokens inside `CREATE VIEW (...)` column list until `,` or `)`
   #[inline]
   fn synchronize_view_column_item<D: DialectParser>(&mut self) {
-    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
-      matches!(kind, OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen)
-    });
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::UnexpectedToken,
+      |kind| {
+        matches!(
+          kind,
+          OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen
+        )
+      },
+    );
   }
 }
 

@@ -1336,7 +1336,11 @@ fn select_typed_cte_union_and_join_clauses() {
   );
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let cte = statement.with_clause().unwrap().ctes().next().unwrap();
@@ -1365,7 +1369,11 @@ fn select_fixed_clause_and_query_ast_fields() {
     OreqlStringPool::new("SELECT a FROM t ORDER BY a OFFSET 5 ROWS FETCH NEXT 10 ROWS ONLY");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   assert!(statement.offset_clause().unwrap().count().is_some());
@@ -1375,7 +1383,11 @@ fn select_fixed_clause_and_query_ast_fields() {
   let pool = OreqlStringPool::new("SELECT 1 UNION SELECT 2 UNION SELECT 3");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let outer_union = UnionExpression::cast(tree.root()).unwrap();
   let inner_union = UnionExpression::cast(outer_union.left().unwrap().syntax()).unwrap();
@@ -1387,7 +1399,11 @@ fn select_fixed_clause_and_query_ast_fields() {
   let pool = OreqlStringPool::new("(SELECT 1) UNION (SELECT 2)");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let union_expr = UnionExpression::cast(tree.root()).unwrap();
   assert!(union_expr.left().is_some());
@@ -1398,7 +1414,11 @@ fn select_fixed_clause_and_query_ast_fields() {
     OreqlStringPool::new("SELECT a, b FROM t GROUP BY ALL a, ROLLUP(b), CUBE(c) LIMIT 5, 10");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let group_by = statement.group_by_clause().unwrap();
@@ -1414,7 +1434,11 @@ fn select_fixed_clause_and_query_ast_fields() {
   );
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let definitions: Vec<_> = statement.window_clause().unwrap().definitions().collect();
@@ -1427,7 +1451,11 @@ fn select_fixed_clause_and_query_ast_fields() {
   let pool = OreqlStringPool::new("SELECT * FROM (VALUES (1, 2)) AS t (a, b)");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let table_alias = statement
@@ -1448,7 +1476,11 @@ fn select_dialect_extensions_and_from_first() {
   let pool = OreqlStringPool::new("(SELECT 1) UNION (SELECT 2) ORDER BY 1 LIMIT 5 OFFSET 1");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let union_expr = UnionExpression::cast(tree.root()).unwrap();
   assert!(union_expr.order_by_clause().is_some());
@@ -1460,7 +1492,11 @@ fn select_dialect_extensions_and_from_first() {
     let pool = OreqlStringPool::new(sql);
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
-    assert!(ctx.diagnostics.is_empty(), "{sql}: {:?}", ctx.diagnostics);
+    assert!(
+      ctx.diagnostics.is_empty(),
+      "{sql}: {:?}",
+      ctx.diagnostics
+    );
     let tree = ctx.builder.finish();
     let except_expr = ExceptExpression::cast(tree.root()).unwrap();
     assert!(except_expr.left().is_some(), "{sql}");
@@ -1471,7 +1507,11 @@ fn select_dialect_extensions_and_from_first() {
   let pool = OreqlStringPool::new("SELECT DISTINCT ON (a, b) TOP 10 PERCENT WITH TIES a, b FROM t");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let select_clause = statement.select_clause().unwrap();
@@ -1492,7 +1532,11 @@ fn select_dialect_extensions_and_from_first() {
   let pool = OreqlStringPool::new("SELECT * EXCEPT (a, b) REPLACE (c + 1 AS c) FROM t");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let select_clause = statement.select_clause().unwrap();
@@ -1508,7 +1552,11 @@ fn select_dialect_extensions_and_from_first() {
   let pool = OreqlStringPool::new("SELECT * EXCLUDE secret FROM t");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let except_node = statement
@@ -1523,7 +1571,11 @@ fn select_dialect_extensions_and_from_first() {
   let pool = OreqlStringPool::new("FROM users WHERE active = true SELECT id, name");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   assert!(statement.from_clause().is_some());
@@ -1532,7 +1584,11 @@ fn select_dialect_extensions_and_from_first() {
   let pool = OreqlStringPool::new("FROM users SELECT id, name WHERE active = true");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   assert!(statement.from_clause().is_some());
@@ -1542,7 +1598,11 @@ fn select_dialect_extensions_and_from_first() {
   let pool = OreqlStringPool::new("FROM users WHERE active = true LIMIT 10");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   assert!(statement.from_clause().is_some());
@@ -1560,7 +1620,11 @@ fn select_table_expression_prefixes_and_postfixes() {
   );
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let tables: Vec<_> = statement.from_clause().unwrap().tables().collect();
@@ -1577,7 +1641,11 @@ fn select_table_expression_prefixes_and_postfixes() {
   let pool = OreqlStringPool::new("SELECT * FROM events TABLESAMPLE BERNOULLI (10 PERCENT) AS e");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let alias = statement
@@ -1598,7 +1666,11 @@ fn select_table_expression_prefixes_and_postfixes() {
     OreqlStringPool::new("SELECT * FROM sales PIVOT (SUM(amount) FOR quarter IN (1, 2)) AS p");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let alias = statement
@@ -1616,7 +1688,11 @@ fn select_table_expression_prefixes_and_postfixes() {
   let pool = OreqlStringPool::new("SELECT * FROM metrics UNPIVOT (val FOR col IN (a, b)) AS u");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let statement = SelectStatement::cast(tree.root()).unwrap();
   let alias = statement
@@ -1824,7 +1900,11 @@ fn select_into_clause_parses_without_errors() {
   let pool = OreqlStringPool::new("SELECT a INTO TEMPORARY TABLE t2 FROM t");
   let mut ctx = ParserContext::new(&pool);
   TestBaseDialect::parse_statement(&mut ctx);
-  assert!(ctx.diagnostics.is_empty(), "{:?}", ctx.diagnostics);
+  assert!(
+    ctx.diagnostics.is_empty(),
+    "{:?}",
+    ctx.diagnostics
+  );
   let tree = ctx.builder.finish();
   let select = SelectStatement::cast(tree.root()).unwrap();
   assert!(select.into_clause().is_some());

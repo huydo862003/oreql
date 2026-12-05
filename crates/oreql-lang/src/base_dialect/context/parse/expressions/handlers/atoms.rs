@@ -181,7 +181,10 @@ impl ParserContext<'_> {
     // Value: string or numeric expression
     self.parse_expression_binding_power::<D>(config, 100);
     // Optional unit: DAY, HOUR, MINUTE, SECOND, YEAR, MONTH, etc
-    if Self::is_identifier(self.next_significant_kind::<D>(), config.allowed_unquoted) {
+    if Self::is_identifier(
+      self.next_significant_kind::<D>(),
+      config.allowed_unquoted,
+    ) {
       D::parse_identifier(self);
     }
     self.builder.finish_node(OreqlSyntaxKind::IntervalLiteral);

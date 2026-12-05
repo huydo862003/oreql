@@ -12,9 +12,12 @@ pub fn diagnostic_kind_impl(_attr: TokenStream, item: TokenStream) -> TokenStrea
   let data = match &input.data {
     Data::Enum(data) => data,
     _ => {
-      return syn::Error::new_spanned(name, "diagnostic_kind can only be used on enums")
-        .to_compile_error()
-        .into();
+      return syn::Error::new_spanned(
+        name,
+        "diagnostic_kind can only be used on enums",
+      )
+      .to_compile_error()
+      .into();
     }
   };
 
@@ -31,9 +34,12 @@ pub fn diagnostic_kind_impl(_attr: TokenStream, item: TokenStream) -> TokenStrea
       .find(|attr| attr.path().is_ident("message"));
 
     let Some(attribute) = message_attribute else {
-      return syn::Error::new_spanned(variant_name, "missing #[message(\"...\")] attribute")
-        .to_compile_error()
-        .into();
+      return syn::Error::new_spanned(
+        variant_name,
+        "missing #[message(\"...\")] attribute",
+      )
+      .to_compile_error()
+      .into();
     };
 
     let message_body = parse_message_attr(attribute, &variant.fields);

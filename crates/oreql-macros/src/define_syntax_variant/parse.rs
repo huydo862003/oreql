@@ -149,7 +149,10 @@ fn parse_group(input: ParseStream) -> syn::Result<KindGroup> {
   let attrs = input.call(Attribute::parse_outer)?;
   let keyword: Ident = input.parse()?;
   if keyword != "group" {
-    return Err(syn::Error::new(keyword.span(), "expected `group`"));
+    return Err(syn::Error::new(
+      keyword.span(),
+      "expected `group`",
+    ));
   }
   let mut names = vec![input.parse::<Ident>()?];
   while input.peek(Token![,]) {
@@ -212,7 +215,10 @@ fn extract_kind(ty: &Type) -> (Ident, FieldCardinality) {
         return (kind, FieldCardinality::Vec);
       }
 
-      (segment.ident.clone(), FieldCardinality::Scalar)
+      (
+        segment.ident.clone(),
+        FieldCardinality::Scalar,
+      )
     }
     _ => panic!("expected a path type"),
   }

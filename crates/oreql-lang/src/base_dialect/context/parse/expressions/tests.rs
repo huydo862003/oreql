@@ -630,7 +630,10 @@ fn match_missing_against_emits_error() {
 fn window_function_partition_order() {
   let (_, diags) =
     parse_expression_snapshot("row_number() OVER (PARTITION BY dept ORDER BY salary DESC)");
-  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+  assert!(
+    diags.is_empty(),
+    "diagnostics: {diags:?}"
+  );
 }
 
 /// Window function with frame clause
@@ -639,14 +642,20 @@ fn window_function_with_frame() {
   let (_, diags) = parse_expression_snapshot(
     "sum(x) OVER (ORDER BY y ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
   );
-  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+  assert!(
+    diags.is_empty(),
+    "diagnostics: {diags:?}"
+  );
 }
 
 /// Data type with parenthesized parameters
 #[test]
 fn cast_varchar_255() {
   let (output, diags) = parse_expression_snapshot("CAST(x AS VARCHAR(255))");
-  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+  assert!(
+    diags.is_empty(),
+    "diagnostics: {diags:?}"
+  );
   assert!(
     output.contains("DataTypeParameter"),
     "should contain DataTypeParameter"
@@ -661,7 +670,10 @@ fn cast_varchar_255() {
 #[test]
 fn cast_array_int() {
   let (output, diags) = parse_expression_snapshot("CAST(x AS ARRAY<INT>)");
-  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+  assert!(
+    diags.is_empty(),
+    "diagnostics: {diags:?}"
+  );
   assert!(
     output.contains("DataType"),
     "should contain nested DataType for INT"
@@ -672,7 +684,10 @@ fn cast_array_int() {
 #[test]
 fn in_expression_subquery() {
   let (output, diags) = parse_expression_snapshot("x IN (SELECT 1)");
-  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+  assert!(
+    diags.is_empty(),
+    "diagnostics: {diags:?}"
+  );
   assert!(
     output.contains("SubqueryExpression"),
     "should contain SubqueryExpression: {output}"
@@ -689,7 +704,10 @@ fn window_function_with_groups_frame() {
   let (output, diags) = parse_expression_snapshot(
     "sum(x) OVER (ORDER BY y GROUPS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
   );
-  assert!(diags.is_empty(), "diagnostics: {diags:?}");
+  assert!(
+    diags.is_empty(),
+    "diagnostics: {diags:?}"
+  );
   assert!(
     output.contains("KeywordGroups"),
     "should contain GROUPS keyword: {output}"
@@ -859,7 +877,10 @@ fn cast_format_field_does_not_alias_operand() {
   let operand = cast_node.operand().unwrap();
   let format_clause = cast_node.format().unwrap();
   let format_expr = format_clause.format().unwrap();
-  assert_ne!(operand.syntax().id, format_expr.syntax().id);
+  assert_ne!(
+    operand.syntax().id,
+    format_expr.syntax().id
+  );
 }
 
 #[test]

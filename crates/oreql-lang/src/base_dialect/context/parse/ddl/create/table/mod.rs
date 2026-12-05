@@ -118,7 +118,10 @@ impl ParserContext<'_> {
   /// Synchronize past trailing unexpected tokens after a `CREATE TABLE` body until statement boundary
   #[inline]
   fn synchronize_create_table_tail<D: DialectParser>(&mut self) {
-    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |_| false);
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::UnexpectedToken,
+      |_| false,
+    );
   }
 
   /// [Backbone] Parse the parenthesized schema path `(column_or_constraint, ...)`
@@ -176,9 +179,15 @@ impl ParserContext<'_> {
   /// Synchronize past unexpected tokens inside `CREATE TABLE (...)` until `,` or `)`
   #[inline]
   fn synchronize_schema_item<D: DialectParser>(&mut self) {
-    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
-      matches!(kind, OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen)
-    });
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::UnexpectedToken,
+      |kind| {
+        matches!(
+          kind,
+          OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen
+        )
+      },
+    );
   }
 
   /// [Backbone] Parse a column definition in a non-CTAS `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`

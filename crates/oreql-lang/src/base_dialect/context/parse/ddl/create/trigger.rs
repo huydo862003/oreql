@@ -232,9 +232,10 @@ impl ParserContext<'_> {
   /// Synchronize past unexpected tokens after trigger events until `ON` keyword
   #[inline]
   fn synchronize_trigger_to_on<D: DialectParser>(&mut self) {
-    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
-      kind == OreqlSyntaxKind::KeywordOn
-    });
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::UnexpectedToken,
+      |kind| kind == OreqlSyntaxKind::KeywordOn,
+    );
   }
 }
 

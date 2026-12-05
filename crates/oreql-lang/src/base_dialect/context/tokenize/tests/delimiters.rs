@@ -15,8 +15,14 @@ fn tokenize_with_directive(
     if kind == OreqlSyntaxKind::Eof {
       break;
     }
-    if !matches!(kind, OreqlSyntaxKind::Whitespace | OreqlSyntaxKind::Newline) {
-      tokens.push((kind, String::from_utf8_lossy(token.get(&pool)).into_owned()));
+    if !matches!(
+      kind,
+      OreqlSyntaxKind::Whitespace | OreqlSyntaxKind::Newline
+    ) {
+      tokens.push((
+        kind,
+        String::from_utf8_lossy(token.get(&pool)).into_owned(),
+      ));
     }
   }
   tokens
@@ -34,15 +40,36 @@ SELECT 2;",
   assert_eq!(
     tokens,
     vec![
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER //".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER //".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "1".to_string()),
-      (OreqlSyntaxKind::Semicolon, ";".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "//".to_string()),
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER ;".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::Semicolon,
+        ";".to_string()
+      ),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "//".to_string()
+      ),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER ;".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "2".to_string()),
-      (OreqlSyntaxKind::Semicolon, ";".to_string()),
+      (
+        OreqlSyntaxKind::Semicolon,
+        ";".to_string()
+      ),
     ]
   );
 }
@@ -61,18 +88,45 @@ SELECT 3@",
   assert_eq!(
     tokens,
     vec![
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER ;;".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER ;;".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "1".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, ";;".to_string()),
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER @@".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        ";;".to_string()
+      ),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER @@".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "2".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "@@".to_string()),
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER @".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "@@".to_string()
+      ),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER @".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "3".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "@".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "@".to_string()
+      ),
     ]
   );
 }
@@ -89,14 +143,32 @@ SELECT 2 END",
   assert_eq!(
     tokens,
     vec![
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER GO".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER GO".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "1".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "GO".to_string()),
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER END".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "GO".to_string()
+      ),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER END".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "2".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "END".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "END".to_string()
+      ),
     ]
   );
 }
@@ -113,12 +185,27 @@ SELECT 2/**/",
   assert_eq!(
     tokens,
     vec![
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER --".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER --".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "1".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "--".to_string()),
-      (OreqlSyntaxKind::DelimiterLine, "DELIMITER /**/".to_string()),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "--".to_string()
+      ),
+      (
+        OreqlSyntaxKind::DelimiterLine,
+        "DELIMITER /**/".to_string()
+      ),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "2".to_string()),
       (
         OreqlSyntaxKind::CustomStatementDelimiter,
@@ -142,9 +229,15 @@ SELECT 1@",
         OreqlSyntaxKind::DelimiterLine,
         "--#SET TERMINATOR @".to_string()
       ),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "1".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "@".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "@".to_string()
+      ),
     ]
   );
 }
@@ -163,9 +256,15 @@ SELECT 1;",
         OreqlSyntaxKind::LineComment,
         "--# just a comment".to_string()
       ),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "1".to_string()),
-      (OreqlSyntaxKind::Semicolon, ";".to_string()),
+      (
+        OreqlSyntaxKind::Semicolon,
+        ";".to_string()
+      ),
     ]
   );
 }
@@ -186,18 +285,33 @@ SET x = 1;",
         OreqlSyntaxKind::DelimiterLine,
         "SET sqlterminator !".to_string()
       ),
-      (OreqlSyntaxKind::KeywordSelect, "SELECT".to_string()),
+      (
+        OreqlSyntaxKind::KeywordSelect,
+        "SELECT".to_string()
+      ),
       (OreqlSyntaxKind::Number, "1".to_string()),
-      (OreqlSyntaxKind::CustomStatementDelimiter, "!".to_string()),
+      (
+        OreqlSyntaxKind::CustomStatementDelimiter,
+        "!".to_string()
+      ),
       (
         OreqlSyntaxKind::DelimiterLine,
         "SET sqlterminator ;".to_string()
       ),
-      (OreqlSyntaxKind::KeywordSet, "SET".to_string()),
-      (OreqlSyntaxKind::Identifier, "x".to_string()),
+      (
+        OreqlSyntaxKind::KeywordSet,
+        "SET".to_string()
+      ),
+      (
+        OreqlSyntaxKind::Identifier,
+        "x".to_string()
+      ),
       (OreqlSyntaxKind::Eq, "=".to_string()),
       (OreqlSyntaxKind::Number, "1".to_string()),
-      (OreqlSyntaxKind::Semicolon, ";".to_string()),
+      (
+        OreqlSyntaxKind::Semicolon,
+        ";".to_string()
+      ),
     ]
   );
 }

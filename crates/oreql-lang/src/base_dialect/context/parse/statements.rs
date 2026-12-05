@@ -61,7 +61,11 @@ impl ParserContext<'_> {
         saw_newline = self.has_newline_before_next_significant::<D>();
       }
       self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
-      self.emit_error(OreqlDiagnosticKind::UnexpectedToken, start, end);
+      self.emit_error(
+        OreqlDiagnosticKind::UnexpectedToken,
+        start,
+        end,
+      );
     }
   }
 
@@ -130,6 +134,10 @@ impl ParserContext<'_> {
       end = text.end_byte_offset;
     }
     self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
-    self.emit_error(OreqlDiagnosticKind::ExpectedStatement, start, end);
+    self.emit_error(
+      OreqlDiagnosticKind::ExpectedStatement,
+      start,
+      end,
+    );
   }
 }

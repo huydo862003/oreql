@@ -11,7 +11,11 @@ pub fn define_multi_arena_impl(input: TokenStream) -> TokenStream {
   let visibility = &input.visibility;
   let name = &input.name;
   let attrs = &input.attrs;
-  let arena_name = format_ident!("{}MultiArena", name, span = Span::call_site());
+  let arena_name = format_ident!(
+    "{}MultiArena",
+    name,
+    span = Span::call_site()
+  );
 
   let field_names: Vec<_> = input.fields.iter().map(|field| &field.name).collect();
   let field_types: Vec<_> = input.fields.iter().map(|field| &field.field_type).collect();

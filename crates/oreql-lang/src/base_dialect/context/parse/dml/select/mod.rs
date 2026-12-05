@@ -142,7 +142,10 @@ impl ParserContext<'_> {
     {
       return;
     }
-    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, is_stop);
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::UnexpectedToken,
+      is_stop,
+    );
   }
 
   /// [Backbone] Parse `SELECT [DISTINCT|ALL] [TOP n] expr [AS alias], ...`

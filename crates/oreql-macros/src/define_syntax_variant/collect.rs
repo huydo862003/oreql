@@ -36,7 +36,12 @@ pub fn collect(items: &[SyntaxItem]) -> syn::Result<CollectedSyntax> {
   };
   let mut seen_variants: HashSet<String> = HashSet::new();
   let mut group_index: HashMap<String, usize> = HashMap::new();
-  collect_recursive(items, &mut seen_variants, &mut group_index, &mut result)?;
+  collect_recursive(
+    items,
+    &mut seen_variants,
+    &mut group_index,
+    &mut result,
+  )?;
 
   for group in &mut result.groups {
     let mut seen = HashSet::new();
@@ -60,12 +65,16 @@ fn collect_recursive(
         if !seen_variants.insert(variant.name.to_string()) {
           return Err(syn::Error::new(
             variant.name.span(),
-            format!("duplicate syntax variant `{}`", variant.name),
+            format!(
+              "duplicate syntax variant `{}`",
+              variant.name
+            ),
           ));
         }
-        out
-          .variants
-          .push((variant.attrs.clone(), variant.name.clone()));
+        out.variants.push((
+          variant.attrs.clone(),
+          variant.name.clone(),
+        ));
         out.nodes.push(NodeInfo {
           name: variant.name.clone(),
           fields: variant.fields.clone(),
@@ -89,7 +98,12 @@ fn collect_recursive(
           }
         }
 
-        collect_recursive(&group.children, seen_variants, group_index, out)?;
+        collect_recursive(
+          &group.children,
+          seen_variants,
+          group_index,
+          out,
+        )?;
       }
     }
   }

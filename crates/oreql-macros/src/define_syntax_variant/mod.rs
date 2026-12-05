@@ -50,14 +50,22 @@ pub fn define_syntax_variant_impl(input: TokenStream) -> TokenStream {
     }
   });
 
-  let group_structs = collected
-    .groups
-    .iter()
-    .map(|group| generate_group_struct(visibility, enum_name, group, &group_names));
-  let variant_structs = collected
-    .nodes
-    .iter()
-    .map(|node| generate_variant_struct(enum_name, visibility, node, &group_names));
+  let group_structs = collected.groups.iter().map(|group| {
+    generate_group_struct(
+      visibility,
+      enum_name,
+      group,
+      &group_names,
+    )
+  });
+  let variant_structs = collected.nodes.iter().map(|node| {
+    generate_variant_struct(
+      enum_name,
+      visibility,
+      node,
+      &group_names,
+    )
+  });
 
   quote! {
     #[allow(clippy::enum_variant_names)]
@@ -378,5 +386,8 @@ fn generate_vec_accessor(
 
 /// Derive the is_* predicate method name from a PascalCase group name
 fn group_predicate_name(group_name: &syn::Ident) -> syn::Ident {
-  format_ident!("is_{}", pascal_to_snake(&group_name.to_string()))
+  format_ident!(
+    "is_{}",
+    pascal_to_snake(&group_name.to_string())
+  )
 }

@@ -757,6 +757,8 @@ group TokenGroup {
     // INDEX
     #[group(TableCopyTargetKeywordGroup)]
     KeywordIndex,
+    // INDEXED BY
+    KeywordIndexedBy,
     // INNER
     #[group(CanBeIdentifierGroup, JoinKindGroup)]
     KeywordInner,
@@ -2484,6 +2486,11 @@ group NodeGroup {
 
     // Expressions modified by a qualifier (keyword syntax)
     group ExpressionGroup, QualifiedExpressionGroup {
+      // col ASC NULLS FIRST
+      OrderedExpression {
+        expression: Option<ExpressionGroup>,
+        qualifier: Option<OrderByQualifier>,
+      },
       // expr AS name
       AliasExpression {
         expression: Option<ExpressionGroup>,
@@ -2547,7 +2554,6 @@ group NodeGroup {
         columns: Vec<ExpressionGroup>,
         against: Option<ExpressionGroup>,
       },
-      // DISTINCT expr, ALL expr
     }
 
     // Function invocations
@@ -2691,6 +2697,12 @@ group NodeGroup {
         alias: Option<CanBeIdentifierGroup>,
         columns: Vec<ColumnReference>,
       },
+      // [table expression] INDEXED BY ...
+      IndexedByExpression {
+        table: TableExpressionGroup, // Must be table or table alias
+        not_keyword: KeywordNot,
+        name: CanBeIdentifierGroup,
+      }
     }
 
     // Set operations: combine query results
@@ -3000,11 +3012,6 @@ group NodeGroup {
     OrderByQualifier {
       order: Option<OrderKeywordGroup>,
       nulls_order: Option<NullsOrderKeywordGroup>,
-    },
-    // col ASC NULLS FIRST
-    OrderedExpression {
-      expression: Option<ExpressionGroup>,
-      qualifier: Option<OrderByQualifier>,
     },
     // DISTINCT / ALL modifier on function args
     SetQuantifier {

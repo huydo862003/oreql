@@ -94,7 +94,10 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse `operand [NOT] SIMILAR TO pattern [ESCAPE char]`
   #[inline]
   pub fn parse_similar_to_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
-    self.parse_pattern_with_escape::<D>(config, OreqlSyntaxKind::SimilarToExpression);
+    self.parse_pattern_with_escape::<D>(
+      config,
+      OreqlSyntaxKind::SimilarToExpression,
+    );
   }
 
   /// [Dispatch handler] Parse `operand [NOT] GLOB pattern`

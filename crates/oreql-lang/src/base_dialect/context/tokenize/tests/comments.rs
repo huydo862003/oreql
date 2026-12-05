@@ -90,7 +90,10 @@ fn block_unterminated_emits_diagnostic() {
     output.starts_with("(BlockComment"),
     "expected BlockComment token"
   );
-  assert!(!diagnostics.is_empty(), "expected diagnostic");
+  assert!(
+    !diagnostics.is_empty(),
+    "expected diagnostic"
+  );
 }
 
 /// Jinja-style block comment
@@ -145,7 +148,10 @@ fn jinja_unterminated_emits_diagnostic() {
     output.starts_with("(BlockComment"),
     "expected BlockComment token"
   );
-  assert!(!diagnostics.is_empty(), "expected diagnostic");
+  assert!(
+    !diagnostics.is_empty(),
+    "expected diagnostic"
+  );
 }
 
 /// Inline comment immediately followed by newline (empty body)

@@ -384,7 +384,11 @@ impl ParserContext<'_> {
     let peek = self.peek_next_significant_token::<D>();
     let start = peek.string.start_byte_offset;
     let end = peek.string.end_byte_offset;
-    self.emit_error(OreqlDiagnosticKind::UnexpectedToken, start, end);
+    self.emit_error(
+      OreqlDiagnosticKind::UnexpectedToken,
+      start,
+      end,
+    );
   }
 
   /// Consume an optional leading `CONSTRAINT <name>` into a [`OreqlSyntaxKind::ConstraintName`] child node
@@ -472,8 +476,14 @@ impl ParserContext<'_> {
   /// Synchronize past unexpected tokens inside a parenthesized column list until `,` or `)`
   #[inline]
   fn synchronize_column_list_item<D: DialectParser>(&mut self) {
-    self.synchronize_until::<D>(OreqlDiagnosticKind::UnexpectedToken, |kind| {
-      matches!(kind, OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen)
-    });
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::UnexpectedToken,
+      |kind| {
+        matches!(
+          kind,
+          OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen
+        )
+      },
+    );
   }
 }

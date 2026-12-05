@@ -957,7 +957,10 @@ fn create_table_as_parenthesized_query() {
     StubQueryDialect::parse_statement(&mut ctx);
     let tree = ctx.builder.finish();
     let diags: Vec<_> = ctx.diagnostics.into_iter().map(|d| d.kind).collect();
-    (render_sexpr(tree.root(), &pool, 0), diags)
+    (
+      render_sexpr(tree.root(), &pool, 0),
+      diags,
+    )
   };
 
   // CREATE TABLE t AS (SELECT 1) WITH NO DATA
@@ -1191,11 +1194,20 @@ fn create_table_typed_ast_fields() {
   assert!(ctx.diagnostics.is_empty());
   let tree = ctx.builder.finish();
   let statement = CreateTableStatement::cast(tree.root()).unwrap();
-  assert_eq!(statement.table().unwrap().parts().count(), 2);
+  assert_eq!(
+    statement.table().unwrap().parts().count(),
+    2
+  );
   let table_of = statement.table_of().unwrap();
-  assert_eq!(table_of.type_name().unwrap().parts().count(), 2);
+  assert_eq!(
+    table_of.type_name().unwrap().parts().count(),
+    2
+  );
   let column = statement.columns().next().unwrap();
-  assert_eq!(column.data_type().unwrap().parts().count(), 1);
+  assert_eq!(
+    column.data_type().unwrap().parts().count(),
+    1
+  );
   assert_eq!(statement.columns().count(), 1);
   assert_eq!(statement.constraints().count(), 1);
 

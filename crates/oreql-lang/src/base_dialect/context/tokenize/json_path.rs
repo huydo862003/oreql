@@ -285,8 +285,10 @@ impl ParserContext<'_> {
     let mut end = start + 1;
     while end < bytes.len() {
       let byte = bytes[end];
-      if matches!(byte, b' ' | b'\t' | b'\n' | b'\r' | b'\'' | b'"')
-        || config.single_byte_tokens.get(byte).is_some()
+      if matches!(
+        byte,
+        b' ' | b'\t' | b'\n' | b'\r' | b'\'' | b'"'
+      ) || config.single_byte_tokens.get(byte).is_some()
       {
         break;
       }
@@ -336,7 +338,10 @@ mod tests {
       if kind == OreqlSyntaxKind::Eof {
         break;
       }
-      tokens.push((kind, std::str::from_utf8(s.get(&pool)).unwrap().to_string()));
+      tokens.push((
+        kind,
+        std::str::from_utf8(s.get(&pool)).unwrap().to_string(),
+      ));
     }
 
     assert_eq!(
@@ -344,14 +349,32 @@ mod tests {
       vec![
         (OreqlSyntaxKind::Dollar, "$".to_string()),
         (OreqlSyntaxKind::Dot, ".".to_string()),
-        (OreqlSyntaxKind::Identifier, "store".to_string()),
+        (
+          OreqlSyntaxKind::Identifier,
+          "store".to_string()
+        ),
         (OreqlSyntaxKind::Dot, ".".to_string()),
-        (OreqlSyntaxKind::Identifier, "book".to_string()),
-        (OreqlSyntaxKind::LBracket, "[".to_string()),
-        (OreqlSyntaxKind::NumberLiteral, "0".to_string()),
-        (OreqlSyntaxKind::RBracket, "]".to_string()),
+        (
+          OreqlSyntaxKind::Identifier,
+          "book".to_string()
+        ),
+        (
+          OreqlSyntaxKind::LBracket,
+          "[".to_string()
+        ),
+        (
+          OreqlSyntaxKind::NumberLiteral,
+          "0".to_string()
+        ),
+        (
+          OreqlSyntaxKind::RBracket,
+          "]".to_string()
+        ),
         (OreqlSyntaxKind::Dot, ".".to_string()),
-        (OreqlSyntaxKind::Identifier, "author".to_string()),
+        (
+          OreqlSyntaxKind::Identifier,
+          "author".to_string()
+        ),
       ]
     );
   }

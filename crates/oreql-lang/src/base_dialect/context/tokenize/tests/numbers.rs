@@ -54,8 +54,14 @@ fn scientific_positive_exponent() {
 #[test]
 fn scientific_no_digits_emits_diagnostic() {
   let (output, diagnostics) = tokenize_and_diagnostic_snapshot::<TestDialect>("1e+");
-  assert!(output.starts_with("(Number"), "expected Number token");
-  assert!(!diagnostics.is_empty(), "expected diagnostic");
+  assert!(
+    output.starts_with("(Number"),
+    "expected Number token"
+  );
+  assert!(
+    !diagnostics.is_empty(),
+    "expected diagnostic"
+  );
 }
 
 /// Underscore digit separators
@@ -261,7 +267,10 @@ fn zero_then_non_prefix_letter() {
 #[test]
 fn scientific_no_exponent_at_eof() {
   let (output, diagnostics) = tokenize_and_diagnostic_snapshot::<TestDialect>("1e");
-  assert!(output.starts_with("(Number"), "expected Number token");
+  assert!(
+    output.starts_with("(Number"),
+    "expected Number token"
+  );
   assert!(
     !diagnostics.is_empty(),
     "expected diagnostic for missing exponent digits"

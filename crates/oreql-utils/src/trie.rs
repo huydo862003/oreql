@@ -219,11 +219,26 @@ mod tests {
   #[test]
   fn found() {
     let trie = test_trie();
-    assert_eq!(trie.lookup(b"SELECT"), TrieResult::Found(1));
-    assert_eq!(trie.lookup(b"SET"), TrieResult::Found(2));
-    assert_eq!(trie.lookup(b"FROM"), TrieResult::Found(3));
-    assert_eq!(trie.lookup(b"WHERE"), TrieResult::Found(4));
-    assert_eq!(trie.lookup(b"GROUP BY"), TrieResult::Found(5));
+    assert_eq!(
+      trie.lookup(b"SELECT"),
+      TrieResult::Found(1)
+    );
+    assert_eq!(
+      trie.lookup(b"SET"),
+      TrieResult::Found(2)
+    );
+    assert_eq!(
+      trie.lookup(b"FROM"),
+      TrieResult::Found(3)
+    );
+    assert_eq!(
+      trie.lookup(b"WHERE"),
+      TrieResult::Found(4)
+    );
+    assert_eq!(
+      trie.lookup(b"GROUP BY"),
+      TrieResult::Found(5)
+    );
   }
 
   #[test]
@@ -238,16 +253,28 @@ mod tests {
   #[test]
   fn not_found() {
     let trie = test_trie();
-    assert_eq!(trie.lookup(b"SELECTS"), TrieResult::NotFound);
-    assert_eq!(trie.lookup(b"FROMM"), TrieResult::NotFound);
-    assert_eq!(trie.lookup(b"INSERT"), TrieResult::NotFound);
+    assert_eq!(
+      trie.lookup(b"SELECTS"),
+      TrieResult::NotFound
+    );
+    assert_eq!(
+      trie.lookup(b"FROMM"),
+      TrieResult::NotFound
+    );
+    assert_eq!(
+      trie.lookup(b"INSERT"),
+      TrieResult::NotFound
+    );
   }
 
   #[test]
   fn prefix() {
     let trie = test_trie();
     assert_eq!(trie.lookup(b"SE"), TrieResult::Prefix);
-    assert_eq!(trie.lookup(b"GROUP"), TrieResult::Prefix);
+    assert_eq!(
+      trie.lookup(b"GROUP"),
+      TrieResult::Prefix
+    );
     assert_eq!(trie.lookup(b""), TrieResult::Prefix);
   }
 
@@ -255,8 +282,14 @@ mod tests {
   fn prefix_sharing() {
     let trie = test_trie();
     assert_eq!(trie.lookup(b"SE"), TrieResult::Prefix);
-    assert_eq!(trie.lookup(b"SET"), TrieResult::Found(2));
-    assert_eq!(trie.lookup(b"SELECT"), TrieResult::Found(1));
+    assert_eq!(
+      trie.lookup(b"SET"),
+      TrieResult::Found(2)
+    );
+    assert_eq!(
+      trie.lookup(b"SELECT"),
+      TrieResult::Found(1)
+    );
   }
 
   #[test]

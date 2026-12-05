@@ -98,7 +98,10 @@ fn peek_does_not_consume() {
   let pool = OreqlStringPool::new("SELECT");
   let mut context = ParserContext::new(&pool);
   let peeked = context.peek_next_token::<TestDialect>();
-  assert_eq!(peeked.kind, OreqlSyntaxKind::KeywordSelect);
+  assert_eq!(
+    peeked.kind,
+    OreqlSyntaxKind::KeywordSelect
+  );
   let (kind, _) = context.eat_next_token::<TestDialect>();
   assert_eq!(kind, OreqlSyntaxKind::KeywordSelect);
 }
@@ -109,7 +112,10 @@ fn eat_peeked_advances_past_token() {
   let pool = OreqlStringPool::new("SELECT FROM");
   let mut context = ParserContext::new(&pool);
   let peeked = context.peek_next_token::<TestDialect>();
-  assert_eq!(peeked.kind, OreqlSyntaxKind::KeywordSelect);
+  assert_eq!(
+    peeked.kind,
+    OreqlSyntaxKind::KeywordSelect
+  );
   context.eat_next_token::<TestDialect>();
   let (kind, _) = context.eat_next_token::<TestDialect>();
   assert_eq!(kind, OreqlSyntaxKind::Whitespace);
@@ -125,7 +131,10 @@ fn peek_caches_token_and_eat_consumes_cache() {
 
   assert!(context.peek_cache.is_empty());
   let first = context.peek_next_token::<TestDialect>();
-  assert_eq!(first.kind, OreqlSyntaxKind::KeywordSelect);
+  assert_eq!(
+    first.kind,
+    OreqlSyntaxKind::KeywordSelect
+  );
   assert_eq!(context.peek_cache.len(), 1);
 
   let third = context.peek_nth_token::<TestDialect>(2);
