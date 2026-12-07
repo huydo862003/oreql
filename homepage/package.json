@@ -9,6 +9,6 @@
     "preview": "typerighter preview"
   },
   "devDependencies": {
-    "typerighter": "latest"
+    "typerighter": "0.73.0"
   }
 }

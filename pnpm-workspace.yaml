@@ -3,3 +3,7 @@ packages:
   - "homepage"
 allowBuilds:
   '@typerighter/rpc-server': true
+minimumReleaseAgeExclude:
+  - "@typerighter/rpc-client@0.73.0"
+  - "@typerighter/rpc-server@0.73.0"
+  - typerighter@0.73.0
