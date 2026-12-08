@@ -1,2 +1,2 @@
-mod sqlite_tokenizer;
 mod sqlite_parser;
+mod sqlite_tokenizer;

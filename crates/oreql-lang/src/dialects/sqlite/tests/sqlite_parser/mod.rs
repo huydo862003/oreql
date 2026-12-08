@@ -1,6 +1,4 @@
-mod booleans;
-mod comments;
-mod identifiers;
-mod nulls;
-mod numbers;
-mod strings;
+mod commands;
+mod ddl;
+mod dml;
+mod expressions;

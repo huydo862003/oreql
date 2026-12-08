@@ -1,3 +1,9 @@
-mod dcl;
-mod ddl;
-mod dml;
+mod booleans;
+mod comments;
+mod identifiers;
+mod keywords;
+mod nulls;
+mod numbers;
+mod operators;
+mod parameters;
+mod strings;
