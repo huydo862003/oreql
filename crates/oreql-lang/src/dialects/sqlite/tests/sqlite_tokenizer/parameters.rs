@@ -1,0 +1,48 @@
+use super::*;
+
+/// Tests that a question mark parameter is tokenized as Question
+#[test]
+fn question_mark() {
+  assert_token_stream!(
+    SqliteDialect,
+    "?",
+    r#"(Question "?")
+(Eof "")"#
+  );
+}
+
+/// Tests that a numbered parameter produces Question followed by Number
+#[test]
+fn numbered_parameter() {
+  assert_token_stream!(
+    SqliteDialect,
+    "?1",
+    r#"(Question "?")
+(Number "1")
+(Eof "")"#
+  );
+}
+
+/// Tests that a colon named parameter produces Colon followed by Identifier
+#[test]
+fn colon_named_parameter() {
+  assert_token_stream!(
+    SqliteDialect,
+    ":name",
+    r#"(Colon ":")
+(Identifier "name")
+(Eof "")"#
+  );
+}
+
+/// Tests that an at named parameter produces At followed by Identifier
+#[test]
+fn at_named_parameter() {
+  assert_token_stream!(
+    SqliteDialect,
+    "@name",
+    r#"(At "@")
+(Identifier "name")
+(Eof "")"#
+  );
+}

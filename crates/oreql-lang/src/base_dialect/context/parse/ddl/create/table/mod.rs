@@ -9,9 +9,6 @@ pub use handlers::{
   KeyConstraintConfig, KeyConstraintFeatures, PropertyEquals, PropertyValue, TablePropertyConfig,
 };
 
-#[cfg(test)]
-mod tests;
-
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::base_dialect::parser_config::CtasSupport;

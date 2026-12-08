@@ -1,0 +1,77 @@
+use super::*;
+
+/// Scalar subquery in SELECT clause
+#[test]
+fn scalar_subquery() {
+  assert_tree!(
+    SqliteDialect,
+    "SELECT (SELECT count(*) FROM t)",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (SubqueryExpression
+      (Whitespace " ")
+      (LParen "(")
+      (SelectStatement
+        (SelectClause
+          (KeywordSelect "SELECT")
+          (FunctionCall
+            (ColumnReference
+              (Whitespace " ")
+              (Identifier "count"))
+            (LParen "(")
+            (StarExpression
+              (Star "*"))
+            (RParen ")")))
+        (FromClause
+          (Whitespace " ")
+          (KeywordFrom "FROM")
+          (TableReference
+            (Whitespace " ")
+            (Identifier "t"))))
+      (RParen ")"))))"#
+  );
+}
+
+/// Scalar subquery alongside a column in SELECT clause
+#[test]
+fn scalar_subquery_with_column() {
+  assert_tree!(
+    SqliteDialect,
+    "SELECT a, (SELECT max(b) FROM s) FROM t",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (ColumnReference
+      (Whitespace " ")
+      (Identifier "a"))
+    (Comma ",")
+    (SubqueryExpression
+      (Whitespace " ")
+      (LParen "(")
+      (SelectStatement
+        (SelectClause
+          (KeywordSelect "SELECT")
+          (FunctionCall
+            (ColumnReference
+              (Whitespace " ")
+              (Identifier "max"))
+            (LParen "(")
+            (ColumnReference
+              (Identifier "b"))
+            (RParen ")")))
+        (FromClause
+          (Whitespace " ")
+          (KeywordFrom "FROM")
+          (TableReference
+            (Whitespace " ")
+            (Identifier "s"))))
+      (RParen ")")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "t"))))"#
+  );
+}

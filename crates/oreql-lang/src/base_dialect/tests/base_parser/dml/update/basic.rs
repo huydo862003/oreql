@@ -1,10 +1,11 @@
+use super::*;
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
-use crate::tests::utils::TestBaseDialect;
 use crate::types::{
   AstNode, BinaryExpression, OreqlDiagnosticKind, OreqlStringPool, UpdateStatement,
 };
-use crate::{OreqlDiagnostic, OreqlSyntaxTree, assert_tree};
+use crate::{OreqlDiagnostic, OreqlSyntaxTree};
 
 fn parse_update(sql: &str) -> (OreqlSyntaxTree, Vec<OreqlDiagnostic>) {
   let pool = OreqlStringPool::new(sql);

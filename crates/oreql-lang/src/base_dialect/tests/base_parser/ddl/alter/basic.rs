@@ -1,7 +1,8 @@
+use super::*;
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
-use crate::tests::utils::TestBaseDialect;
-use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
+use crate::types::{OreqlDiagnosticKind, OreqlStringPool};
 
 #[test]
 fn alter_table_add_column_with_type() {

@@ -1,7 +1,5 @@
 mod clauses;
 mod handlers;
-#[cfg(test)]
-mod tests;
 
 pub use clauses::{FromTablesConfig, WithClauseConfig};
 

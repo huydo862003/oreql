@@ -1,0 +1,56 @@
+use super::*;
+
+/// Tests that an integer is tokenized as Number
+#[test]
+fn integer() {
+  assert_token_stream!(
+    SqliteDialect,
+    "42",
+    r#"(Number "42")
+(Eof "")"#
+  );
+}
+
+/// Tests that a decimal number is tokenized as Number
+#[test]
+fn decimal() {
+  assert_token_stream!(
+    SqliteDialect,
+    "3.14",
+    r#"(Number "3.14")
+(Eof "")"#
+  );
+}
+
+/// Tests that scientific notation is tokenized as Number
+#[test]
+fn scientific_notation() {
+  assert_token_stream!(
+    SqliteDialect,
+    "1e10",
+    r#"(Number "1e10")
+(Eof "")"#
+  );
+}
+
+/// Tests that hex integer literals are tokenized as HexString
+#[test]
+fn hex_integer() {
+  assert_token_stream!(
+    SqliteDialect,
+    "0x1A2B",
+    r#"(HexString "0x1A2B")
+(Eof "")"#
+  );
+}
+
+/// Tests that hex integer with lowercase prefix is tokenized as HexString
+#[test]
+fn hex_integer_lowercase() {
+  assert_token_stream!(
+    SqliteDialect,
+    "0xFF",
+    r#"(HexString "0xFF")
+(Eof "")"#
+  );
+}

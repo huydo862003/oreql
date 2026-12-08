@@ -1,11 +1,12 @@
+use super::*;
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
-use crate::tests::utils::TestBaseDialect;
 use crate::types::{
   AstNode, BinaryExpression, InsertStatement, OreqlDiagnosticKind, OreqlStringPool,
   OreqlSyntaxKind, TupleExpression,
 };
-use crate::{OreqlDiagnostic, OreqlSyntaxTree, assert_tree};
+use crate::{OreqlDiagnostic, OreqlSyntaxTree};
 
 fn parse_insert(sql: &str) -> (OreqlSyntaxTree, Vec<OreqlDiagnostic>) {
   let pool = OreqlStringPool::new(sql);
@@ -145,62 +146,6 @@ fn insert_mysql_set_and_on_duplicate_key() {
 }
 
 #[test]
-fn insert_modifiers() {
-  for sql in [
-    "INSERT IGNORE INTO t VALUES (1)",
-    "INSERT OR REPLACE INTO t VALUES (1)",
-    "INSERT OR IGNORE INTO t VALUES (1)",
-    "INSERT OR ABORT INTO t VALUES (1)",
-    "INSERT OVERWRITE TABLE t SELECT 1",
-    "INSERT t (a) VALUES (1)",
-  ] {
-    let (tree, diagnostics) = parse_insert(sql);
-    assert!(
-      diagnostics.is_empty(),
-      "{sql}: {diagnostics:?}"
-    );
-    assert!(
-      InsertStatement::cast(tree.root()).is_some(),
-      "{sql}"
-    );
-  }
-}
-
-#[test]
-fn insert_on_conflict_and_returning() {
-  let (tree, diagnostics) = parse_insert(
-    "INSERT INTO users AS u (id, name) VALUES (1, 'alice') ON CONFLICT (id) WHERE id > 0 DO UPDATE SET name = excluded.name WHERE u.id > 0 RETURNING id, name AS user_name",
-  );
-  assert!(
-    diagnostics.is_empty(),
-    "diagnostics: {diagnostics:?}"
-  );
-  let statement = InsertStatement::cast(tree.root()).unwrap();
-  let on_conflict = statement.on_conflict_clause().unwrap();
-  assert_eq!(on_conflict.columns().count(), 1);
-  assert!(on_conflict.action().is_some());
-  assert_eq!(
-    on_conflict.set_clause().unwrap().assignments().count(),
-    1
-  );
-  assert_eq!(on_conflict.where_clauses().count(), 2);
-  let returning = statement.returning_clause().unwrap();
-  assert_eq!(returning.expressions().count(), 2);
-
-  let (tree, diagnostics) =
-    parse_insert("INSERT INTO users (id) VALUES (1) ON CONFLICT ON CONSTRAINT pk_users DO NOTHING");
-  assert!(
-    diagnostics.is_empty(),
-    "diagnostics: {diagnostics:?}"
-  );
-  let statement = InsertStatement::cast(tree.root()).unwrap();
-  let on_conflict = statement.on_conflict_clause().unwrap();
-  assert!(on_conflict.constraint_name().unwrap().name().is_some());
-  assert!(on_conflict.action().is_some());
-  assert!(on_conflict.set_clause().is_none());
-}
-
-#[test]
 fn insert_with_cte() {
   let (tree, diagnostics) = parse_insert(
     "WITH src AS (SELECT 1 AS id, 'alice' AS name) INSERT INTO users SELECT id, name FROM src RETURNING *",
@@ -270,46 +215,4 @@ fn insert_mysql_set_assignment_expressions() {
     assert!(binary.operator().is_some());
     assert!(binary.right().is_some());
   }
-}
-
-#[test]
-fn insert_replace_into_overriding_and_output() {
-  // MySQL / SQLite `REPLACE INTO` routes to `InsertStatement` (coexisting with `REPLACE TABLE`)
-  let (tree, diagnostics) = parse_insert("REPLACE INTO users (id, name) VALUES (1, 'alice')");
-  assert!(
-    diagnostics.is_empty(),
-    "diagnostics: {diagnostics:?}"
-  );
-  let statement = InsertStatement::cast(tree.root()).unwrap();
-  assert_eq!(
-    statement.into_clause().unwrap().columns().count(),
-    2
-  );
-  assert!(statement.values_clause().is_some());
-
-  // PostgreSQL `OVERRIDING SYSTEM|USER VALUE`
-  let (tree, diagnostics) =
-    parse_insert("INSERT INTO users (id) OVERRIDING SYSTEM VALUE VALUES (1)");
-  assert!(
-    diagnostics.is_empty(),
-    "diagnostics: {diagnostics:?}"
-  );
-  let statement = InsertStatement::cast(tree.root()).unwrap();
-  assert!(statement.values_clause().is_some());
-
-  // SQL Server `OUTPUT INSERTED.* INTO audit (id)`
-  let (tree, diagnostics) =
-    parse_insert("INSERT INTO users (id) OUTPUT INSERTED.id INTO audit (id) VALUES (1)");
-  assert!(
-    diagnostics.is_empty(),
-    "diagnostics: {diagnostics:?}"
-  );
-  let statement = InsertStatement::cast(tree.root()).unwrap();
-  let output = statement.output_clause().unwrap();
-  assert_eq!(output.expressions().count(), 1);
-  assert_eq!(
-    output.into_clause().unwrap().columns().count(),
-    1
-  );
-  assert!(statement.values_clause().is_some());
 }

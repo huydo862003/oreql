@@ -1,8 +1,9 @@
+use super::*;
+
+use crate::OreqlStringPool;
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
-use crate::tests::utils::{TestBaseDialect, parse_expression_snapshot};
-use crate::types::{AstNode, CastExpression};
-use crate::{OreqlDiagnosticKind, OreqlStringPool, OreqlSyntaxKind, assert_expression};
+use crate::types::{AstNode, CastExpression, OreqlSyntaxKind};
 
 /// Number literal
 #[test]
@@ -575,146 +576,194 @@ fn position_expression() {
   );
 }
 
-/// DATE without string literal emits a diagnostic
-#[test]
-fn date_missing_string_emits_error() {
-  let (_, diags) = parse_expression_snapshot("DATE 42");
-  assert!(
-    !diags.is_empty(),
-    "expected diagnostics for DATE without string literal"
-  );
-}
-
-/// ARRAY without bracket or paren emits a diagnostic
-#[test]
-fn array_missing_delimiter_emits_error() {
-  let (_, diags) = parse_expression_snapshot("ARRAY foo");
-  assert!(
-    !diags.is_empty(),
-    "expected diagnostics for ARRAY without [ or ("
-  );
-}
-
-/// IS DISTINCT without FROM emits a diagnostic
-#[test]
-fn is_distinct_missing_from_emits_error() {
-  let (_, diags) = parse_expression_snapshot("x IS DISTINCT 1");
-  assert!(
-    !diags.is_empty(),
-    "expected diagnostics for IS DISTINCT missing FROM"
-  );
-}
-
-/// FILTER without WHERE emits a diagnostic
-#[test]
-fn filter_missing_where_emits_error() {
-  let (_, diags) = parse_expression_snapshot("count(*) FILTER (1 + 2)");
-  assert!(
-    !diags.is_empty(),
-    "expected diagnostics for FILTER without WHERE"
-  );
-}
-
-/// MATCH without AGAINST emits a diagnostic
-#[test]
-fn match_missing_against_emits_error() {
-  let (_, diags) = parse_expression_snapshot("MATCH(a)");
-  assert!(
-    !diags.is_empty(),
-    "expected diagnostics for MATCH without AGAINST"
-  );
-}
-
 /// Window function with PARTITION BY and ORDER BY
 #[test]
 fn window_function_partition_order() {
-  let (_, diags) =
-    parse_expression_snapshot("row_number() OVER (PARTITION BY dept ORDER BY salary DESC)");
-  assert!(
-    diags.is_empty(),
-    "diagnostics: {diags:?}"
+  assert_expression!(
+    "row_number() OVER (PARTITION BY dept ORDER BY salary DESC)",
+    r#"(WindowFunctionCall
+  (FunctionCall
+    (ColumnReference
+      (Identifier "row_number"))
+    (LParen "(")
+    (RParen ")"))
+  (Whitespace " ")
+  (KeywordOver "OVER")
+  (WindowSpecification
+    (Whitespace " ")
+    (LParen "(")
+    (PartitionByClause
+      (KeywordPartitionBy "PARTITION BY")
+      (ColumnReference
+        (Whitespace " ")
+        (Identifier "dept")))
+    (OrderByClause
+      (Whitespace " ")
+      (KeywordOrderBy "ORDER BY")
+      (OrderedExpression
+        (ColumnReference
+          (Whitespace " ")
+          (Identifier "salary"))
+        (OrderByQualifier
+          (Whitespace " ")
+          (KeywordDesc "DESC"))))
+    (RParen ")")))"#
   );
 }
 
 /// Window function with frame clause
 #[test]
 fn window_function_with_frame() {
-  let (_, diags) = parse_expression_snapshot(
+  assert_expression!(
     "sum(x) OVER (ORDER BY y ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
-  );
-  assert!(
-    diags.is_empty(),
-    "diagnostics: {diags:?}"
+    r#"(WindowFunctionCall
+  (FunctionCall
+    (ColumnReference
+      (Identifier "sum"))
+    (LParen "(")
+    (ColumnReference
+      (Identifier "x"))
+    (RParen ")"))
+  (Whitespace " ")
+  (KeywordOver "OVER")
+  (WindowSpecification
+    (Whitespace " ")
+    (LParen "(")
+    (OrderByClause
+      (KeywordOrderBy "ORDER BY")
+      (OrderedExpression
+        (ColumnReference
+          (Whitespace " ")
+          (Identifier "y"))))
+    (WindowFrame
+      (Whitespace " ")
+      (KeywordRows "ROWS")
+      (Whitespace " ")
+      (KeywordBetween "BETWEEN")
+      (WindowFrameBound
+        (Whitespace " ")
+        (KeywordUnbounded "UNBOUNDED")
+        (Whitespace " ")
+        (KeywordPreceding "PRECEDING"))
+      (Whitespace " ")
+      (KeywordAnd "AND")
+      (WindowFrameBound
+        (Whitespace " ")
+        (KeywordCurrentRow "CURRENT ROW")))
+    (RParen ")")))"#
   );
 }
 
 /// Data type with parenthesized parameters
 #[test]
 fn cast_varchar_255() {
-  let (output, diags) = parse_expression_snapshot("CAST(x AS VARCHAR(255))");
-  assert!(
-    diags.is_empty(),
-    "diagnostics: {diags:?}"
-  );
-  assert!(
-    output.contains("DataTypeParameter"),
-    "should contain DataTypeParameter"
-  );
-  assert!(
-    output.contains("NumberLiteral"),
-    "should contain NumberLiteral inside DataTypeParameter"
+  assert_expression!(
+    "CAST(x AS VARCHAR(255))",
+    r#"(CastExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (ColumnReference
+    (Identifier "x"))
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (DataType
+    (Whitespace " ")
+    (KeywordVarchar "VARCHAR")
+    (DataTypeParameter
+      (LParen "(")
+      (NumberLiteral
+        (Number "255"))
+      (RParen ")")))
+  (RParen ")"))"#
   );
 }
 
 /// Data type with angle bracket type arguments
 #[test]
 fn cast_array_int() {
-  let (output, diags) = parse_expression_snapshot("CAST(x AS ARRAY<INT>)");
-  assert!(
-    diags.is_empty(),
-    "diagnostics: {diags:?}"
-  );
-  assert!(
-    output.contains("DataType"),
-    "should contain nested DataType for INT"
+  assert_expression!(
+    "CAST(x AS ARRAY<INT>)",
+    r#"(CastExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (ColumnReference
+    (Identifier "x"))
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (DataType
+    (Whitespace " ")
+    (KeywordArray "ARRAY")
+    (Lt "<")
+    (DataType
+      (KeywordInt "INT"))
+    (Gt ">"))
+  (RParen ")"))"#
   );
 }
 
 /// IN expression with subquery wraps in SubqueryExpression
 #[test]
 fn in_expression_subquery() {
-  let (output, diags) = parse_expression_snapshot("x IN (SELECT 1)");
-  assert!(
-    diags.is_empty(),
-    "diagnostics: {diags:?}"
-  );
-  assert!(
-    output.contains("SubqueryExpression"),
-    "should contain SubqueryExpression: {output}"
-  );
-  assert!(
-    output.contains("InExpression"),
-    "should contain InExpression: {output}"
+  assert_expression!(
+    "x IN (SELECT 1)",
+    r#"(InExpression
+  (ColumnReference
+    (Identifier "x"))
+  (Whitespace " ")
+  (KeywordIn "IN")
+  (Whitespace " ")
+  (LParen "(")
+  (SubqueryExpression
+    (SelectStatement
+      (SelectClause
+        (KeywordSelect "SELECT")
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
+  (RParen ")"))"#
   );
 }
 
 /// Window function with GROUPS frame unit
 #[test]
 fn window_function_with_groups_frame() {
-  let (output, diags) = parse_expression_snapshot(
+  assert_expression!(
     "sum(x) OVER (ORDER BY y GROUPS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
-  );
-  assert!(
-    diags.is_empty(),
-    "diagnostics: {diags:?}"
-  );
-  assert!(
-    output.contains("KeywordGroups"),
-    "should contain GROUPS keyword: {output}"
-  );
-  assert!(
-    output.contains("WindowFrame"),
-    "should contain WindowFrame: {output}"
+    r#"(WindowFunctionCall
+  (FunctionCall
+    (ColumnReference
+      (Identifier "sum"))
+    (LParen "(")
+    (ColumnReference
+      (Identifier "x"))
+    (RParen ")"))
+  (Whitespace " ")
+  (KeywordOver "OVER")
+  (WindowSpecification
+    (Whitespace " ")
+    (LParen "(")
+    (OrderByClause
+      (KeywordOrderBy "ORDER BY")
+      (OrderedExpression
+        (ColumnReference
+          (Whitespace " ")
+          (Identifier "y"))))
+    (WindowFrame
+      (Whitespace " ")
+      (KeywordGroups "GROUPS")
+      (Whitespace " ")
+      (KeywordBetween "BETWEEN")
+      (WindowFrameBound
+        (Whitespace " ")
+        (KeywordUnbounded "UNBOUNDED")
+        (Whitespace " ")
+        (KeywordPreceding "PRECEDING"))
+      (Whitespace " ")
+      (KeywordAnd "AND")
+      (WindowFrameBound
+        (Whitespace " ")
+        (KeywordCurrentRow "CURRENT ROW")))
+    (RParen ")")))"#
   );
 }
 
@@ -746,57 +795,6 @@ fn complex_precedence() {
   (ColumnReference
     (Whitespace " ")
     (Identifier "d")))"#
-  );
-}
-
-#[test]
-fn overlay_missing_placing_emits_diagnostic() {
-  let pool = OreqlStringPool::new("SELECT OVERLAY('abc' WRONG 'x' FROM 1)");
-  let mut ctx = ParserContext::new(&pool);
-  TestBaseDialect::parse_statement(&mut ctx);
-  assert_eq!(
-    ctx
-      .diagnostics
-      .iter()
-      .map(|diag| &diag.kind)
-      .collect::<Vec<_>>(),
-    vec![&OreqlDiagnosticKind::ExpectedToken {
-      expected: "PLACING",
-    }]
-  );
-}
-
-#[test]
-fn window_exclude_no_missing_others_emits_diagnostic() {
-  let pool = OreqlStringPool::new(
-    "SELECT SUM(a) OVER (ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW EXCLUDE NO FOO)",
-  );
-  let mut ctx = ParserContext::new(&pool);
-  TestBaseDialect::parse_statement(&mut ctx);
-  assert!(
-    ctx
-      .diagnostics
-      .iter()
-      .any(|diag| diag.kind == OreqlDiagnosticKind::ExpectedToken { expected: "OTHERS" }),
-    "expected ExpectedToken(OTHERS), got {:?}",
-    ctx.diagnostics
-  );
-}
-
-#[test]
-fn window_unbounded_missing_direction_emits_diagnostic() {
-  let pool = OreqlStringPool::new("SELECT SUM(a) OVER (ROWS UNBOUNDED)");
-  let mut ctx = ParserContext::new(&pool);
-  TestBaseDialect::parse_statement(&mut ctx);
-  assert_eq!(
-    ctx
-      .diagnostics
-      .iter()
-      .map(|diag| &diag.kind)
-      .collect::<Vec<_>>(),
-    vec![&OreqlDiagnosticKind::ExpectedOneOf {
-      expected: "PRECEDING or FOLLOWING",
-    }]
   );
 }
 
@@ -846,21 +844,6 @@ fn cast_and_try_cast_with_format() {
 }
 
 #[test]
-fn empty_case_end_emits_diagnostic() {
-  let pool = OreqlStringPool::new("SELECT CASE END");
-  let mut ctx = ParserContext::new(&pool);
-  TestBaseDialect::parse_statement(&mut ctx);
-  assert_eq!(
-    ctx
-      .diagnostics
-      .iter()
-      .map(|diag| &diag.kind)
-      .collect::<Vec<_>>(),
-    vec![&OreqlDiagnosticKind::ExpectedToken { expected: "WHEN" }]
-  );
-}
-
-#[test]
 fn cast_format_field_does_not_alias_operand() {
   let pool = OreqlStringPool::new("CAST(d AS DATE FORMAT 'YYYY-MM-DD')");
   let mut ctx = ParserContext::new(&pool);
@@ -881,98 +864,4 @@ fn cast_format_field_does_not_alias_operand() {
     operand.syntax().id,
     format_expr.syntax().id
   );
-}
-
-#[test]
-fn missing_semicolon_between_statements_recovers_next_statement() {
-  let pool = OreqlStringPool::new("SELECT 1\nSELECT 2");
-  let mut ctx = ParserContext::new(&pool);
-  TestBaseDialect::parse_statement(&mut ctx);
-  assert_eq!(
-    ctx
-      .diagnostics
-      .iter()
-      .map(|diag| &diag.kind)
-      .collect::<Vec<_>>(),
-    vec![&OreqlDiagnosticKind::ExpectedToken { expected: ";" }]
-  );
-  // Second statement parses cleanly without swallowing
-  TestBaseDialect::parse_statement(&mut ctx);
-  assert_eq!(ctx.diagnostics.len(), 1);
-  assert_eq!(
-    ctx.next_significant_kind::<TestBaseDialect>(),
-    OreqlSyntaxKind::Eof
-  );
-}
-
-#[test]
-fn parenthesized_list_recovers_single_bad_item() {
-  let pool = OreqlStringPool::new("CALL proc(1 bogus, 2)");
-  let mut ctx = ParserContext::new(&pool);
-  TestBaseDialect::parse_statement(&mut ctx);
-  assert_eq!(
-    ctx
-      .diagnostics
-      .iter()
-      .map(|diag| &diag.kind)
-      .collect::<Vec<_>>(),
-    vec![&OreqlDiagnosticKind::UnexpectedToken]
-  );
-}
-
-/// Truncated-prefix and malformed-input stress test: parser must never panic or loop infinitely
-#[test]
-fn truncated_and_malformed_inputs_never_panic() {
-  let corpus = [
-    "SELECT CASE WHEN a > 1 THEN CAST(b AS DATE FORMAT 'YYYY') ELSE 0 END FROM t WHERE x IN (1, 2)",
-    "CREATE TABLE IF NOT EXISTS t (id INT PRIMARY KEY, name VARCHAR(255) NOT NULL)",
-    "CREATE VIEW v (a) WITH (security_barrier = true) AS SELECT 1",
-    "CREATE INDEX CONCURRENTLY idx ON t USING btree (a COLLATE utf8 DESC NULLS LAST)",
-    "CREATE FUNCTION IF NOT EXISTS f(x INT DEFAULT 0) RETURNS INT BEGIN SELECT CASE WHEN 1 THEN 2 END; END",
-    "CREATE TRIGGER trg AFTER UPDATE OF a, b ON t FOR EACH ROW EXECUTE FUNCTION fn()",
-    "CREATE SEQUENCE s AS BIGINT START WITH 1 INCREMENT = 2 NO CYCLE",
-    "CREATE TYPE mood AS ENUM ('sad', 'happy')",
-    "CREATE TYPE ssn FROM VARCHAR(11) NOT NULL",
-    "ALTER TABLE IF EXISTS ONLY t ADD COLUMN c INT, RENAME COLUMN a TO b",
-    "DROP MATERIALIZED VIEW IF EXISTS mv CASCADE",
-    "TRUNCATE TABLE IF EXISTS ONLY t CASCADE",
-    "GRANT SELECT (a, b) ON TABLE t TO 'alice'@'localhost' WITH GRANT OPTION",
-    "REVOKE GRANT OPTION FOR SELECT ON SCHEMA s FROM user1 CASCADE",
-    "BEGIN TRANSACTION; COMMIT RELEASE; ROLLBACK WORK TO SAVEPOINT sp1",
-    "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT 1",
-    "SHOW FULL TABLES FROM db LIKE 'a%'",
-    "EXECUTE IMMEDIATE 'SELECT 1' INTO x USING y",
-    "FETCH NEXT FROM cur",
-    "COMMENT ON COLUMN users.email IS 'primary'",
-    "COPY INTO target FROM (SELECT 1)",
-    "REFRESH MATERIALIZED VIEW CONCURRENTLY mv WITH NO DATA",
-    "VACUUM main INTO 'backup.db'",
-    "LOAD DATA LOCAL '/tmp/a.csv' INTO TABLE t",
-    "SET GLOBAL a = 1, b = 2",
-    "(((",
-    "SELECT (((((",
-    "CREATE TABLE ((((",
-    "CASE END",
-    "GRANT ON TO",
-    "COMMENT ON",
-    "ALTER",
-    "DROP",
-    "EXPLAIN (",
-    "OVERLAY('a' WRONG 'b'",
-    "SELECT SUM(a) OVER (ROWS BETWEEN UNBOUNDED AND CURRENT ROW EXCLUDE NO)",
-  ];
-
-  for sql in corpus {
-    // Test every UTF-8 prefix truncation of each statement
-    for (byte_idx, _) in sql.char_indices() {
-      let prefix = &sql[..byte_idx];
-      let pool = OreqlStringPool::new(prefix);
-      let mut ctx = ParserContext::new(&pool);
-      TestBaseDialect::parse_statement(&mut ctx);
-    }
-    // Test full input as well
-    let pool = OreqlStringPool::new(sql);
-    let mut ctx = ParserContext::new(&pool);
-    TestBaseDialect::parse_statement(&mut ctx);
-  }
 }

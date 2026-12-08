@@ -1,6 +1,4 @@
 mod json_path;
-#[cfg(test)]
-mod tests;
 
 use crate::OreqlDiagnostic;
 use crate::{OreqlDiagnosticKind, OreqlString, OreqlSyntaxKind};

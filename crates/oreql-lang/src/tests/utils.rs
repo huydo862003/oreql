@@ -57,25 +57,33 @@ pub fn tokenize_and_diagnostic_snapshot<D: DialectParser>(source: &str) -> (Stri
 
 #[macro_export]
 macro_rules! assert_token_stream {
-  ($input:expr, $expected:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr) => {
     let input = $input;
     let expected = $expected;
-    let output =
-      $crate::tests::utils::tokenize_snapshot::<$crate::tests::utils::TestBaseDialect>(input);
+    let output = $crate::tests::utils::tokenize_snapshot::<$dialect>(input);
     assert_eq!(output, expected, "\ninput: {input:?}");
+  };
+  ($input:expr, $expected:expr) => {
+    $crate::assert_token_stream!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected
+    );
   };
 }
 
 /* Parse snapshot */
 
-pub fn parse_snapshot(sql: &str) -> String {
-  parse_and_diagnostic_snapshot(sql).0
+pub fn parse_snapshot<D: DialectParser>(sql: &str) -> String {
+  parse_and_diagnostic_snapshot::<D>(sql).0
 }
 
-pub fn parse_and_diagnostic_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>) {
+pub fn parse_and_diagnostic_snapshot<D: DialectParser>(
+  sql: &str,
+) -> (String, Vec<OreqlDiagnosticKind>) {
   let pool = OreqlStringPool::new(sql);
   let mut ctx = ParserContext::new(&pool);
-  TestBaseDialect::parse_statement(&mut ctx);
+  D::parse_statement(&mut ctx);
   let tree = ctx.builder.finish();
   let diagnostics = ctx.diagnostics.into_iter().map(|d| d.kind).collect();
   (
@@ -84,15 +92,16 @@ pub fn parse_and_diagnostic_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticK
   )
 }
 
-pub fn parse_expression_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>) {
+pub fn parse_expression_snapshot<D: DialectParser>(
+  sql: &str,
+) -> (String, Vec<OreqlDiagnosticKind>) {
   let pool = OreqlStringPool::new(sql);
   let mut ctx = ParserContext::new(&pool);
   ctx.builder.start_node();
-  TestBaseDialect::parse_expression(&mut ctx);
+  D::parse_expression(&mut ctx);
   ctx.builder.finish_node(OreqlSyntaxKind::Program);
   let tree = ctx.builder.finish();
   let diagnostics = ctx.diagnostics.into_iter().map(|d| d.kind).collect();
-  // Render the first child of Program (the expression itself)
   let root = tree.root();
   let expression_output = root
     .children()
@@ -105,22 +114,37 @@ pub fn parse_expression_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>
 
 #[macro_export]
 macro_rules! assert_expression {
-  ($input:expr, $expected:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr) => {
     let input = $input;
-    let (output, diags) = $crate::tests::utils::parse_expression_snapshot(input);
+    let (output, diags) = $crate::tests::utils::parse_expression_snapshot::<$dialect>(input);
     assert!(
       diags.is_empty(),
       "\ninput: {input:?}\ndiagnostics: {diags:?}"
     );
     assert_eq!(output, $expected, "\ninput: {input:?}");
   };
-  ($input:expr, $expected:expr, $expected_diags:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr, $expected_diags:expr) => {
     let input = $input;
-    let (output, diags) = $crate::tests::utils::parse_expression_snapshot(input);
+    let (output, diags) = $crate::tests::utils::parse_expression_snapshot::<$dialect>(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
     assert_eq!(
       diags, $expected_diags,
       "\ninput: {input:?}"
+    );
+  };
+  ($input:expr, $expected:expr) => {
+    $crate::assert_expression!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected
+    );
+  };
+  ($input:expr, $expected:expr, $expected_diags:expr) => {
+    $crate::assert_expression!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected,
+      $expected_diags
     );
   };
 }
@@ -152,18 +176,33 @@ pub fn render_sexpr(node: OreqlSyntaxNode, pool: &OreqlStringPool, depth: usize)
 
 #[macro_export]
 macro_rules! assert_tree {
-  ($input:expr, $expected:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr) => {
     let input = $input;
-    let output = $crate::tests::utils::parse_snapshot(input);
+    let output = $crate::tests::utils::parse_snapshot::<$dialect>(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
   };
-  ($input:expr, $expected:expr, $expected_diags:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr, $expected_diags:expr) => {
     let input = $input;
-    let (output, diags) = $crate::tests::utils::parse_and_diagnostic_snapshot(input);
+    let (output, diags) = $crate::tests::utils::parse_and_diagnostic_snapshot::<$dialect>(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
     assert_eq!(
       diags, $expected_diags,
       "\ninput: {input:?}"
+    );
+  };
+  ($input:expr, $expected:expr) => {
+    $crate::assert_tree!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected
+    );
+  };
+  ($input:expr, $expected:expr, $expected_diags:expr) => {
+    $crate::assert_tree!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected,
+      $expected_diags
     );
   };
 }

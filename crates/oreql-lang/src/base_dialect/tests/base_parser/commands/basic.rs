@@ -1,7 +1,10 @@
+use super::*;
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
-use crate::tests::utils::TestBaseDialect;
-use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
+use crate::types::{OreqlDiagnosticKind, OreqlStringPool};
+
+/* SET */
 
 #[test]
 fn set_session_variable() {
@@ -20,6 +23,24 @@ fn set_session_variable() {
 }
 
 #[test]
+fn set_statement() {
+  assert_tree!(
+    "SET search_path = public",
+    r#"(SetStatement
+  (KeywordSet "SET")
+  (Whitespace " ")
+  (Identifier "search_path")
+  (Whitespace " ")
+  (Eq "=")
+  (ColumnReference
+    (Whitespace " ")
+    (Identifier "public")))"#
+  );
+}
+
+/* USE */
+
+#[test]
 fn use_database() {
   assert_tree!(
     "USE mydb",
@@ -32,6 +53,20 @@ fn use_database() {
 }
 
 #[test]
+fn use_statement() {
+  assert_tree!(
+    "USE mydb",
+    r#"(UseStatement
+  (KeywordUse "USE")
+  (DatabaseReference
+    (Whitespace " ")
+    (Identifier "mydb")))"#
+  );
+}
+
+/* DESCRIBE */
+
+#[test]
 fn describe_table() {
   assert_tree!(
     "DESCRIBE t",
@@ -42,6 +77,20 @@ fn describe_table() {
     (Identifier "t")))"#
   );
 }
+
+#[test]
+fn describe_statement() {
+  assert_tree!(
+    "DESCRIBE users",
+    r#"(DescribeStatement
+  (KeywordDescribe "DESCRIBE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "users")))"#
+  );
+}
+
+/* CALL */
 
 #[test]
 fn call_procedure() {
@@ -64,62 +113,6 @@ fn call_procedure() {
 }
 
 #[test]
-fn copy_from() {
-  assert_tree!(
-    "COPY t FROM 'file.csv'",
-    r#"(CopyStatement
-  (KeywordCopy "COPY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (Whitespace " ")
-  (String "'file.csv'"))"#
-  );
-}
-
-#[test]
-fn set_statement() {
-  assert_tree!(
-    "SET search_path = public",
-    r#"(SetStatement
-  (KeywordSet "SET")
-  (Whitespace " ")
-  (Identifier "search_path")
-  (Whitespace " ")
-  (Eq "=")
-  (ColumnReference
-    (Whitespace " ")
-    (Identifier "public")))"#
-  );
-}
-
-#[test]
-fn use_statement() {
-  assert_tree!(
-    "USE mydb",
-    r#"(UseStatement
-  (KeywordUse "USE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
-  );
-}
-
-#[test]
-fn describe_statement() {
-  assert_tree!(
-    "DESCRIBE users",
-    r#"(DescribeStatement
-  (KeywordDescribe "DESCRIBE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users")))"#
-  );
-}
-
-#[test]
 fn call_statement() {
   assert_tree!(
     "CALL my_proc(1, 2)",
@@ -138,6 +131,42 @@ fn call_statement() {
   (RParen ")"))"#
   );
 }
+
+/* COPY */
+
+#[test]
+fn copy_from() {
+  assert_tree!(
+    "COPY t FROM 'file.csv'",
+    r#"(CopyStatement
+  (KeywordCopy "COPY")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (KeywordFrom "FROM")
+  (Whitespace " ")
+  (String "'file.csv'"))"#
+  );
+}
+
+#[test]
+fn copy_statement() {
+  assert_tree!(
+    "COPY users FROM '/tmp/data.csv'",
+    r#"(CopyStatement
+  (KeywordCopy "COPY")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "users"))
+  (Whitespace " ")
+  (KeywordFrom "FROM")
+  (Whitespace " ")
+  (String "'/tmp/data.csv'"))"#
+  );
+}
+
+/* SAVEPOINT / RELEASE */
 
 #[test]
 fn savepoint_statement() {
@@ -163,21 +192,7 @@ fn release_savepoint_statement() {
   );
 }
 
-#[test]
-fn copy_statement() {
-  assert_tree!(
-    "COPY users FROM '/tmp/data.csv'",
-    r#"(CopyStatement
-  (KeywordCopy "COPY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (Whitespace " ")
-  (String "'/tmp/data.csv'"))"#
-  );
-}
+/* LOCK / ANALYZE / VACUUM / REFRESH / PRAGMA */
 
 #[test]
 fn lock_statement() {
@@ -242,6 +257,8 @@ fn pragma_statement() {
   );
 }
 
+/* SHOW */
+
 #[test]
 fn show_tables_from_like() {
   assert_tree!(
@@ -297,6 +314,8 @@ fn show_create_table() {
       (Identifier "mydb"))))"#
   );
 }
+
+/* EXECUTE / FETCH / DECLARE */
 
 #[test]
 fn execute_procedure_and_immediate() {
@@ -396,6 +415,8 @@ fn declare_variable_and_cursor() {
   );
 }
 
+/* COMMENT ON */
+
 #[test]
 fn comment_on_table_and_column() {
   assert_tree!(
@@ -475,6 +496,8 @@ fn comment_on_schema_uses_schema_reference() {
   );
 }
 
+/* Diagnostics */
+
 #[test]
 fn show_and_copy_missing_clauses_emit_diagnostics() {
   let pool = OreqlStringPool::new("SHOW");
@@ -505,6 +528,8 @@ fn show_and_copy_missing_clauses_emit_diagnostics() {
     }]
   );
 }
+
+/* Extended hooks */
 
 #[test]
 fn utility_statement_extended_hooks() {

@@ -1,6 +1,3 @@
-#[cfg(test)]
-mod tests;
-
 use crate::OreqlSyntaxKind;
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;

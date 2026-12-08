@@ -1,0 +1,26 @@
+use super::*;
+
+/// CREATE TABLE AS SELECT to create a table from a query
+#[test]
+fn as_select() {
+  assert_tree!(
+    SqliteDialect,
+    "CREATE TABLE t AS SELECT 1",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
+  );
+}

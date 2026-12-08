@@ -2,6 +2,9 @@ mod context;
 pub mod parser_config;
 pub mod tokenizer_config;
 
+#[cfg(test)]
+mod tests;
+
 use crate::{OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxTree};
 
 pub use context::tokenize::{
