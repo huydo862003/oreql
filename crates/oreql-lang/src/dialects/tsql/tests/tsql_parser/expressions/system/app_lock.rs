@@ -5,7 +5,7 @@ fn tsql__expressions__applock_mode__should_parse() {
   assert_expression!(
     TsqlDialect,
     "APPLOCK_MODE('public', 'my_lock', 'Transaction')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "APPLOCK_MODE")
   (LParen "(")
   (StringLiteral

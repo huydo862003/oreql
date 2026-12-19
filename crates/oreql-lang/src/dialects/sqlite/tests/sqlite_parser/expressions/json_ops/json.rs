@@ -8,7 +8,7 @@ fn sqlite__json_extract_function() {
   assert_expression!(
     SqliteDialect,
     "json_extract(data, '$.name')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "json_extract")
   (LParen "(")
   (KeywordData "data")

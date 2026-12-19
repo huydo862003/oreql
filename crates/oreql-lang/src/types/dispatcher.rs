@@ -39,6 +39,12 @@ impl<E: Copy> DispatchTable<E> {
     }
   }
 
+  /// Look up the entry for an exact key sequence
+  #[inline]
+  pub fn get(&self, keys: &[OreqlSyntaxKind]) -> Option<E> {
+    self.trie.get(keys)
+  }
+
   /// Return a new dispatch table containing all entries from `self` plus `extra`
   pub fn extend(&self, extra: &[(&[OreqlSyntaxKind], E)]) -> Self {
     Self {

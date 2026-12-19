@@ -6,15 +6,16 @@ fn mysql__cast__int__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CAST(x AS INT)",
-    r#"(CastExpression
+    r#"(CallExpression
   (KeywordCast "CAST")
   (LParen "(")
-  (Identifier "x")
-  (Whitespace " ")
-  (KeywordAs "AS")
-  (DataType
+  (CastArgumentSpecialForm
+    (Identifier "x")
     (Whitespace " ")
-    (KeywordInt "INT"))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
   (RParen ")"))"#
   );
 }
@@ -25,20 +26,21 @@ fn mysql__cast__varchar_with_length__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CAST(y AS VARCHAR(255))",
-    r#"(CastExpression
+    r#"(CallExpression
   (KeywordCast "CAST")
   (LParen "(")
-  (Identifier "y")
-  (Whitespace " ")
-  (KeywordAs "AS")
-  (DataType
+  (CastArgumentSpecialForm
+    (Identifier "y")
     (Whitespace " ")
-    (KeywordVarchar "VARCHAR")
-    (DataTypeParameter
-      (LParen "(")
-      (NumberLiteral
-        (Number "255"))
-      (RParen ")")))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordVarchar "VARCHAR")
+      (DataTypeParameter
+        (LParen "(")
+        (NumberLiteral
+          (Number "255"))
+        (RParen ")"))))
   (RParen ")"))"#
   );
 }

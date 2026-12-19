@@ -8,8 +8,8 @@ fn tsql__select__window_rows_1_preceding_1_following__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "SUM")
         (LParen "(")

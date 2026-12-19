@@ -41,7 +41,7 @@ fn oracle__create_index__reverse_and_tablespace_online_parallel__should_parse() 
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "LOWER")
       (LParen "(")
       (Identifier "email")

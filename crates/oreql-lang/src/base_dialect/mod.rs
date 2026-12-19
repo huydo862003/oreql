@@ -1,5 +1,6 @@
 mod context;
 pub mod parser_config;
+pub mod prec;
 pub mod tokenizer_config;
 
 #[cfg(test)]

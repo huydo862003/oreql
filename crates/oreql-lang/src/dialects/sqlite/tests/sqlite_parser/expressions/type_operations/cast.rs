@@ -6,15 +6,16 @@ fn sqlite__cast_as_integer() {
   assert_expression!(
     SqliteDialect,
     "CAST(x AS INTEGER)",
-    r#"(CastExpression
+    r#"(CallExpression
   (KeywordCast "CAST")
   (LParen "(")
-  (Identifier "x")
-  (Whitespace " ")
-  (KeywordAs "AS")
-  (DataType
+  (CastArgumentSpecialForm
+    (Identifier "x")
     (Whitespace " ")
-    (KeywordInt "INTEGER"))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INTEGER")))
   (RParen ")"))"#
   );
 }

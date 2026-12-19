@@ -5,7 +5,7 @@ fn tsql__expressions__hashbytes__should_parse() {
   assert_expression!(
     TsqlDialect,
     "HASHBYTES('SHA2_256', payload)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "HASHBYTES")
   (LParen "(")
   (StringLiteral
@@ -22,7 +22,7 @@ fn tsql__expressions__compress__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COMPRESS(payload)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COMPRESS")
   (LParen "(")
   (Identifier "payload")

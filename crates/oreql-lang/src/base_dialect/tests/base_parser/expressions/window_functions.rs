@@ -5,8 +5,8 @@ use super::*;
 fn base__window_functions__window_function_partition_order__should_parse() {
   assert_expression!(
     "row_number() OVER (PARTITION BY dept ORDER BY salary DESC)",
-    r#"(WindowFunctionCall
-  (FunctionCall
+    r#"(WindowCallExpression
+  (CallExpression
     (Identifier "row_number")
     (LParen "(")
     (RParen ")"))
@@ -37,8 +37,8 @@ fn base__window_functions__window_function_partition_order__should_parse() {
 fn base__window_functions__window_function_with_frame__should_parse() {
   assert_expression!(
     "sum(x) OVER (ORDER BY y ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
-    r#"(WindowFunctionCall
-  (FunctionCall
+    r#"(WindowCallExpression
+  (CallExpression
     (Identifier "sum")
     (LParen "(")
     (Identifier "x")
@@ -77,9 +77,9 @@ fn base__window_functions__window_function_with_frame__should_parse() {
 fn base__window_functions__window_function_with_filter__should_parse() {
   assert_expression!(
     "COUNT(*) FILTER (WHERE a > 0) OVER (PARTITION BY b)",
-    r#"(WindowFunctionCall
+    r#"(WindowCallExpression
   (FilterExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "COUNT")
       (LParen "(")
       (StarExpression
@@ -118,8 +118,8 @@ fn base__window_functions__window_function_with_filter__should_parse() {
 fn base__window_functions__window_function_named_ref__should_parse() {
   assert_expression!(
     "ROW_NUMBER() OVER w",
-    r#"(WindowFunctionCall
-  (FunctionCall
+    r#"(WindowCallExpression
+  (CallExpression
     (Identifier "ROW_NUMBER")
     (LParen "(")
     (RParen ")"))
@@ -135,8 +135,8 @@ fn base__window_functions__window_function_named_ref__should_parse() {
 fn base__window_functions__window_function_with_exclude__should_parse() {
   assert_expression!(
     "ROW_NUMBER() OVER (ORDER BY a ROWS UNBOUNDED PRECEDING EXCLUDE CURRENT ROW)",
-    r#"(WindowFunctionCall
-  (FunctionCall
+    r#"(WindowCallExpression
+  (CallExpression
     (Identifier "ROW_NUMBER")
     (LParen "(")
     (RParen ")"))
@@ -172,8 +172,8 @@ fn base__window_functions__window_function_with_exclude__should_parse() {
 fn base__window_functions__window_function_with_groups_frame__should_parse() {
   assert_expression!(
     "sum(x) OVER (ORDER BY y GROUPS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
-    r#"(WindowFunctionCall
-  (FunctionCall
+    r#"(WindowCallExpression
+  (CallExpression
     (Identifier "sum")
     (LParen "(")
     (Identifier "x")

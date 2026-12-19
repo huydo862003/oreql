@@ -40,7 +40,7 @@ pub fn parse_tsql_parse_fn(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::RParen,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: ")" },
   );
-  context.builder.finish_node(OreqlSyntaxKind::CastExpression);
+  context.builder.finish_node(OreqlSyntaxKind::CallExpression);
 }
 
 /// Parse T-SQL `expr AT TIME ZONE zone_expr`

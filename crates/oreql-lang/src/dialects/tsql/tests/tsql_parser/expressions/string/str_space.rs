@@ -5,7 +5,7 @@ fn tsql__expressions__str__should_parse() {
   assert_expression!(
     TsqlDialect,
     "STR(123.45, 6, 1)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordText "STR")
   (LParen "(")
   (NumberLiteral
@@ -27,7 +27,7 @@ fn tsql__expressions__space__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SPACE(5)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SPACE")
   (LParen "(")
   (NumberLiteral

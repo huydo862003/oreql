@@ -25,7 +25,7 @@ fn tsql__select__pivot__should_parse() {
             (KeywordPivot "PIVOT")
             (Whitespace " ")
             (LParen "(")
-            (FunctionCall
+            (CallExpression
               (Identifier "SUM")
               (LParen "(")
               (Identifier "amount")

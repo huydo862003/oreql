@@ -9,7 +9,7 @@ fn postgres__select__aggregate_filter_without_over__should_parse() {
   (SelectClause
     (KeywordSelect "SELECT")
     (FilterExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "COUNT")
         (LParen "(")

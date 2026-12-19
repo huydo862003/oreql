@@ -5,7 +5,7 @@ fn tsql__expressions__isdate__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ISDATE('2026-12-17')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ISDATE")
   (LParen "(")
   (StringLiteral

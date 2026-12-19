@@ -22,7 +22,7 @@ fn tsql__expressions__object_id__should_parse() {
   assert_expression!(
     TsqlDialect,
     "OBJECT_ID('dbo.t', 'U')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "OBJECT_ID")
   (LParen "(")
   (StringLiteral

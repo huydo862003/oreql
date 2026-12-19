@@ -5,7 +5,7 @@ fn tsql__expressions__format__should_parse() {
   assert_expression!(
     TsqlDialect,
     "FORMAT(d, 'yyyy-MM-dd', 'en-US')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordFormat "FORMAT")
   (LParen "(")
   (Identifier "d")
@@ -26,7 +26,7 @@ fn tsql__expressions__concat_ws__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CONCAT_WS(',', a, b, c)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CONCAT_WS")
   (LParen "(")
   (StringLiteral

@@ -5,7 +5,7 @@ fn tsql__expressions__unicode__should_parse() {
   assert_expression!(
     TsqlDialect,
     "UNICODE(N'A')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "UNICODE")
   (LParen "(")
   (StringLiteral
@@ -19,7 +19,7 @@ fn tsql__expressions__nchar__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NCHAR(65)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordNchar "NCHAR")
   (LParen "(")
   (NumberLiteral

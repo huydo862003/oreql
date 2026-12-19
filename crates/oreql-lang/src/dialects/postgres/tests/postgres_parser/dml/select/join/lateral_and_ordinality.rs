@@ -83,7 +83,7 @@ fn postgres__select__with_ordinality__should_parse() {
     (TableExpression
       (TableAliasExpression
         (TableOrdinalityExpression
-          (FunctionCall
+          (CallExpression
             (TableReference
               (Whitespace " ")
               (Identifier "generate_series"))

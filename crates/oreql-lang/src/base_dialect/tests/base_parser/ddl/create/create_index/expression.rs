@@ -18,7 +18,7 @@ fn base__create_index__with_expression_column__should_parse() {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "lower")
       (LParen "(")
       (Identifier "name")

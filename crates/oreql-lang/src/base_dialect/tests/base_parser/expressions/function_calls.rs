@@ -7,7 +7,7 @@ use crate::types::OreqlDiagnosticKind;
 fn base__function_calls__function_call__should_parse() {
   assert_expression!(
     "coalesce(a, b, c)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "coalesce")
   (LParen "(")
   (Identifier "a")
@@ -27,7 +27,7 @@ fn base__function_calls__filter_missing_where__should_parse() {
   assert_expression!(
     "count(*) FILTER (1 + 2)",
     r#"(FilterExpression
-  (FunctionCall
+  (CallExpression
     (Identifier "count")
     (LParen "(")
     (StarExpression

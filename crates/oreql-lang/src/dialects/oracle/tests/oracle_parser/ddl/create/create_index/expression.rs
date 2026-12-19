@@ -19,7 +19,7 @@ fn oracle__create_index__expression__should_parse() {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "lower")
       (LParen "(")
       (Identifier "name")

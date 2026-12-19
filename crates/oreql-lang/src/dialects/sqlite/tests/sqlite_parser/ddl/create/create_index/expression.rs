@@ -20,7 +20,7 @@ fn sqlite__create_index_statement__with_function_call_expression__should_parse()
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "lower")
       (LParen "(")
       (Identifier "a")

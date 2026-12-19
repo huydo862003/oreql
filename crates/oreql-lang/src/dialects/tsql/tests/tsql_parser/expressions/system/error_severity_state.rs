@@ -5,7 +5,7 @@ fn tsql__expressions__error_severity__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ERROR_SEVERITY()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ERROR_SEVERITY")
   (LParen "(")
   (RParen ")"))"#
@@ -17,7 +17,7 @@ fn tsql__expressions__error_state__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ERROR_STATE()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ERROR_STATE")
   (LParen "(")
   (RParen ")"))"#

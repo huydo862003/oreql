@@ -16,7 +16,7 @@ fn tsql__select__openrowset_bulk__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (FunctionCall
+        (CallExpression
           (Whitespace " ")
           (KeywordOpenrowset "OPENROWSET")
           (LParen "(")

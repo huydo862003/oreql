@@ -5,10 +5,10 @@ fn tsql__expressions__object_definition__should_parse() {
   assert_expression!(
     TsqlDialect,
     "OBJECT_DEFINITION(OBJECT_ID('dbo.v'))",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "OBJECT_DEFINITION")
   (LParen "(")
-  (FunctionCall
+  (CallExpression
     (Identifier "OBJECT_ID")
     (LParen "(")
     (StringLiteral
@@ -23,7 +23,7 @@ fn tsql__expressions__object_schema_name__should_parse() {
   assert_expression!(
     TsqlDialect,
     "OBJECT_SCHEMA_NAME(123)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "OBJECT_SCHEMA_NAME")
   (LParen "(")
   (NumberLiteral

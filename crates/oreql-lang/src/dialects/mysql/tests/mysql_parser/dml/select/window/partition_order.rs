@@ -8,8 +8,8 @@ fn mysql__window__partition_and_order_by__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "ROW_NUMBER")
         (LParen "(")

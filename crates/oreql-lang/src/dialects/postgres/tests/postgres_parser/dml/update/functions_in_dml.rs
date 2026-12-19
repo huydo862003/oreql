@@ -21,7 +21,7 @@ fn postgres__update__functions_in_set__should_parse() {
       (Operator
         (Whitespace " ")
         (Eq "="))
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "NOW")
         (LParen "(")
@@ -33,7 +33,7 @@ fn postgres__update__functions_in_set__should_parse() {
       (Operator
         (Whitespace " ")
         (Eq "="))
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "COALESCE")
         (LParen "(")

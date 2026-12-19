@@ -5,7 +5,7 @@ fn tsql__expressions__string_escape__should_parse() {
   assert_expression!(
     TsqlDialect,
     "STRING_ESCAPE(txt, 'json')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "STRING_ESCAPE")
   (LParen "(")
   (Identifier "txt")

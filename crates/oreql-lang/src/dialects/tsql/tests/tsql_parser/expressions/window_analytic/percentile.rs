@@ -5,9 +5,9 @@ fn tsql__expressions__percentile_cont__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY val) OVER (PARTITION BY grp)",
-    r#"(WindowFunctionCall
+    r#"(WindowCallExpression
   (WithinGroupExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "PERCENTILE_CONT")
       (LParen "(")
       (NumberLiteral
@@ -41,9 +41,9 @@ fn tsql__expressions__percentile_disc__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY val) OVER (PARTITION BY grp)",
-    r#"(WindowFunctionCall
+    r#"(WindowCallExpression
   (WithinGroupExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "PERCENTILE_DISC")
       (LParen "(")
       (NumberLiteral

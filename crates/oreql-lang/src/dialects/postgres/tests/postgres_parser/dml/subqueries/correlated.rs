@@ -19,7 +19,7 @@ fn postgres__subquery__correlated__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (FunctionCall
+          (CallExpression
             (Whitespace " ")
             (Identifier "MAX")
             (LParen "(")

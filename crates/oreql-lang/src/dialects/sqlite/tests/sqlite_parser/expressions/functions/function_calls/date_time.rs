@@ -6,7 +6,7 @@ fn sqlite__function_calls__with_date__should_parse() {
   assert_expression!(
     SqliteDialect,
     "DATE()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATE")
   (LParen "(")
   (RParen ")"))"#
@@ -21,7 +21,7 @@ fn sqlite__function_calls__with_datetime__should_parse() {
   assert_expression!(
     SqliteDialect,
     "DATETIME()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATETIME")
   (LParen "(")
   (RParen ")"))"#

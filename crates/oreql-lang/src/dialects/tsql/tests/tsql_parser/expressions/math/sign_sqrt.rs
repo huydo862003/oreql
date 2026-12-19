@@ -5,7 +5,7 @@ fn tsql__expressions__sign__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SIGN(val)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SIGN")
   (LParen "(")
   (Identifier "val")
@@ -18,7 +18,7 @@ fn tsql__expressions__sqrt__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SQRT(val)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SQRT")
   (LParen "(")
   (Identifier "val")

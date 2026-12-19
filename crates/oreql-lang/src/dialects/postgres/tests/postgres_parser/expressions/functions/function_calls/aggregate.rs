@@ -6,7 +6,7 @@ fn postgres__function_calls__count_star__should_parse() {
   assert_expression!(
     PostgresDialect,
     "COUNT(*)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COUNT")
   (LParen "(")
   (StarExpression
@@ -21,7 +21,7 @@ fn postgres__function_calls__sum__should_parse() {
   assert_expression!(
     PostgresDialect,
     "SUM(a)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SUM")
   (LParen "(")
   (Identifier "a")

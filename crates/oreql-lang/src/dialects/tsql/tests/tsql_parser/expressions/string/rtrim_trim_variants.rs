@@ -5,7 +5,7 @@ fn tsql__expressions__rtrim_chars__should_parse() {
   assert_expression!(
     TsqlDialect,
     "RTRIM(code, '0')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "RTRIM")
   (LParen "(")
   (Identifier "code")
@@ -22,17 +22,18 @@ fn tsql__expressions__trim_trailing_from__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRIM(TRAILING '0' FROM code)",
-    r#"(TrimExpression
+    r#"(CallExpression
   (KeywordTrim "TRIM")
   (LParen "(")
-  (KeywordTrailing "TRAILING")
-  (StringLiteral
+  (TrimArgumentSpecialForm
+    (KeywordTrailing "TRAILING")
+    (StringLiteral
+      (Whitespace " ")
+      (String "'0'"))
     (Whitespace " ")
-    (String "'0'"))
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "code")
+    (KeywordFrom "FROM")
+    (Whitespace " ")
+    (Identifier "code"))
   (RParen ")"))"#
   );
 }
@@ -42,17 +43,18 @@ fn tsql__expressions__trim_both_from__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRIM(BOTH ' ' FROM code)",
-    r#"(TrimExpression
+    r#"(CallExpression
   (KeywordTrim "TRIM")
   (LParen "(")
-  (KeywordBoth "BOTH")
-  (StringLiteral
+  (TrimArgumentSpecialForm
+    (KeywordBoth "BOTH")
+    (StringLiteral
+      (Whitespace " ")
+      (String "' '"))
     (Whitespace " ")
-    (String "' '"))
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "code")
+    (KeywordFrom "FROM")
+    (Whitespace " ")
+    (Identifier "code"))
   (RParen ")"))"#
   );
 }

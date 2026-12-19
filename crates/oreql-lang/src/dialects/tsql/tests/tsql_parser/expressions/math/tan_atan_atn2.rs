@@ -5,7 +5,7 @@ fn tsql__expressions__tan__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TAN(x)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "TAN")
   (LParen "(")
   (Identifier "x")
@@ -18,7 +18,7 @@ fn tsql__expressions__atan__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ATAN(x)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ATAN")
   (LParen "(")
   (Identifier "x")
@@ -31,7 +31,7 @@ fn tsql__expressions__atn2__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ATN2(y, x)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ATN2")
   (LParen "(")
   (Identifier "y")

@@ -5,7 +5,7 @@ fn tsql__expressions__datetimeoffsetfromparts__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATETIMEOFFSETFROMPARTS(2026, 12, 17, 23, 41, 0, 0, 7, 0, 3)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATETIMEOFFSETFROMPARTS")
   (LParen "(")
   (NumberLiteral

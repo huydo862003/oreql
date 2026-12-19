@@ -5,7 +5,7 @@ fn tsql__expressions__sysdatetime__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SYSDATETIME()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SYSDATETIME")
   (LParen "(")
   (RParen ")"))"#
@@ -17,7 +17,7 @@ fn tsql__expressions__getutcdate__should_parse() {
   assert_expression!(
     TsqlDialect,
     "GETUTCDATE()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "GETUTCDATE")
   (LParen "(")
   (RParen ")"))"#

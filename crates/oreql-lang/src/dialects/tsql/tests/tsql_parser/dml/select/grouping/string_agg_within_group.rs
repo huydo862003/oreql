@@ -13,7 +13,7 @@ fn tsql__select__string_agg_within_group__should_parse() {
       (Identifier "grp"))
     (Comma ",")
     (WithinGroupExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "STRING_AGG")
         (LParen "(")

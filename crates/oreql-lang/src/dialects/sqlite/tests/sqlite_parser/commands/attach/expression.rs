@@ -70,7 +70,7 @@ fn sqlite__attach_statement__with_iif_conditional_expression__should_parse() {
   (KeywordAttach "ATTACH")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (FunctionCall
+  (CallExpression
     (Whitespace " ")
     (Identifier "IIF")
     (LParen "(")

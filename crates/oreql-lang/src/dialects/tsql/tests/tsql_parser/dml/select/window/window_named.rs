@@ -8,8 +8,8 @@ fn tsql__select__named_window_clause__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "SUM")
         (LParen "(")

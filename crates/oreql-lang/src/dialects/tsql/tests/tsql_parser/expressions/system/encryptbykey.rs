@@ -5,10 +5,10 @@ fn tsql__expressions__encryptbykey__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ENCRYPTBYKEY(KEY_GUID('MyKey'), N'secret')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ENCRYPTBYKEY")
   (LParen "(")
-  (FunctionCall
+  (CallExpression
     (Identifier "KEY_GUID")
     (LParen "(")
     (StringLiteral

@@ -15,7 +15,7 @@ fn mysql__scalar_subquery() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (FunctionCall
+          (CallExpression
             (Whitespace " ")
             (Identifier "count")
             (LParen "(")
@@ -52,7 +52,7 @@ fn mysql__scalar_subquery_with_column() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (FunctionCall
+          (CallExpression
             (Whitespace " ")
             (Identifier "max")
             (LParen "(")

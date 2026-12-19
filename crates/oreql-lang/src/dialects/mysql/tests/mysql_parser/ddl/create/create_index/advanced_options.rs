@@ -63,7 +63,7 @@ fn mysql__create_index__composite_prefix__should_parse() {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "last_name")
       (LParen "(")
       (NumberLiteral
@@ -71,7 +71,7 @@ fn mysql__create_index__composite_prefix__should_parse() {
       (RParen ")")))
   (Comma ",")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "first_name")
       (LParen "(")

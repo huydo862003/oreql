@@ -5,7 +5,7 @@ fn tsql__expressions__quotename__should_parse() {
   assert_expression!(
     TsqlDialect,
     "QUOTENAME('my col', '[')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "QUOTENAME")
   (LParen "(")
   (StringLiteral
@@ -23,7 +23,7 @@ fn tsql__expressions__replicate__should_parse() {
   assert_expression!(
     TsqlDialect,
     "REPLICATE('*', 5)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "REPLICATE")
   (LParen "(")
   (StringLiteral

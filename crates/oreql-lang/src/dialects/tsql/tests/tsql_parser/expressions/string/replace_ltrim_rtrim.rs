@@ -5,7 +5,7 @@ fn tsql__expressions__replace__should_parse() {
   assert_expression!(
     TsqlDialect,
     "REPLACE(s, 'a', 'b')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordReplace "REPLACE")
   (LParen "(")
   (Identifier "s")
@@ -26,10 +26,10 @@ fn tsql__expressions__ltrim_rtrim__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LTRIM(RTRIM(s))",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LTRIM")
   (LParen "(")
-  (FunctionCall
+  (CallExpression
     (Identifier "RTRIM")
     (LParen "(")
     (Identifier "s")

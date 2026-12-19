@@ -21,7 +21,7 @@ fn sqlite__update__functions_in_set__should_parse() {
       (Operator
         (Whitespace " ")
         (Eq "="))
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "TYPEOF")
         (LParen "(")
@@ -34,7 +34,7 @@ fn sqlite__update__functions_in_set__should_parse() {
       (Operator
         (Whitespace " ")
         (Eq "="))
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (KeywordReplace "REPLACE")
         (LParen "(")

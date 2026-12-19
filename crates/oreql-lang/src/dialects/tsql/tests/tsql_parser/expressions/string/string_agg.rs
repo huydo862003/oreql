@@ -6,7 +6,7 @@ fn tsql__expressions__string_agg_within_group__should_parse() {
     TsqlDialect,
     "STRING_AGG(name, ', ') WITHIN GROUP (ORDER BY name)",
     r#"(WithinGroupExpression
-  (FunctionCall
+  (CallExpression
     (Identifier "STRING_AGG")
     (LParen "(")
     (Identifier "name")

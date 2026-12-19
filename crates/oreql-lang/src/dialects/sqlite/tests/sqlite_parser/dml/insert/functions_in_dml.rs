@@ -29,12 +29,12 @@ fn sqlite__insert__functions_in_values__should_parse() {
     (TupleExpression
       (Whitespace " ")
       (LParen "(")
-      (FunctionCall
+      (CallExpression
         (Identifier "RANDOM")
         (LParen "(")
         (RParen ")"))
       (Comma ",")
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "ABS")
         (LParen "(")

@@ -5,7 +5,7 @@ fn tsql__expressions__dateadd__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATEADD(day, 7, GETDATE())",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATEADD")
   (LParen "(")
   (Identifier "day")
@@ -14,7 +14,7 @@ fn tsql__expressions__dateadd__should_parse() {
     (Whitespace " ")
     (Number "7"))
   (Comma ",")
-  (FunctionCall
+  (CallExpression
     (Whitespace " ")
     (Identifier "GETDATE")
     (LParen "(")
@@ -28,7 +28,7 @@ fn tsql__expressions__datediff__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATEDIFF(day, start_dt, end_dt)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATEDIFF")
   (LParen "(")
   (Identifier "day")

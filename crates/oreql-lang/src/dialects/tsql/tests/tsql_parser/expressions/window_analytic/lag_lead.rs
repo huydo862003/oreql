@@ -5,8 +5,8 @@ fn tsql__expressions__lag_over__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LAG(val, 1, 0) OVER (ORDER BY id)",
-    r#"(WindowFunctionCall
-  (FunctionCall
+    r#"(WindowCallExpression
+  (CallExpression
     (Identifier "LAG")
     (LParen "(")
     (Identifier "val")
@@ -38,8 +38,8 @@ fn tsql__expressions__lead_over__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LEAD(val, 1, 0) OVER (ORDER BY id)",
-    r#"(WindowFunctionCall
-  (FunctionCall
+    r#"(WindowCallExpression
+  (CallExpression
     (Identifier "LEAD")
     (LParen "(")
     (Identifier "val")

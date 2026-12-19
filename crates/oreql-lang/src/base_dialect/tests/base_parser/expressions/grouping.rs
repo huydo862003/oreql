@@ -29,7 +29,7 @@ fn base__grouping__parenthesized_expression__should_parse() {
 fn base__grouping__bracket_expression__should_parse() {
   assert_expression!(
     "arr[0]",
-    r#"(BracketExpression
+    r#"(SubscriptExpression
   (Identifier "arr")
   (LBracket "[")
   (NumberLiteral

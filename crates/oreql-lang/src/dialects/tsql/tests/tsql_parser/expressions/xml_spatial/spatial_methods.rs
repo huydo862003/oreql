@@ -5,7 +5,7 @@ fn tsql__expressions__spatial_stdistance__should_parse() {
   assert_expression!(
     TsqlDialect,
     "geom.STDistance(@pt)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (DotExpression
     (Identifier "geom")
     (Dot ".")
@@ -22,7 +22,7 @@ fn tsql__expressions__spatial_starea__should_parse() {
   assert_expression!(
     TsqlDialect,
     "geom.STArea()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (DotExpression
     (Identifier "geom")
     (Dot ".")

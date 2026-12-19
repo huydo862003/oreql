@@ -132,7 +132,7 @@ fn sqlite__generated_column() {
       (ParenExpression
         (Whitespace " ")
         (LParen "(")
-        (FunctionCall
+        (CallExpression
           (Identifier "upper")
           (LParen "(")
           (Identifier "b")

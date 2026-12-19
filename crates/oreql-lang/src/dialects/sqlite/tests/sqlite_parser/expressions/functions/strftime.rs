@@ -8,7 +8,7 @@ fn sqlite__strftime__with_format_and_time__should_parse() {
   assert_expression!(
     SqliteDialect,
     "STRFTIME('%Y/%m/%d', 'now')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "STRFTIME")
   (LParen "(")
   (StringLiteral

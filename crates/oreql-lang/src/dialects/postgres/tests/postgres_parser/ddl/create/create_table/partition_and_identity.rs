@@ -30,7 +30,7 @@ fn postgres__create_table__partition_by_range__should_parse() {
   (PartitionByProperty
     (Whitespace " ")
     (KeywordPartitionBy "PARTITION BY")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (KeywordRange "RANGE")
       (Whitespace " ")

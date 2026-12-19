@@ -99,7 +99,7 @@ fn tsql__create_table__temporal_system_versioned__should_parse() {
         (Operator
           (Whitespace " ")
           (Eq "="))
-        (FunctionCall
+        (CallExpression
           (Whitespace " ")
           (KeywordOn "ON")
           (Whitespace " ")

@@ -13,7 +13,7 @@ fn postgres__select__having__should_parse() {
       (Whitespace " ")
       (Identifier "a"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "COUNT")
       (LParen "(")
@@ -36,7 +36,7 @@ fn postgres__select__having__should_parse() {
     (Whitespace " ")
     (KeywordHaving "HAVING")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "COUNT")
         (LParen "(")

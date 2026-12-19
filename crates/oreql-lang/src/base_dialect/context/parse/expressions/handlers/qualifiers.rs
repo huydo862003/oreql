@@ -40,7 +40,7 @@ impl ParserContext<'_> {
     }
     self
       .builder
-      .finish_node(OreqlSyntaxKind::WindowFunctionCall);
+      .finish_node(OreqlSyntaxKind::WindowCallExpression);
   }
 
   /// [Dispatch handler] Parse `expr WITHIN GROUP (ORDER BY ...)`

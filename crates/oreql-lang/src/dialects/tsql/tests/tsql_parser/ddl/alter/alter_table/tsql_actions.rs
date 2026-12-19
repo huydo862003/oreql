@@ -110,7 +110,7 @@ fn tsql__alter_table__set_system_versioning__should_parse() {
   (Identifier "SYSTEM_VERSIONING")
   (Whitespace " ")
   (Eq "=")
-  (FunctionCall
+  (CallExpression
     (Whitespace " ")
     (KeywordOn "ON")
     (Whitespace " ")

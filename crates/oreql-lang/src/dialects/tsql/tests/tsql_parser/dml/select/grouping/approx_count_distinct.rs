@@ -8,7 +8,7 @@ fn tsql__select__approx_count_distinct__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "APPROX_COUNT_DISTINCT")
       (LParen "(")

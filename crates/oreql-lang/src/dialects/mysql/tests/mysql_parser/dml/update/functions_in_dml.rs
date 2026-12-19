@@ -21,7 +21,7 @@ fn mysql__update__functions_in_set__should_parse() {
       (Operator
         (Whitespace " ")
         (Eq "="))
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "COALESCE")
         (LParen "(")
@@ -38,7 +38,7 @@ fn mysql__update__functions_in_set__should_parse() {
       (Operator
         (Whitespace " ")
         (Eq "="))
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (KeywordReplace "REPLACE")
         (LParen "(")

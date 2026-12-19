@@ -61,16 +61,17 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse `TRY_CAST(expr AS type [FORMAT fmt])` or `SAFE_CAST(expr AS type [FORMAT fmt])`
   #[inline]
   pub fn parse_try_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
-    self.builder.start_node();
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordTryCast | OreqlSyntaxKind::KeywordSafeCast
     ));
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // TRY_CAST / SAFE_CAST
     self.expect::<D>(
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
+    self.builder.start_node();
     D::parse_expression(self);
     self.expect::<D>(
       OreqlSyntaxKind::KeywordAs,
@@ -83,23 +84,27 @@ impl ParserContext<'_> {
       D::parse_expression(self);
       self.builder.finish_node(OreqlSyntaxKind::FormatClause);
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::CastArgumentSpecialForm);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self.builder.finish_node(OreqlSyntaxKind::TryCastExpression);
+    self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
   /// [Dispatch handler] Parse `CAST(expr AS type [FORMAT fmt])`
   #[inline]
   pub fn parse_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
-    self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCast));
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CAST
     self.expect::<D>(
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
+    self.builder.start_node();
     D::parse_expression(self);
     self.expect::<D>(
       OreqlSyntaxKind::KeywordAs,
@@ -112,11 +117,14 @@ impl ParserContext<'_> {
       D::parse_expression(self);
       self.builder.finish_node(OreqlSyntaxKind::FormatClause);
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::CastArgumentSpecialForm);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self.builder.finish_node(OreqlSyntaxKind::CastExpression);
+    self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
   /// [Dispatch handler] Parse `EXISTS (SELECT ...)`
@@ -206,10 +214,10 @@ impl ParserContext<'_> {
     // Peek ahead: if followed by '(' parse as function call
     let is_function_call = self.peek_nth_significant_token::<D>(1).kind == OreqlSyntaxKind::LParen;
     if is_function_call {
-      self.builder.start_node(); // FunctionCall
+      self.builder.start_node(); // CallExpression
       self.eat_next_significant_token::<D>(); // DATE / TIME / TIMESTAMP
       self.parse_function_call_args::<D>();
-      self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
+      self.builder.finish_node(OreqlSyntaxKind::CallExpression);
     } else {
       self.builder.start_node(); // typed literal
       self.eat_next_significant_token::<D>(); // DATE / TIME / TIMESTAMP

@@ -5,7 +5,7 @@ fn tsql__expressions__newsequentialid__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NEWSEQUENTIALID()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "NEWSEQUENTIALID")
   (LParen "(")
   (RParen ")"))"#
@@ -17,7 +17,7 @@ fn tsql__expressions__sysdatetimeoffset__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SYSDATETIMEOFFSET()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SYSDATETIMEOFFSET")
   (LParen "(")
   (RParen ")"))"#

@@ -5,7 +5,7 @@ fn tsql__expressions__nullif__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NULLIF(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "NULLIF")
   (LParen "(")
   (Identifier "a")
@@ -21,7 +21,7 @@ fn tsql__expressions__iif_is_null__should_parse() {
   assert_expression!(
     TsqlDialect,
     "IIF(a IS NULL, 0, a)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "IIF")
   (LParen "(")
   (IsExpression

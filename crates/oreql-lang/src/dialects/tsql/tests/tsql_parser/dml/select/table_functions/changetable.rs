@@ -16,7 +16,7 @@ fn tsql__select__changetable_changes__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (FunctionCall
+        (CallExpression
           (Whitespace " ")
           (KeywordChangetable "CHANGETABLE")
           (LParen "(")

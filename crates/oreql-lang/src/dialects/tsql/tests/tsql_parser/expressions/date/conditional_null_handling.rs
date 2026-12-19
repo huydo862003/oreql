@@ -5,10 +5,10 @@ fn tsql__expressions__isnull_nullif__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ISNULL(NULLIF(a, 0), 1)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordIsnull "ISNULL")
   (LParen "(")
-  (FunctionCall
+  (CallExpression
     (Identifier "NULLIF")
     (LParen "(")
     (Identifier "a")
@@ -30,7 +30,7 @@ fn tsql__expressions__iif_gte__should_parse() {
   assert_expression!(
     TsqlDialect,
     "IIF(x >= 10, 'high', 'low')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "IIF")
   (LParen "(")
   (BinaryExpression

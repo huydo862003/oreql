@@ -6,7 +6,7 @@ fn postgres__json__jsonb_exists__should_parse() {
   assert_expression!(
     PostgresDialect,
     "jsonb_exists(doc, 'key')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "jsonb_exists")
   (LParen "(")
   (Identifier "doc")
@@ -24,7 +24,7 @@ fn postgres__json__jsonb_exists_any__should_parse() {
   assert_expression!(
     PostgresDialect,
     "jsonb_exists_any(doc, array['a', 'b'])",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "jsonb_exists_any")
   (LParen "(")
   (Identifier "doc")

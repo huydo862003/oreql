@@ -5,7 +5,7 @@ fn tsql__expressions__json_path_exists__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_PATH_EXISTS(doc, '$.a.b')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "JSON_PATH_EXISTS")
   (LParen "(")
   (Identifier "doc")
@@ -22,7 +22,7 @@ fn tsql__expressions__json_object__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_OBJECT('id': id, 'name': name)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordJsonObject "JSON_OBJECT")
   (LParen "(")
   (StringLiteral

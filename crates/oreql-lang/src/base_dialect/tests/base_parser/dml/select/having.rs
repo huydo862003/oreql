@@ -12,7 +12,7 @@ fn base__select__with_having_count__should_parse() {
       (Whitespace " ")
       (Identifier "a"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "count")
       (LParen "(")
@@ -34,7 +34,7 @@ fn base__select__with_having_count__should_parse() {
     (Whitespace " ")
     (KeywordHaving "HAVING")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "count")
         (LParen "(")
@@ -76,7 +76,7 @@ fn base__select__with_having_sum__should_parse() {
     (Whitespace " ")
     (KeywordHaving "HAVING")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "sum")
         (LParen "(")

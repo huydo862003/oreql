@@ -6,7 +6,7 @@ fn postgres__function_calls__generate_series__should_parse() {
   assert_expression!(
     PostgresDialect,
     "GENERATE_SERIES(1, 10)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "GENERATE_SERIES")
   (LParen "(")
   (NumberLiteral
@@ -25,7 +25,7 @@ fn postgres__function_calls__unnest__should_parse() {
   assert_expression!(
     PostgresDialect,
     "UNNEST(ARRAY[1, 2, 3])",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordUnnest "UNNEST")
   (LParen "(")
   (ArrayExpression

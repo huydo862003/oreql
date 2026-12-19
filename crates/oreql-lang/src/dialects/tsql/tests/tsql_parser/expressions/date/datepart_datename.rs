@@ -5,7 +5,7 @@ fn tsql__expressions__datepart__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATEPART(year, dt)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATEPART")
   (LParen "(")
   (Identifier "year")
@@ -21,7 +21,7 @@ fn tsql__expressions__datename__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATENAME(month, dt)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATENAME")
   (LParen "(")
   (Identifier "month")

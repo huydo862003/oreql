@@ -6,7 +6,7 @@ fn mysql__function_calls__with_concat__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CONCAT(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CONCAT")
   (LParen "(")
   (Identifier "a")
@@ -25,7 +25,7 @@ fn mysql__function_calls__with_length__should_parse() {
   assert_expression!(
     MysqlDialect,
     "LENGTH(x)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LENGTH")
   (LParen "(")
   (Identifier "x")
@@ -41,7 +41,7 @@ fn mysql__function_calls__with_instr__should_parse() {
   assert_expression!(
     MysqlDialect,
     "INSTR(haystack, needle)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "INSTR")
   (LParen "(")
   (Identifier "haystack")
@@ -60,7 +60,7 @@ fn mysql__function_calls__substr__should_parse() {
   assert_expression!(
     MysqlDialect,
     "SUBSTR(s, 1, 3)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SUBSTR")
   (LParen "(")
   (Identifier "s")
@@ -84,7 +84,7 @@ fn mysql__function_calls__replace__should_parse() {
   assert_expression!(
     MysqlDialect,
     "REPLACE(s, 'a', 'b')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordReplace "REPLACE")
   (LParen "(")
   (Identifier "s")

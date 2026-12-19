@@ -27,7 +27,7 @@ fn mysql__update__with_subquery_in_set() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (FunctionCall
+            (CallExpression
               (Whitespace " ")
               (Identifier "MAX")
               (LParen "(")

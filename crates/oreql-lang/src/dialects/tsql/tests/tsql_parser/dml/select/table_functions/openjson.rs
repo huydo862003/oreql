@@ -16,7 +16,7 @@ fn tsql__select__openjson_with__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableWithExpression
-        (FunctionCall
+        (CallExpression
           (TableReference
             (Whitespace " ")
             (Identifier "OPENJSON"))

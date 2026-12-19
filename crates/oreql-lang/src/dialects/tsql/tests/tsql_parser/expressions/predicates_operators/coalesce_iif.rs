@@ -5,7 +5,7 @@ fn tsql__expressions__coalesce__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COALESCE(a, b, 0)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COALESCE")
   (LParen "(")
   (Identifier "a")
@@ -25,7 +25,7 @@ fn tsql__expressions__iif__should_parse() {
   assert_expression!(
     TsqlDialect,
     "IIF(a > 0, 1, 0)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "IIF")
   (LParen "(")
   (BinaryExpression

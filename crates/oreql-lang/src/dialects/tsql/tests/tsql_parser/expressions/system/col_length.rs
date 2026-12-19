@@ -5,7 +5,7 @@ fn tsql__expressions__col_length__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COL_LENGTH('dbo.t', 'name')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COL_LENGTH")
   (LParen "(")
   (StringLiteral
@@ -23,10 +23,10 @@ fn tsql__expressions__col_name__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COL_NAME(OBJECT_ID('dbo.t'), 1)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COL_NAME")
   (LParen "(")
-  (FunctionCall
+  (CallExpression
     (Identifier "OBJECT_ID")
     (LParen "(")
     (StringLiteral

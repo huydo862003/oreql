@@ -8,7 +8,7 @@ fn sqlite__iif__with_iif_function__should_parse() {
   assert_expression!(
     SqliteDialect,
     "IIF(a > 0, 'positive', 'negative')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "IIF")
   (LParen "(")
   (BinaryExpression

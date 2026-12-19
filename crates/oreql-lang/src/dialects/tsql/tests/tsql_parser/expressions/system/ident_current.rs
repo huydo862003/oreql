@@ -5,7 +5,7 @@ fn tsql__expressions__ident_current__should_parse() {
   assert_expression!(
     TsqlDialect,
     "IDENT_CURRENT('dbo.t')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "IDENT_CURRENT")
   (LParen "(")
   (StringLiteral
@@ -19,7 +19,7 @@ fn tsql__expressions__ident_seed__should_parse() {
   assert_expression!(
     TsqlDialect,
     "IDENT_SEED('dbo.t')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "IDENT_SEED")
   (LParen "(")
   (StringLiteral

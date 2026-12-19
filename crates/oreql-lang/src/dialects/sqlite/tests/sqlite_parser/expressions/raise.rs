@@ -9,7 +9,7 @@ fn sqlite__expressions__raise__abort_with_message__should_parse() {
   assert_expression!(
     SqliteDialect,
     "RAISE(ABORT, 'error message')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "RAISE")
   (LParen "(")
   (KeywordAbort "ABORT")
@@ -29,7 +29,7 @@ fn sqlite__expressions__raise__fail_with_message__should_parse() {
   assert_expression!(
     SqliteDialect,
     "RAISE(FAIL, 'message')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "RAISE")
   (LParen "(")
   (KeywordFail "FAIL")
@@ -49,7 +49,7 @@ fn sqlite__expressions__raise__ignore__produces_incomplete_call() {
   assert_expression!(
     SqliteDialect,
     "RAISE(IGNORE)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "RAISE")
   (LParen "("))"#,
     vec![
@@ -67,7 +67,7 @@ fn sqlite__expressions__raise__rollback__produces_incomplete_call() {
   assert_expression!(
     SqliteDialect,
     "RAISE(ROLLBACK, 'message')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "RAISE")
   (LParen "("))"#,
     vec![

@@ -5,7 +5,7 @@ fn tsql__expressions__formatmessage__should_parse() {
   assert_expression!(
     TsqlDialect,
     "FORMATMESSAGE('Error %d: %s', 50001, 'bad')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "FORMATMESSAGE")
   (LParen "(")
   (StringLiteral

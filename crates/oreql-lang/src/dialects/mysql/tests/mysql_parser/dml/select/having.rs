@@ -13,7 +13,7 @@ fn mysql__select__with_having__should_parse() {
       (Whitespace " ")
       (Identifier "name"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "count")
       (LParen "(")
@@ -36,7 +36,7 @@ fn mysql__select__with_having__should_parse() {
     (Whitespace " ")
     (KeywordHaving "HAVING")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "count")
         (LParen "(")

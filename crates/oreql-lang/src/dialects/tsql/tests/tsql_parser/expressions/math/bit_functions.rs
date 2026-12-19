@@ -5,7 +5,7 @@ fn tsql__expressions__get_bit__should_parse() {
   assert_expression!(
     TsqlDialect,
     "GET_BIT(flags, 2)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "GET_BIT")
   (LParen "(")
   (Identifier "flags")
@@ -22,7 +22,7 @@ fn tsql__expressions__set_bit__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SET_BIT(flags, 2, 1)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SET_BIT")
   (LParen "(")
   (Identifier "flags")
@@ -43,7 +43,7 @@ fn tsql__expressions__bit_count__should_parse() {
   assert_expression!(
     TsqlDialect,
     "BIT_COUNT(flags)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "BIT_COUNT")
   (LParen "(")
   (Identifier "flags")

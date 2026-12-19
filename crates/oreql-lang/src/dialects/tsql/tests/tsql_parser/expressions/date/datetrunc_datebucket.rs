@@ -5,7 +5,7 @@ fn tsql__expressions__datetrunc__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATETRUNC(month, dt)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATETRUNC")
   (LParen "(")
   (Identifier "month")
@@ -21,7 +21,7 @@ fn tsql__expressions__date_bucket__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATE_BUCKET(week, 1, dt)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATE_BUCKET")
   (LParen "(")
   (Identifier "week")

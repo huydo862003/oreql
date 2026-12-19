@@ -8,7 +8,7 @@ fn mysql__concat__function_call__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CONCAT(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CONCAT")
   (LParen "(")
   (Identifier "a")
@@ -41,7 +41,7 @@ fn mysql__concat__three_args__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CONCAT(a, b, c)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CONCAT")
   (LParen "(")
   (Identifier "a")

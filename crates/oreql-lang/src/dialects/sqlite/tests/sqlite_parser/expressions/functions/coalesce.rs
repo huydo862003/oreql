@@ -8,7 +8,7 @@ fn sqlite__coalesce__with_coalesce_function__should_parse() {
   assert_expression!(
     SqliteDialect,
     "COALESCE(a, b, c)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COALESCE")
   (LParen "(")
   (Identifier "a")

@@ -34,7 +34,7 @@ fn sqlite__correlated_subquery() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (FunctionCall
+            (CallExpression
               (Whitespace " ")
               (Identifier "max")
               (LParen "(")

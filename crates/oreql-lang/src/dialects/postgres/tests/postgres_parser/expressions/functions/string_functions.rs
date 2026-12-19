@@ -6,17 +6,18 @@ fn postgres__string_functions__trim__should_parse() {
   assert_expression!(
     PostgresDialect,
     "TRIM(BOTH ' ' FROM s)",
-    r#"(TrimExpression
+    r#"(CallExpression
   (KeywordTrim "TRIM")
   (LParen "(")
-  (KeywordBoth "BOTH")
-  (StringLiteral
+  (TrimArgumentSpecialForm
+    (KeywordBoth "BOTH")
+    (StringLiteral
+      (Whitespace " ")
+      (String "' '"))
     (Whitespace " ")
-    (String "' '"))
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "s")
+    (KeywordFrom "FROM")
+    (Whitespace " ")
+    (Identifier "s"))
   (RParen ")"))"#
   );
 }
@@ -27,20 +28,21 @@ fn postgres__string_functions__substring__should_parse() {
   assert_expression!(
     PostgresDialect,
     "SUBSTRING(s FROM 1 FOR 3)",
-    r#"(SubstringExpression
+    r#"(CallExpression
   (KeywordSubstring "SUBSTRING")
   (LParen "(")
-  (Identifier "s")
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (NumberLiteral
+  (SubstringArgumentSpecialForm
+    (Identifier "s")
     (Whitespace " ")
-    (Number "1"))
-  (Whitespace " ")
-  (KeywordFor "FOR")
-  (NumberLiteral
+    (KeywordFrom "FROM")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "1"))
     (Whitespace " ")
-    (Number "3"))
+    (KeywordFor "FOR")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "3")))
   (RParen ")"))"#
   );
 }
@@ -51,15 +53,16 @@ fn postgres__string_functions__position__should_parse() {
   assert_expression!(
     PostgresDialect,
     "POSITION('x' IN s)",
-    r#"(PositionExpression
+    r#"(CallExpression
   (KeywordPosition "POSITION")
   (LParen "(")
-  (StringLiteral
-    (String "'x'"))
-  (Whitespace " ")
-  (KeywordIn "IN")
-  (Whitespace " ")
-  (Identifier "s")
+  (PositionArgumentSpecialForm
+    (StringLiteral
+      (String "'x'"))
+    (Whitespace " ")
+    (KeywordIn "IN")
+    (Whitespace " ")
+    (Identifier "s"))
   (RParen ")"))"#
   );
 }

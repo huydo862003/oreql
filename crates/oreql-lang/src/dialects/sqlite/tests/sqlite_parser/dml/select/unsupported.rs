@@ -128,8 +128,8 @@ fn sqlite__qualify_clause() {
     (Whitespace " ")
     (KeywordQualify "QUALIFY")
     (BinaryExpression
-      (WindowFunctionCall
-        (FunctionCall
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
           (Identifier "row_number")
           (LParen "(")

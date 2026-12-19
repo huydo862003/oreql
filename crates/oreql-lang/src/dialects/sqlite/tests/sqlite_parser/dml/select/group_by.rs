@@ -28,7 +28,7 @@ fn sqlite__select_group_by_having() {
     (Whitespace " ")
     (KeywordHaving "HAVING")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "count")
         (LParen "(")

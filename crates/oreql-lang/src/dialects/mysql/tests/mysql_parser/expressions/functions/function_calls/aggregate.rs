@@ -6,7 +6,7 @@ fn mysql__function_calls__group_concat__should_parse() {
   assert_expression!(
     MysqlDialect,
     "GROUP_CONCAT(x, ',')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "GROUP_CONCAT")
   (LParen "(")
   (Identifier "x")

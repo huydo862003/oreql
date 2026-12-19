@@ -6,7 +6,7 @@ fn oracle__functions__nvl__should_parse() {
   assert_expression!(
     OracleDialect,
     "NVL(a, 0)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "NVL")
   (LParen "(")
   (KeywordA "a")
@@ -24,7 +24,7 @@ fn oracle__functions__nvl2__should_parse() {
   assert_expression!(
     OracleDialect,
     "NVL2(a, 'yes', 'no')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "NVL2")
   (LParen "(")
   (KeywordA "a")
@@ -46,7 +46,7 @@ fn oracle__functions__decode__should_parse() {
   assert_expression!(
     OracleDialect,
     "DECODE(status, 1, 'active', 2, 'inactive', 'unknown')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DECODE")
   (LParen "(")
   (Identifier "status")

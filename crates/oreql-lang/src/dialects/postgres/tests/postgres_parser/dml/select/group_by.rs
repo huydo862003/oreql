@@ -13,7 +13,7 @@ fn postgres__select__group_by__should_parse() {
       (Whitespace " ")
       (Identifier "a"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "COUNT")
       (LParen "(")
@@ -52,7 +52,7 @@ fn postgres__select__group_by_multi_col__should_parse() {
       (Whitespace " ")
       (Identifier "b"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "COUNT")
       (LParen "(")
@@ -90,7 +90,7 @@ fn postgres__select__group_by_rollup__should_parse() {
       (Whitespace " ")
       (Identifier "a"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "SUM")
       (LParen "(")
@@ -133,7 +133,7 @@ fn postgres__select__group_by_cube__should_parse() {
       (Whitespace " ")
       (Identifier "b"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "SUM")
       (LParen "(")
@@ -175,7 +175,7 @@ fn postgres__select__group_by_grouping_sets__should_parse() {
       (Whitespace " ")
       (Identifier "a"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "SUM")
       (LParen "(")

@@ -5,7 +5,7 @@ fn tsql__expressions__checksum_star__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CHECKSUM(*)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CHECKSUM")
   (LParen "(")
   (StarExpression
@@ -19,7 +19,7 @@ fn tsql__expressions__binary_checksum__should_parse() {
   assert_expression!(
     TsqlDialect,
     "BINARY_CHECKSUM(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "BINARY_CHECKSUM")
   (LParen "(")
   (Identifier "a")

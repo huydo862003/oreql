@@ -7,7 +7,7 @@ fn sqlite__pragma__table_info_call__should_parse() {
     "PRAGMA table_info('users')",
     r#"(PragmaStatement
   (KeywordPragma "PRAGMA")
-  (FunctionCall
+  (CallExpression
     (Whitespace " ")
     (Identifier "table_info")
     (LParen "(")

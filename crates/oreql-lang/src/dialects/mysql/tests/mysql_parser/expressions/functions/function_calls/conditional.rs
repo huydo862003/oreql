@@ -6,7 +6,7 @@ fn mysql__function_calls__with_ifnull__should_parse() {
   assert_expression!(
     MysqlDialect,
     "IFNULL(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "IFNULL")
   (LParen "(")
   (Identifier "a")
@@ -25,7 +25,7 @@ fn mysql__function_calls__coalesce__should_parse() {
   assert_expression!(
     MysqlDialect,
     "COALESCE(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COALESCE")
   (LParen "(")
   (Identifier "a")
@@ -44,7 +44,7 @@ fn mysql__function_calls__nullif__should_parse() {
   assert_expression!(
     MysqlDialect,
     "NULLIF(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "NULLIF")
   (LParen "(")
   (Identifier "a")
@@ -63,7 +63,7 @@ fn mysql__function_calls__if__should_parse() {
   assert_expression!(
     MysqlDialect,
     "IF(cond, a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordIf "IF")
   (LParen "(")
   (Identifier "cond")
@@ -85,7 +85,7 @@ fn mysql__function_calls__greatest__should_parse() {
   assert_expression!(
     MysqlDialect,
     "GREATEST(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "GREATEST")
   (LParen "(")
   (Identifier "a")
@@ -104,7 +104,7 @@ fn mysql__function_calls__least__should_parse() {
   assert_expression!(
     MysqlDialect,
     "LEAST(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LEAST")
   (LParen "(")
   (Identifier "a")

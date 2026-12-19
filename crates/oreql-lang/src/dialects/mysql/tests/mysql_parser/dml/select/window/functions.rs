@@ -9,8 +9,8 @@ fn mysql__window__row_number__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "ROW_NUMBER")
         (LParen "(")
@@ -38,8 +38,8 @@ fn mysql__window__sum_partition_by__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "SUM")
         (LParen "(")
@@ -67,8 +67,8 @@ fn mysql__window__rank__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "RANK")
         (LParen "(")

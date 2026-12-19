@@ -8,8 +8,8 @@ fn tsql__select__first_last_value__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "FIRST_VALUE")
         (LParen "(")
@@ -27,8 +27,8 @@ fn tsql__select__first_last_value__should_parse() {
             (Identifier "id")))
         (RParen ")")))
     (Comma ",")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "LAST_VALUE")
         (LParen "(")

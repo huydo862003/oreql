@@ -16,7 +16,7 @@ fn tsql__select__grouping_sets__should_parse() {
       (Whitespace " ")
       (Identifier "b"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "COUNT")
       (LParen "(")

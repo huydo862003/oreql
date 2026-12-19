@@ -5,7 +5,7 @@ fn tsql__expressions__app_name__should_parse() {
   assert_expression!(
     TsqlDialect,
     "APP_NAME()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "APP_NAME")
   (LParen "(")
   (RParen ")"))"#
@@ -17,7 +17,7 @@ fn tsql__expressions__db_name__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DB_NAME()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DB_NAME")
   (LParen "(")
   (RParen ")"))"#
@@ -29,7 +29,7 @@ fn tsql__expressions__suser_sname__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SUSER_SNAME()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SUSER_SNAME")
   (LParen "(")
   (RParen ")"))"#

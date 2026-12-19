@@ -8,8 +8,8 @@ fn base__select_window_function() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "ROW_NUMBER")
         (LParen "(")
@@ -93,8 +93,8 @@ fn base__select__window_named_clause__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "ROW_NUMBER")
         (LParen "(")
@@ -157,7 +157,7 @@ fn base__select_qualify_clause() {
     (Whitespace " ")
     (KeywordQualify "QUALIFY")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "row_number")
         (LParen "(")

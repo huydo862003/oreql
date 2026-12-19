@@ -5,7 +5,7 @@ fn tsql__expressions__json_modify__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_MODIFY(doc, '$.a', 1)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "JSON_MODIFY")
   (LParen "(")
   (Identifier "doc")
@@ -26,7 +26,7 @@ fn tsql__expressions__isjson__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ISJSON(doc)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ISJSON")
   (LParen "(")
   (Identifier "doc")

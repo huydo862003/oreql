@@ -8,8 +8,8 @@ fn tsql__select__window_rows_preceding_short__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "SUM")
         (LParen "(")
@@ -53,8 +53,8 @@ fn tsql__select__window_range_unbounded_preceding_short__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "SUM")
         (LParen "(")

@@ -6,7 +6,7 @@ fn mysql__function_calls__with_version__should_parse() {
   assert_expression!(
     MysqlDialect,
     "VERSION()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "VERSION")
   (LParen "(")
   (RParen ")"))"#
@@ -21,7 +21,7 @@ fn mysql__function_calls__with_last_insert_id__should_parse() {
   assert_expression!(
     MysqlDialect,
     "LAST_INSERT_ID()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LAST_INSERT_ID")
   (LParen "(")
   (RParen ")"))"#
@@ -36,7 +36,7 @@ fn mysql__function_calls__uuid__should_parse() {
   assert_expression!(
     MysqlDialect,
     "UUID()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordUuid "UUID")
   (LParen "(")
   (RParen ")"))"#

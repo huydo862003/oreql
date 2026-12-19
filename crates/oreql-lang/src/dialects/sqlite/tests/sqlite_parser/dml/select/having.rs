@@ -13,7 +13,7 @@ fn sqlite__select_statement__with_count_in_having__should_parse() {
       (Whitespace " ")
       (Identifier "a"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "count")
       (LParen "(")
@@ -36,7 +36,7 @@ fn sqlite__select_statement__with_count_in_having__should_parse() {
     (Whitespace " ")
     (KeywordHaving "HAVING")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "count")
         (LParen "(")
@@ -80,7 +80,7 @@ fn sqlite__select_statement__with_sum_in_having__should_parse() {
     (Whitespace " ")
     (KeywordHaving "HAVING")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "sum")
         (LParen "(")

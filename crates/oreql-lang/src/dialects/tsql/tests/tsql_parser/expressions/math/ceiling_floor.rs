@@ -5,7 +5,7 @@ fn tsql__expressions__ceiling__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CEILING(val)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CEILING")
   (LParen "(")
   (Identifier "val")
@@ -18,7 +18,7 @@ fn tsql__expressions__floor__should_parse() {
   assert_expression!(
     TsqlDialect,
     "FLOOR(val)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "FLOOR")
   (LParen "(")
   (Identifier "val")

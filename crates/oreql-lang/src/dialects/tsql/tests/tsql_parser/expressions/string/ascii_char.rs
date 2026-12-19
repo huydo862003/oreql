@@ -5,7 +5,7 @@ fn tsql__expressions__ascii__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ASCII('A')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ASCII")
   (LParen "(")
   (StringLiteral
@@ -19,7 +19,7 @@ fn tsql__expressions__char__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CHAR(65)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordChar "CHAR")
   (LParen "(")
   (NumberLiteral

@@ -6,7 +6,7 @@ fn oracle__functions__to_date__should_parse() {
   assert_expression!(
     OracleDialect,
     "TO_DATE('2024-01-01', 'YYYY-MM-DD')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "TO_DATE")
   (LParen "(")
   (StringLiteral
@@ -25,7 +25,7 @@ fn oracle__functions__to_char__should_parse() {
   assert_expression!(
     OracleDialect,
     "TO_CHAR(SYSDATE, 'YYYY-MM-DD')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "TO_CHAR")
   (LParen "(")
   (Identifier "SYSDATE")
@@ -43,7 +43,7 @@ fn oracle__functions__trunc__should_parse() {
   assert_expression!(
     OracleDialect,
     "TRUNC(SYSDATE)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "TRUNC")
   (LParen "(")
   (Identifier "SYSDATE")

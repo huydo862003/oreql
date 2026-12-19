@@ -39,7 +39,7 @@ fn mysql__create_trigger__set_single_statement_body__should_parse() {
       (Identifier "updated_at"))
     (Whitespace " ")
     (Eq "=")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "NOW")
       (LParen "(")

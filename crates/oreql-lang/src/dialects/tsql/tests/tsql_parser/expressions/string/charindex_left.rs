@@ -5,7 +5,7 @@ fn tsql__expressions__charindex__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CHARINDEX('b', 'abc')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CHARINDEX")
   (LParen "(")
   (StringLiteral
@@ -23,7 +23,7 @@ fn tsql__expressions__left_right__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LEFT('hello', 2)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordLeft "LEFT")
   (LParen "(")
   (StringLiteral

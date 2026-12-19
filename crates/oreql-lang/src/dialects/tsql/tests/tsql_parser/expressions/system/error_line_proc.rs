@@ -5,7 +5,7 @@ fn tsql__expressions__error_line__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ERROR_LINE()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ERROR_LINE")
   (LParen "(")
   (RParen ")"))"#
@@ -17,7 +17,7 @@ fn tsql__expressions__error_procedure__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ERROR_PROCEDURE()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ERROR_PROCEDURE")
   (LParen "(")
   (RParen ")"))"#

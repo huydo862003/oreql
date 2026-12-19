@@ -25,7 +25,7 @@ fn tsql__select__predict__should_parse() {
     (TableExpression
       (TableAliasExpression
         (TableWithExpression
-          (FunctionCall
+          (CallExpression
             (Whitespace " ")
             (KeywordPredict "PREDICT")
             (LParen "(")

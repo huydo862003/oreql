@@ -8,9 +8,9 @@ fn tsql__select__first_value_ignore_nulls__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
+    (WindowCallExpression
       (UnaryExpression
-        (FunctionCall
+        (CallExpression
           (Whitespace " ")
           (Identifier "FIRST_VALUE")
           (LParen "(")

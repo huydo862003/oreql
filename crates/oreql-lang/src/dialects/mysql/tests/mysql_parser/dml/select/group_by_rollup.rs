@@ -12,7 +12,7 @@ fn mysql__select__group_by_with_rollup__should_parse() {
       (Whitespace " ")
       (Identifier "dept"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "COUNT")
       (LParen "(")

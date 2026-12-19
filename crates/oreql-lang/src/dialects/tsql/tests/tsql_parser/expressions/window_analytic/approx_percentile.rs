@@ -6,7 +6,7 @@ fn tsql__expressions__approx_percentile_cont__should_parse() {
     TsqlDialect,
     "APPROX_PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY val)",
     r#"(WithinGroupExpression
-  (FunctionCall
+  (CallExpression
     (Identifier "APPROX_PERCENTILE_CONT")
     (LParen "(")
     (NumberLiteral
@@ -31,7 +31,7 @@ fn tsql__expressions__approx_percentile_disc__should_parse() {
     TsqlDialect,
     "APPROX_PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY val)",
     r#"(WithinGroupExpression
-  (FunctionCall
+  (CallExpression
     (Identifier "APPROX_PERCENTILE_DISC")
     (LParen "(")
     (NumberLiteral

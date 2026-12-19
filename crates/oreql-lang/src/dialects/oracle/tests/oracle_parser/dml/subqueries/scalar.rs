@@ -14,7 +14,7 @@ fn oracle__subquery__scalar__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (FunctionCall
+          (CallExpression
             (Whitespace " ")
             (Identifier "max")
             (LParen "(")

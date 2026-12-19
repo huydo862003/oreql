@@ -5,7 +5,7 @@ fn tsql__expressions__upper__should_parse() {
   assert_expression!(
     TsqlDialect,
     "UPPER(name)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "UPPER")
   (LParen "(")
   (Identifier "name")
@@ -18,7 +18,7 @@ fn tsql__expressions__lower__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LOWER(name)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LOWER")
   (LParen "(")
   (Identifier "name")

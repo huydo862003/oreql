@@ -5,7 +5,7 @@ fn tsql__expressions__choose__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CHOOSE(2, 'a', 'b', 'c')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CHOOSE")
   (LParen "(")
   (NumberLiteral
@@ -31,7 +31,7 @@ fn tsql__expressions__parse_using__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PARSE('2026-01-01' AS DATE USING 'en-US')",
-    r#"(CastExpression
+    r#"(CallExpression
   (KeywordParse "PARSE")
   (LParen "(")
   (StringLiteral

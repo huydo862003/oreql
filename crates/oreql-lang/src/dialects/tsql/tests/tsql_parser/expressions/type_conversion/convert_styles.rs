@@ -5,17 +5,17 @@ fn tsql__expressions__convert_iso8601__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CONVERT(NVARCHAR(30), GETDATE(), 126)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "CONVERT")
   (LParen "(")
-  (FunctionCall
+  (CallExpression
     (KeywordNvarchar "NVARCHAR")
     (LParen "(")
     (NumberLiteral
       (Number "30"))
     (RParen ")"))
   (Comma ",")
-  (FunctionCall
+  (CallExpression
     (Whitespace " ")
     (Identifier "GETDATE")
     (LParen "(")
@@ -33,16 +33,17 @@ fn tsql__expressions__try_cast_datetime2__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRY_CAST('2026-12-17' AS DATETIME2)",
-    r#"(TryCastExpression
+    r#"(CallExpression
   (KeywordTryCast "TRY_CAST")
   (LParen "(")
-  (StringLiteral
-    (String "'2026-12-17'"))
-  (Whitespace " ")
-  (KeywordAs "AS")
-  (DataType
+  (CastArgumentSpecialForm
+    (StringLiteral
+      (String "'2026-12-17'"))
     (Whitespace " ")
-    (Identifier "DATETIME2"))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (Identifier "DATETIME2")))
   (RParen ")"))"#
   );
 }
@@ -52,16 +53,17 @@ fn tsql__expressions__cast_bit__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CAST(1 AS BIT)",
-    r#"(CastExpression
+    r#"(CallExpression
   (KeywordCast "CAST")
   (LParen "(")
-  (NumberLiteral
-    (Number "1"))
-  (Whitespace " ")
-  (KeywordAs "AS")
-  (DataType
+  (CastArgumentSpecialForm
+    (NumberLiteral
+      (Number "1"))
     (Whitespace " ")
-    (KeywordBit "BIT"))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordBit "BIT")))
   (RParen ")"))"#
   );
 }

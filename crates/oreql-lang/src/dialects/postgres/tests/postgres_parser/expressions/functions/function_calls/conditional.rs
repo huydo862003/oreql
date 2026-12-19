@@ -6,7 +6,7 @@ fn postgres__function_calls__coalesce__should_parse() {
   assert_expression!(
     PostgresDialect,
     "COALESCE(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COALESCE")
   (LParen "(")
   (Identifier "a")
@@ -23,7 +23,7 @@ fn postgres__function_calls__nullif__should_parse() {
   assert_expression!(
     PostgresDialect,
     "NULLIF(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "NULLIF")
   (LParen "(")
   (Identifier "a")
@@ -40,7 +40,7 @@ fn postgres__function_calls__greatest__should_parse() {
   assert_expression!(
     PostgresDialect,
     "GREATEST(a, b, c)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "GREATEST")
   (LParen "(")
   (Identifier "a")
@@ -60,7 +60,7 @@ fn postgres__function_calls__least__should_parse() {
   assert_expression!(
     PostgresDialect,
     "LEAST(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LEAST")
   (LParen "(")
   (Identifier "a")

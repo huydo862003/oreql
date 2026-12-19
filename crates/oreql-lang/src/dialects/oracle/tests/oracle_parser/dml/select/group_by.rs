@@ -11,7 +11,7 @@ fn oracle__select__group_by__should_parse() {
     (Whitespace " ")
     (KeywordA "a")
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "count")
       (LParen "(")

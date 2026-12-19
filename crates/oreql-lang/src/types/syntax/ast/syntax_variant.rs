@@ -602,6 +602,9 @@ group TokenGroup {
     KeywordCheck,
     // CLUSTER BY
     KeywordClusterBy,
+    // COLLECTION
+    #[group(CanBeIdentifierGroup)]
+    KeywordCollection,
     // COLLATE
     #[group(CanBeIdentifierGroup, SingleOperatorGroup)]
     KeywordCollate,
@@ -676,6 +679,9 @@ group TokenGroup {
     // DESCRIBE
     #[group(CanBeIdentifierGroup)]
     KeywordDescribe,
+    // DELIMITED
+    #[group(CanBeIdentifierGroup)]
+    KeywordDelimited,
     // DISTINCT
     #[group(SetQuantifierKeywordGroup)]
     KeywordDistinct,
@@ -683,6 +689,9 @@ group TokenGroup {
     KeywordDistributedBy,
     // DISTRIBUTE BY
     KeywordDistributeBy,
+    // DIRECTORIES
+    #[group(CanBeIdentifierGroup)]
+    KeywordDirectories,
     // DIV
     #[group(CanBeIdentifierGroup)]
     KeywordDiv,
@@ -935,6 +944,9 @@ group TokenGroup {
     KeywordExtract,
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordExternal,
+    // EXTENDED
+    #[group(CanBeIdentifierGroup)]
+    KeywordExtended,
     // EXPLAIN
     KeywordExplain,
     // FAIL
@@ -1000,6 +1012,9 @@ group TokenGroup {
     // FORMAT
     #[group(CanBeIdentifierGroup)]
     KeywordFormat,
+    // FORMATTED
+    #[group(CanBeIdentifierGroup)]
+    KeywordFormatted,
     // FROM
     #[group(DmlKeywordGroup, PartitionBoundKindKeywordGroup)]
     KeywordFrom,
@@ -1064,11 +1079,20 @@ group TokenGroup {
     KeywordInstead,
     // INTO
     KeywordInto,
+    // INPATH
+    #[group(CanBeIdentifierGroup)]
+    KeywordInpath,
+    // INPUTFORMAT
+    #[group(CanBeIdentifierGroup)]
+    KeywordInputformat,
     // INVISIBLE
     #[group(VisibilityKeywordGroup, CanBeIdentifierGroup)]
     KeywordInvisible,
     // IS
     KeywordIs,
+    // ITEMS
+    #[group(CanBeIdentifierGroup)]
+    KeywordItems,
     // JOIN
     KeywordJoin,
     // KEEP
@@ -1079,6 +1103,9 @@ group TokenGroup {
     KeywordLast,
     // KEY
     KeywordKey,
+    // KEYS
+    #[group(CanBeIdentifierGroup)]
+    KeywordKeys,
     // KILL
     #[group(CanBeIdentifierGroup)]
     KeywordKill,
@@ -1086,6 +1113,8 @@ group TokenGroup {
     KeywordLanguage,
     // LATERAL
     KeywordLateral,
+    // LATERAL VIEW
+    KeywordLateralView,
     // LEADING
     #[group(TrimPositionKeywordGroup)]
     KeywordLeading,
@@ -1127,6 +1156,9 @@ group TokenGroup {
     KeywordMode,
     // MOD
     KeywordMod,
+    // MSCK
+    #[group(CanBeIdentifierGroup)]
+    KeywordMsck,
     // NAMES
     #[group(CanBeIdentifierGroup)]
     KeywordNames,
@@ -1199,6 +1231,9 @@ group TokenGroup {
     // OVERWRITE
     #[group(CanBeIdentifierGroup)]
     KeywordOverwrite,
+    // OUTPUTFORMAT
+    #[group(CanBeIdentifierGroup)]
+    KeywordOutputformat,
     // PARTITION
     #[group(CanBeIdentifierGroup)]
     KeywordPartition,
@@ -1252,6 +1287,9 @@ group TokenGroup {
     // RELATIVE
     #[group(CanBeIdentifierGroup)]
     KeywordRelative,
+    // REPAIR
+    #[group(CanBeIdentifierGroup)]
+    KeywordRepair,
     // RENAME
     #[group(DdlKeywordGroup, CanBeIdentifierGroup)]
     KeywordRename,
@@ -1306,6 +1344,15 @@ group TokenGroup {
     KeywordSession,
     // SESSION_USER
     KeywordSessionUser,
+    // SERDE
+    #[group(CanBeIdentifierGroup)]
+    KeywordSerde,
+    // SERDEPROPERTIES
+    #[group(CanBeIdentifierGroup)]
+    KeywordSerdeproperties,
+    // SKEWED
+    #[group(CanBeIdentifierGroup)]
+    KeywordSkewed,
     // SET
     #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TableSetActionModifierKeywordGroup)]
     KeywordSet,
@@ -1721,9 +1768,15 @@ group TokenGroup {
     // BITMAP
     #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
     KeywordBitmap,
+    // BUCKETS
+    #[group(CanBeIdentifierGroup)]
+    KeywordBuckets,
     // CLUSTERED
     #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
     KeywordClustered,
+    // CLUSTERED BY
+    #[group(CanBeIdentifierGroup)]
+    KeywordClusteredBy,
     // NONCLUSTERED
     #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
     KeywordNonclustered,
@@ -2516,6 +2569,17 @@ group NodeGroup {
     tables: Vec<TableReference>,
     partition_by_clause: Option<PartitionByClause>,
   },
+  // MSCK REPAIR TABLE t [ADD PARTITIONS]
+  #[group(StatementGroup)]
+  MsckRepairStatement {
+    table: Option<TableReference>,
+  },
+  // LATERAL VIEW expr alias AS col [, col] (Hive)
+  LateralViewClause {
+    function: Option<ExpressionGroup>,
+    alias: Option<CanBeIdentifierGroup>,
+    columns: Vec<ColumnReference>,
+  },
   // COMMENT ON TABLE/COLUMN/VIEW/... IS 'text'
   group StatementGroup, CommentStatementGroup {
     CommentTableStatement {
@@ -2775,6 +2839,18 @@ group NodeGroup {
     OrderByClause {
       items: Vec<OrderedExpression>,
     },
+    // DISTRIBUTE BY col1, col2 (Hive)
+    DistributeByClause {
+      items: Vec<ExpressionGroup>,
+    },
+    // SORT BY col1 [ASC|DESC], col2 (Hive)
+    SortByClause {
+      items: Vec<OrderedExpression>,
+    },
+    // CLUSTER BY col1, col2 (Hive)
+    ClusterByClause {
+      items: Vec<ExpressionGroup>,
+    },
     // LIMIT 10 [, 20]
     LimitClause {
       count: Option<ExpressionGroup>,
@@ -2851,6 +2927,14 @@ group NodeGroup {
     // ATTACH PARTITION p_1 {DEFAULT | FOR VALUES ...}
     AttachPartitionClause {
       partition: Option<TableReference>,
+    },
+    // ADD PARTITION (col=val) [LOCATION '...'] (Hive)
+    AddPartitionClause {
+      location: Option<ExpressionGroup>,
+    },
+    // DROP PARTITION (col=val) [IF EXISTS] (Hive)
+    DropPartitionClause {
+      condition: Option<ExpressionGroup>,
     },
     // RENAME CONSTRAINT old_c TO new_c
     RenameConstraintClause {},
@@ -3120,20 +3204,6 @@ group NodeGroup {
       when_clauses: Vec<WhenClause>,
       else_clause: Option<ElseClause>,
     },
-    // CAST(x AS INT)
-    #[group(ExpressionGroup)]
-    CastExpression {
-      operand: Option<ExpressionGroup>,
-      data_type: DataType,
-      format: Option<FormatClause>,
-    },
-    // TRY_CAST(x AS INT)
-    #[group(ExpressionGroup)]
-    TryCastExpression {
-      operand: Option<ExpressionGroup>,
-      data_type: DataType,
-      format: Option<FormatClause>,
-    },
     group ExpressionGroup, QuantifiedExpressionGroup {
       // EXISTS (SELECT ...)
       ExistsExpression {
@@ -3159,7 +3229,7 @@ group NodeGroup {
     },
     // array[1]
     #[group(ExpressionGroup)]
-    BracketExpression {
+    SubscriptExpression {
       operand: Option<ExpressionGroup>,
       index: Option<ExpressionGroup>,
     },
@@ -3317,39 +3387,6 @@ group NodeGroup {
         operand: Option<ExpressionGroup>,
         format: Option<CanBeIdentifierGroup>,
       },
-      // CONVERT(expr, type) or CONVERT(expr USING charset)
-      ConvertExpression {
-        operand: Option<ExpressionGroup>,
-        data_type: Option<DataType>,
-      },
-      // EXTRACT(YEAR FROM date)
-      ExtractExpression {
-        field: Option<CanBeIdentifierGroup>,
-        operand: Option<ExpressionGroup>,
-      },
-      // SUBSTRING(str FROM 1 FOR 3)
-      SubstringExpression {
-        operand: Option<ExpressionGroup>,
-        from_expr: Option<ExpressionGroup>,
-        for_expr: Option<ExpressionGroup>,
-      },
-      // TRIM(BOTH ' ' FROM str)
-      TrimExpression {
-        trim_char: Option<ExpressionGroup>,
-        operand: Option<ExpressionGroup>,
-      },
-      // OVERLAY(str PLACING repl FROM pos FOR len)
-      OverlayExpression {
-        operand: Option<ExpressionGroup>,
-        placing: Option<ExpressionGroup>,
-        from_expr: Option<ExpressionGroup>,
-        for_expr: Option<ExpressionGroup>,
-      },
-      // POSITION(substr IN str)
-      PositionExpression {
-        substr: Option<ExpressionGroup>,
-        operand: Option<ExpressionGroup>,
-      },
       // MATCH(col) AGAINST('text' IN BOOLEAN MODE)
       MatchAgainstExpression {
         columns: Vec<ExpressionGroup>,
@@ -3359,16 +3396,59 @@ group NodeGroup {
 
     // Function invocations
     group ExpressionGroup, CallExpressionGroup {
-      // fn(args)
-      FunctionCall {
+      // fn(args) or EXTRACT(field FROM expr)
+      CallExpression {
         function_reference: Option<TableReference>,
         arguments: Vec<ExpressionGroup>,
       },
       // ROW_NUMBER() OVER (...)
-      WindowFunctionCall {
+      WindowCallExpression {
         function_reference: Option<TableReference>,
         arguments: Vec<ExpressionGroup>,
         window_specification: Option<WindowSpecification>,
+      },
+    }
+
+    // Special argument forms inside CallExpression
+    group CallArgumentSpecialFormGroup {
+      // EXTRACT(field FROM expr) arg form
+      ExtractArgumentSpecialForm {
+        field: Option<CanBeIdentifierGroup>,
+        operand: Option<ExpressionGroup>,
+      },
+      // SUBSTRING(str FROM start FOR len) arg form
+      SubstringArgumentSpecialForm {
+        operand: Option<ExpressionGroup>,
+        from_expr: Option<ExpressionGroup>,
+        for_expr: Option<ExpressionGroup>,
+      },
+      // TRIM([LEADING|TRAILING|BOTH] [str] FROM expr) arg form
+      TrimArgumentSpecialForm {
+        trim_char: Option<ExpressionGroup>,
+        operand: Option<ExpressionGroup>,
+      },
+      // POSITION(substr IN str) arg form
+      PositionArgumentSpecialForm {
+        substr: Option<ExpressionGroup>,
+        operand: Option<ExpressionGroup>,
+      },
+      // CAST(expr AS type [FORMAT fmt]) / TRY_CAST / SAFE_CAST arg form
+      CastArgumentSpecialForm {
+        operand: Option<ExpressionGroup>,
+        data_type: Option<DataType>,
+        format: Option<FormatClause>,
+      },
+      // OVERLAY(str PLACING repl FROM pos [FOR len]) arg form
+      OverlayArgumentSpecialForm {
+        operand: Option<ExpressionGroup>,
+        placing: Option<ExpressionGroup>,
+        from_expr: Option<ExpressionGroup>,
+        for_expr: Option<ExpressionGroup>,
+      },
+      // CONVERT(expr, type) or CONVERT(expr USING charset) arg form
+      ConvertArgumentSpecialForm {
+        operand: Option<ExpressionGroup>,
+        data_type: Option<DataType>,
       },
     }
 
@@ -3772,6 +3852,19 @@ group NodeGroup {
       // STORED AS PARQUET
       StoredAsProperty {
         name: Option<CanBeIdentifierGroup>,
+      },
+      // CLUSTERED BY (cols) [SORTED BY (cols)] INTO N BUCKETS
+      ClusteredByProperty {
+        columns: Vec<ExpressionGroup>,
+      },
+      // SKEWED BY (cols) ON (values) [STORED AS DIRECTORIES]
+      SkewedByProperty {
+        columns: Vec<ColumnReference>,
+      },
+      // INPUTFORMAT 'class' OUTPUTFORMAT 'class'
+      InputformatProperty {
+        input_format: Option<ExpressionGroup>,
+        output_format: Option<ExpressionGroup>,
       },
       // LOCATION '/path'
       LocationProperty {

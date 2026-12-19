@@ -5,10 +5,10 @@ fn tsql__expressions__coalesce_nullif__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COALESCE(NULLIF(a, ''), 'default')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "COALESCE")
   (LParen "(")
-  (FunctionCall
+  (CallExpression
     (Identifier "NULLIF")
     (LParen "(")
     (Identifier "a")

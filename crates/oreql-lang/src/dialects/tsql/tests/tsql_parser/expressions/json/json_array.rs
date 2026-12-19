@@ -5,7 +5,7 @@ fn tsql__expressions__json_array__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_ARRAY(1, 'a', NULL NULL ON NULL)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordJsonArray "JSON_ARRAY")
   (LParen "(")
   (NumberLiteral

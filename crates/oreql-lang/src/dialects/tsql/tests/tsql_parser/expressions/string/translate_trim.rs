@@ -5,7 +5,7 @@ fn tsql__expressions__translate__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRANSLATE('abc', 'ab', '12')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "TRANSLATE")
   (LParen "(")
   (StringLiteral
@@ -27,15 +27,16 @@ fn tsql__expressions__trim_from__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRIM('x' FROM s)",
-    r#"(TrimExpression
+    r#"(CallExpression
   (KeywordTrim "TRIM")
   (LParen "(")
-  (StringLiteral
-    (String "'x'"))
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "s")
+  (TrimArgumentSpecialForm
+    (StringLiteral
+      (String "'x'"))
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (Whitespace " ")
+    (Identifier "s"))
   (RParen ")"))"#
   );
 }

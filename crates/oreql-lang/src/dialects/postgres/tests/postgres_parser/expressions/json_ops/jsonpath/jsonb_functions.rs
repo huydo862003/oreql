@@ -6,7 +6,7 @@ fn postgres__jsonpath__jsonb_path_query__should_parse() {
   assert_expression!(
     PostgresDialect,
     "jsonb_path_query(doc, '$.store.book[*].author')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "jsonb_path_query")
   (LParen "(")
   (Identifier "doc")
@@ -24,7 +24,7 @@ fn postgres__jsonpath__path_exists_function__should_parse() {
   assert_expression!(
     PostgresDialect,
     "jsonb_path_exists(doc, '$.key')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "jsonb_path_exists")
   (LParen "(")
   (Identifier "doc")
@@ -42,7 +42,7 @@ fn postgres__jsonpath__path_match_function__should_parse() {
   assert_expression!(
     PostgresDialect,
     "jsonb_path_match(doc, '$.price > 10')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "jsonb_path_match")
   (LParen "(")
   (Identifier "doc")

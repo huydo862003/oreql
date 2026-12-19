@@ -5,7 +5,7 @@ fn tsql__expressions__isnull__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ISNULL(a, 0)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordIsnull "ISNULL")
   (LParen "(")
   (Identifier "a")
@@ -22,7 +22,7 @@ fn tsql__expressions__isnumeric__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ISNUMERIC('123')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ISNUMERIC")
   (LParen "(")
   (StringLiteral

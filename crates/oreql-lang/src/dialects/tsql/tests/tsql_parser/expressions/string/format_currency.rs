@@ -5,7 +5,7 @@ fn tsql__expressions__format_currency__should_parse() {
   assert_expression!(
     TsqlDialect,
     "FORMAT(1234.5, 'C', 'en-US')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (KeywordFormat "FORMAT")
   (LParen "(")
   (NumberLiteral

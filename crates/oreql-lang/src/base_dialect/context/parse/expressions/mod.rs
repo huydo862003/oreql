@@ -181,7 +181,7 @@ impl ParserContext<'_> {
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         self.builder.start_node_at(table_checkpoint);
         self.parse_function_call_args::<D>();
-        self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
+        self.builder.finish_node(OreqlSyntaxKind::CallExpression);
       }
     }
     // Postfix table expressions (`TABLESAMPLE (...)`, `PIVOT (...)`, `UNPIVOT (...)`)
@@ -431,7 +431,7 @@ impl ParserContext<'_> {
           match kind {
             OreqlSyntaxKind::LParen => {
               self.parse_function_call_args::<D>();
-              self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
+              self.builder.finish_node(OreqlSyntaxKind::CallExpression);
             }
             OreqlSyntaxKind::LBracket => {
               self.eat_next_significant_token::<D>(); // [
@@ -440,7 +440,9 @@ impl ParserContext<'_> {
                 OreqlSyntaxKind::RBracket,
                 OreqlDiagnosticKind::ExpectedToken { expected: "]" },
               );
-              self.builder.finish_node(OreqlSyntaxKind::BracketExpression);
+              self
+                .builder
+                .finish_node(OreqlSyntaxKind::SubscriptExpression);
             }
             // Arrow `->` and fat arrow `=>` for lambda / JSON access
             OreqlSyntaxKind::Arrow | OreqlSyntaxKind::FatArrow => {
@@ -594,9 +596,9 @@ impl ParserContext<'_> {
       }
       // No-paren functions (CURRENT_DATE, CURRENT_TIMESTAMP, etc.)
       _ if config.allowed_no_paren_function_tokens.contains(kind) => {
-        self.builder.start_node(); // FunctionCall
+        self.builder.start_node(); // CallExpression
         self.eat_next_significant_token::<D>();
-        self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
+        self.builder.finish_node(OreqlSyntaxKind::CallExpression);
       }
       // Identifier or function keyword - emit as bare token
       _ if Self::is_identifier(kind, config.allowed_unquoted)

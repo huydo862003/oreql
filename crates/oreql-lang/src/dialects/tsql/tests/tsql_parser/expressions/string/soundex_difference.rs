@@ -5,7 +5,7 @@ fn tsql__expressions__soundex__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SOUNDEX('Smith')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SOUNDEX")
   (LParen "(")
   (StringLiteral
@@ -19,7 +19,7 @@ fn tsql__expressions__difference__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DIFFERENCE('Smith', 'Smythe')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DIFFERENCE")
   (LParen "(")
   (StringLiteral

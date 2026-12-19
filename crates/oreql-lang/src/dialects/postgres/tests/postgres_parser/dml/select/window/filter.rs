@@ -9,9 +9,9 @@ fn postgres__select__window_function_filter__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
+    (WindowCallExpression
       (FilterExpression
-        (FunctionCall
+        (CallExpression
           (Whitespace " ")
           (Identifier "COUNT")
           (LParen "(")

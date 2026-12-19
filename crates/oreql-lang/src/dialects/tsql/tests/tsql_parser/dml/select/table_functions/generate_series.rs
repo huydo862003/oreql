@@ -14,7 +14,7 @@ fn tsql__select__generate_series__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (FunctionCall
+      (CallExpression
         (TableReference
           (Whitespace " ")
           (Identifier "GENERATE_SERIES"))

@@ -5,7 +5,7 @@ fn tsql__expressions__type_id__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TYPE_ID('sys.varchar')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "TYPE_ID")
   (LParen "(")
   (StringLiteral
@@ -19,7 +19,7 @@ fn tsql__expressions__type_name__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TYPE_NAME(167)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "TYPE_NAME")
   (LParen "(")
   (NumberLiteral

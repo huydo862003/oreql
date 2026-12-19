@@ -6,7 +6,7 @@ fn oracle__functions__listagg__should_parse() {
   assert_expression!(
     OracleDialect,
     "LISTAGG(name, ', ')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LISTAGG")
   (LParen "(")
   (Identifier "name")
@@ -25,7 +25,7 @@ fn oracle__functions__listagg_within_group__should_parse() {
     OracleDialect,
     "LISTAGG(name, ', ') WITHIN GROUP (ORDER BY name)",
     r#"(WithinGroupExpression
-  (FunctionCall
+  (CallExpression
     (Identifier "LISTAGG")
     (LParen "(")
     (Identifier "name")

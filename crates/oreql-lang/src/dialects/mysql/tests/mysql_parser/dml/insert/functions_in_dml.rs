@@ -29,12 +29,12 @@ fn mysql__insert__functions_in_values__should_parse() {
     (TupleExpression
       (Whitespace " ")
       (LParen "(")
-      (FunctionCall
+      (CallExpression
         (Identifier "NOW")
         (LParen "(")
         (RParen ")"))
       (Comma ",")
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (KeywordUuid "UUID")
         (LParen "(")

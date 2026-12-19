@@ -5,17 +5,18 @@ use super::*;
 fn base__string_functions__trim_expression__should_parse() {
   assert_expression!(
     "TRIM(BOTH ' ' FROM s)",
-    r#"(TrimExpression
+    r#"(CallExpression
   (KeywordTrim "TRIM")
   (LParen "(")
-  (KeywordBoth "BOTH")
-  (StringLiteral
+  (TrimArgumentSpecialForm
+    (KeywordBoth "BOTH")
+    (StringLiteral
+      (Whitespace " ")
+      (String "' '"))
     (Whitespace " ")
-    (String "' '"))
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "s")
+    (KeywordFrom "FROM")
+    (Whitespace " ")
+    (Identifier "s"))
   (RParen ")"))"#
   );
 }
@@ -25,20 +26,21 @@ fn base__string_functions__trim_expression__should_parse() {
 fn base__string_functions__substring_expression__should_parse() {
   assert_expression!(
     "SUBSTRING(s FROM 1 FOR 3)",
-    r#"(SubstringExpression
+    r#"(CallExpression
   (KeywordSubstring "SUBSTRING")
   (LParen "(")
-  (Identifier "s")
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (NumberLiteral
+  (SubstringArgumentSpecialForm
+    (Identifier "s")
     (Whitespace " ")
-    (Number "1"))
-  (Whitespace " ")
-  (KeywordFor "FOR")
-  (NumberLiteral
+    (KeywordFrom "FROM")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "1"))
     (Whitespace " ")
-    (Number "3"))
+    (KeywordFor "FOR")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "3")))
   (RParen ")"))"#
   );
 }
@@ -48,15 +50,16 @@ fn base__string_functions__substring_expression__should_parse() {
 fn base__string_functions__position_expression__should_parse() {
   assert_expression!(
     "POSITION('x' IN s)",
-    r#"(PositionExpression
+    r#"(CallExpression
   (KeywordPosition "POSITION")
   (LParen "(")
-  (StringLiteral
-    (String "'x'"))
-  (Whitespace " ")
-  (KeywordIn "IN")
-  (Whitespace " ")
-  (Identifier "s")
+  (PositionArgumentSpecialForm
+    (StringLiteral
+      (String "'x'"))
+    (Whitespace " ")
+    (KeywordIn "IN")
+    (Whitespace " ")
+    (Identifier "s"))
   (RParen ")"))"#
   );
 }

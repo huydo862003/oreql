@@ -6,15 +6,16 @@ fn postgres__cast__integer__should_parse() {
   assert_expression!(
     PostgresDialect,
     "CAST(x AS INTEGER)",
-    r#"(CastExpression
+    r#"(CallExpression
   (KeywordCast "CAST")
   (LParen "(")
-  (Identifier "x")
-  (Whitespace " ")
-  (KeywordAs "AS")
-  (DataType
+  (CastArgumentSpecialForm
+    (Identifier "x")
     (Whitespace " ")
-    (KeywordInt "INTEGER"))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INTEGER")))
   (RParen ")"))"#
   );
 }
@@ -25,20 +26,21 @@ fn postgres__cast__varchar__should_parse() {
   assert_expression!(
     PostgresDialect,
     "CAST(y AS VARCHAR(255))",
-    r#"(CastExpression
+    r#"(CallExpression
   (KeywordCast "CAST")
   (LParen "(")
-  (Identifier "y")
-  (Whitespace " ")
-  (KeywordAs "AS")
-  (DataType
+  (CastArgumentSpecialForm
+    (Identifier "y")
     (Whitespace " ")
-    (KeywordVarchar "VARCHAR")
-    (DataTypeParameter
-      (LParen "(")
-      (NumberLiteral
-        (Number "255"))
-      (RParen ")")))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordVarchar "VARCHAR")
+      (DataTypeParameter
+        (LParen "(")
+        (NumberLiteral
+          (Number "255"))
+        (RParen ")"))))
   (RParen ")"))"#
   );
 }

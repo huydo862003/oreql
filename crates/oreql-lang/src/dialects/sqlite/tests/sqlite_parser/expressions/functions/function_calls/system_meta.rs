@@ -6,7 +6,7 @@ fn sqlite__function_calls__with_generate_series__should_parse() {
   assert_expression!(
     SqliteDialect,
     "GENERATE_SERIES(1, 5)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "GENERATE_SERIES")
   (LParen "(")
   (NumberLiteral
@@ -27,7 +27,7 @@ fn sqlite__function_calls__with_sqlite_version__should_parse() {
   assert_expression!(
     SqliteDialect,
     "SQLITE_VERSION()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SQLITE_VERSION")
   (LParen "(")
   (RParen ")"))"#
@@ -42,7 +42,7 @@ fn sqlite__function_calls__with_typeof__should_parse() {
   assert_expression!(
     SqliteDialect,
     "typeof(x)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "typeof")
   (LParen "(")
   (Identifier "x")
@@ -58,7 +58,7 @@ fn sqlite__function_calls__with_last_insert_rowid__should_parse() {
   assert_expression!(
     SqliteDialect,
     "last_insert_rowid()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "last_insert_rowid")
   (LParen "(")
   (RParen ")"))"#
@@ -73,7 +73,7 @@ fn sqlite__function_calls__with_changes__should_parse() {
   assert_expression!(
     SqliteDialect,
     "changes()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "changes")
   (LParen "(")
   (RParen ")"))"#

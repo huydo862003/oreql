@@ -40,7 +40,7 @@ fn mysql__create_table__column_constraints__should_parse() {
       (KeywordOn "ON")
       (Whitespace " ")
       (KeywordUpdate "UPDATE")
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (KeywordCurrentTimestamp "CURRENT_TIMESTAMP"))))
   (Comma ",")

@@ -13,7 +13,7 @@ fn oracle__select__keep_dense_rank_first__should_parse() {
       (Identifier "dept_id"))
     (Comma ",")
     (KeepExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "MAX")
         (LParen "(")

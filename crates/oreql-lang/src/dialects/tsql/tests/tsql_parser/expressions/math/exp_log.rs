@@ -5,7 +5,7 @@ fn tsql__expressions__exp__should_parse() {
   assert_expression!(
     TsqlDialect,
     "EXP(1)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "EXP")
   (LParen "(")
   (NumberLiteral
@@ -19,7 +19,7 @@ fn tsql__expressions__log_base__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LOG(10, 2)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LOG")
   (LParen "(")
   (NumberLiteral
@@ -37,7 +37,7 @@ fn tsql__expressions__log10__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LOG10(100)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LOG10")
   (LParen "(")
   (NumberLiteral

@@ -19,7 +19,7 @@ fn mysql__create_index__prefix_and_using_btree__should_parse() {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "name")
       (LParen "(")
       (NumberLiteral

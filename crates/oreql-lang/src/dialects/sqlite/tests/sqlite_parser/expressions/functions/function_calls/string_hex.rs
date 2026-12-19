@@ -6,7 +6,7 @@ fn sqlite__function_calls__with_instr__should_parse() {
   assert_expression!(
     SqliteDialect,
     "INSTR(haystack, needle)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "INSTR")
   (LParen "(")
   (Identifier "haystack")
@@ -25,7 +25,7 @@ fn sqlite__function_calls__with_unhex__should_parse() {
   assert_expression!(
     SqliteDialect,
     "UNHEX(a, b)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "UNHEX")
   (LParen "(")
   (Identifier "a")

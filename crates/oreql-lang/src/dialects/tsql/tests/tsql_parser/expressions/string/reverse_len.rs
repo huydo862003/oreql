@@ -5,7 +5,7 @@ fn tsql__expressions__reverse__should_parse() {
   assert_expression!(
     TsqlDialect,
     "REVERSE('abcdef')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "REVERSE")
   (LParen "(")
   (StringLiteral
@@ -19,7 +19,7 @@ fn tsql__expressions__len__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LEN('hello')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "LEN")
   (LParen "(")
   (StringLiteral

@@ -11,7 +11,7 @@ fn oracle__select__having__should_parse() {
     (Whitespace " ")
     (KeywordA "a")
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "count")
       (LParen "(")
@@ -34,7 +34,7 @@ fn oracle__select__having__should_parse() {
     (Whitespace " ")
     (KeywordHaving "HAVING")
     (BinaryExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "count")
         (LParen "(")

@@ -5,7 +5,7 @@ fn tsql__expressions__smalldatetimefromparts__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SMALLDATETIMEFROMPARTS(2026, 12, 17, 23, 39)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "SMALLDATETIMEFROMPARTS")
   (LParen "(")
   (NumberLiteral

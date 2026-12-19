@@ -6,7 +6,7 @@ fn sqlite__json__json_extract__should_parse() {
   assert_expression!(
     SqliteDialect,
     "json_extract(doc, '$.name')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "json_extract")
   (LParen "(")
   (Identifier "doc")
@@ -24,7 +24,7 @@ fn sqlite__json__json_set__should_parse() {
   assert_expression!(
     SqliteDialect,
     "json_set(doc, '$.name', 'new')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "json_set")
   (LParen "(")
   (Identifier "doc")
@@ -46,7 +46,7 @@ fn sqlite__json__json_array_length__should_parse() {
   assert_expression!(
     SqliteDialect,
     "json_array_length(doc, '$.items')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "json_array_length")
   (LParen "(")
   (Identifier "doc")

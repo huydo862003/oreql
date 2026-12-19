@@ -14,7 +14,7 @@ fn tsql__select__string_split__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (FunctionCall
+      (CallExpression
         (TableReference
           (Whitespace " ")
           (Identifier "STRING_SPLIT"))

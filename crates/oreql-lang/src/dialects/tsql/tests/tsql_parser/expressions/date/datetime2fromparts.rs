@@ -5,7 +5,7 @@ fn tsql__expressions__datetime2fromparts__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATETIME2FROMPARTS(2026, 12, 17, 23, 38, 0, 0, 3)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATETIME2FROMPARTS")
   (LParen "(")
   (NumberLiteral

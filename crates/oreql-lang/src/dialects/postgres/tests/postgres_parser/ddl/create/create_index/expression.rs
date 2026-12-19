@@ -20,7 +20,7 @@ fn postgres__create_index__expression_column__should_parse() {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "lower")
       (LParen "(")
       (Identifier "name")

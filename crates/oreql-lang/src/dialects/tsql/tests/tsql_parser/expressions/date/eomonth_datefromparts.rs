@@ -5,10 +5,10 @@ fn tsql__expressions__eomonth__should_parse() {
   assert_expression!(
     TsqlDialect,
     "EOMONTH(GETDATE(), 1)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "EOMONTH")
   (LParen "(")
-  (FunctionCall
+  (CallExpression
     (Identifier "GETDATE")
     (LParen "(")
     (RParen ")"))
@@ -25,7 +25,7 @@ fn tsql__expressions__datefromparts__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATEFROMPARTS(2026, 12, 17)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "DATEFROMPARTS")
   (LParen "(")
   (NumberLiteral

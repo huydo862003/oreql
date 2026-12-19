@@ -5,7 +5,7 @@ fn tsql__expressions__rand__should_parse() {
   assert_expression!(
     TsqlDialect,
     "RAND(42)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "RAND")
   (LParen "(")
   (NumberLiteral
@@ -19,7 +19,7 @@ fn tsql__expressions__pi__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PI()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "PI")
   (LParen "(")
   (RParen ")"))"#

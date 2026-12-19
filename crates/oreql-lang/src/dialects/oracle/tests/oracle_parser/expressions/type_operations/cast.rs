@@ -5,15 +5,16 @@ fn oracle__cast__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "CAST(x AS INT)",
-    r#"(CastExpression
+    r#"(CallExpression
   (KeywordCast "CAST")
   (LParen "(")
-  (Identifier "x")
-  (Whitespace " ")
-  (KeywordAs "AS")
-  (DataType
+  (CastArgumentSpecialForm
+    (Identifier "x")
     (Whitespace " ")
-    (KeywordInt "INT"))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
   (RParen ")"))"#
   );
 }

@@ -1,8 +1,9 @@
-//! Handlers for functions with special syntax (EXTRACT, TRIM, SUBSTRING, POSITION, OVERLAY)
+//! Handlers for functions with special argument syntax (EXTRACT, TRIM, SUBSTRING, POSITION, OVERLAY)
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::base_dialect::context::parse::expressions::ExpressionConfig;
+use crate::base_dialect::prec;
 use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
@@ -16,17 +17,21 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
+    self.builder.start_node();
     D::parse_expression(self);
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing) {
       D::parse_identifier(self);
     } else if self.eat_if::<D>(OreqlSyntaxKind::Comma) {
       D::parse_data_type(self);
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::ConvertArgumentSpecialForm);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self.builder.finish_node(OreqlSyntaxKind::ConvertExpression);
+    self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
   /// [Dispatch handler] Parse `MATCH(col, ...) AGAINST('text' [IN BOOLEAN MODE | ...])`
@@ -72,6 +77,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
+    self.builder.start_node();
     // Field name (YEAR, MONTH, DAY, HOUR, etc.)
     D::parse_identifier(self);
     // FROM or comma separator
@@ -83,11 +89,14 @@ impl ParserContext<'_> {
       );
     }
     D::parse_expression(self);
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::ExtractArgumentSpecialForm);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self.builder.finish_node(OreqlSyntaxKind::ExtractExpression);
+    self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
   /// [Dispatch handler] Parse `TRIM([LEADING|TRAILING|BOTH] [chars FROM] str)` or `TRIM(str, chars)`
@@ -100,14 +109,17 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
-    // Optional position keyword (LEADING, TRAILING, BOTH)
-    if matches!(
+    let has_special_form = matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordLeading
         | OreqlSyntaxKind::KeywordTrailing
         | OreqlSyntaxKind::KeywordBoth
-    ) {
-      self.eat_next_significant_token::<D>();
+    );
+    // Peek ahead: if we have LEADING/TRAILING/BOTH, or the expr is followed by FROM, it's special
+    // We always wrap in TrimArgumentSpecialForm since TRIM syntax is always keyword-special
+    self.builder.start_node();
+    if has_special_form {
+      self.eat_next_significant_token::<D>(); // LEADING | TRAILING | BOTH
     }
     D::parse_expression(self);
     // Optional FROM clause
@@ -118,11 +130,14 @@ impl ParserContext<'_> {
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
       D::parse_expression(self);
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::TrimArgumentSpecialForm);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self.builder.finish_node(OreqlSyntaxKind::TrimExpression);
+    self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
   /// [Dispatch handler] Parse `SUBSTRING(str FROM start [FOR len])` or `SUBSTRING(str, start, len)`
@@ -135,6 +150,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
+    self.builder.start_node();
     D::parse_expression(self);
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordFrom) {
       D::parse_expression(self);
@@ -146,13 +162,14 @@ impl ParserContext<'_> {
         D::parse_expression(self);
       }
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::SubstringArgumentSpecialForm);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self
-      .builder
-      .finish_node(OreqlSyntaxKind::SubstringExpression);
+    self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
   /// [Dispatch handler] Parse `POSITION(substr IN str)` or `POSITION(substr, str)`
@@ -165,8 +182,14 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
-    // Parse substr at higher binding power to prevent IN from being captured as an infix
-    self.parse_expression_binding_power::<D>(config, 51);
+    self.builder.start_node();
+    // Parse substr stopping before IN using the dialect's actual IN precedence in case it is overridden
+    let in_prec = config
+      .infix_operators
+      .get(&[OreqlSyntaxKind::KeywordIn])
+      .map(|op| op.precedence)
+      .unwrap_or(prec::PREDICATE);
+    self.parse_expression_binding_power::<D>(config, in_prec + 1);
     if !self.eat_if::<D>(OreqlSyntaxKind::KeywordIn) && !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
       self.expect::<D>(
         OreqlSyntaxKind::KeywordIn,
@@ -174,13 +197,14 @@ impl ParserContext<'_> {
       );
     }
     D::parse_expression(self);
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::PositionArgumentSpecialForm);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self
-      .builder
-      .finish_node(OreqlSyntaxKind::PositionExpression);
+    self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
   /// [Dispatch handler] Parse `OVERLAY(str PLACING repl FROM pos [FOR len])`
@@ -193,6 +217,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
+    self.builder.start_node();
     D::parse_expression(self);
     if self.expect::<D>(
       OreqlSyntaxKind::KeywordPlacing,
@@ -218,10 +243,13 @@ impl ParserContext<'_> {
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordFor) {
       D::parse_expression(self);
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::OverlayArgumentSpecialForm);
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self.builder.finish_node(OreqlSyntaxKind::OverlayExpression);
+    self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 }

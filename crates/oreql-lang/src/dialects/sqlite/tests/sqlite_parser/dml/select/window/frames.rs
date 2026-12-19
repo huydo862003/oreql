@@ -9,8 +9,8 @@ fn sqlite__select__window_function_rows_between__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "SUM")
         (LParen "(")
@@ -65,8 +65,8 @@ fn sqlite__window_function_groups_frame_type() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "ROW_NUMBER")
         (LParen "(")
@@ -112,8 +112,8 @@ fn sqlite__window_function_frame_spec() {
       (Whitespace " ")
       (Identifier "a"))
     (Comma ",")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "sum")
         (LParen "(")

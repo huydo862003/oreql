@@ -10,7 +10,7 @@ fn postgres__select__within_group__should_parse() {
   (SelectClause
     (KeywordSelect "SELECT")
     (WithinGroupExpression
-      (FunctionCall
+      (CallExpression
         (Whitespace " ")
         (Identifier "PERCENTILE_CONT")
         (LParen "(")

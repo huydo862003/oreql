@@ -110,7 +110,7 @@ fn sqlite__select_statement__with_table_valued_function_in_from__should_parse() 
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (FunctionCall
+      (CallExpression
         (TableReference
           (Whitespace " ")
           (Identifier "GENERATE_SERIES"))

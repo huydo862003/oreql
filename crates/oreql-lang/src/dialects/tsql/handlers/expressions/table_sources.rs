@@ -20,7 +20,7 @@ pub fn parse_tsql_changetable(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::RParen,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: ")" },
   );
-  context.builder.finish_node(OreqlSyntaxKind::FunctionCall);
+  context.builder.finish_node(OreqlSyntaxKind::CallExpression);
 }
 
 /// Parse T-SQL `OPENROWSET(BULK file, ...)`
@@ -52,7 +52,7 @@ pub fn parse_tsql_openrowset(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::RParen,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: ")" },
   );
-  context.builder.finish_node(OreqlSyntaxKind::FunctionCall);
+  context.builder.finish_node(OreqlSyntaxKind::CallExpression);
 }
 
 /// Parse T-SQL `PREDICT(MODEL = expr, DATA = table_ref [AS alias])`
@@ -95,5 +95,5 @@ pub fn parse_tsql_predict(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::RParen,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: ")" },
   );
-  context.builder.finish_node(OreqlSyntaxKind::FunctionCall);
+  context.builder.finish_node(OreqlSyntaxKind::CallExpression);
 }

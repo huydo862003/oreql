@@ -67,7 +67,7 @@ fn sqlite__create_index__expression_partial__should_parse() {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (FunctionCall
+    (CallExpression
       (Identifier "LOWER")
       (LParen "(")
       (Identifier "email")

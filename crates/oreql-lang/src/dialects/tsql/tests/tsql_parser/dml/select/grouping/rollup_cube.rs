@@ -16,7 +16,7 @@ fn tsql__select__group_by_rollup__should_parse() {
       (Whitespace " ")
       (Identifier "b"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "SUM")
       (LParen "(")
@@ -61,7 +61,7 @@ fn tsql__select__group_by_cube__should_parse() {
       (Whitespace " ")
       (Identifier "b"))
     (Comma ",")
-    (FunctionCall
+    (CallExpression
       (Whitespace " ")
       (Identifier "SUM")
       (LParen "(")

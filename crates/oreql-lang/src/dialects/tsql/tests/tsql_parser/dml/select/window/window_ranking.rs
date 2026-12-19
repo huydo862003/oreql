@@ -8,8 +8,8 @@ fn tsql__select__ranking_functions__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "ROW_NUMBER")
         (LParen "(")
@@ -26,8 +26,8 @@ fn tsql__select__ranking_functions__should_parse() {
             (Identifier "id")))
         (RParen ")")))
     (Comma ",")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "RANK")
         (LParen "(")
@@ -47,8 +47,8 @@ fn tsql__select__ranking_functions__should_parse() {
               (KeywordDesc "DESC"))))
         (RParen ")")))
     (Comma ",")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "DENSE_RANK")
         (LParen "(")
@@ -68,8 +68,8 @@ fn tsql__select__ranking_functions__should_parse() {
               (KeywordDesc "DESC"))))
         (RParen ")")))
     (Comma ",")
-    (WindowFunctionCall
-      (FunctionCall
+    (WindowCallExpression
+      (CallExpression
         (Whitespace " ")
         (Identifier "NTILE")
         (LParen "(")

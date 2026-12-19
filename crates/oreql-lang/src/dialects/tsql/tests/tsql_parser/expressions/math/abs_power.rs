@@ -5,7 +5,7 @@ fn tsql__expressions__abs__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ABS(-5)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "ABS")
   (LParen "(")
   (UnaryExpression
@@ -22,7 +22,7 @@ fn tsql__expressions__power__should_parse() {
   assert_expression!(
     TsqlDialect,
     "POWER(2, 3)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (Identifier "POWER")
   (LParen "(")
   (NumberLiteral

@@ -5,7 +5,7 @@ fn tsql__expressions__xml_value_method__should_parse() {
   assert_expression!(
     TsqlDialect,
     "doc.value('(/Root/Item/@id)[1]', 'INT')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (DotExpression
     (Identifier "doc")
     (Dot ".")
@@ -26,7 +26,7 @@ fn tsql__expressions__xml_exist_method__should_parse() {
   assert_expression!(
     TsqlDialect,
     "doc.exist('/Root/Item')",
-    r#"(FunctionCall
+    r#"(CallExpression
   (DotExpression
     (Identifier "doc")
     (Dot ".")

@@ -5,14 +5,15 @@ use super::*;
 fn base__extract__extract_expression__should_parse() {
   assert_expression!(
     "EXTRACT(YEAR FROM d)",
-    r#"(ExtractExpression
+    r#"(CallExpression
   (KeywordExtract "EXTRACT")
   (LParen "(")
-  (Identifier "YEAR")
-  (Whitespace " ")
-  (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "d")
+  (ExtractArgumentSpecialForm
+    (Identifier "YEAR")
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (Whitespace " ")
+    (Identifier "d"))
   (RParen ")"))"#
   );
 }

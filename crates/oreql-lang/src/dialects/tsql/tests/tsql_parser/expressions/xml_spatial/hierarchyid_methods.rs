@@ -5,7 +5,7 @@ fn tsql__expressions__hierarchyid_getlevel__should_parse() {
   assert_expression!(
     TsqlDialect,
     "node.GetLevel()",
-    r#"(FunctionCall
+    r#"(CallExpression
   (DotExpression
     (Identifier "node")
     (Dot ".")
@@ -20,7 +20,7 @@ fn tsql__expressions__hierarchyid_isdescendantof__should_parse() {
   assert_expression!(
     TsqlDialect,
     "node.IsDescendantOf(@root)",
-    r#"(FunctionCall
+    r#"(CallExpression
   (DotExpression
     (Identifier "node")
     (Dot ".")
