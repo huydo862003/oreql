@@ -1,0 +1,98 @@
+use super::*;
+
+#[test]
+fn tsql__select__ranking_functions__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "SELECT ROW_NUMBER() OVER (ORDER BY id), RANK() OVER (ORDER BY score DESC), DENSE_RANK() OVER (ORDER BY score DESC), NTILE(4) OVER (ORDER BY id) FROM t",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (WindowFunctionCall
+      (FunctionCall
+        (Whitespace " ")
+        (Identifier "ROW_NUMBER")
+        (LParen "(")
+        (RParen ")"))
+      (Whitespace " ")
+      (KeywordOver "OVER")
+      (WindowSpecification
+        (Whitespace " ")
+        (LParen "(")
+        (OrderByClause
+          (KeywordOrderBy "ORDER BY")
+          (OrderedExpression
+            (Whitespace " ")
+            (Identifier "id")))
+        (RParen ")")))
+    (Comma ",")
+    (WindowFunctionCall
+      (FunctionCall
+        (Whitespace " ")
+        (Identifier "RANK")
+        (LParen "(")
+        (RParen ")"))
+      (Whitespace " ")
+      (KeywordOver "OVER")
+      (WindowSpecification
+        (Whitespace " ")
+        (LParen "(")
+        (OrderByClause
+          (KeywordOrderBy "ORDER BY")
+          (OrderedExpression
+            (Whitespace " ")
+            (Identifier "score")
+            (OrderByQualifier
+              (Whitespace " ")
+              (KeywordDesc "DESC"))))
+        (RParen ")")))
+    (Comma ",")
+    (WindowFunctionCall
+      (FunctionCall
+        (Whitespace " ")
+        (Identifier "DENSE_RANK")
+        (LParen "(")
+        (RParen ")"))
+      (Whitespace " ")
+      (KeywordOver "OVER")
+      (WindowSpecification
+        (Whitespace " ")
+        (LParen "(")
+        (OrderByClause
+          (KeywordOrderBy "ORDER BY")
+          (OrderedExpression
+            (Whitespace " ")
+            (Identifier "score")
+            (OrderByQualifier
+              (Whitespace " ")
+              (KeywordDesc "DESC"))))
+        (RParen ")")))
+    (Comma ",")
+    (WindowFunctionCall
+      (FunctionCall
+        (Whitespace " ")
+        (Identifier "NTILE")
+        (LParen "(")
+        (NumberLiteral
+          (Number "4"))
+        (RParen ")"))
+      (Whitespace " ")
+      (KeywordOver "OVER")
+      (WindowSpecification
+        (Whitespace " ")
+        (LParen "(")
+        (OrderByClause
+          (KeywordOrderBy "ORDER BY")
+          (OrderedExpression
+            (Whitespace " ")
+            (Identifier "id")))
+        (RParen ")"))))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (TableReference
+        (Whitespace " ")
+        (Identifier "t")))))"#
+  );
+}

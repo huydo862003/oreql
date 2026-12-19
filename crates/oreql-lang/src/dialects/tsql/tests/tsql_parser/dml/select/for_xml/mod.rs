@@ -1,0 +1,17 @@
+use super::*;
+mod for_xml_auto;
+mod for_xml_auto_elements;
+mod for_xml_auto_root;
+mod for_xml_auto_type_elements;
+mod for_xml_auto_type_root;
+mod for_xml_explicit;
+mod for_xml_explicit_root;
+mod for_xml_explicit_type;
+mod for_xml_path;
+mod for_xml_path_elements;
+mod for_xml_path_elements_root;
+mod for_xml_path_root_type;
+mod for_xml_path_type;
+mod for_xml_raw;
+mod for_xml_raw_elements_root;
+mod for_xml_raw_root;

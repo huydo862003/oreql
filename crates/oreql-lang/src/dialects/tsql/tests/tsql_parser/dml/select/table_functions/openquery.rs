@@ -1,0 +1,30 @@
+use super::*;
+
+#[test]
+fn tsql__select__openquery__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "SELECT * FROM OPENQUERY(LinkedSrv, 'SELECT 1')",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (StarExpression
+      (Whitespace " ")
+      (Star "*")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (FunctionCall
+        (TableReference
+          (Whitespace " ")
+          (Identifier "OPENQUERY"))
+        (LParen "(")
+        (Identifier "LinkedSrv")
+        (Comma ",")
+        (StringLiteral
+          (Whitespace " ")
+          (String "'SELECT 1'"))
+        (RParen ")")))))"#
+  );
+}

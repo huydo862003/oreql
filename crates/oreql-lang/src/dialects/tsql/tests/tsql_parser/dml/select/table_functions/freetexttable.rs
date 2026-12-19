@@ -1,0 +1,40 @@
+use super::*;
+
+#[test]
+fn tsql__select__freetexttable__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "SELECT * FROM FREETEXTTABLE(dbo.docs, body, 'database engine', 10)",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (StarExpression
+      (Whitespace " ")
+      (Star "*")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (FunctionCall
+        (TableReference
+          (Whitespace " ")
+          (Identifier "FREETEXTTABLE"))
+        (LParen "(")
+        (DotExpression
+          (Identifier "dbo")
+          (Dot ".")
+          (Identifier "docs"))
+        (Comma ",")
+        (Whitespace " ")
+        (Identifier "body")
+        (Comma ",")
+        (StringLiteral
+          (Whitespace " ")
+          (String "'database engine'"))
+        (Comma ",")
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "10"))
+        (RParen ")")))))"#
+  );
+}

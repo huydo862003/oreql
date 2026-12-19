@@ -1,0 +1,31 @@
+use super::*;
+
+#[test]
+fn tsql__create_or_alter_view__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "CREATE OR ALTER VIEW dbo.v AS SELECT 1",
+    r#"(CreateViewStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordOr "OR")
+  (Whitespace " ")
+  (KeywordAlter "ALTER")
+  (Whitespace " ")
+  (KeywordView "VIEW")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "dbo")
+    (Dot ".")
+    (Identifier "v"))
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
+  );
+}

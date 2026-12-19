@@ -1,0 +1,133 @@
+use super::*;
+
+#[test]
+fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
+  assert_tree!(
+    "WITH cte (id, parent_id) AS (SELECT id, parent_id FROM dbo.tree WHERE parent_id IS NULL UNION ALL SELECT t.id, t.parent_id FROM dbo.tree t INNER JOIN cte c ON t.parent_id = c.id) SELECT id FROM cte",
+    r#"(SelectStatement
+  (WithClause
+    (KeywordWith "WITH")
+    (CommonTableExpressionClause
+      (Whitespace " ")
+      (Identifier "cte")
+      (Whitespace " ")
+      (LParen "(")
+      (ColumnReference
+        (Identifier "id"))
+      (Comma ",")
+      (ColumnReference
+        (Whitespace " ")
+        (Identifier "parent_id"))
+      (RParen ")")
+      (Whitespace " ")
+      (KeywordAs "AS")
+      (Whitespace " ")
+      (LParen "(")
+      (UnionExpression
+        (SelectStatement
+          (SelectClause
+            (KeywordSelect "SELECT")
+            (ColumnReference
+              (Whitespace " ")
+              (Identifier "id"))
+            (Comma ",")
+            (ColumnReference
+              (Whitespace " ")
+              (Identifier "parent_id")))
+          (FromClause
+            (Whitespace " ")
+            (KeywordFrom "FROM")
+            (TableExpression
+              (TableReference
+                (Whitespace " ")
+                (Identifier "dbo")
+                (Dot ".")
+                (Identifier "tree"))))
+          (WhereClause
+            (Whitespace " ")
+            (KeywordWhere "WHERE")
+            (IsExpression
+              (Whitespace " ")
+              (Identifier "parent_id")
+              (Whitespace " ")
+              (KeywordIs "IS")
+              (NullLiteral
+                (Whitespace " ")
+                (KeywordNull "NULL")))))
+        (Whitespace " ")
+        (KeywordUnion "UNION")
+        (SetQuantifier
+          (Whitespace " ")
+          (KeywordAll "ALL"))
+        (SelectStatement
+          (SelectClause
+            (Whitespace " ")
+            (KeywordSelect "SELECT")
+            (ColumnReference
+              (Whitespace " ")
+              (Identifier "t")
+              (Dot ".")
+              (Identifier "id"))
+            (Comma ",")
+            (ColumnReference
+              (Whitespace " ")
+              (Identifier "t")
+              (Dot ".")
+              (Identifier "parent_id")))
+          (FromClause
+            (Whitespace " ")
+            (KeywordFrom "FROM")
+            (JoinExpression
+              (TableExpression
+                (TableAliasExpression
+                  (TableReference
+                    (Whitespace " ")
+                    (Identifier "dbo")
+                    (Dot ".")
+                    (Identifier "tree"))
+                  (Whitespace " ")
+                  (Identifier "t")))
+              (Whitespace " ")
+              (KeywordInner "INNER")
+              (Whitespace " ")
+              (KeywordJoin "JOIN")
+              (TableExpression
+                (TableAliasExpression
+                  (TableReference
+                    (Whitespace " ")
+                    (Identifier "cte"))
+                  (Whitespace " ")
+                  (Identifier "c")))
+              (JoinOnClause
+                (Whitespace " ")
+                (KeywordOn "ON")
+                (BinaryExpression
+                  (DotExpression
+                    (Whitespace " ")
+                    (Identifier "t")
+                    (Dot ".")
+                    (Identifier "parent_id"))
+                  (Operator
+                    (Whitespace " ")
+                    (Eq "="))
+                  (DotExpression
+                    (Whitespace " ")
+                    (Identifier "c")
+                    (Dot ".")
+                    (Identifier "id"))))))))
+      (RParen ")")))
+  (SelectClause
+    (Whitespace " ")
+    (KeywordSelect "SELECT")
+    (ColumnReference
+      (Whitespace " ")
+      (Identifier "id")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (TableReference
+        (Whitespace " ")
+        (Identifier "cte")))))"#
+  );
+}

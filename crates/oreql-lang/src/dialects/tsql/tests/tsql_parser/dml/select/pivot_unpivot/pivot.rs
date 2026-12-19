@@ -1,0 +1,53 @@
+use super::*;
+
+#[test]
+fn tsql__select__pivot__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "SELECT * FROM sales PIVOT (SUM(amount) FOR quarter IN (Q1, Q2)) AS p",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (StarExpression
+      (Whitespace " ")
+      (Star "*")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (TableAliasExpression
+        (PivotExpression
+          (TableReference
+            (Whitespace " ")
+            (Identifier "sales"))
+          (PivotClause
+            (Whitespace " ")
+            (KeywordPivot "PIVOT")
+            (Whitespace " ")
+            (LParen "(")
+            (FunctionCall
+              (Identifier "SUM")
+              (LParen "(")
+              (Identifier "amount")
+              (RParen ")"))
+            (Whitespace " ")
+            (KeywordFor "FOR")
+            (InExpression
+              (Whitespace " ")
+              (Identifier "quarter")
+              (Whitespace " ")
+              (KeywordIn "IN")
+              (Whitespace " ")
+              (LParen "(")
+              (Identifier "Q1")
+              (Comma ",")
+              (Whitespace " ")
+              (Identifier "Q2")
+              (RParen ")"))
+            (RParen ")")))
+        (Whitespace " ")
+        (KeywordAs "AS")
+        (Whitespace " ")
+        (Identifier "p")))))"#
+  );
+}

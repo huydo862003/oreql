@@ -1,0 +1,12 @@
+use super::*;
+mod backup_restore;
+mod control_flow;
+mod cursors;
+mod dbcc;
+mod grant_revoke;
+mod objects_ddl;
+mod partitioning;
+mod security;
+mod service_broker;
+mod set;
+mod transactions_batch;
