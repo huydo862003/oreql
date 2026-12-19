@@ -128,9 +128,10 @@ mod tests {
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (TableExpression
+        (TableReference
+          (Whitespace " ")
+          (Identifier "t"))))))"#
     );
   }
 

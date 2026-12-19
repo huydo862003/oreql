@@ -271,7 +271,7 @@ impl ParserContext<'_> {
 
   /// Parse `REFERENCES table [(cols)] [MATCH ...] [ON DELETE|UPDATE action]... [modifiers]`
   #[inline]
-  pub(super) fn parse_references_constraint<D: DialectParser>(
+  pub fn parse_references_constraint<D: DialectParser>(
     &mut self,
     constraint_modifiers: Option<&SyntaxDispatchTable>,
   ) {

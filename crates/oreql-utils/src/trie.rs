@@ -48,6 +48,20 @@ impl<K: Copy + Ord, V: Copy> TrieMap<K, V> {
   pub fn from_entries(entries: &[(&[K], V)]) -> Self {
     entries.iter().copied().collect()
   }
+
+  /// Return a new trie containing all entries from `self` plus `extra` (overriding duplicates)
+  pub fn extend(&self, extra: &[(&[K], V)]) -> Self {
+    let mut collected: Vec<(Vec<K>, V)> = Vec::new();
+    let mut path: Vec<K> = Vec::new();
+    self.collect_entries(0, &mut path, &mut collected);
+    for &(keys, value) in extra {
+      collected.push((keys.to_vec(), value));
+    }
+    collected
+      .iter()
+      .map(|(keys, value)| (keys.as_slice(), *value))
+      .collect()
+  }
 }
 
 impl<'a, K: Copy + Ord + 'a, V: Copy> FromIterator<(&'a [K], V)> for TrieMap<K, V> {

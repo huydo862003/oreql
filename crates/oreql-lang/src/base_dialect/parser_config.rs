@@ -297,6 +297,9 @@ oreql_macros::define_dialect_config! {
     // Clauses after a CTE body, e.g SQL:2011 `SEARCH ...`, `CYCLE ...`
     pub cte_post_query_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
 
+    // Clauses after RETURNING exprs, e.g Oracle `INTO var`
+    pub returning_post_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
+
     // Modifiers after MERGE, e.g `TOP (n)`
     pub merge_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
 
@@ -316,6 +319,11 @@ oreql_macros::define_dialect_config! {
       (&[KeywordTableSample], SyntaxDispatchEntry::handler(10, |context| context.parse_table_sample_postfix::<D>())),
       (&[KeywordPivot],       SyntaxDispatchEntry::handler(10, |context| context.parse_pivot_postfix::<D>())),
       (&[KeywordUnpivot],     SyntaxDispatchEntry::handler(10, |context| context.parse_unpivot_postfix::<D>())),
+    ]),
+
+    // Trailing clauses inside `TABLESAMPLE (...)`, e.g `REPEATABLE (seed)`
+    pub table_sample_post_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordRepeatable], SyntaxDispatchEntry::handler(1, |context| context.parse_table_sample_repeatable_clause::<D>())),
     ]),
 
     // Post-FROM clauses dispatched by position (rank enforces clause ordering)
@@ -603,168 +611,332 @@ oreql_macros::define_dialect_config! {
     ) {
       let mut set: SyntaxKindSet = [
         Identifier,
+        KeywordA,
+        KeywordAbort,
+        KeywordAbsolute,
+        KeywordAccess,
         KeywordAdd,
+        KeywordAfter,
         KeywordAll,
+        KeywordAlgorithm,
         KeywordAnalyze,
+        KeywordAnsiNulls,
         KeywordAnti,
+        KeywordApplication,
         KeywordApply,
         KeywordAsc,
         KeywordAsof,
+        KeywordAssembly,
+        KeywordAsymmetric,
+        KeywordAt,
+        KeywordAttach,
+        KeywordAudit,
+        KeywordAuthorization,
         KeywordAutoIncrement,
+        KeywordAvailability,
+        KeywordBackup,
+        KeywordBackward,
+        KeywordBefore,
         KeywordBegin,
+        KeywordBitmap,
         KeywordBpchar,
+        KeywordBreadth,
+        KeywordBroker,
+        KeywordBulk,
         KeywordCache,
+        KeywordCall,
         KeywordCase,
+        KeywordCascaded,
+        KeywordCatch,
+        KeywordCertificate,
+        KeywordChange,
+        KeywordChangetable,
+        KeywordCharset,
+        KeywordCheckpoint,
+        KeywordClone,
+        KeywordClustered,
         KeywordCollate,
+        KeywordColumns,
+        KeywordColumnstore,
         KeywordComment,
         KeywordCommit,
-        KeywordConstraint,
-        KeywordCopy,
-        KeywordData,
-        KeywordDeep,
-        KeywordOf,
-        KeywordAt,
-        KeywordBefore,
-        KeywordCharset,
+        KeywordCommand,
+        KeywordCompute,
+        KeywordConcurrent,
+        KeywordConcurrently,
+        KeywordConnect,
+        KeywordConnectBy,
+        KeywordConnectByRoot,
         KeywordConflict,
+        KeywordConsistent,
+        KeywordConstraint,
+        KeywordConstraints,
+        KeywordContract,
+        KeywordConversation,
+        KeywordCopy,
+        KeywordCredential,
+        KeywordCryptographic,
+        KeywordCube,
+        KeywordCurrentSchema,
+        KeywordCursor,
+        KeywordCycle,
+        KeywordData,
+        KeywordDatefirst,
+        KeywordDbcc,
+        KeywordDeep,
+        KeywordDefault,
         KeywordDeferrable,
         KeywordDeferred,
+        KeywordDefiner,
+        KeywordDelete,
+        KeywordDenseRank,
+        KeywordDeny,
+        KeywordDepth,
+        KeywordDesc,
+        KeywordDescribe,
+        KeywordDetach,
+        KeywordDialog,
+        KeywordDictionary,
+        KeywordDisable,
+        KeywordDistributeBy,
+        KeywordDiv,
+        KeywordDo,
+        KeywordDuplicate,
+        KeywordEach,
+        KeywordEnable,
+        KeywordEnclosed,
+        KeywordEnd,
+        KeywordEndpoint,
         KeywordEnforced,
         KeywordEngine,
+        KeywordEscape,
+        KeywordEscaped,
         KeywordEvent,
+        KeywordEvery,
         KeywordExclude,
+        KeywordExcluding,
+        KeywordExclusive,
+        KeywordExecute,
+        KeywordExport,
+        KeywordFail,
+        KeywordFalse,
+        KeywordFields,
+        KeywordFile,
+        KeywordFilestream,
+        KeywordFilter,
+        KeywordFinal,
+        KeywordFirst,
+        KeywordFlashback,
+        KeywordForce,
         KeywordForeign,
+        KeywordFormat,
+        KeywordForward,
+        KeywordFull,
         KeywordFulltext,
+        KeywordGet,
+        KeywordGlobal,
+        KeywordGroupingSets,
+        KeywordGroups,
+        KeywordHash,
         KeywordHybrid,
+        KeywordIdentified,
+        KeywordIdentityInsert,
         KeywordImmediate,
         KeywordInclude,
+        KeywordIncluding,
+        KeywordIncrement,
+        KeywordInfile,
         KeywordInherit,
         KeywordInherits,
         KeywordInitially,
-        KeywordInvisible,
-        KeywordLocation,
-        KeywordNulls,
-        KeywordOptions,
-        KeywordPreserve,
-        KeywordRowFormat,
-        KeywordRowid,
-        KeywordShared,
-        KeywordSpatial,
-        KeywordStrict,
-        KeywordTablespace,
-        KeywordTblproperties,
-        KeywordTo,
-        KeywordVisible,
-        KeywordWithout,
-        KeywordCube,
-        KeywordCurrentSchema,
-        KeywordDefault,
-        KeywordDelete,
-        KeywordDesc,
-        KeywordDescribe,
-        KeywordDictionary,
-        KeywordDiv,
-        KeywordEnd,
-        KeywordExecute,
-        KeywordEscape,
-        KeywordFalse,
-        KeywordFirst,
-        KeywordFilter,
-        KeywordFinal,
-        KeywordFormat,
-        KeywordAttach,
-        KeywordCommand,
-        KeywordDetach,
-        KeywordExport,
-        KeywordFile,
-        KeywordGet,
-        KeywordGlobal,
         KeywordInout,
+        KeywordInstead,
+        KeywordInterval,
+        KeywordInvisible,
         KeywordIsnull,
+        KeywordJsonArray,
+        KeywordJsonObject,
+        KeywordJsonTable,
         KeywordKeep,
         KeywordKill,
-        KeywordLocal,
-        KeywordLock,
-        KeywordOperator,
-        KeywordOrdinality,
-        KeywordOverwrite,
-        KeywordPut,
-        KeywordRefresh,
-        KeywordRename,
-        KeywordSettings,
-        KeywordShallow,
-        KeywordClone,
-        KeywordStream,
-        KeywordVar,
-        KeywordVolatile,
-        KeywordFull,
-        KeywordInterval,
+        KeywordLast,
         KeywordLeft,
+        KeywordLevel,
         KeywordLimit,
+        KeywordLinear,
+        KeywordLink,
+        KeywordListen,
         KeywordLoad,
+        KeywordLocal,
+        KeywordLocation,
+        KeywordLock,
+        KeywordLockTimeout,
+        KeywordLog,
+        KeywordLogin,
+        KeywordLowPriority,
+        KeywordMasked,
+        KeywordMaster,
         KeywordMatch,
+        KeywordMatchRecognize,
+        KeywordMatched,
+        KeywordMaxvalue,
+        KeywordMember,
         KeywordMerge,
+        KeywordMessage,
+        KeywordMinvalue,
+        KeywordMode,
+        KeywordModify,
         KeywordNatural,
         KeywordNext,
+        KeywordNocache,
+        KeywordNocheck,
+        KeywordNocount,
+        KeywordNocycle,
+        KeywordNonclustered,
+        KeywordNothing,
+        KeywordNotify,
+        KeywordNotnull,
+        KeywordNowait,
+        KeywordNulls,
+        KeywordOf,
         KeywordOffset,
+        KeywordOn,
+        KeywordOnline,
+        KeywordOpen,
+        KeywordOpenrowset,
+        KeywordOperator,
+        KeywordOption,
+        KeywordOptionally,
+        KeywordOptions,
+        KeywordOrdinality,
+        KeywordOthers,
+        KeywordOutput,
         KeywordOver,
         KeywordOverlaps,
+        KeywordOverriding,
+        KeywordOverwrite,
+        KeywordOwned,
+        KeywordParallel,
+        KeywordParse,
         KeywordPartition,
+        KeywordPartitions,
+        KeywordPath,
         KeywordPercent,
+        KeywordPeriod,
+        KeywordPersisted,
         KeywordPivot,
+        KeywordPlacing,
+        KeywordPlan,
+        KeywordPolicy,
         KeywordPragma,
+        KeywordPredict,
+        KeywordPreserve,
+        KeywordPrint,
+        KeywordPrior,
+        KeywordPrivileges,
+        KeywordProgram,
+        KeywordPublic,
+        KeywordPurge,
+        KeywordPut,
+        KeywordQuery,
+        KeywordQueue,
+        KeywordQuotedIdentifier,
+        KeywordRaiserror,
         KeywordRange,
+        KeywordRebuild,
+        KeywordReceive,
+        KeywordReconfigure,
         KeywordRecursive,
         KeywordReferences,
+        KeywordRefresh,
+        KeywordReindex,
+        KeywordRelative,
+        KeywordRelease,
+        KeywordRename,
         KeywordReplace,
+        KeywordReplication,
+        KeywordResource,
+        KeywordRestart,
+        KeywordRestore,
+        KeywordReturns,
+        KeywordReverse,
         KeywordRight,
+        KeywordRole,
         KeywordRollup,
+        KeywordRoute,
         KeywordRow,
+        KeywordRowFormat,
+        KeywordRowguidcol,
+        KeywordRowid,
         KeywordRows,
+        KeywordRule,
+        KeywordSavepoint,
+        KeywordSchedule,
+        KeywordScoped,
+        KeywordSearch,
+        KeywordSecurity,
         KeywordSemi,
+        KeywordSend,
+        KeywordServer,
+        KeywordService,
         KeywordSet,
+        KeywordSettings,
+        KeywordShallow,
+        KeywordShare,
+        KeywordShared,
         KeywordShow,
+        KeywordSnapshot,
+        KeywordSparse,
+        KeywordSpatial,
+        KeywordSqlCalcFoundRows,
+        KeywordSqlSecurity,
+        KeywordStarting,
+        KeywordStatement,
+        KeywordStatistics,
+        KeywordStream,
         KeywordStreamlit,
+        KeywordStrict,
+        KeywordSwitch,
+        KeywordSynonym,
+        KeywordSystem,
+        KeywordSystemTime,
+        KeywordTablespace,
+        KeywordTarget,
+        KeywordTblproperties,
         KeywordTemporary,
+        KeywordTerminated,
+        KeywordTextimageOn,
+        KeywordThrow,
+        KeywordTies,
+        KeywordTo,
         KeywordTop,
+        KeywordTransaction,
+        KeywordTransfer,
         KeywordTrue,
         KeywordTruncate,
+        KeywordTryParse,
         KeywordUnique,
         KeywordUnnest,
         KeywordUnpivot,
         KeywordUpdate,
         KeywordUsage,
         KeywordUse,
-        KeywordConnect,
+        KeywordUser,
+        KeywordValidate,
+        KeywordValue,
+        KeywordVar,
+        KeywordVersions,
+        KeywordVisible,
+        KeywordVolatile,
+        KeywordWait,
+        KeywordWaitfor,
         KeywordWindow,
         KeywordWithinGroup,
-        KeywordDo,
-        KeywordDuplicate,
-        KeywordMatched,
-        KeywordNothing,
-        KeywordTarget,
-        KeywordTies,
-        KeywordOutput,
-        KeywordOverriding,
-        KeywordSystem,
-        KeywordUser,
-        KeywordValue,
-        KeywordAfter,
-        KeywordAuthorization,
-        KeywordConcurrently,
-        KeywordInstead,
-        KeywordOption,
-        KeywordReturns,
-        KeywordStatement,
-        KeywordCall,
-        KeywordCycle,
-        KeywordIncrement,
-        KeywordMaxvalue,
-        KeywordMinvalue,
-        KeywordModify,
-        KeywordOwned,
-        KeywordRelease,
-        KeywordSavepoint,
+        KeywordWithout,
+        KeywordWork,
+        KeywordWorkload,
+        KeywordXactAbort,
+        KeywordZone,
       ].into_iter().collect();
       set |= *alterable_object_keywords;
       set |= *database_object_keywords;
@@ -774,6 +946,9 @@ oreql_macros::define_dialect_config! {
       set.remove(KeywordUnion);
       set
     },
+    /* Statement boundaries */
+    pub statement_end_tokens: SyntaxKindSet =
+      enumset::enum_set!(Eof | Semicolon | CustomStatementDelimiter | CustomBatchDelimiter),
     /* Top-level statement dispatch */
     pub statements: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       // DDL
@@ -881,6 +1056,7 @@ oreql_macros::define_dialect_config! {
       (&[KeywordFunction],                  SyntaxDispatchEntry::handler(1, D::parse_create_function)),
       (&[KeywordTable, KeywordFunction],    SyntaxDispatchEntry::handler(1, D::parse_create_function)),
       (&[KeywordIndex],                     SyntaxDispatchEntry::handler(1, D::parse_create_index)),
+      (&[KeywordPackage],                   SyntaxDispatchEntry::handler(1, D::parse_create_package)),
       (&[KeywordProcedure],                 SyntaxDispatchEntry::handler(1, D::parse_create_procedure)),
       (&[KeywordSchema],                    SyntaxDispatchEntry::handler(1, D::parse_create_schema)),
       (&[KeywordSequence],                  SyntaxDispatchEntry::handler(1, D::parse_create_sequence)),
@@ -922,7 +1098,7 @@ oreql_macros::define_dialect_config! {
     ]),
 
     pub create_table_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
     // Post-name properties, e.g `OF type_name`, `PARTITION OF parent`, BigQuery `OPTIONS(...)`, Trino `WITH(...)`, `PARTITION BY`, `CLUSTER BY`
@@ -1043,6 +1219,8 @@ oreql_macros::define_dialect_config! {
       (&[KeywordGenerated, KeywordAs, KeywordIdentity],                            SyntaxDispatchEntry::handler(1, |context| context.parse_column_identity_constraint::<D>())),
       (&[KeywordGenerated, KeywordAlways, KeywordAs, KeywordIdentity],             SyntaxDispatchEntry::handler(1, |context| context.parse_column_identity_constraint::<D>())),
       (&[KeywordGenerated, KeywordBy, KeywordDefault, KeywordAs, KeywordIdentity], SyntaxDispatchEntry::handler(1, |context| context.parse_column_identity_constraint::<D>())),
+      (&[KeywordGenerated, KeywordAs, KeywordRow],                                 SyntaxDispatchEntry::handler(1, |context| context.parse_column_generated_event_constraint::<D>())),
+      (&[KeywordGenerated, KeywordAlways, KeywordAs, KeywordRow],                  SyntaxDispatchEntry::handler(1, |context| context.parse_column_generated_event_constraint::<D>())),
       (&[KeywordGenerated, KeywordAs],                                             SyntaxDispatchEntry::handler(1, |context| context.parse_column_generated_constraint::<D>(&ColumnGeneratedConstraintConfig { storage_keywords: &[KeywordStored, KeywordVirtual] }))),
       (&[KeywordGenerated, KeywordAlways, KeywordAs],                              SyntaxDispatchEntry::handler(1, |context| context.parse_column_generated_constraint::<D>(&ColumnGeneratedConstraintConfig { storage_keywords: &[KeywordStored, KeywordVirtual] }))),
       (&[KeywordGenerated, KeywordBy, KeywordDefault, KeywordAs],                  SyntaxDispatchEntry::handler(1, |context| context.parse_column_generated_constraint::<D>(&ColumnGeneratedConstraintConfig { storage_keywords: &[KeywordStored, KeywordVirtual] }))),
@@ -1142,7 +1320,7 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after VIEW, e.g `IF NOT EXISTS`
     pub create_view_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
     // Post-name / pre-AS properties for VIEW, e.g `WITH (...)`, `OPTIONS (...)`, `COMMENT '...'`, `TBLPROPERTIES (...)`
@@ -1163,19 +1341,24 @@ oreql_macros::define_dialect_config! {
     // Prefix modifiers before INDEX, e.g `UNIQUE`, `FULLTEXT`, `SPATIAL`
     pub create_index_prefix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       (&[KeywordUnique],   SyntaxDispatchEntry::keyword(1)),
-      (&[KeywordFulltext], SyntaxDispatchEntry::keyword(1)),
-      (&[KeywordSpatial],  SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordFulltext], SyntaxDispatchEntry::handler(1, |context| context.parse_index_type_modifier::<D>(1))),
+      (&[KeywordSpatial],  SyntaxDispatchEntry::handler(1, |context| context.parse_index_type_modifier::<D>(1))),
     ]),
 
     // Postfix modifiers after INDEX, e.g `CONCURRENTLY`, `IF NOT EXISTS`
     pub create_index_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       (&[KeywordConcurrently],                  SyntaxDispatchEntry::keyword(1)),
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(2)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(2, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
     // Post-name / pre-ON properties for CREATE INDEX, e.g MySQL `USING method`
     pub create_index_post_name_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       (&[KeywordUsing], SyntaxDispatchEntry::handler(1, |context| context.parse_index_using_method::<D>())),
+    ]),
+
+    // Modifiers after ON in CREATE INDEX, e.g PostgreSQL `ONLY`
+    pub create_index_post_on_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOnly], SyntaxDispatchEntry::keyword(1)),
     ]),
 
     // Post-ON table / pre-column-list properties for CREATE INDEX, e.g PostgreSQL `USING method`
@@ -1200,7 +1383,7 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after SCHEMA, e.g `IF NOT EXISTS`
     pub create_schema_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
     // Post-name properties for SCHEMA, e.g `OPTIONS (...)`, `WITH (...)`, `COMMENT`, `LOCATION`, `COLLATE`, `CLONE`
@@ -1223,7 +1406,7 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after DATABASE, e.g `IF NOT EXISTS`
     pub create_database_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
     // Post-name properties for DATABASE, e.g `ENCODING`, `COLLATE`, `COMMENT`, `LOCATION`, `OPTIONS`, `CLONE`
@@ -1251,7 +1434,7 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after SEQUENCE, e.g `IF NOT EXISTS`
     pub create_sequence_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
     // Sequence options, e.g `AS BIGINT`, `START WITH n`, `CACHE n`, `NO ...`
@@ -1277,7 +1460,7 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after TYPE, e.g `IF NOT EXISTS`
     pub create_type_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
     // AS clause forms: ENUM, composite (parens), RANGE, etc
@@ -1302,22 +1485,18 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after TRIGGER, e.g `IF NOT EXISTS`
     pub create_trigger_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
-    // Timing keywords: BEFORE, AFTER, INSTEAD OF
-    pub create_trigger_timing: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordBefore],              SyntaxDispatchEntry::keyword(1)),
-      (&[KeywordAfter],               SyntaxDispatchEntry::keyword(1)),
-      (&[KeywordInstead, KeywordOf],  SyntaxDispatchEntry::keyword(1)),
-    ]),
-
-    // Event keywords: INSERT, UPDATE, DELETE, TRUNCATE
-    pub create_trigger_events: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordInsert],   SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_event::<D>())),
-      (&[KeywordUpdate],   SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_event::<D>())),
-      (&[KeywordDelete],   SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_event::<D>())),
-      (&[KeywordTruncate], SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_event::<D>())),
+    // Post-name properties for CREATE TRIGGER: timing and events
+    pub create_trigger_post_name_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordBefore],              SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_timing::<D>())),
+      (&[KeywordAfter],               SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_timing::<D>())),
+      (&[KeywordInstead, KeywordOf],  SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_timing::<D>())),
+      (&[KeywordInsert],              SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_event::<D>())),
+      (&[KeywordUpdate],              SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_event::<D>())),
+      (&[KeywordDelete],              SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_event::<D>())),
+      (&[KeywordTruncate],            SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_event::<D>())),
     ]),
 
     /* DROP */
@@ -1344,7 +1523,7 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after the object keyword, e.g `IF EXISTS`
     pub drop_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_exists_clause::<D>())),
     ]),
 
     /* CREATE FUNCTION / PROCEDURE */
@@ -1356,7 +1535,7 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after FUNCTION/PROCEDURE, e.g `IF NOT EXISTS`
     pub create_routine_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_not_exists_clause::<D>())),
     ]),
 
     // Post-params properties for FUNCTION, e.g `RETURNS type`, `LANGUAGE lang`, `AS body`, `BEGIN ... END`
@@ -1374,6 +1553,28 @@ oreql_macros::define_dialect_config! {
       (&[KeywordVolatile], SyntaxDispatchEntry::keyword(25)),
       (&[KeywordAs],       SyntaxDispatchEntry::handler(30, |context| context.parse_routine_as_body::<D>())),
       (&[KeywordBegin],    SyntaxDispatchEntry::handler(30, |context| context.parse_routine_begin_end_block::<D>())),
+    ]),
+
+    /* CREATE PACKAGE */
+
+    // Prefix modifiers before PACKAGE, e.g `OR REPLACE`
+    pub create_package_prefix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordOr, KeywordReplace], SyntaxDispatchEntry::keyword(1)),
+    ]),
+
+    // Postfix modifiers after PACKAGE, e.g `BODY`, `IF NOT EXISTS`
+    pub create_package_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordBody],                          SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordNot, KeywordExists], SyntaxDispatchEntry::handler(2, |context| context.parse_if_not_exists_clause::<D>())),
+    ]),
+
+    // Post-name properties before IS/AS in CREATE PACKAGE
+    pub create_package_post_name_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
+
+    // Body items inside CREATE PACKAGE ... END
+    pub create_package_items: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordProcedure], SyntaxDispatchEntry::handler(10, |context| context.parse_package_procedure_item::<D>())),
+      (&[KeywordFunction],  SyntaxDispatchEntry::handler(10, |context| context.parse_package_function_item::<D>())),
     ]),
 
     /* GRANT / REVOKE */
@@ -1405,8 +1606,8 @@ oreql_macros::define_dialect_config! {
 
     // Post-grantee properties for REVOKE, e.g `CASCADE`, `RESTRICT`
     pub revoke_post_grantee_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordCascade],  SyntaxDispatchEntry::keyword(1)),
-      (&[KeywordRestrict], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordCascade],  SyntaxDispatchEntry::handler(1, |context| context.parse_drop_behavior_clause::<D>())),
+      (&[KeywordRestrict], SyntaxDispatchEntry::handler(1, |context| context.parse_drop_behavior_clause::<D>())),
     ]),
 
     /* DROP */
@@ -1414,8 +1615,8 @@ oreql_macros::define_dialect_config! {
     // Post-name properties for DROP, e.g `ON table`, `CASCADE`, `RESTRICT`
     pub drop_post_name_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       (&[KeywordOn],       SyntaxDispatchEntry::handler(0, |context| context.parse_drop_on_table::<D>())),
-      (&[KeywordCascade],  SyntaxDispatchEntry::keyword(1)),
-      (&[KeywordRestrict], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordCascade],  SyntaxDispatchEntry::handler(1, |context| context.parse_drop_behavior_clause::<D>())),
+      (&[KeywordRestrict], SyntaxDispatchEntry::handler(1, |context| context.parse_drop_behavior_clause::<D>())),
     ]),
 
     /* ALTER */
@@ -1440,13 +1641,13 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after `ALTER TABLE`, e.g `IF EXISTS`, `ONLY`
     pub alter_table_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_exists_clause::<D>())),
       (&[KeywordOnly],              SyntaxDispatchEntry::keyword(2)),
     ]),
 
     // Postfix modifiers after non-TABLE `ALTER <object>`, e.g `IF EXISTS`
     pub alter_object_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_exists_clause::<D>())),
     ]),
 
     // Actions for non-TABLE `ALTER <object>` statements, e.g `RENAME TO`, `SET (...)`
@@ -1457,8 +1658,10 @@ oreql_macros::define_dialect_config! {
 
     /* CREATE TRIGGER post-ON & body */
 
-    // Post-`ON table` properties for CREATE TRIGGER, e.g `REFERENCING`, `DEFERRABLE`
-    pub create_trigger_post_on_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[]),
+    // Post-`ON table` properties for CREATE TRIGGER, e.g `FOR EACH ROW`, `REFERENCING`, `DEFERRABLE`
+    pub create_trigger_post_on_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      (&[KeywordFor], SyntaxDispatchEntry::handler(1, |context| context.parse_trigger_granularity::<D>())),
+    ]),
 
     // Trigger body forms: `EXECUTE ...`, `BEGIN ... END`, `AS BEGIN ... END`
     pub create_trigger_body: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
@@ -1471,14 +1674,14 @@ oreql_macros::define_dialect_config! {
 
     // Postfix modifiers after `TRUNCATE [TABLE]`, e.g `IF EXISTS`, `ONLY`
     pub truncate_postfix_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordIf, KeywordExists], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIf, KeywordExists], SyntaxDispatchEntry::handler(1, |context| context.parse_if_exists_clause::<D>())),
       (&[KeywordOnly],              SyntaxDispatchEntry::keyword(2)),
     ]),
 
     // Post-name properties for TRUNCATE, e.g `CASCADE`, `RESTRICT`, `RESTART IDENTITY`, `CONTINUE IDENTITY`
     pub truncate_post_name_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordCascade],  SyntaxDispatchEntry::keyword(1)),
-      (&[KeywordRestrict], SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordCascade],  SyntaxDispatchEntry::handler(1, |context| context.parse_drop_behavior_clause::<D>())),
+      (&[KeywordRestrict], SyntaxDispatchEntry::handler(1, |context| context.parse_drop_behavior_clause::<D>())),
     ]),
 
     /* EXPLAIN */

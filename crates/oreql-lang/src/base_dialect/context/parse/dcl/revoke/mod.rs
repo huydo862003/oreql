@@ -10,20 +10,26 @@ mod tests {
       "REVOKE SELECT, INSERT ON t FROM user1",
       r#"(RevokeStatement
   (KeywordRevoke "REVOKE")
-  (Whitespace " ")
-  (KeywordSelect "SELECT")
-  (Comma ",")
-  (Whitespace " ")
-  (KeywordInsert "INSERT")
-  (Whitespace " ")
-  (KeywordOn "ON")
-  (TableReference
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (KeywordSelect "SELECT"))
+    (Comma ",")
+    (Privilege
+      (Whitespace " ")
+      (KeywordInsert "INSERT")))
+  (GrantTargetClause
     (Whitespace " ")
-    (Identifier "t"))
+    (KeywordOn "ON")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "t")))
   (Whitespace " ")
   (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "user1"))"#
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "user1"))))"#
     );
   }
 
@@ -33,17 +39,22 @@ mod tests {
       "REVOKE INSERT ON t FROM user1",
       r#"(RevokeStatement
   (KeywordRevoke "REVOKE")
-  (Whitespace " ")
-  (KeywordInsert "INSERT")
-  (Whitespace " ")
-  (KeywordOn "ON")
-  (TableReference
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (KeywordInsert "INSERT")))
+  (GrantTargetClause
     (Whitespace " ")
-    (Identifier "t"))
+    (KeywordOn "ON")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "t")))
   (Whitespace " ")
   (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "user1"))"#
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "user1"))))"#
     );
   }
 }

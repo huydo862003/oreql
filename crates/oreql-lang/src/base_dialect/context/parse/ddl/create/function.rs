@@ -110,6 +110,11 @@ impl ParserContext<'_> {
         D::parse_expression(self);
       }
 
+      // Optional trailing OUT / OUTPUT modifier (T-SQL)
+      if !self.eat_if::<D>(OreqlSyntaxKind::KeywordOutput) {
+        self.eat_if::<D>(OreqlSyntaxKind::KeywordOut);
+      }
+
       self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
 
       if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
@@ -372,12 +377,13 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (Whitespace " ")
-  (KeywordIf "IF")
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordExists "EXISTS")
+  (IfNotExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordNot "NOT")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
   (FunctionReference
     (Whitespace " ")
     (Identifier "f"))

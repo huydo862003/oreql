@@ -190,34 +190,43 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::IntervalLiteral);
   }
 
-  /// [Dispatch handler] Parse `DATE|TIME|TIMESTAMP 'string'`
+  /// [Dispatch handler] Parse `DATE|TIME|TIMESTAMP 'string'` or `DATE|TIME|TIMESTAMP(args)` as function call
   #[inline]
   pub fn parse_typed_literal<D: DialectParser>(
     &mut self,
     _config: &ExpressionConfig,
     node_kind: OreqlSyntaxKind,
   ) {
-    self.builder.start_node();
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordDate
         | OreqlSyntaxKind::KeywordTime
         | OreqlSyntaxKind::KeywordTimestamp
     ));
-    self.eat_next_significant_token::<D>(); // DATE / TIME / TIMESTAMP
-    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::String) {
-      self.builder.start_node();
-      self.eat_next_significant_token::<D>();
-      self.builder.finish_node(OreqlSyntaxKind::StringLiteral);
+    // Peek ahead: if followed by '(' parse as function call
+    let is_function_call = self.peek_nth_significant_token::<D>(1).kind == OreqlSyntaxKind::LParen;
+    if is_function_call {
+      self.builder.start_node(); // FunctionCall
+      self.eat_next_significant_token::<D>(); // DATE / TIME / TIMESTAMP
+      self.parse_function_call_args::<D>();
+      self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
     } else {
-      self.expect::<D>(
-        OreqlSyntaxKind::String,
-        OreqlDiagnosticKind::ExpectedToken {
-          expected: "string literal",
-        },
-      );
+      self.builder.start_node(); // typed literal
+      self.eat_next_significant_token::<D>(); // DATE / TIME / TIMESTAMP
+      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::String) {
+        self.builder.start_node();
+        self.eat_next_significant_token::<D>();
+        self.builder.finish_node(OreqlSyntaxKind::StringLiteral);
+      } else {
+        self.expect::<D>(
+          OreqlSyntaxKind::String,
+          OreqlDiagnosticKind::ExpectedToken {
+            expected: "string literal",
+          },
+        );
+      }
+      self.builder.finish_node(node_kind);
     }
-    self.builder.finish_node(node_kind);
   }
 
   /// [Dispatch handler] Parse `ROW(expr1, expr2, ...)`

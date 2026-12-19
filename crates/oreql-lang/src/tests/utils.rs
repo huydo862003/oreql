@@ -20,6 +20,28 @@ impl DialectParser for TestBaseDialect {
 }
 
 /* Tokenize snapshot */
+
+pub fn tokenize_snapshot_with_delimiter<D: DialectParser>(
+  source: &str,
+  directive: &'static [&'static str],
+) -> String {
+  let pool = OreqlStringPool::new(source);
+  let mut context = ParserContext::new(&pool);
+  let config = DialectTokenizerConfig::<D>::builder()
+    .with_dynamic_delimiter_directive(Some(directive))
+    .build();
+  let mut lines = Vec::new();
+  loop {
+    let (kind, string) = context.tokenize_next::<D>(&config);
+    let text = std::str::from_utf8(string.get(&pool)).unwrap();
+    lines.push(format!("({kind:?} {text:?})"));
+    if kind == OreqlSyntaxKind::Eof {
+      break;
+    }
+  }
+  lines.join("\n")
+}
+
 pub fn tokenize_snapshot<D: DialectParser>(source: &str) -> String {
   let pool = OreqlStringPool::new(source);
   let mut context = ParserContext::new(&pool);
@@ -55,27 +77,86 @@ pub fn tokenize_and_diagnostic_snapshot<D: DialectParser>(source: &str) -> (Stri
   (lines.join("\n"), diagnostics)
 }
 
+pub fn tokenize_json_path<D: DialectParser>(source: &str) -> Vec<(OreqlSyntaxKind, String)> {
+  let pool = OreqlStringPool::new(source);
+  let mut context = ParserContext::new(&pool);
+  let mut tokens = Vec::new();
+  loop {
+    let (kind, s) = context.eat_next_json_path_token::<D>();
+    if kind == OreqlSyntaxKind::Eof {
+      break;
+    }
+    tokens.push((
+      kind,
+      std::str::from_utf8(s.get(&pool)).unwrap().to_string(),
+    ));
+  }
+  tokens
+}
+
+#[macro_export]
+macro_rules! assert_json_path_tokens {
+  ($dialect:ty, $input:expr, $expected:expr) => {
+    let input = $input;
+    let expected: &[(OreqlSyntaxKind, &str)] = $expected;
+    let tokens = $crate::tests::utils::tokenize_json_path::<$dialect>(input);
+    let token_refs: Vec<(OreqlSyntaxKind, &str)> =
+      tokens.iter().map(|(k, s)| (*k, s.as_str())).collect();
+    assert_eq!(
+      token_refs, expected,
+      "\ninput: {input:?}"
+    );
+  };
+}
+
 #[macro_export]
 macro_rules! assert_token_stream {
+  ($dialect:ty, $input:expr, $expected:expr) => {
+    let input = $input;
+    let expected = $expected;
+    let output = $crate::tests::utils::tokenize_snapshot::<$dialect>(input);
+    assert_eq!(output, expected, "\ninput: {input:?}");
+  };
   ($input:expr, $expected:expr) => {
+    $crate::assert_token_stream!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected
+    );
+  };
+}
+
+#[macro_export]
+macro_rules! assert_token_stream_custom_delimiter {
+  ($dialect:ty, $input:expr, $directive:expr, $expected:expr) => {
     let input = $input;
     let expected = $expected;
     let output =
-      $crate::tests::utils::tokenize_snapshot::<$crate::tests::utils::TestBaseDialect>(input);
+      $crate::tests::utils::tokenize_snapshot_with_delimiter::<$dialect>(input, $directive);
     assert_eq!(output, expected, "\ninput: {input:?}");
+  };
+  ($input:expr, $directive:expr, $expected:expr) => {
+    $crate::assert_token_stream_custom_delimiter!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $directive,
+      $expected
+    );
   };
 }
 
 /* Parse snapshot */
 
-pub fn parse_snapshot(sql: &str) -> String {
-  parse_and_diagnostic_snapshot(sql).0
+pub fn parse_snapshot<D: DialectParser>(sql: &str) -> String {
+  parse_and_diagnostic_snapshot::<D>(sql).0
 }
 
-pub fn parse_and_diagnostic_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>) {
+pub fn parse_and_diagnostic_snapshot<D: DialectParser>(
+  sql: &str,
+) -> (String, Vec<OreqlDiagnosticKind>) {
   let pool = OreqlStringPool::new(sql);
   let mut ctx = ParserContext::new(&pool);
-  TestBaseDialect::parse_statement(&mut ctx);
+  D::parse_statement(&mut ctx);
   let tree = ctx.builder.finish();
   let diagnostics = ctx.diagnostics.into_iter().map(|d| d.kind).collect();
   (
@@ -84,15 +165,16 @@ pub fn parse_and_diagnostic_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticK
   )
 }
 
-pub fn parse_expression_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>) {
+pub fn parse_expression_snapshot<D: DialectParser>(
+  sql: &str,
+) -> (String, Vec<OreqlDiagnosticKind>) {
   let pool = OreqlStringPool::new(sql);
   let mut ctx = ParserContext::new(&pool);
   ctx.builder.start_node();
-  TestBaseDialect::parse_expression(&mut ctx);
+  D::parse_expression(&mut ctx);
   ctx.builder.finish_node(OreqlSyntaxKind::Program);
   let tree = ctx.builder.finish();
   let diagnostics = ctx.diagnostics.into_iter().map(|d| d.kind).collect();
-  // Render the first child of Program (the expression itself)
   let root = tree.root();
   let expression_output = root
     .children()
@@ -103,24 +185,56 @@ pub fn parse_expression_snapshot(sql: &str) -> (String, Vec<OreqlDiagnosticKind>
   (expression_output, diagnostics)
 }
 
+pub fn parse_json_path_snapshot<D: DialectParser>(input: &str) -> String {
+  let pool = OreqlStringPool::new(input);
+  let mut ctx = ParserContext::new(&pool);
+  ctx.parse_json_path::<D>();
+  let tree = ctx.builder.finish();
+  render_sexpr(tree.root(), &pool, 0)
+}
+
+#[macro_export]
+macro_rules! assert_json_path {
+  ($dialect:ty, $input:expr, $expected:expr) => {
+    let input = $input;
+    let output = $crate::tests::utils::parse_json_path_snapshot::<$dialect>(input);
+    assert_eq!(output, $expected, "\ninput: {input:?}");
+  };
+}
+
 #[macro_export]
 macro_rules! assert_expression {
-  ($input:expr, $expected:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr) => {
     let input = $input;
-    let (output, diags) = $crate::tests::utils::parse_expression_snapshot(input);
+    let (output, diags) = $crate::tests::utils::parse_expression_snapshot::<$dialect>(input);
     assert!(
       diags.is_empty(),
       "\ninput: {input:?}\ndiagnostics: {diags:?}"
     );
     assert_eq!(output, $expected, "\ninput: {input:?}");
   };
-  ($input:expr, $expected:expr, $expected_diags:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr, $expected_diags:expr) => {
     let input = $input;
-    let (output, diags) = $crate::tests::utils::parse_expression_snapshot(input);
+    let (output, diags) = $crate::tests::utils::parse_expression_snapshot::<$dialect>(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
     assert_eq!(
       diags, $expected_diags,
       "\ninput: {input:?}"
+    );
+  };
+  ($input:expr, $expected:expr) => {
+    $crate::assert_expression!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected
+    );
+  };
+  ($input:expr, $expected:expr, $expected_diags:expr) => {
+    $crate::assert_expression!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected,
+      $expected_diags
     );
   };
 }
@@ -152,18 +266,104 @@ pub fn render_sexpr(node: OreqlSyntaxNode, pool: &OreqlStringPool, depth: usize)
 
 #[macro_export]
 macro_rules! assert_tree {
-  ($input:expr, $expected:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr) => {
     let input = $input;
-    let output = $crate::tests::utils::parse_snapshot(input);
+    let output = $crate::tests::utils::parse_snapshot::<$dialect>(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
   };
-  ($input:expr, $expected:expr, $expected_diags:expr) => {
+  ($dialect:ty, $input:expr, $expected:expr, $expected_diags:expr) => {
     let input = $input;
-    let (output, diags) = $crate::tests::utils::parse_and_diagnostic_snapshot(input);
+    let (output, diags) = $crate::tests::utils::parse_and_diagnostic_snapshot::<$dialect>(input);
     assert_eq!(output, $expected, "\ninput: {input:?}");
     assert_eq!(
       diags, $expected_diags,
       "\ninput: {input:?}"
+    );
+  };
+  ($input:expr, $expected:expr) => {
+    $crate::assert_tree!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected
+    );
+  };
+  ($input:expr, $expected:expr, $expected_diags:expr) => {
+    $crate::assert_tree!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $expected,
+      $expected_diags
+    );
+  };
+}
+
+/// Generate a local dialect with `dynamic_delimiter_directive` configured, then run parse snapshot.
+/// The local dialect uses base dialect defaults for all config; the directive is the only override.
+#[macro_export]
+macro_rules! assert_tree_custom_delimiter {
+  ($dialect:ty, $input:expr, $directive:expr, $expected:expr) => {{
+    struct _D;
+    static _TC: std::sync::LazyLock<$crate::base_dialect::DialectTokenizerConfig<_D>> =
+      std::sync::LazyLock::new(|| {
+        $crate::base_dialect::DialectTokenizerConfig::<_D>::builder()
+          .with_dynamic_delimiter_directive(Some($directive))
+          .build()
+      });
+    static _PC: std::sync::LazyLock<$crate::base_dialect::DialectParserConfig<_D>> =
+      std::sync::LazyLock::new($crate::base_dialect::DialectParserConfig::<_D>::default);
+    impl $crate::base_dialect::DialectParser for _D {
+      fn tokenizer_config() -> &'static $crate::base_dialect::DialectTokenizerConfig<Self> {
+        &_TC
+      }
+      fn parser_config() -> &'static $crate::base_dialect::DialectParserConfig<Self> {
+        &_PC
+      }
+    }
+    let input = $input;
+    let output = $crate::tests::utils::parse_snapshot::<_D>(input);
+    assert_eq!(output, $expected, "\ninput: {input:?}");
+  }};
+  ($dialect:ty, $input:expr, $directive:expr, $expected:expr, $expected_diags:expr) => {{
+    struct _D;
+    static _TC: std::sync::LazyLock<$crate::base_dialect::DialectTokenizerConfig<_D>> =
+      std::sync::LazyLock::new(|| {
+        $crate::base_dialect::DialectTokenizerConfig::<_D>::builder()
+          .with_dynamic_delimiter_directive(Some($directive))
+          .build()
+      });
+    static _PC: std::sync::LazyLock<$crate::base_dialect::DialectParserConfig<_D>> =
+      std::sync::LazyLock::new($crate::base_dialect::DialectParserConfig::<_D>::default);
+    impl $crate::base_dialect::DialectParser for _D {
+      fn tokenizer_config() -> &'static $crate::base_dialect::DialectTokenizerConfig<Self> {
+        &_TC
+      }
+      fn parser_config() -> &'static $crate::base_dialect::DialectParserConfig<Self> {
+        &_PC
+      }
+    }
+    let input = $input;
+    let (output, diagnostics) = $crate::tests::utils::parse_and_diagnostic_snapshot::<_D>(input);
+    assert_eq!(output, $expected, "\ninput: {input:?}");
+    assert_eq!(
+      diagnostics, $expected_diags,
+      "\ninput: {input:?}"
+    );
+  }};
+  ($input:expr, $directive:expr, $expected:expr) => {
+    $crate::assert_tree_custom_delimiter!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $directive,
+      $expected
+    );
+  };
+  ($input:expr, $directive:expr, $expected:expr, $expected_diags:expr) => {
+    $crate::assert_tree_custom_delimiter!(
+      $crate::tests::utils::TestBaseDialect,
+      $input,
+      $directive,
+      $expected,
+      $expected_diags
     );
   };
 }

@@ -51,17 +51,7 @@ impl ParserContext<'_> {
     }
 
     // Parse optional `PROGRAM` and target path/identifier/subquery
-    let (program_kind, program_text) = {
-      let peek = self.peek_next_significant_token::<D>();
-      (peek.kind, peek.string)
-    };
-    if program_kind == OreqlSyntaxKind::Identifier
-      && program_text
-        .get(self.string_pool)
-        .eq_ignore_ascii_case(b"PROGRAM")
-    {
-      self.eat_next_significant_token::<D>();
-    }
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordProgram);
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.builder.start_node();
       self.eat_next_significant_token::<D>(); // (

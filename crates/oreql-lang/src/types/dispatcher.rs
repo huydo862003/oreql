@@ -39,6 +39,13 @@ impl<E: Copy> DispatchTable<E> {
     }
   }
 
+  /// Return a new dispatch table containing all entries from `self` plus `extra`
+  pub fn extend(&self, extra: &[(&[OreqlSyntaxKind], E)]) -> Self {
+    Self {
+      trie: self.trie.extend(extra),
+    }
+  }
+
   /// Match the longest prefix against significant tokens at the current position
   #[inline]
   pub fn match_prefix<D: DialectParser>(

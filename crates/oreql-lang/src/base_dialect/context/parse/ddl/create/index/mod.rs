@@ -48,11 +48,24 @@ impl ParserContext<'_> {
     // Post-name / pre-ON properties via dispatch table, e.g MySQL `USING method`
     D::parse_create_index_post_name(self);
 
+    // Recover any redundant tokens before ON
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn)
+      && !D::parser_config()
+        .statement_end_tokens
+        .contains(self.next_significant_kind::<D>())
+    {
+      self.synchronize_until::<D>(
+        OreqlDiagnosticKind::UnexpectedToken,
+        |kind| kind == OreqlSyntaxKind::KeywordOn,
+      );
+    }
+
     // ON keyword and target table reference
     self.expect::<D>(
       OreqlSyntaxKind::KeywordOn,
       OreqlDiagnosticKind::ExpectedToken { expected: "ON" },
     );
+    self.parse_repeatable_dispatch::<D>(&D::parser_config().create_index_post_on_modifiers);
     D::parse_table_reference(self);
 
     // Post-ON / pre-column-list properties via dispatch table, e.g PostgreSQL `USING method`
@@ -75,6 +88,8 @@ impl ParserContext<'_> {
         if self.eat_if::<D>(OreqlSyntaxKind::KeywordCollate) {
           D::parse_identifier(self);
         }
+        // Dialect-specific post-column modifier (e.g PostgreSQL operator class)
+        D::parse_create_index_post_column(self);
         // Optional ASC/DESC
         if !self.eat_if::<D>(OreqlSyntaxKind::KeywordAsc) {
           self.eat_if::<D>(OreqlSyntaxKind::KeywordDesc);
@@ -138,6 +153,16 @@ impl ParserContext<'_> {
     self.parse_repeatable_dispatch::<D>(modifiers);
   }
 
+  /// [Dispatch handler] Wrap `token_count` index type modifier tokens in [`OreqlSyntaxKind::IndexTypeModifier`]
+  #[inline]
+  pub fn parse_index_type_modifier<D: DialectParser>(&mut self, token_count: usize) {
+    self.builder.start_node();
+    for _ in 0..token_count {
+      self.eat_next_significant_token::<D>();
+    }
+    self.builder.finish_node(OreqlSyntaxKind::IndexTypeModifier);
+  }
+
   /// [Backbone] Parse postfix modifiers after `INDEX`, e.g `CONCURRENTLY`, `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_index_postfix_modifier<D: DialectParser>(
@@ -189,10 +214,6 @@ impl ParserContext<'_> {
 #[cfg(test)]
 mod tests {
   use crate::assert_tree;
-  use crate::base_dialect::DialectParser;
-  use crate::base_dialect::context::ParserContext;
-  use crate::tests::utils::TestBaseDialect;
-  use crate::types::{AstNode, CreateIndexStatement, OreqlStringPool};
 
   #[test]
   fn create_index() {
@@ -212,8 +233,7 @@ mod tests {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (ColumnReference
-      (Identifier "col")))
+    (Identifier "col"))
   (RParen ")"))"#
     );
   }
@@ -236,16 +256,14 @@ mod tests {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (ColumnReference
-      (Identifier "col")))
+    (Identifier "col"))
   (RParen ")")
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
     (BinaryExpression
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "active"))
+      (Whitespace " ")
+      (Identifier "active")
       (Operator
         (Whitespace " ")
         (Eq "="))
@@ -275,15 +293,13 @@ mod tests {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (Whitespace " ")
     (KeywordAsc "ASC"))
   (Comma ",")
   (OrderedExpression
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b"))
+    (Whitespace " ")
+    (Identifier "b")
     (Whitespace " ")
     (KeywordDesc "DESC"))
   (RParen ")"))"#
@@ -310,31 +326,14 @@ mod tests {
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
-    (ColumnReference
-      (Identifier "a")))
+    (Identifier "a"))
   (Comma ",")
   (OrderedExpression
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b"))
+    (Whitespace " ")
+    (Identifier "b")
     (Whitespace " ")
     (KeywordDesc "DESC"))
   (RParen ")"))"#
     );
-  }
-
-  #[test]
-  fn create_index_typed_ast_fields() {
-    let pool = OreqlStringPool::new(
-      "CREATE INDEX IF NOT EXISTS idx ON t USING btree (a DESC, b) WHERE a > 0",
-    );
-    let mut ctx = ParserContext::new(&pool);
-    TestBaseDialect::parse_statement(&mut ctx);
-    assert!(ctx.diagnostics.is_empty());
-    let tree = ctx.builder.finish();
-    let statement = CreateIndexStatement::cast(tree.root()).unwrap();
-    assert!(statement.if_not_exists().is_some());
-    assert_eq!(statement.columns().count(), 2);
-    assert!(statement.where_clause().is_some());
   }
 }

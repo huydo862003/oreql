@@ -17,12 +17,19 @@ impl ParserContext<'_> {
       return;
     }
     // Synchronize any trailing tokens after the statement (stopping before a new statement on a new line)
-    if !matches!(
-      self.next_significant_kind::<D>(),
-      OreqlSyntaxKind::Eof | OreqlSyntaxKind::Semicolon | OreqlSyntaxKind::CustomStatementDelimiter
-    ) {
+    let config = D::parser_config();
+    if !config
+      .statement_end_tokens
+      .contains(self.next_significant_kind::<D>())
+    {
       let mut saw_newline = self.has_newline_before_next_significant::<D>();
       if saw_newline && statements.match_prefix::<D>(self).is_some() {
+        if config
+          .statement_end_tokens
+          .contains(OreqlSyntaxKind::Newline)
+        {
+          return;
+        }
         let range = self.peek_next_significant_token::<D>().string;
         self.emit_error(
           OreqlDiagnosticKind::ExpectedToken { expected: ";" },
@@ -38,12 +45,10 @@ impl ParserContext<'_> {
       let mut end = start;
       let mut paren_depth: usize = 0;
       self.builder.start_node();
-      while !matches!(
-        self.next_significant_kind::<D>(),
-        OreqlSyntaxKind::Eof
-          | OreqlSyntaxKind::Semicolon
-          | OreqlSyntaxKind::CustomStatementDelimiter
-      ) {
+      while !config
+        .statement_end_tokens
+        .contains(self.next_significant_kind::<D>())
+      {
         if paren_depth == 0 && saw_newline && statements.match_prefix::<D>(self).is_some() {
           break;
         }
@@ -67,6 +72,45 @@ impl ParserContext<'_> {
         end,
       );
     }
+  }
+
+  /// Return `true` if the next significant token is in `statement_end_tokens`,
+  /// or if `Newline` is in `statement_end_tokens` and a new statement begins on a new line
+  #[inline]
+  pub fn is_at_statement_end<D: DialectParser>(&mut self) -> bool {
+    let config = D::parser_config();
+    if config
+      .statement_end_tokens
+      .contains(self.next_significant_kind::<D>())
+    {
+      return true;
+    }
+    config
+      .statement_end_tokens
+      .contains(OreqlSyntaxKind::Newline)
+      && self.has_newline_before_next_significant::<D>()
+      && config.statements.match_prefix::<D>(self).is_some()
+  }
+
+  /// Synchronize any trailing tokens inside a statement until `statement_end_tokens` or a new statement on a new line
+  #[inline]
+  pub(crate) fn synchronize_statement_trailing_tokens<D: DialectParser>(&mut self) {
+    let config = D::parser_config();
+    if config
+      .statement_end_tokens
+      .contains(self.next_significant_kind::<D>())
+    {
+      return;
+    }
+    if self.has_newline_before_next_significant::<D>()
+      && config.statements.match_prefix::<D>(self).is_some()
+    {
+      return;
+    }
+    self.synchronize_until::<D>(
+      OreqlDiagnosticKind::UnexpectedToken,
+      |kind| config.statement_end_tokens.contains(kind),
+    );
   }
 
   /// Return whether a `Newline` trivia token appears before the next significant token
@@ -109,6 +153,7 @@ impl ParserContext<'_> {
       if matches!(
         kind,
         OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::CustomBatchDelimiter
           | OreqlSyntaxKind::Semicolon
           | OreqlSyntaxKind::Eof
       ) {

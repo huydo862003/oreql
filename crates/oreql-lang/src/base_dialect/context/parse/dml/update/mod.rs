@@ -1,6 +1,3 @@
-#[cfg(test)]
-mod tests;
-
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::types::SyntaxDispatchTable;
@@ -47,6 +44,18 @@ impl ParserContext<'_> {
     // Target table expression (supports aliases and MySQL multi-table JOINs)
     D::parse_from_tables(self);
 
+    // Recover any redundant tokens before SET
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet)
+      && !D::parser_config()
+        .statement_end_tokens
+        .contains(self.next_significant_kind::<D>())
+    {
+      self.synchronize_until::<D>(
+        OreqlDiagnosticKind::UnexpectedToken,
+        |kind| kind == OreqlSyntaxKind::KeywordSet,
+      );
+    }
+
     // Required SET clause
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet) {
       D::parse_set_clause(self);
@@ -63,6 +72,7 @@ impl ParserContext<'_> {
 
     // Post-SET clauses: FROM, WHERE, ORDER BY, LIMIT, RETURNING
     self.parse_unique_dispatch::<D>(config.post_set_clauses);
+    self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::UpdateStatement);
   }
 }

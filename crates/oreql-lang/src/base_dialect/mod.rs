@@ -2,12 +2,16 @@ mod context;
 pub mod parser_config;
 pub mod tokenizer_config;
 
+#[cfg(test)]
+mod tests;
+
 use crate::{OreqlString, OreqlStringPool, OreqlSyntaxKind, OreqlSyntaxTree};
 
 pub use context::tokenize::{
-  PeekResult, SkipTriviaConfig, TokenizeIdentifierConfig, TokenizeInlineCommentConfig,
-  TokenizeOperatorConfig, TokenizePrefixedStringConfig, TokenizeQuotedIdentifierConfig,
-  TokenizeStringConfig, TokenizeVariableConfig,
+  PeekResult, SkipTriviaConfig, TokenizeBlockCommentConfig, TokenizeHeredocStringConfig,
+  TokenizeIdentifierConfig, TokenizeInlineCommentConfig, TokenizeOperatorConfig,
+  TokenizePrefixedStringConfig, TokenizeQuotedIdentifierConfig, TokenizeStringConfig,
+  TokenizeVariableConfig,
 };
 pub use context::{
   AnalyzeConfig, ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
@@ -241,6 +245,10 @@ pub trait DialectParser: Sized + 'static {
     );
   }
 
+  /// Parse dialect-specific post-column modifier in `CREATE INDEX` after `COLLATE` and before `ASC`/`DESC` (e.g PostgreSQL operator class)
+  #[inline]
+  fn parse_create_index_post_column(_context: &mut ParserContext<'_>) {}
+
   /// Parse a `CREATE DATABASE ...` DDL statement, e.g `CREATE DATABASE db`
   #[inline]
   fn parse_create_database(context: &mut ParserContext<'_>) {
@@ -385,6 +393,48 @@ pub trait DialectParser: Sized + 'static {
       .parse_create_routine_properties::<Self>(&Self::parser_config().create_procedure_properties);
   }
 
+  /// Parse a `BEGIN ... END` block inside `CREATE PROCEDURE`, parsing statements until `END`
+  #[inline]
+  fn parse_procedure_begin_end_block(context: &mut ParserContext<'_>) {
+    context.parse_procedure_begin_end_block::<Self>();
+  }
+
+  /// Parse a `CREATE PACKAGE ...` DDL statement, e.g `CREATE OR REPLACE PACKAGE pkg AS ... END pkg;`
+  #[inline]
+  fn parse_create_package(context: &mut ParserContext<'_>) {
+    context.parse_create_package::<Self>();
+  }
+
+  /// Parse prefix modifiers before `PACKAGE`, e.g `OR REPLACE`
+  #[inline]
+  fn parse_create_package_prefix_modifier(context: &mut ParserContext<'_>) {
+    context.parse_create_package_prefix_modifier::<Self>(
+      &Self::parser_config().create_package_prefix_modifiers,
+    );
+  }
+
+  /// Parse postfix modifiers after `PACKAGE`, e.g `BODY`, `IF NOT EXISTS`
+  #[inline]
+  fn parse_create_package_postfix_modifier(context: &mut ParserContext<'_>) {
+    context.parse_create_package_postfix_modifier::<Self>(
+      &Self::parser_config().create_package_postfix_modifiers,
+    );
+  }
+
+  /// Parse post-name properties for `CREATE PACKAGE`
+  #[inline]
+  fn parse_create_package_post_name(context: &mut ParserContext<'_>) {
+    context.parse_create_package_post_name::<Self>(
+      &Self::parser_config().create_package_post_name_properties,
+    );
+  }
+
+  /// Parse `CREATE PACKAGE` body items until `END`
+  #[inline]
+  fn parse_create_package_body(context: &mut ParserContext<'_>) {
+    context.parse_create_package_body::<Self>(&Self::parser_config().create_package_items);
+  }
+
   /// Parse a `CREATE TRIGGER ...` DDL statement, e.g `CREATE TRIGGER trg AFTER INSERT ON t`
   #[inline]
   fn parse_create_trigger(context: &mut ParserContext<'_>) {
@@ -407,16 +457,12 @@ pub trait DialectParser: Sized + 'static {
     );
   }
 
-  /// Parse trigger timing via dispatch, e.g `BEFORE`, `AFTER`, `INSTEAD OF`
+  /// Parse post-name properties for `CREATE TRIGGER`, e.g timing and events
   #[inline]
-  fn parse_create_trigger_timing(context: &mut ParserContext<'_>) {
-    context.parse_create_trigger_timing::<Self>(&Self::parser_config().create_trigger_timing);
-  }
-
-  /// Parse trigger events via dispatch, e.g `INSERT`, `UPDATE`, `DELETE`
-  #[inline]
-  fn parse_create_trigger_events(context: &mut ParserContext<'_>) {
-    context.parse_create_trigger_events::<Self>(&Self::parser_config().create_trigger_events);
+  fn parse_create_trigger_post_name(context: &mut ParserContext<'_>) {
+    context.parse_create_trigger_post_name::<Self>(
+      &Self::parser_config().create_trigger_post_name_properties,
+    );
   }
 
   /// Parse post-`ON table` properties for `CREATE TRIGGER`, e.g `REFERENCING`, `DEFERRABLE`
@@ -578,7 +624,7 @@ pub trait DialectParser: Sized + 'static {
   /// Parse a `RETURNING expr [AS alias], ...` clause
   #[inline]
   fn parse_returning_clause(context: &mut ParserContext<'_>) {
-    context.parse_returning_clause::<Self>();
+    context.parse_returning_clause::<Self>(&Self::parser_config().returning_post_clauses);
   }
 
   /// Parse a `WITH ...` CTE-prefixed DML statement (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`)
@@ -591,6 +637,24 @@ pub trait DialectParser: Sized + 'static {
   #[inline]
   fn parse_select(context: &mut ParserContext<'_>) {
     context.parse_select::<Self>(&SelectConfig::from_dialect::<Self>());
+  }
+
+  /// Parse `TABLE table_name [ORDER BY ...] [LIMIT ...] [OFFSET ...] [FETCH ...]`
+  #[inline]
+  fn parse_table_statement(context: &mut ParserContext<'_>) {
+    context.parse_table_statement::<Self>();
+  }
+
+  /// Parse CTE `SEARCH { BREADTH | DEPTH } FIRST BY col [, ...] SET seq_col` clause
+  #[inline]
+  fn parse_cte_search_clause(context: &mut ParserContext<'_>) {
+    context.parse_cte_search_clause::<Self>();
+  }
+
+  /// Parse CTE `CYCLE col [, ...] SET mark_col [TO val DEFAULT val] USING path_col` clause
+  #[inline]
+  fn parse_cte_cycle_clause(context: &mut ParserContext<'_>) {
+    context.parse_cte_cycle_clause::<Self>();
   }
 
   /// Parse `WITH [modifiers] name [(cols)] AS (SELECT ...) [, ...]`
@@ -925,6 +989,18 @@ pub trait DialectParser: Sized + 'static {
     context.parse_release_savepoint_statement::<Self>();
   }
 
+  /// Parse a `LISTEN channel` statement
+  #[inline]
+  fn parse_listen_statement(context: &mut ParserContext<'_>) {
+    context.parse_listen_statement::<Self>();
+  }
+
+  /// Parse a `NOTIFY channel [, 'payload']` statement
+  #[inline]
+  fn parse_notify_statement(context: &mut ParserContext<'_>) {
+    context.parse_notify_statement::<Self>();
+  }
+
   /// Parse a `COPY table FROM/TO file [options]` statement
   #[inline]
   fn parse_copy_statement(context: &mut ParserContext<'_>) {
@@ -1102,5 +1178,104 @@ pub trait DialectParser: Sized + 'static {
     context.tokenize_json_path_next(&JsonPathTokenizeConfig::from_dialect(
       Self::tokenizer_config(),
     ))
+  }
+
+  /// Tokenize a heredoc / dollar-quoted string
+  #[inline]
+  fn tokenize_heredoc_string(
+    context: &mut ParserContext<'_>,
+    config: &TokenizeHeredocStringConfig<'_>,
+  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    context.tokenize_heredoc_string(config)
+  }
+
+  /// Tokenize a string literal
+  #[inline]
+  fn tokenize_string_lit(
+    context: &mut ParserContext<'_>,
+    config: &TokenizeStringConfig<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_string_lit(config)
+  }
+
+  /// Tokenize a quoted identifier
+  #[inline]
+  fn tokenize_quoted_identifier(
+    context: &mut ParserContext<'_>,
+    config: &TokenizeQuotedIdentifierConfig<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_quoted_identifier(config)
+  }
+
+  /// Tokenize a number literal
+  #[inline]
+  fn tokenize_number_lit(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_number_lit()
+  }
+
+  /// Tokenize a prefixed string (b'...', x'...', N'...', etc)
+  #[inline]
+  fn tokenize_prefixed_string(
+    context: &mut ParserContext<'_>,
+    config: &TokenizePrefixedStringConfig<'_>,
+  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    context.tokenize_prefixed_string(config)
+  }
+
+  /// Tokenize an identifier or keyword
+  #[inline]
+  fn tokenize_identifier_or_keyword(
+    context: &mut ParserContext<'_>,
+    config: &TokenizeIdentifierConfig<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_identifier_or_keyword(config)
+  }
+
+  /// Tokenize an inline comment
+  #[inline]
+  fn tokenize_inline_comment(
+    context: &mut ParserContext<'_>,
+    config: &TokenizeInlineCommentConfig<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_inline_comment(config)
+  }
+
+  /// Tokenize an operator
+  #[inline]
+  fn tokenize_operator(
+    context: &mut ParserContext<'_>,
+    config: &TokenizeOperatorConfig<'_>,
+  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    context.tokenize_operator(config)
+  }
+
+  /// Tokenize a variable
+  #[inline]
+  fn tokenize_variable(
+    context: &mut ParserContext<'_>,
+    config: &TokenizeVariableConfig<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_variable(config)
+  }
+
+  /// Tokenize whitespace (spaces and tabs)
+  #[inline]
+  fn tokenize_whitespace(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_whitespace()
+  }
+
+  /// Tokenize a newline
+  #[inline]
+  fn tokenize_newline(context: &mut ParserContext<'_>) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_newline()
+  }
+
+  /// Tokenize a block comment
+  #[inline]
+  fn tokenize_block_comment(
+    context: &mut ParserContext<'_>,
+    config: &TokenizeBlockCommentConfig<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    context.tokenize_block_comment(config)
   }
 }

@@ -1,7 +1,5 @@
 mod handlers;
 pub use handlers::TableExpressionConfig;
-#[cfg(test)]
-mod tests;
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
@@ -128,6 +126,25 @@ impl ParserContext<'_> {
     );
   }
 
+  /// Parse a DML target table (`INSERT INTO`, `MERGE INTO`): `table_ref [[AS] alias]` without table-valued function calls
+  #[inline]
+  pub fn parse_table_target<D: DialectParser>(&mut self) {
+    let table_checkpoint = self.builder.checkpoint();
+    D::parse_table_reference(self);
+    let has_explicit_as = self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
+    if has_explicit_as
+      || D::parser_config()
+        .table_alias_tokens
+        .contains(self.next_significant_kind::<D>())
+    {
+      self.builder.start_node_at(table_checkpoint);
+      D::parse_identifier(self);
+      self
+        .builder
+        .finish_node(OreqlSyntaxKind::TableAliasExpression);
+    }
+  }
+
   /// [Backbone] Parse a table expression: `[LATERAL|UNNEST] table_ref|(subquery) [TABLESAMPLE|PIVOT|UNPIVOT] [AS alias [(cols)]]`
   #[inline]
   pub fn parse_table_expression<D: DialectParser>(&mut self, config: &TableExpressionConfig) {
@@ -161,6 +178,11 @@ impl ParserContext<'_> {
       }
     } else {
       D::parse_table_reference(self);
+      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+        self.builder.start_node_at(table_checkpoint);
+        self.parse_function_call_args::<D>();
+        self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
+      }
     }
     // Postfix table expressions (`TABLESAMPLE (...)`, `PIVOT (...)`, `UNPIVOT (...)`)
     while let Some((entry, _)) = config.postfixes.match_prefix::<D>(self) {
@@ -196,6 +218,8 @@ impl ParserContext<'_> {
         break;
       }
     }
+    self.builder.start_node_at(table_checkpoint);
+    self.builder.finish_node(OreqlSyntaxKind::TableExpression);
   }
 
   /// [Backbone] Parse a dotted type reference, e.g `schema.my_type`
@@ -447,6 +471,27 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse an atom expression (literal, identifier, paren, star, placeholder)
+  /// Parse a hex literal token: `x'...'` and `X'...'` produce `BlobLiteral`, `0x...` produces `NumberLiteral`
+  #[inline]
+  pub fn parse_hex_literal<D: DialectParser>(&mut self) {
+    let token_string = {
+      let peek = self.peek_next_significant_token::<D>();
+      peek.string
+    };
+    let is_blob = token_string
+      .get(self.string_pool)
+      .first()
+      .map(|&byte| byte == b'x' || byte == b'X')
+      .unwrap_or(false);
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>();
+    if is_blob {
+      self.builder.finish_node(OreqlSyntaxKind::BlobLiteral);
+    } else {
+      self.builder.finish_node(OreqlSyntaxKind::NumberLiteral);
+    }
+  }
+
   #[inline]
   pub fn parse_atom<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     let kind = self.next_significant_kind::<D>();
@@ -457,8 +502,16 @@ impl ParserContext<'_> {
         self.eat_next_significant_token::<D>();
         self.builder.finish_node(OreqlSyntaxKind::NumberLiteral);
       }
+      // Positional parameter ($1, $2, ...)
+      OreqlSyntaxKind::Parameter => {
+        self.builder.start_node();
+        self.eat_next_significant_token::<D>();
+        self
+          .builder
+          .finish_node(OreqlSyntaxKind::PositionalParameter);
+      }
       // String literal
-      OreqlSyntaxKind::String => {
+      OreqlSyntaxKind::String | OreqlSyntaxKind::HeredocString => {
         self.builder.start_node();
         self.eat_next_significant_token::<D>();
         self.builder.finish_node(OreqlSyntaxKind::StringLiteral);
@@ -491,9 +544,7 @@ impl ParserContext<'_> {
           .finish_node(OreqlSyntaxKind::IntroducerExpression);
       }
       // Placeholder `?`, `@param`, `@@session_var`
-      OreqlSyntaxKind::Question
-      | OreqlSyntaxKind::Parameter
-      | OreqlSyntaxKind::SessionParameter => {
+      OreqlSyntaxKind::Question | OreqlSyntaxKind::SessionParameter => {
         self.builder.start_node();
         self.eat_next_significant_token::<D>();
         self
@@ -544,18 +595,14 @@ impl ParserContext<'_> {
       // No-paren functions (CURRENT_DATE, CURRENT_TIMESTAMP, etc.)
       _ if config.allowed_no_paren_function_tokens.contains(kind) => {
         self.builder.start_node(); // FunctionCall
-        self.builder.start_node(); // ColumnReference for function name
         self.eat_next_significant_token::<D>();
-        self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
         self.builder.finish_node(OreqlSyntaxKind::FunctionCall);
       }
-      // Identifier, function keyword, or column reference
+      // Identifier or function keyword - emit as bare token
       _ if Self::is_identifier(kind, config.allowed_unquoted)
         || config.function_tokens.contains(kind) =>
       {
-        self.builder.start_node();
         self.eat_next_significant_token::<D>();
-        self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
       }
       // Unrecognized token in atom position - emit error without consuming
       _ => {

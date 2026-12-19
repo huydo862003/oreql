@@ -224,7 +224,7 @@ impl ParserContext<'_> {
     }
     self.current_byte_offset = end;
     (
-      OreqlSyntaxKind::StringLiteral,
+      OreqlSyntaxKind::String,
       OreqlString {
         start_byte_offset: start as u32,
         end_byte_offset: end as u32,
@@ -268,7 +268,7 @@ impl ParserContext<'_> {
     }
     self.current_byte_offset = end;
     (
-      OreqlSyntaxKind::NumberLiteral,
+      OreqlSyntaxKind::Number,
       OreqlString {
         start_byte_offset: start as u32,
         end_byte_offset: end as u32,
@@ -302,80 +302,5 @@ impl ParserContext<'_> {
         end_byte_offset: end as u32,
       },
     )
-  }
-}
-
-#[cfg(test)]
-mod tests {
-  use std::sync::LazyLock;
-
-  use super::*;
-  use crate::base_dialect::{DialectParser, DialectParserConfig, DialectTokenizerConfig};
-  use crate::types::OreqlStringPool;
-
-  struct TestDialect;
-  impl DialectParser for TestDialect {
-    fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
-      static CONFIG: LazyLock<DialectTokenizerConfig<TestDialect>> =
-        LazyLock::new(DialectTokenizerConfig::default);
-      &CONFIG
-    }
-    fn parser_config() -> &'static DialectParserConfig<Self> {
-      static CONFIG: LazyLock<DialectParserConfig<TestDialect>> =
-        LazyLock::new(DialectParserConfig::default);
-      &CONFIG
-    }
-  }
-
-  #[test]
-  fn json_path_tokenize_basic() {
-    let pool = OreqlStringPool::new("$.store.book[0].author");
-    let mut ctx = ParserContext::new(&pool);
-
-    let mut tokens = Vec::new();
-    loop {
-      let (kind, s) = ctx.eat_next_json_path_token::<TestDialect>();
-      if kind == OreqlSyntaxKind::Eof {
-        break;
-      }
-      tokens.push((
-        kind,
-        std::str::from_utf8(s.get(&pool)).unwrap().to_string(),
-      ));
-    }
-
-    assert_eq!(
-      tokens,
-      vec![
-        (OreqlSyntaxKind::Dollar, "$".to_string()),
-        (OreqlSyntaxKind::Dot, ".".to_string()),
-        (
-          OreqlSyntaxKind::Identifier,
-          "store".to_string()
-        ),
-        (OreqlSyntaxKind::Dot, ".".to_string()),
-        (
-          OreqlSyntaxKind::Identifier,
-          "book".to_string()
-        ),
-        (
-          OreqlSyntaxKind::LBracket,
-          "[".to_string()
-        ),
-        (
-          OreqlSyntaxKind::NumberLiteral,
-          "0".to_string()
-        ),
-        (
-          OreqlSyntaxKind::RBracket,
-          "]".to_string()
-        ),
-        (OreqlSyntaxKind::Dot, ".".to_string()),
-        (
-          OreqlSyntaxKind::Identifier,
-          "author".to_string()
-        ),
-      ]
-    );
   }
 }

@@ -1,7 +1,5 @@
 mod clauses;
 mod handlers;
-#[cfg(test)]
-mod tests;
 
 pub use clauses::{FromTablesConfig, WithClauseConfig};
 
@@ -97,26 +95,49 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::SelectStatement);
   }
 
+  /// [Backbone] Parse `TABLE table_name [ORDER BY ...] [LIMIT ...] [OFFSET ...] [FETCH ...]`
+  #[inline]
+  pub fn parse_table_statement<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTable));
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // TABLE
+    D::parse_table_reference(self);
+    self.parse_unique_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
+    self.builder.finish_node(OreqlSyntaxKind::TableStatement);
+  }
+
   /// Wrap unexpected trailing tokens inside a `SELECT` statement, stopping at set-operation / subquery / newline-statement boundaries
   #[inline]
   fn synchronize_select_trailing_tokens<D: DialectParser>(&mut self) {
-    let is_stop = |kind: OreqlSyntaxKind| {
-      matches!(
-        kind,
-        OreqlSyntaxKind::Eof
-          | OreqlSyntaxKind::Semicolon
-          | OreqlSyntaxKind::CustomStatementDelimiter
-          | OreqlSyntaxKind::RParen
-          | OreqlSyntaxKind::KeywordUnion
-          | OreqlSyntaxKind::KeywordIntersect
-          | OreqlSyntaxKind::KeywordExcept
-          | OreqlSyntaxKind::KeywordReturning
-          | OreqlSyntaxKind::KeywordOn
-      )
+    let should_stop = |kind: OreqlSyntaxKind| {
+      D::parser_config().statement_end_tokens.contains(kind)
+        || matches!(
+          kind,
+          OreqlSyntaxKind::RParen
+            | OreqlSyntaxKind::KeywordUnion
+            | OreqlSyntaxKind::KeywordIntersect
+            | OreqlSyntaxKind::KeywordExcept
+            | OreqlSyntaxKind::KeywordReturning
+            | OreqlSyntaxKind::KeywordOn
+        )
     };
     let next_kind = self.next_significant_kind::<D>();
-    if is_stop(next_kind) {
+    if should_stop(next_kind) {
       return;
+    }
+    // Leave `CREATE [MATERIALIZED] VIEW ... AS SELECT ... WITH [NO] DATA / WITH CHECK OPTION` for the view parser
+    if next_kind == OreqlSyntaxKind::KeywordWith {
+      let after_with = self.get_token_index_of_nth_significant::<D>(1);
+      if matches!(
+        self.peek_nth_token::<D>(after_with).kind,
+        OreqlSyntaxKind::KeywordCheck
+          | OreqlSyntaxKind::KeywordData
+          | OreqlSyntaxKind::KeywordNo
+          | OreqlSyntaxKind::KeywordLocal
+          | OreqlSyntaxKind::KeywordCascaded
+      ) {
+        return;
+      }
     }
     // Leave a new statement starting on a new line for `parse_statement` to emit `ExpectedToken(";")`
     if self.has_newline_before_next_significant::<D>()
@@ -144,7 +165,7 @@ impl ParserContext<'_> {
     }
     self.synchronize_until::<D>(
       OreqlDiagnosticKind::UnexpectedToken,
-      is_stop,
+      should_stop,
     );
   }
 
@@ -168,7 +189,38 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_select_item<D: DialectParser>(&mut self, config: &SelectItemConfig) {
     let item_checkpoint = self.builder.checkpoint();
-    D::parse_expression(self);
+    let kind = self.next_significant_kind::<D>();
+    if kind == OreqlSyntaxKind::Identifier {
+      let next = self.peek_nth_significant_token::<D>(1).kind;
+      if next == OreqlSyntaxKind::Dot
+        || (!next.is_single_operator_group()
+          && !matches!(
+            next,
+            OreqlSyntaxKind::LParen | OreqlSyntaxKind::LBracket
+          ))
+      {
+        // Simple identifier or dotted reference - wrap in ColumnReference (or QualifiedStarExpression for `t.*`)
+        self.builder.start_node();
+        self.eat_next_significant_token::<D>();
+        let mut is_star = false;
+        while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
+          if self.eat_if::<D>(OreqlSyntaxKind::Star) {
+            is_star = true;
+            break;
+          }
+          D::parse_identifier(self);
+        }
+        self.builder.finish_node(if is_star {
+          OreqlSyntaxKind::QualifiedStarExpression
+        } else {
+          OreqlSyntaxKind::ColumnReference
+        });
+      } else {
+        D::parse_expression(self);
+      }
+    } else {
+      D::parse_expression(self);
+    }
     // Optional star-item modifiers (`* EXCEPT (...)`, `* EXCLUDE (...)`, `* REPLACE (...)`)
     while let Some((entry, _)) = config.star_modifiers.match_prefix::<D>(self) {
       // Do not mistake set-operation `EXCEPT [ALL|DISTINCT] SELECT/(SELECT ...)` for `* EXCEPT (cols)`

@@ -1,6 +1,3 @@
-#[cfg(test)]
-mod tests;
-
 use crate::OreqlSyntaxKind;
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
@@ -58,6 +55,7 @@ impl ParserContext<'_> {
 
     // Post-FROM clauses: USING, WHERE, ORDER BY, LIMIT, RETURNING
     self.parse_unique_dispatch::<D>(config.post_from_clauses);
+    self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::DeleteStatement);
   }
 

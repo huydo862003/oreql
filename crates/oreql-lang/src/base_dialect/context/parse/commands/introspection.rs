@@ -141,10 +141,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>();
 
     // Parse optional fetch direction (`NEXT`, `PRIOR`, `FIRST`, `LAST`, `ALL`, `FORWARD`, `BACKWARD`, `ABSOLUTE`, `RELATIVE`) and count
-    let (dir_kind, dir_text) = {
-      let peek = self.peek_next_significant_token::<D>();
-      (peek.kind, peek.string)
-    };
+    let dir_kind = self.next_significant_kind::<D>();
     if matches!(
       dir_kind,
       OreqlSyntaxKind::KeywordNext
@@ -155,26 +152,25 @@ impl ParserContext<'_> {
         | OreqlSyntaxKind::Number
     ) {
       self.eat_next_significant_token::<D>();
-    } else if dir_kind == OreqlSyntaxKind::Identifier {
-      let bytes = dir_text.get(self.string_pool);
-      if bytes.eq_ignore_ascii_case(b"FORWARD")
-        || bytes.eq_ignore_ascii_case(b"BACKWARD")
-        || bytes.eq_ignore_ascii_case(b"ABSOLUTE")
-        || bytes.eq_ignore_ascii_case(b"RELATIVE")
-      {
-        self.eat_next_significant_token::<D>();
-        if matches!(
-          self.next_significant_kind::<D>(),
-          OreqlSyntaxKind::KeywordAll | OreqlSyntaxKind::Number | OreqlSyntaxKind::Minus
-        ) {
-          if self.eat_if::<D>(OreqlSyntaxKind::Minus) {
-            self.expect::<D>(
-              OreqlSyntaxKind::Number,
-              OreqlDiagnosticKind::ExpectedOneOf { expected: "number" },
-            );
-          } else {
-            self.eat_next_significant_token::<D>();
-          }
+    } else if matches!(
+      dir_kind,
+      OreqlSyntaxKind::KeywordForward
+        | OreqlSyntaxKind::KeywordBackward
+        | OreqlSyntaxKind::KeywordAbsolute
+        | OreqlSyntaxKind::KeywordRelative
+    ) {
+      self.eat_next_significant_token::<D>();
+      if matches!(
+        self.next_significant_kind::<D>(),
+        OreqlSyntaxKind::KeywordAll | OreqlSyntaxKind::Number | OreqlSyntaxKind::Minus
+      ) {
+        if self.eat_if::<D>(OreqlSyntaxKind::Minus) {
+          self.expect::<D>(
+            OreqlSyntaxKind::Number,
+            OreqlDiagnosticKind::ExpectedOneOf { expected: "number" },
+          );
+        } else {
+          self.eat_next_significant_token::<D>();
         }
       }
     }
@@ -184,6 +180,17 @@ impl ParserContext<'_> {
       self.eat_if::<D>(OreqlSyntaxKind::KeywordIn);
     }
     D::parse_identifier(self);
+
+    // Optional `INTO target [, ...]`
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInto) {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // INTO
+      D::parse_expression(self);
+      while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+        D::parse_expression(self);
+      }
+      self.builder.finish_node(OreqlSyntaxKind::IntoClause);
+    }
 
     self.builder.finish_node(OreqlSyntaxKind::FetchStatement);
   }

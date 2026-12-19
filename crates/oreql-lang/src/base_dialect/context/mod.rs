@@ -59,15 +59,21 @@ impl<'a> ParserContext<'a> {
     self.peek_cache.tokens.clear();
   }
 
+  /// Current byte offset in the source
+  #[inline]
+  pub fn byte_offset(&self) -> usize {
+    self.current_byte_offset
+  }
+
   /// Source bytes
   #[inline]
-  pub(crate) fn source_bytes(&self) -> &[u8] {
+  pub fn source_bytes(&self) -> &[u8] {
     self.string_pool.source_text().as_bytes()
   }
 
   /// Whether we have reached end of source
   #[inline]
-  pub(crate) fn is_at_end(&self) -> bool {
+  pub fn is_at_end(&self) -> bool {
     self.current_byte_offset >= self.source_bytes().len()
   }
 
@@ -75,13 +81,13 @@ impl<'a> ParserContext<'a> {
   ///
   /// Returns `None` if at end
   #[inline]
-  pub(crate) fn peek_byte(&self) -> Option<u8> {
+  pub fn peek_byte(&self) -> Option<u8> {
     self.source_bytes().get(self.current_byte_offset).copied()
   }
 
   /// Byte at offset from current position
   #[inline]
-  pub(crate) fn peek_byte_at(&self, offset: usize) -> Option<u8> {
+  pub fn peek_byte_at(&self, offset: usize) -> Option<u8> {
     self
       .source_bytes()
       .get(self.current_byte_offset + offset)
@@ -90,7 +96,7 @@ impl<'a> ParserContext<'a> {
 
   /// Current char without advancing (handles UTF-8)
   #[inline]
-  pub(crate) fn peek_char(&self) -> Option<char> {
+  pub fn peek_char(&self) -> Option<char> {
     let bytes = self.source_bytes();
     if self.current_byte_offset >= bytes.len() {
       return None;
@@ -105,7 +111,7 @@ impl<'a> ParserContext<'a> {
   ///
   /// INVARIANT: must not be at end
   #[inline]
-  pub(crate) fn advance_byte(&mut self) {
+  pub fn advance_byte(&mut self) {
     debug_assert!(
       !self.is_at_end(),
       "advance_byte called at end of source"
@@ -117,7 +123,7 @@ impl<'a> ParserContext<'a> {
   ///
   /// INVARIANT: must have at least `count` bytes remaining
   #[inline]
-  pub(crate) fn advance_bytes(&mut self, count: usize) {
+  pub fn advance_bytes(&mut self, count: usize) {
     debug_assert!(
       self.current_byte_offset + count <= self.source_bytes().len(),
       "advance_bytes({count}) would go past end of source"
@@ -125,11 +131,28 @@ impl<'a> ParserContext<'a> {
     self.current_byte_offset += count;
   }
 
+  /// Emit a token of `byte_count` bytes from the current position
+  #[inline]
+  pub fn emit_token(
+    &mut self,
+    kind: OreqlSyntaxKind,
+    byte_count: usize,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    let start = self.current_byte_offset as u32;
+    self.advance_bytes(byte_count);
+    (
+      kind,
+      self
+        .string_pool
+        .create_string(start, self.current_byte_offset as u32),
+    )
+  }
+
   /// Advance by one char (1-4 bytes depending on UTF-8 encoding)
   ///
   /// No-op if at end
   #[inline]
-  pub(crate) fn advance_char(&mut self) {
+  pub fn advance_char(&mut self) {
     if let Some(character) = self.peek_char() {
       self.current_byte_offset += character.len_utf8();
     }

@@ -1,6 +1,4 @@
 mod json_path;
-#[cfg(test)]
-mod tests;
 
 use crate::OreqlDiagnostic;
 use crate::{OreqlDiagnosticKind, OreqlString, OreqlSyntaxKind};
@@ -259,11 +257,11 @@ impl ParserContext<'_> {
     /* Trivia */
 
     if byte == b' ' || byte == b'\t' {
-      return self.tokenize_whitespace();
+      return D::tokenize_whitespace(self);
     }
 
     if byte == b'\n' || byte == b'\r' {
-      return self.tokenize_newline();
+      return D::tokenize_newline(self);
     }
 
     /* Active dynamic statement delimiter (e.g `//` after `DELIMITER //`) */
@@ -282,15 +280,31 @@ impl ParserContext<'_> {
       }
     }
 
+    /* Static statement & batch delimiters */
+
+    if let Some(token) = self.try_match_configured_delimiter(
+      config.statement_delimiters,
+      OreqlSyntaxKind::CustomStatementDelimiter,
+    ) {
+      return token;
+    }
+
+    if let Some(token) = self.try_match_configured_delimiter(
+      config.batch_delimiters,
+      OreqlSyntaxKind::CustomBatchDelimiter,
+    ) {
+      return token;
+    }
+
     /* Dynamic delimiter directive (e.g `DELIMITER //`, `SET SQLTERMINATOR !`, `--#SET TERMINATOR @`) */
 
     if let Some(words) = config.dynamic_delimiter_directive
       && let Some(&first_word) = words.first()
       && let Some(&first_byte) = first_word.as_bytes().first()
       && byte.eq_ignore_ascii_case(&first_byte)
-      && let Some(tok) = self.try_match_dynamic_delimiter_directive(words)
+      && let Some(token) = self.try_match_dynamic_delimiter_directive(words)
     {
-      return tok;
+      return token;
     }
 
     /* Comments (inline, block, hint, jinja) */
@@ -302,9 +316,12 @@ impl ParserContext<'_> {
         .iter()
         .any(|start| remaining.starts_with(start.as_bytes()))
       {
-        return self.tokenize_inline_comment(&TokenizeInlineCommentConfig {
-          start_patterns: config.inline_comment_starts,
-        });
+        return D::tokenize_inline_comment(
+          self,
+          &TokenizeInlineCommentConfig {
+            start_patterns: config.inline_comment_starts,
+          },
+        );
       }
 
       if let Some(&(open, close)) = config
@@ -312,11 +329,14 @@ impl ParserContext<'_> {
         .iter()
         .find(|&&(open, _)| remaining.starts_with(open.as_bytes()))
       {
-        return if config.nested_block_comments {
-          self.tokenize_nested_block_comment(open.as_bytes(), close.as_bytes())
-        } else {
-          self.tokenize_flat_block_comment(open.as_bytes(), close.as_bytes())
-        };
+        return D::tokenize_block_comment(
+          self,
+          &TokenizeBlockCommentConfig {
+            open: open.as_bytes(),
+            close: close.as_bytes(),
+            nested: config.nested_block_comments,
+          },
+        );
       }
     }
 
@@ -325,10 +345,13 @@ impl ParserContext<'_> {
     if config.string_quotes.iter().any(|&(open, _)| {
       self.source_bytes()[self.current_byte_offset..].starts_with(open.as_bytes())
     }) {
-      return self.tokenize_string_lit(&TokenizeStringConfig {
-        quotes: config.string_quotes,
-        escape_bytes: &config.string_escape_bytes,
-      });
+      return D::tokenize_string_lit(
+        self,
+        &TokenizeStringConfig {
+          quotes: config.string_quotes,
+          escape_bytes: &config.string_escape_bytes,
+        },
+      );
     }
 
     /* Quoted identifiers ("name", `name`, [name]) */
@@ -336,50 +359,62 @@ impl ParserContext<'_> {
     if config.identifier_quotes.iter().any(|&(open, _)| {
       self.source_bytes()[self.current_byte_offset..].starts_with(open.as_bytes())
     }) {
-      return self.tokenize_quoted_identifier(&TokenizeQuotedIdentifierConfig {
-        quotes: config.identifier_quotes,
-        escape_bytes: &config.identifier_escape_bytes,
-      });
+      return D::tokenize_quoted_identifier(
+        self,
+        &TokenizeQuotedIdentifierConfig {
+          quotes: config.identifier_quotes,
+          escape_bytes: &config.identifier_escape_bytes,
+        },
+      );
     }
 
     /* Number literals (including 0x hex, 0b binary) */
 
     if byte.is_ascii_digit() {
-      return self.tokenize_number_lit();
+      return D::tokenize_number_lit(self);
     }
 
     /* Prefixed strings (b'...', x'...', N'...', etc) then identifier/keyword */
 
     if byte.is_ascii_alphabetic() {
       let saved = self.current_byte_offset;
-      if let Some(result) = self.tokenize_prefixed_string(&TokenizePrefixedStringConfig {
-        bit_strings: config.bit_string_delimiters,
-        hex_strings: config.hex_string_delimiters,
-        byte_strings: config.byte_string_delimiters,
-        raw_strings: config.raw_string_delimiters,
-        national_strings: config.national_string_delimiters,
-        unicode_strings: config.unicode_string_delimiters,
-        string_escape_bytes: &config.string_escape_bytes,
-        byte_string_escape_bytes: &config.byte_string_escape_bytes,
-        are_escapes_allowed_in_raw_strings: &config.are_escapes_allowed_in_raw_strings,
-      }) {
+      if let Some(result) = D::tokenize_prefixed_string(
+        self,
+        &TokenizePrefixedStringConfig {
+          bit_strings: config.bit_string_delimiters,
+          hex_strings: config.hex_string_delimiters,
+          byte_strings: config.byte_string_delimiters,
+          raw_strings: config.raw_string_delimiters,
+          national_strings: config.national_string_delimiters,
+          unicode_strings: config.unicode_string_delimiters,
+          string_escape_bytes: &config.string_escape_bytes,
+          byte_string_escape_bytes: &config.byte_string_escape_bytes,
+          are_escapes_allowed_in_raw_strings: &config.are_escapes_allowed_in_raw_strings,
+        },
+      ) {
         return result;
       }
       /* Restore offset in case dialect override partially consumed */
       self.current_byte_offset = saved;
-      return self.tokenize_identifier_or_keyword(&TokenizeIdentifierConfig {
-        keywords: &config.keywords,
-        inline_comment_starts: config.inline_comment_starts,
-        block_comment_delimiters: config.block_comment_delimiters,
-      });
+      return D::tokenize_identifier_or_keyword(
+        self,
+        &TokenizeIdentifierConfig {
+          keywords: &config.keywords,
+          inline_comment_starts: config.inline_comment_starts,
+          block_comment_delimiters: config.block_comment_delimiters,
+        },
+      );
     }
 
     if byte == b'_' {
-      return self.tokenize_identifier_or_keyword(&TokenizeIdentifierConfig {
-        keywords: &config.keywords,
-        inline_comment_starts: config.inline_comment_starts,
-        block_comment_delimiters: config.block_comment_delimiters,
-      });
+      return D::tokenize_identifier_or_keyword(
+        self,
+        &TokenizeIdentifierConfig {
+          keywords: &config.keywords,
+          inline_comment_starts: config.inline_comment_starts,
+          block_comment_delimiters: config.block_comment_delimiters,
+        },
+      );
     }
 
     /* Heredoc / dollar-quoted strings */
@@ -390,11 +425,14 @@ impl ParserContext<'_> {
         .heredoc_delimiters
         .iter()
         .find(|&&(open, _)| remaining.starts_with(open.as_bytes()))
-        && let Some(result) = self.tokenize_heredoc_string(
-          open,
-          close,
-          config.heredoc_tag_is_identifier,
-          config.heredoc_fallback_kind,
+        && let Some(result) = D::tokenize_heredoc_string(
+          self,
+          &TokenizeHeredocStringConfig {
+            open,
+            close,
+            tag_is_identifier: config.heredoc_tag_is_identifier,
+            fallback_kind: config.heredoc_fallback_kind,
+          },
         )
       {
         return result;
@@ -403,9 +441,12 @@ impl ParserContext<'_> {
 
     /* Operators (multi-char first, then single-byte punctuation) */
 
-    if let Some(result) = self.tokenize_operator(&TokenizeOperatorConfig {
-      operators: &config.operators,
-    }) {
+    if let Some(result) = D::tokenize_operator(
+      self,
+      &TokenizeOperatorConfig {
+        operators: &config.operators,
+      },
+    ) {
       return result;
     }
 
@@ -423,9 +464,12 @@ impl ParserContext<'_> {
     /* Variable (unrecognized ASCII non-whitespace runs) */
 
     if byte.is_ascii() && !byte.is_ascii_whitespace() {
-      return self.tokenize_variable(&TokenizeVariableConfig {
-        allowed_bytes: &config.variable_allowed_bytes,
-      });
+      return D::tokenize_variable(
+        self,
+        &TokenizeVariableConfig {
+          allowed_bytes: &config.variable_allowed_bytes,
+        },
+      );
     }
 
     /* Unknown character (non-ASCII or unrecognized whitespace) */
@@ -849,11 +893,23 @@ impl ParserContext<'_> {
   ///
   /// INVARIANT: current bytes must match `open`
   #[inline]
+  pub fn tokenize_block_comment(
+    &mut self,
+    config: &TokenizeBlockCommentConfig<'_>,
+  ) -> (OreqlSyntaxKind, OreqlString) {
+    if config.nested {
+      self.tokenize_nested_block_comment(config)
+    } else {
+      self.tokenize_flat_block_comment(config)
+    }
+  }
+
   pub fn tokenize_flat_block_comment(
     &mut self,
-    open: &[u8],
-    close: &[u8],
+    config: &TokenizeBlockCommentConfig<'_>,
   ) -> (OreqlSyntaxKind, OreqlString) {
+    let open = config.open;
+    let close = config.close;
     debug_assert!(
       self.source_bytes()[self.current_byte_offset..].starts_with(open),
       "tokenize_flat_block_comment() called but current bytes do not match open delimiter"
@@ -894,9 +950,10 @@ impl ParserContext<'_> {
   #[inline]
   pub fn tokenize_nested_block_comment(
     &mut self,
-    open: &[u8],
-    close: &[u8],
+    config: &TokenizeBlockCommentConfig<'_>,
   ) -> (OreqlSyntaxKind, OreqlString) {
+    let open = config.open;
+    let close = config.close;
     debug_assert!(
       self.source_bytes()[self.current_byte_offset..].starts_with(open),
       "tokenize_nested_block_comment() called but current bytes do not match open delimiter"
@@ -1030,18 +1087,17 @@ impl ParserContext<'_> {
   }
 
   /// Scan a tagged heredoc string like `$tag$body$tag$` or `$$body$$`
-  ///
-  /// `open`/`close` are the delimiter characters (e.g `"$"`, `"$"`)
-  /// The scanner reads: open + optional tag + close, then body, then close + tag + close
-  /// Returns `None` if the sequence is not a valid heredoc
-  fn tokenize_heredoc_string(
+  pub fn tokenize_heredoc_string(
     &mut self,
-    open: &str,
-    close: &str,
-    tag_is_identifier: bool,
-    fallback_kind: OreqlSyntaxKind,
+    config: &TokenizeHeredocStringConfig<'_>,
   ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    let open = config.open;
+    let close = config.close;
+    let tag_is_identifier = config.tag_is_identifier;
+    let fallback_kind = config.fallback_kind;
+
     debug_assert!(!open.is_empty() && !close.is_empty());
+
     let start = self.current_byte_offset as u32;
     let close_bytes = close.as_bytes();
     let close_len = close_bytes.len();
@@ -1069,6 +1125,7 @@ impl ParserContext<'_> {
               .create_string(start, self.current_byte_offset as u32),
           ));
         }
+
         let remaining = &self.source_bytes()[self.current_byte_offset..];
         if remaining.starts_with(close_bytes) {
           // Validate tag if required
@@ -1092,6 +1149,7 @@ impl ParserContext<'_> {
           self.advance_bytes(close_len);
           break;
         }
+
         let byte = self.source_bytes()[self.current_byte_offset];
         if byte.is_ascii_alphanumeric() || byte == b'_' {
           self.advance_byte();
@@ -1111,6 +1169,7 @@ impl ParserContext<'_> {
 
     // Build body closing delimiter: close + tag + close
     let tag_text = self.source_bytes()[tag_start..self.current_byte_offset - close_len].to_vec();
+
     let mut body_close = Vec::with_capacity(close_len + tag_text.len() + close_len);
     body_close.extend_from_slice(close_bytes);
     body_close.extend_from_slice(&tag_text);
@@ -1348,6 +1407,38 @@ impl ParserContext<'_> {
     true
   }
 
+  /// Try to match a configured static delimiter string (word-bounded & case-insensitive if it ends with an identifier char)
+  fn try_match_configured_delimiter(
+    &mut self,
+    delimiters: &[&str],
+    kind: OreqlSyntaxKind,
+  ) -> Option<(OreqlSyntaxKind, OreqlString)> {
+    let start = self.current_byte_offset as u32;
+    for &delim in delimiters {
+      let delim_bytes = delim.as_bytes();
+      let is_word = delim_bytes
+        .last()
+        .is_some_and(|byte| byte.is_ascii_alphanumeric() || *byte == b'_');
+      let matched = if is_word {
+        self.eat_case_insensitive_word(delim)
+      } else if self.source_bytes()[self.current_byte_offset..].starts_with(delim_bytes) {
+        self.current_byte_offset += delim_bytes.len();
+        true
+      } else {
+        false
+      };
+      if matched {
+        return Some((
+          kind,
+          self
+            .string_pool
+            .create_string(start, self.current_byte_offset as u32),
+        ));
+      }
+    }
+    None
+  }
+
   /// Try to match a dynamic delimiter directive (e.g `DELIMITER //` or `SET SQLTERMINATOR !`)
   fn try_match_dynamic_delimiter_directive(
     &mut self,
@@ -1441,6 +1532,21 @@ pub struct TokenizeOperatorConfig<'a> {
 /// Config for scanning variables
 pub struct TokenizeVariableConfig<'a> {
   pub allowed_bytes: &'a ByteSet,
+}
+
+/// Config for scanning heredoc / dollar-quoted strings
+pub struct TokenizeHeredocStringConfig<'a> {
+  pub open: &'a str,
+  pub close: &'a str,
+  pub tag_is_identifier: bool,
+  pub fallback_kind: OreqlSyntaxKind,
+}
+
+/// Config for scanning block comments
+pub struct TokenizeBlockCommentConfig<'a> {
+  pub open: &'a [u8],
+  pub close: &'a [u8],
+  pub nested: bool,
 }
 
 /// Config for skipping trivia

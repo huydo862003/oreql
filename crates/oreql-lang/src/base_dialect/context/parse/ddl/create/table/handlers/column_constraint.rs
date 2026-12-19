@@ -145,11 +145,27 @@ impl ParserContext<'_> {
     }
     self.eat_if::<D>(OreqlSyntaxKind::KeywordIdentity);
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
-      D::parse_expression(self);
+      let after_left_paren = self.get_token_index_of_nth_significant::<D>(1);
+      let sequence_props = &D::parser_config().create_sequence_properties;
+      if sequence_props
+        .match_prefix_from::<D>(self, after_left_paren)
+        .is_some()
+      {
+        self.builder.start_node();
+        self.eat_next_significant_token::<D>(); // (
+        self.parse_repeatable_dispatch::<D>(sequence_props);
+        self.expect::<D>(
+          OreqlSyntaxKind::RParen,
+          crate::OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+        );
+        self.builder.finish_node(OreqlSyntaxKind::ParenExpression);
+      } else {
+        D::parse_expression(self);
+      }
     }
     self
       .builder
-      .finish_node(OreqlSyntaxKind::IdentityConstraint);
+      .finish_node(OreqlSyntaxKind::GeneratedIdentityConstraint);
   }
 
   /// [Dispatch handler] Parse `GENERATED [ALWAYS | BY DEFAULT] AS (<expr>) [STORED | VIRTUAL]` (wired via `column_constraints`)
@@ -177,7 +193,32 @@ impl ParserContext<'_> {
     }
     self
       .builder
-      .finish_node(OreqlSyntaxKind::GeneratedConstraint);
+      .finish_node(OreqlSyntaxKind::GeneratedExpressionConstraint);
+  }
+
+  /// [Dispatch handler] Parse `GENERATED [ALWAYS] AS ROW { START | END } [HIDDEN]` temporal row event constraint (wired via `column_constraints`)
+  #[inline]
+  pub fn parse_column_generated_event_constraint<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    self.eat_optional_constraint_name::<D>();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordGenerated));
+    while !matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordAs | OreqlSyntaxKind::Eof
+    ) {
+      self.eat_next_significant_token::<D>();
+    }
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordRow);
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordStart | OreqlSyntaxKind::KeywordEnd | OreqlSyntaxKind::Identifier
+    ) {
+      self.eat_next_significant_token::<D>();
+    }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::GeneratedRowEventConstraint);
   }
 
   /// [Dispatch handler] Parse bare `AS (<expr>) [STORED | VIRTUAL]` computed column (wired via `column_constraints`)
@@ -199,7 +240,7 @@ impl ParserContext<'_> {
     }
     self
       .builder
-      .finish_node(OreqlSyntaxKind::GeneratedConstraint);
+      .finish_node(OreqlSyntaxKind::GeneratedExpressionConstraint);
   }
 
   /// [Dispatch handler] Parse `CONSTRAINT <name> <constraint>` column constraint (wired via `column_constraints`)

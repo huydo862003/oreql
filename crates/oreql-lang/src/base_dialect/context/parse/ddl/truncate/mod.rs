@@ -86,4 +86,34 @@ mod tests {
     (Identifier "u")))"#
     );
   }
+
+  #[test]
+  fn truncate_keyword_as_table_name() {
+    assert_tree!(
+      "TRUNCATE TABLE access",
+      r#"(TruncateTableStatement
+  (KeywordTruncate "TRUNCATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (KeywordAccess "access")))"#
+    );
+  }
+
+  #[test]
+  fn truncate_keyword_forward_as_table_name() {
+    assert_tree!(
+      "TRUNCATE forward, backward",
+      r#"(TruncateTableStatement
+  (KeywordTruncate "TRUNCATE")
+  (TableReference
+    (Whitespace " ")
+    (KeywordForward "forward"))
+  (Comma ",")
+  (TableReference
+    (Whitespace " ")
+    (KeywordBackward "backward")))"#
+    );
+  }
 }

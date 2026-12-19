@@ -112,23 +112,10 @@ impl ParserContext<'_> {
         self.eat_next_significant_token::<D>();
       } else if kind == OreqlSyntaxKind::KeywordNo {
         self.eat_next_significant_token::<D>(); // NO
-        let (next_kind, next_text) = {
-          let next = self.peek_next_significant_token::<D>();
-          (next.kind, next.string)
-        };
-        if next_kind == OreqlSyntaxKind::Identifier
-          && next_text
-            .get(self.string_pool)
-            .eq_ignore_ascii_case(b"OTHERS")
-        {
-          self.eat_next_significant_token::<D>(); // OTHERS
-        } else {
-          self.emit_error(
-            OreqlDiagnosticKind::ExpectedToken { expected: "OTHERS" },
-            next_text.start_byte_offset,
-            next_text.end_byte_offset,
-          );
-        }
+        self.expect::<D>(
+          OreqlSyntaxKind::KeywordOthers,
+          OreqlDiagnosticKind::ExpectedToken { expected: "OTHERS" },
+        );
       } else if kind == OreqlSyntaxKind::KeywordTies
         || (kind == OreqlSyntaxKind::Identifier
           && text_ref

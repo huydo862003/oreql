@@ -25,8 +25,11 @@ impl ParserContext<'_> {
     self.parse_privilege_or_role_list::<D>();
 
     // Parse optional `ON` target via dispatch table
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordOn) {
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn) {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // ON
       D::parse_grant_target(self);
+      self.builder.finish_node(OreqlSyntaxKind::GrantTargetClause);
     }
 
     // Expect `TO` and parse comma-separated grantees
@@ -60,8 +63,11 @@ impl ParserContext<'_> {
     self.parse_privilege_or_role_list::<D>();
 
     // Parse optional `ON` target via dispatch table
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordOn) {
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn) {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // ON
       D::parse_grant_target(self);
+      self.builder.finish_node(OreqlSyntaxKind::GrantTargetClause);
     }
 
     // Expect `FROM` and parse comma-separated grantees
@@ -168,7 +174,8 @@ impl ParserContext<'_> {
 
   /// Parse comma-separated privilege/role entries until `ON`, `TO`, `FROM`, or statement end
   #[inline]
-  fn parse_privilege_or_role_list<D: DialectParser>(&mut self) {
+  pub(crate) fn parse_privilege_or_role_list<D: DialectParser>(&mut self) {
+    self.builder.start_node();
     let mut parsed_any = false;
     loop {
       let kind = self.next_significant_kind::<D>();
@@ -183,13 +190,19 @@ impl ParserContext<'_> {
       ) {
         break;
       }
-      if kind == OreqlSyntaxKind::LParen {
-        // Optional column list on a privilege, e.g `SELECT (a, b)`
+      // Parse one Privilege entry
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // keyword or identifier
+      // Optional column list on a privilege, e.g `SELECT (a, b)`
+      if self.next_significant_kind::<D>() == OreqlSyntaxKind::LParen {
         self.parse_parenthesized_identifier_list::<D>();
-      } else {
-        self.eat_next_significant_token::<D>();
       }
+      self.builder.finish_node(OreqlSyntaxKind::Privilege);
       parsed_any = true;
+      // Comma between privileges sits flat in PrivilegeList, outside Privilege
+      if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+        break;
+      }
     }
     if !parsed_any {
       let range = self.peek_next_significant_token::<D>().string;
@@ -201,12 +214,16 @@ impl ParserContext<'_> {
         range.end_byte_offset,
       );
     }
+    self.builder.finish_node(OreqlSyntaxKind::PrivilegeList);
   }
 
   /// Parse comma-separated grantees: `[USER] ident | 'user'@'host' [, ...]`
   #[inline]
-  fn parse_grant_grantees<D: DialectParser>(&mut self) {
+  pub(crate) fn parse_grant_grantees<D: DialectParser>(&mut self) {
+    self.builder.start_node();
     loop {
+      // Parse one Grantee entry
+      self.builder.start_node();
       self.eat_if::<D>(OreqlSyntaxKind::KeywordUser);
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::String) {
         self.eat_next_significant_token::<D>();
@@ -221,10 +238,13 @@ impl ParserContext<'_> {
           D::parse_identifier(self);
         }
       }
+      self.builder.finish_node(OreqlSyntaxKind::Grantee);
+      // Comma between grantees sits flat in GranteeList, outside Grantee
       if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
         break;
       }
     }
+    self.builder.finish_node(OreqlSyntaxKind::GranteeList);
   }
 }
 
@@ -241,17 +261,22 @@ mod tests {
       "GRANT ALL ON t TO admin",
       r#"(GrantStatement
   (KeywordGrant "GRANT")
-  (Whitespace " ")
-  (KeywordAll "ALL")
-  (Whitespace " ")
-  (KeywordOn "ON")
-  (TableReference
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (KeywordAll "ALL")))
+  (GrantTargetClause
     (Whitespace " ")
-    (Identifier "t"))
+    (KeywordOn "ON")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "t")))
   (Whitespace " ")
   (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "admin"))"#
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "admin"))))"#
     );
   }
 
@@ -261,15 +286,20 @@ mod tests {
       "GRANT analyst TO alice, bob",
       r#"(GrantStatement
   (KeywordGrant "GRANT")
-  (Whitespace " ")
-  (Identifier "analyst")
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (Identifier "analyst")))
   (Whitespace " ")
   (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "alice")
-  (Comma ",")
-  (Whitespace " ")
-  (Identifier "bob"))"#
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "alice"))
+    (Comma ",")
+    (Grantee
+      (Whitespace " ")
+      (Identifier "bob"))))"#
     );
   }
 
@@ -279,21 +309,27 @@ mod tests {
       "REVOKE SELECT ON TABLE t FROM guest CASCADE",
       r#"(RevokeStatement
   (KeywordRevoke "REVOKE")
-  (Whitespace " ")
-  (KeywordSelect "SELECT")
-  (Whitespace " ")
-  (KeywordOn "ON")
-  (Whitespace " ")
-  (KeywordTable "TABLE")
-  (TableReference
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (KeywordSelect "SELECT")))
+  (GrantTargetClause
     (Whitespace " ")
-    (Identifier "t"))
+    (KeywordOn "ON")
+    (Whitespace " ")
+    (KeywordTable "TABLE")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "t")))
   (Whitespace " ")
   (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "guest")
-  (Whitespace " ")
-  (KeywordCascade "CASCADE"))"#
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "guest")))
+  (DropBehaviorClause
+    (Whitespace " ")
+    (KeywordCascade "CASCADE")))"#
     );
   }
 
@@ -303,28 +339,33 @@ mod tests {
       "GRANT SELECT (a, b) ON TABLE t TO 'alice'@'localhost' WITH GRANT OPTION",
       r#"(GrantStatement
   (KeywordGrant "GRANT")
-  (Whitespace " ")
-  (KeywordSelect "SELECT")
-  (Whitespace " ")
-  (LParen "(")
-  (Identifier "a")
-  (Comma ",")
-  (Whitespace " ")
-  (Identifier "b")
-  (RParen ")")
-  (Whitespace " ")
-  (KeywordOn "ON")
-  (Whitespace " ")
-  (KeywordTable "TABLE")
-  (TableReference
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (Whitespace " ")
+      (LParen "(")
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")
+      (RParen ")")))
+  (GrantTargetClause
     (Whitespace " ")
-    (Identifier "t"))
+    (KeywordOn "ON")
+    (Whitespace " ")
+    (KeywordTable "TABLE")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "t")))
   (Whitespace " ")
   (KeywordTo "TO")
-  (Whitespace " ")
-  (String "'alice'")
-  (At "@")
-  (String "'localhost'")
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (String "'alice'")
+      (At "@")
+      (String "'localhost'")))
   (Whitespace " ")
   (KeywordWith "WITH")
   (Whitespace " ")
@@ -346,21 +387,27 @@ mod tests {
   (KeywordOption "OPTION")
   (Whitespace " ")
   (KeywordFor "FOR")
-  (Whitespace " ")
-  (KeywordSelect "SELECT")
-  (Whitespace " ")
-  (KeywordOn "ON")
-  (Whitespace " ")
-  (KeywordSchema "SCHEMA")
-  (SchemaReference
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (KeywordSelect "SELECT")))
+  (GrantTargetClause
     (Whitespace " ")
-    (Identifier "s"))
+    (KeywordOn "ON")
+    (Whitespace " ")
+    (KeywordSchema "SCHEMA")
+    (SchemaReference
+      (Whitespace " ")
+      (Identifier "s")))
   (Whitespace " ")
   (KeywordFrom "FROM")
-  (Whitespace " ")
-  (Identifier "user1")
-  (Whitespace " ")
-  (KeywordCascade "CASCADE"))"#
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "user1")))
+  (DropBehaviorClause
+    (Whitespace " ")
+    (KeywordCascade "CASCADE")))"#
     );
   }
 

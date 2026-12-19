@@ -244,9 +244,8 @@ mod tests {
   (Identifier "SUBTYPE")
   (Whitespace " ")
   (Eq "=")
-  (ColumnReference
-    (Whitespace " ")
-    (KeywordFloat "FLOAT"))
+  (Whitespace " ")
+  (KeywordFloat "FLOAT")
   (RParen ")"))"#
     );
   }

@@ -278,6 +278,7 @@ impl ParserContext<'_> {
   fn parse_order_by_item<D: DialectParser>(&mut self) {
     self.builder.start_node();
     D::parse_expression(self);
+    let has_using = self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUsing);
     let has_direction = matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordAsc | OreqlSyntaxKind::KeywordDesc
@@ -286,9 +287,13 @@ impl ParserContext<'_> {
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordNulls
     );
-    if has_direction || has_nulls {
+    if has_using || has_direction || has_nulls {
       self.builder.start_node();
-      if has_direction {
+      if self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing) {
+        self.builder.start_node();
+        self.eat_next_significant_token::<D>();
+        self.builder.finish_node(OreqlSyntaxKind::Operator);
+      } else if has_direction {
         self.eat_next_significant_token::<D>(); // ASC or DESC
       }
       if self.eat_if::<D>(OreqlSyntaxKind::KeywordNulls) {
@@ -456,7 +461,7 @@ impl ParserContext<'_> {
 
   /// [Backbone] Parse `RETURNING expr [AS alias] [, ...]`
   #[inline]
-  pub fn parse_returning_clause<D: DialectParser>(&mut self) {
+  pub fn parse_returning_clause<D: DialectParser>(&mut self, post_clauses: &SyntaxDispatchTable) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReturning));
     self.eat_next_significant_token::<D>(); // RETURNING
@@ -465,6 +470,7 @@ impl ParserContext<'_> {
       D::parse_select_item(self);
     }
     self.builder.finish_node(OreqlSyntaxKind::ReturningClause);
+    self.parse_repeatable_dispatch::<D>(post_clauses);
   }
 
   /// Parse a parenthesized comma-separated list of column references `(col1, col2, ...)`
@@ -492,5 +498,68 @@ impl ParserContext<'_> {
     self.builder.start_node();
     D::parse_identifier(self);
     self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
+  }
+
+  /// [Backbone] Parse CTE `SEARCH { BREADTH | DEPTH } FIRST BY col [, ...] SET seq_col` clause
+  #[inline]
+  pub fn parse_cte_search_clause<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSearch));
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // SEARCH
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordBreadth | OreqlSyntaxKind::KeywordDepth
+    ) {
+      self.eat_next_significant_token::<D>();
+    }
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordFirst,
+      OreqlDiagnosticKind::ExpectedToken { expected: "FIRST" },
+    );
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordBy,
+      OreqlDiagnosticKind::ExpectedToken { expected: "BY" },
+    );
+    self.parse_column_reference_item::<D>();
+    while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+      self.parse_column_reference_item::<D>();
+    }
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordSet,
+      OreqlDiagnosticKind::ExpectedToken { expected: "SET" },
+    );
+    self.parse_column_reference_item::<D>();
+    self.builder.finish_node(OreqlSyntaxKind::CteSearchClause);
+  }
+
+  /// [Backbone] Parse CTE `CYCLE col [, ...] SET mark_col [TO val DEFAULT val] USING path_col` clause
+  #[inline]
+  pub fn parse_cte_cycle_clause<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCycle));
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // CYCLE
+    self.parse_column_reference_item::<D>();
+    while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+      self.parse_column_reference_item::<D>();
+    }
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordSet,
+      OreqlDiagnosticKind::ExpectedToken { expected: "SET" },
+    );
+    self.parse_column_reference_item::<D>();
+    if self.eat_if::<D>(OreqlSyntaxKind::KeywordTo) {
+      D::parse_expression(self);
+      self.expect::<D>(
+        OreqlSyntaxKind::KeywordDefault,
+        OreqlDiagnosticKind::ExpectedToken {
+          expected: "DEFAULT",
+        },
+      );
+      D::parse_expression(self);
+    }
+    if self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing) {
+      self.parse_column_reference_item::<D>();
+    }
+    self.builder.finish_node(OreqlSyntaxKind::CteCycleClause);
   }
 }

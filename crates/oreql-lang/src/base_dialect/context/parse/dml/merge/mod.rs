@@ -1,6 +1,4 @@
 mod handlers;
-#[cfg(test)]
-mod tests;
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
@@ -52,7 +50,19 @@ impl ParserContext<'_> {
     self.parse_repeatable_dispatch::<D>(config.into_modifiers);
 
     // Target table expression
-    D::parse_table_expression(self);
+    self.parse_table_target::<D>();
+
+    // Recover any redundant tokens before USING
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUsing)
+      && !D::parser_config()
+        .statement_end_tokens
+        .contains(self.next_significant_kind::<D>())
+    {
+      self.synchronize_until::<D>(
+        OreqlDiagnosticKind::UnexpectedToken,
+        |kind| kind == OreqlSyntaxKind::KeywordUsing,
+      );
+    }
 
     // Source table expression: `USING source [AS alias]`
     self.expect::<D>(
@@ -85,6 +95,7 @@ impl ParserContext<'_> {
 
     // Post-WHEN clauses: RETURNING
     self.parse_unique_dispatch::<D>(config.post_when_clauses);
+    self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::MergeStatement);
   }
 

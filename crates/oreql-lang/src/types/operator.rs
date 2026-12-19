@@ -91,4 +91,14 @@ impl PostfixOperator {
       parse_fn: None,
     }
   }
+
+  pub const fn handler(
+    precedence: u8,
+    parse_fn: fn(&mut ParserContext<'_>, &ExpressionConfig<'_>),
+  ) -> Self {
+    Self {
+      precedence,
+      parse_fn: Some(parse_fn),
+    }
+  }
 }

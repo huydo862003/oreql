@@ -79,6 +79,7 @@ impl ParserContext<'_> {
       || matches!(
         first.kind,
         OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::CustomBatchDelimiter
           | OreqlSyntaxKind::Semicolon
           | OreqlSyntaxKind::Eof
       )
@@ -97,6 +98,7 @@ impl ParserContext<'_> {
       if matches!(
         kind,
         OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::CustomBatchDelimiter
           | OreqlSyntaxKind::Semicolon
           | OreqlSyntaxKind::Eof
       ) {
@@ -175,6 +177,7 @@ impl ParserContext<'_> {
       || matches!(
         first_kind,
         OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::CustomBatchDelimiter
           | OreqlSyntaxKind::Semicolon
           | OreqlSyntaxKind::Eof
       )
@@ -192,6 +195,7 @@ impl ParserContext<'_> {
       if matches!(
         kind,
         OreqlSyntaxKind::CustomStatementDelimiter
+          | OreqlSyntaxKind::CustomBatchDelimiter
           | OreqlSyntaxKind::Semicolon
           | OreqlSyntaxKind::Eof
       ) {
@@ -261,6 +265,7 @@ impl ParserContext<'_> {
             | OreqlSyntaxKind::RParen
             | OreqlSyntaxKind::Semicolon
             | OreqlSyntaxKind::CustomStatementDelimiter
+            | OreqlSyntaxKind::CustomBatchDelimiter
             | OreqlSyntaxKind::Eof
         ) {
           self.synchronize_until::<D>(
@@ -302,6 +307,7 @@ impl ParserContext<'_> {
             | OreqlSyntaxKind::RParen
             | OreqlSyntaxKind::Semicolon
             | OreqlSyntaxKind::CustomStatementDelimiter
+            | OreqlSyntaxKind::CustomBatchDelimiter
             | OreqlSyntaxKind::Eof
         ) {
           self.synchronize_until::<D>(

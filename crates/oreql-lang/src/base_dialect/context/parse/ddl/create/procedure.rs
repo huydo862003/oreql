@@ -46,6 +46,8 @@ impl ParserContext<'_> {
         OreqlSyntaxKind::RParen,
         OreqlDiagnosticKind::ExpectedToken { expected: ")" },
       );
+    } else if self.is_at_significant_kind::<D>(OreqlSyntaxKind::Parameter) {
+      self.parse_create_routine_params::<D>();
     }
 
     // [2] post-params properties
@@ -54,6 +56,43 @@ impl ParserContext<'_> {
     self
       .builder
       .finish_node(OreqlSyntaxKind::CreateProcedureStatement);
+  }
+
+  /// Parse a `BEGIN ... END` block inside `CREATE PROCEDURE`, parsing statements until `END`
+  #[inline]
+  pub fn parse_procedure_begin_end_block<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordBegin));
+    self.eat_next_significant_token::<D>(); // BEGIN
+    loop {
+      let next = self.next_significant_kind::<D>();
+      if matches!(
+        next,
+        OreqlSyntaxKind::Eof | OreqlSyntaxKind::CustomStatementDelimiter
+      ) {
+        let peek = self.peek_next_significant_token::<D>();
+        let start = peek.string.start_byte_offset;
+        let end = peek.string.end_byte_offset;
+        self.emit_error(
+          OreqlDiagnosticKind::ExpectedToken { expected: "END" },
+          start,
+          end,
+        );
+        break;
+      }
+      if next == OreqlSyntaxKind::KeywordEnd {
+        self.eat_next_significant_token::<D>(); // END
+        break;
+      }
+      if next == OreqlSyntaxKind::KeywordBegin {
+        self.parse_procedure_begin_end_block::<D>();
+        continue;
+      }
+      if next == OreqlSyntaxKind::Semicolon {
+        self.eat_next_significant_token::<D>();
+        continue;
+      }
+      D::parse_statement(self);
+    }
   }
 }
 

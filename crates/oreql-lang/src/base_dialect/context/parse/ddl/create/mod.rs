@@ -1,6 +1,7 @@
 mod database;
 mod function;
 mod index;
+mod package;
 mod procedure;
 mod schema;
 mod sequence;

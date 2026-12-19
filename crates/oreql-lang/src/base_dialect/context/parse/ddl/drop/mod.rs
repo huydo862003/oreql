@@ -84,6 +84,20 @@ impl ParserContext<'_> {
     self.parse_repeatable_dispatch::<D>(properties);
   }
 
+  /// [Dispatch handler] Parse `CASCADE` or `RESTRICT` wrapped in a DropBehaviorClause node
+  #[inline]
+  pub(crate) fn parse_drop_behavior_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordCascade | OreqlSyntaxKind::KeywordRestrict
+    ));
+    self.eat_next_significant_token::<D>();
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::DropBehaviorClause);
+  }
+
   /// [Dispatch handler] Parse `ON table` in `DROP INDEX idx ON table` or `DROP TRIGGER trg ON table`
   #[inline]
   pub(crate) fn parse_drop_on_table<D: DialectParser>(&mut self) {
@@ -122,15 +136,17 @@ mod tests {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (Whitespace " ")
-  (KeywordIf "IF")
-  (Whitespace " ")
-  (KeywordExists "EXISTS")
+  (IfExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
   (TableReference
     (Whitespace " ")
     (Identifier "t"))
-  (Whitespace " ")
-  (KeywordCascade "CASCADE"))"#
+  (DropBehaviorClause
+    (Whitespace " ")
+    (KeywordCascade "CASCADE")))"#
     );
   }
 
@@ -144,10 +160,11 @@ mod tests {
   (KeywordMaterialized "MATERIALIZED")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (Whitespace " ")
-  (KeywordIf "IF")
-  (Whitespace " ")
-  (KeywordExists "EXISTS")
+  (IfExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
   (TableReference
     (Whitespace " ")
     (Identifier "mv1")))"#
@@ -233,8 +250,9 @@ mod tests {
   (TableReference
     (Whitespace " ")
     (Identifier "t"))
-  (Whitespace " ")
-  (KeywordCascade "CASCADE"))"#
+  (DropBehaviorClause
+    (Whitespace " ")
+    (KeywordCascade "CASCADE")))"#
     );
   }
 
@@ -246,15 +264,17 @@ mod tests {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (Whitespace " ")
-  (KeywordIf "IF")
-  (Whitespace " ")
-  (KeywordExists "EXISTS")
+  (IfExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
   (SchemaReference
     (Whitespace " ")
     (Identifier "s"))
-  (Whitespace " ")
-  (KeywordCascade "CASCADE"))"#
+  (DropBehaviorClause
+    (Whitespace " ")
+    (KeywordCascade "CASCADE")))"#
     );
   }
 }

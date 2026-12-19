@@ -62,6 +62,9 @@ group TokenGroup {
     // Dynamic statement delimiter (e.g. `//` after `DELIMITER //`)
     #[group(MaybeStatementDelimiterGroup)]
     CustomStatementDelimiter,
+    // Batch delimiter (e.g. `GO` in T-SQL)
+    #[group(MaybeStatementDelimiterGroup)]
+    CustomBatchDelimiter,
     // :
     Colon,
     // ::
@@ -183,6 +186,18 @@ group TokenGroup {
     HashDash,
     // -|-
     Adjacent,
+    // @>
+    AtGt,
+    // <@
+    LtAt,
+    // !~
+    ExclamationTilde,
+    // !~*
+    ExclamationTildeStar,
+    // <<
+    DLt,
+    // >>
+    DGt,
   }
 
   // Literal value tokens
@@ -210,7 +225,7 @@ group TokenGroup {
   // Names and references
   group IdentifierGroup {
     // my_table, "quoted_name", `backtick`
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, GeneratedEventBoundaryKeywordGroup)]
     Identifier,
     // @param
     Parameter,
@@ -276,6 +291,7 @@ group TokenGroup {
     // JSONB
     KeywordJsonb,
     // DATE
+    #[group(CanBeIdentifierGroup)]
     KeywordDate,
     // TIME
     KeywordTime,
@@ -296,6 +312,7 @@ group TokenGroup {
     // UUID
     KeywordUuid,
     // XML
+    #[group(IndexTypeModifierKeywordGroup)]
     KeywordXml,
     // SERIAL
     KeywordSerial,
@@ -485,6 +502,18 @@ group TokenGroup {
   //
   // WARNING: multi-word keywords (e.g. KeywordGroupBy, KeywordOrderBy) have a text span that includes the whitespace between words, so the token may contain trivia (spaces, tabs)
   group KeywordGroup {
+    // A
+    #[group(CanBeIdentifierGroup)]
+    KeywordA,
+    // ABORT
+    #[group(CanBeIdentifierGroup)]
+    KeywordAbort,
+    // ABSOLUTE
+    #[group(CanBeIdentifierGroup)]
+    KeywordAbsolute,
+    // ACCESS
+    #[group(CanBeIdentifierGroup)]
+    KeywordAccess,
     // ADD
     #[group(CanBeIdentifierGroup)]
     KeywordAdd,
@@ -499,8 +528,8 @@ group TokenGroup {
     KeywordAlter,
     // AND
     KeywordAnd,
-    // ANTI
-    #[group(CanBeIdentifierGroup)]
+    // ALWAYS
+    #[group(CanBeIdentifierGroup, GeneratedModeKeywordGroup)]
     KeywordAlways,
     // AFTER
     #[group(CanBeIdentifierGroup, TriggerTimingKeywordGroup)]
@@ -530,6 +559,9 @@ group TokenGroup {
     // AUTHORIZATION
     #[group(CanBeIdentifierGroup)]
     KeywordAuthorization,
+    // BACKWARD
+    #[group(CanBeIdentifierGroup)]
+    KeywordBackward,
     // BEGIN
     #[group(TclKeywordGroup, CanBeIdentifierGroup)]
     KeywordBegin,
@@ -592,6 +624,9 @@ group TokenGroup {
     KeywordConnect,
     // CONNECT BY
     KeywordConnectBy,
+    // COMPUTE
+    #[group(CanBeIdentifierGroup)]
+    KeywordCompute,
     // CONVERT
     #[group(CanBeIdentifierGroup)]
     KeywordConvert,
@@ -618,6 +653,9 @@ group TokenGroup {
     KeywordCurrentTimestamp,
     // CURRENT_USER
     KeywordCurrentUser,
+    // CURSOR
+    #[group(CanBeIdentifierGroup)]
+    KeywordCursor,
     // DATA
     KeywordData,
     // DATABASE
@@ -627,7 +665,7 @@ group TokenGroup {
     // DEEP
     KeywordDeep,
     // DEFAULT
-    #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup, PartitionBoundKindKeywordGroup)]
+    #[group(CanBeIdentifierGroup, TableCopyTargetKeywordGroup, PartitionBoundKindKeywordGroup, GeneratedModeKeywordGroup)]
     KeywordDefault,
     // DELETE
     #[group(DmlKeywordGroup, CanBeIdentifierGroup, OnCommitActionKeywordGroup, MergeActionKeywordGroup, PrivilegeKeywordGroup, TriggerEventKeywordGroup)]
@@ -653,13 +691,16 @@ group TokenGroup {
     KeywordDrop,
     // DUPLICATE KEY
     KeywordDuplicateKey,
+    // EACH
+    #[group(CanBeIdentifierGroup)]
+    KeywordEach,
     // ELSE
     KeywordElse,
     // ENCODING
     #[group(CanBeIdentifierGroup)]
     KeywordEncoding,
     // END
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, GeneratedEventBoundaryKeywordGroup)]
     KeywordEnd,
     // ENGINE
     #[group(CanBeIdentifierGroup)]
@@ -671,9 +712,222 @@ group TokenGroup {
     KeywordExcept,
     // EXCLUDE
     KeywordExclude,
+    // EXCLUSIVE
+    #[group(CanBeIdentifierGroup)]
+    KeywordExclusive,
     // EXECUTE
     #[group(CommandKeywordGroup, CanBeIdentifierGroup, PrivilegeKeywordGroup)]
     KeywordExecute,
+    // EXEC
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordExec,
+    // SYSTEM_TIME
+    #[group(CanBeIdentifierGroup)]
+    KeywordSystemTime,
+    // CHANGETABLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordChangetable,
+    // OPENROWSET
+    #[group(CanBeIdentifierGroup)]
+    KeywordOpenrowset,
+    // PREDICT
+    #[group(CanBeIdentifierGroup)]
+    KeywordPredict,
+    // GO
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordGo,
+    // TRY
+    #[group(CanBeIdentifierGroup)]
+    KeywordTry,
+    // CATCH
+    #[group(CanBeIdentifierGroup)]
+    KeywordCatch,
+    // THROW
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordThrow,
+    // RAISERROR
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordRaiserror,
+    // WAITFOR
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordWaitfor,
+    // PRINT
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordPrint,
+    // DBCC
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordDbcc,
+    // RECONFIGURE
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordReconfigure,
+    // BACKUP
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordBackup,
+    // RESTORE
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordRestore,
+    // BULK
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordBulk,
+    // CHECKPOINT
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordCheckpoint,
+    // SAVE
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordSave,
+    // RECEIVE
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordReceive,
+    // SEND
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordSend,
+    // DIALOG
+    #[group(CanBeIdentifierGroup)]
+    KeywordDialog,
+    // CONVERSATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordConversation,
+    // DATEFIRST
+    #[group(CanBeIdentifierGroup)]
+    KeywordDatefirst,
+    // LOCK_TIMEOUT
+    #[group(CanBeIdentifierGroup)]
+    KeywordLockTimeout,
+    // NOCOUNT
+    #[group(CanBeIdentifierGroup)]
+    KeywordNocount,
+    // ANSI_NULLS
+    #[group(CanBeIdentifierGroup)]
+    KeywordAnsiNulls,
+    // XACT_ABORT
+    #[group(CanBeIdentifierGroup)]
+    KeywordXactAbort,
+    // QUOTED_IDENTIFIER
+    #[group(CanBeIdentifierGroup)]
+    KeywordQuotedIdentifier,
+    // IDENTITY_INSERT
+    #[group(CanBeIdentifierGroup)]
+    KeywordIdentityInsert,
+    // ASSEMBLY
+    #[group(CanBeIdentifierGroup)]
+    KeywordAssembly,
+    // AGGREGATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordAggregate,
+    // AVAILABILITY
+    #[group(CanBeIdentifierGroup)]
+    KeywordAvailability,
+    // ENDPOINT
+    #[group(CanBeIdentifierGroup)]
+    KeywordEndpoint,
+    // RESOURCE
+    #[group(CanBeIdentifierGroup)]
+    KeywordResource,
+    // WORKLOAD
+    #[group(CanBeIdentifierGroup)]
+    KeywordWorkload,
+    // APPLICATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordApplication,
+    // CERTIFICATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordCertificate,
+    // ASYMMETRIC
+    #[group(CanBeIdentifierGroup)]
+    KeywordAsymmetric,
+    // CRYPTOGRAPHIC
+    #[group(CanBeIdentifierGroup)]
+    KeywordCryptographic,
+    // CREDENTIAL
+    #[group(CanBeIdentifierGroup)]
+    KeywordCredential,
+    // LOGIN
+    #[group(CanBeIdentifierGroup)]
+    KeywordLogin,
+    // MASTER
+    #[group(CanBeIdentifierGroup)]
+    KeywordMaster,
+    // ROLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordRole,
+    // SERVER
+    #[group(CanBeIdentifierGroup)]
+    KeywordServer,
+    // BROKER
+    #[group(CanBeIdentifierGroup)]
+    KeywordBroker,
+    // CONTRACT
+    #[group(CanBeIdentifierGroup)]
+    KeywordContract,
+    // MESSAGE
+    #[group(CanBeIdentifierGroup)]
+    KeywordMessage,
+    // QUEUE
+    #[group(CanBeIdentifierGroup)]
+    KeywordQueue,
+    // ROUTE
+    #[group(CanBeIdentifierGroup)]
+    KeywordRoute,
+    // SERVICE
+    #[group(CanBeIdentifierGroup)]
+    KeywordService,
+    // SCOPED
+    #[group(CanBeIdentifierGroup)]
+    KeywordScoped,
+    // AUDIT
+    #[group(CanBeIdentifierGroup)]
+    KeywordAudit,
+    // OPEN
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordOpen,
+    // DENY
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordDeny,
+    // PERIOD
+    #[group(CanBeIdentifierGroup)]
+    KeywordPeriod,
+    // REPLICATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordReplication,
+    // NOCHECK
+    #[group(CanBeIdentifierGroup)]
+    KeywordNocheck,
+    // SWITCH
+    #[group(CanBeIdentifierGroup)]
+    KeywordSwitch,
+    // REBUILD
+    #[group(CanBeIdentifierGroup)]
+    KeywordRebuild,
+    // PERSISTED
+    #[group(CanBeIdentifierGroup)]
+    KeywordPersisted,
+    // ROWGUIDCOL
+    #[group(CanBeIdentifierGroup)]
+    KeywordRowguidcol,
+    // FILESTREAM
+    #[group(CanBeIdentifierGroup)]
+    KeywordFilestream,
+    // SPARSE
+    #[group(CanBeIdentifierGroup)]
+    KeywordSparse,
+    // MASKED
+    #[group(CanBeIdentifierGroup)]
+    KeywordMasked,
+    // TEXTIMAGE_ON
+    #[group(CanBeIdentifierGroup)]
+    KeywordTextimageOn,
+    // COLUMNSTORE
+    #[group(CanBeIdentifierGroup)]
+    KeywordColumnstore,
+    // TRANSFER
+    #[group(CanBeIdentifierGroup)]
+    KeywordTransfer,
+    // RESTART
+    #[group(CanBeIdentifierGroup)]
+    KeywordRestart,
+    // RETURN
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordReturn,
     // EXISTS
     KeywordExists,
     // EXTRACT
@@ -683,6 +937,9 @@ group TokenGroup {
     KeywordExternal,
     // EXPLAIN
     KeywordExplain,
+    // FAIL
+    #[group(CanBeIdentifierGroup)]
+    KeywordFail,
     // FALSE
     #[group(CanBeIdentifierGroup)]
     KeywordFalse,
@@ -698,8 +955,43 @@ group TokenGroup {
     // FIRST
     #[group(NullsOrderKeywordGroup, CanBeIdentifierGroup)]
     KeywordFirst,
+    // (+)
+    OuterJoinPlus,
+    // FLASHBACK
+    #[group(CanBeIdentifierGroup)]
+    KeywordFlashback,
+    // PACKAGE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPackage,
+    // ENABLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordEnable,
+    // DISABLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordDisable,
+    // CONSTRAINTS
+    #[group(CanBeIdentifierGroup)]
+    KeywordConstraints,
+    // PURGE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPurge,
+    // NOCACHE
+    #[group(CanBeIdentifierGroup)]
+    KeywordNocache,
+    // NOCYCLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordNocycle,
+    // CONNECT_BY_ROOT
+    #[group(CanBeIdentifierGroup)]
+    KeywordConnectByRoot,
+    // JSON_TABLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordJsonTable,
     // FOR
     KeywordFor,
+    // FORWARD
+    #[group(CanBeIdentifierGroup)]
+    KeywordForward,
     // FORCE
     #[group(BooleanOptionKeywordGroup, ForceKeywordGroup)]
     KeywordForce,
@@ -811,6 +1103,9 @@ group TokenGroup {
     // LOCAL
     #[group(TablePrefixActionModifierKeywordGroup, TableScopeActionModifierKeywordGroup)]
     KeywordLocal,
+    // LISTEN
+    #[group(CanBeIdentifierGroup)]
+    KeywordListen,
     // LOCATION
     #[group(CanBeIdentifierGroup)]
     KeywordLocation,
@@ -827,14 +1122,23 @@ group TokenGroup {
     // MERGE
     #[group(DmlKeywordGroup, CanBeIdentifierGroup)]
     KeywordMerge,
+    // MODE
+    #[group(CanBeIdentifierGroup)]
+    KeywordMode,
     // MOD
     KeywordMod,
+    // NAMES
+    #[group(CanBeIdentifierGroup)]
+    KeywordNames,
     // NATURAL
     #[group(CanBeIdentifierGroup, JoinMethodGroup)]
     KeywordNatural,
     // NEXT
     #[group(CanBeIdentifierGroup)]
     KeywordNext,
+    // NOTIFY
+    #[group(CanBeIdentifierGroup)]
+    KeywordNotify,
     // NO
     KeywordNo,
     #[group(BooleanOptionKeywordGroup, ForceKeywordGroup)]
@@ -858,6 +1162,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordOffset,
     // ON
+    #[group(CanBeIdentifierGroup)]
     KeywordOn,
     // ONLY
     KeywordOnly,
@@ -874,6 +1179,9 @@ group TokenGroup {
     // ORDINALITY
     #[group(CanBeIdentifierGroup)]
     KeywordOrdinality,
+    // OTHERS
+    #[group(CanBeIdentifierGroup)]
+    KeywordOthers,
     // OUT
     KeywordOut,
     // OUTER
@@ -902,6 +1210,12 @@ group TokenGroup {
     // PIVOT
     #[group(CanBeIdentifierGroup)]
     KeywordPivot,
+    // PLACING
+    #[group(CanBeIdentifierGroup)]
+    KeywordPlacing,
+    // PLAN
+    #[group(CanBeIdentifierGroup)]
+    KeywordPlan,
     // POSITION
     #[group(CanBeIdentifierGroup)]
     KeywordPosition,
@@ -915,8 +1229,14 @@ group TokenGroup {
     KeywordPrior,
     // PROCEDURE
     KeywordProcedure,
+    // PROGRAM
+    #[group(CanBeIdentifierGroup)]
+    KeywordProgram,
     // QUALIFY
     KeywordQualify,
+    // QUERY
+    #[group(CanBeIdentifierGroup)]
+    KeywordQuery,
     // RANGE
     #[group(CanBeIdentifierGroup)]
     KeywordRange,
@@ -926,6 +1246,12 @@ group TokenGroup {
     // REFERENCES
     #[group(CanBeIdentifierGroup, PrivilegeKeywordGroup)]
     KeywordReferences,
+    // REINDEX
+    #[group(CanBeIdentifierGroup)]
+    KeywordReindex,
+    // RELATIVE
+    #[group(CanBeIdentifierGroup)]
+    KeywordRelative,
     // RENAME
     #[group(DdlKeywordGroup, CanBeIdentifierGroup)]
     KeywordRename,
@@ -1006,11 +1332,95 @@ group TokenGroup {
     KeywordShow,
     // SIMILAR TO
     KeywordSimilarTo,
+    // SQL_CALC_FOUND_ROWS
+    #[group(CanBeIdentifierGroup)]
+    KeywordSqlCalcFoundRows,
+    // CHANGE
+    #[group(CanBeIdentifierGroup)]
+    KeywordChange,
+    // DEFINER
+    #[group(CanBeIdentifierGroup)]
+    KeywordDefiner,
+    // CASCADED
+    #[group(CanBeIdentifierGroup)]
+    KeywordCascaded,
+    // EVERY
+    #[group(CanBeIdentifierGroup)]
+    KeywordEvery,
+    // DAY
+    #[group(CanBeIdentifierGroup)]
+    KeywordDay,
+    // ALGORITHM
+    #[group(CanBeIdentifierGroup)]
+    KeywordAlgorithm,
+    // MEMBER
+    #[group(CanBeIdentifierGroup)]
+    KeywordMember,
+    // LINK
+    #[group(CanBeIdentifierGroup)]
+    KeywordLink,
+    // REVERSE
+    #[group(CanBeIdentifierGroup)]
+    KeywordReverse,
+    // ONLINE
+    #[group(CanBeIdentifierGroup)]
+    KeywordOnline,
+    // PARALLEL
+    #[group(CanBeIdentifierGroup)]
+    KeywordParallel,
+    // SYNONYM
+    #[group(CanBeIdentifierGroup)]
+    KeywordSynonym,
+    // PUBLIC
+    #[group(CanBeIdentifierGroup)]
+    KeywordPublic,
+    // IDENTIFIED
+    #[group(CanBeIdentifierGroup)]
+    KeywordIdentified,
+    // LOG
+    #[group(CanBeIdentifierGroup)]
+    KeywordLog,
+    // MATCH_RECOGNIZE
+    #[group(CanBeIdentifierGroup)]
+    KeywordMatchRecognize,
+    // DENSE_RANK
+    #[group(CanBeIdentifierGroup)]
+    KeywordDenseRank,
+    // VERSIONS
+    #[group(CanBeIdentifierGroup)]
+    KeywordVersions,
+    // COLUMNS
+    #[group(CanBeIdentifierGroup)]
+    KeywordColumns,
+    // PATH
+    #[group(CanBeIdentifierGroup)]
+    KeywordPath,
+    // BODY
+    #[group(CanBeIdentifierGroup)]
+    KeywordBody,
+    // ZONE
+    #[group(CanBeIdentifierGroup)]
+    KeywordZone,
+    // PARSE
+    #[group(CanBeIdentifierGroup)]
+    KeywordParse,
+    // TRY_PARSE
+    #[group(CanBeIdentifierGroup)]
+    KeywordTryParse,
+    // JSON_ARRAY
+    #[group(CanBeIdentifierGroup)]
+    KeywordJsonArray,
+    // JSON_OBJECT
+    #[group(CanBeIdentifierGroup)]
+    KeywordJsonObject,
     // SOME
     #[group(QuantifierKeywordGroup)]
     KeywordSome,
     // SORT BY
     KeywordSortBy,
+    // START
+    #[group(CanBeIdentifierGroup, GeneratedEventBoundaryKeywordGroup)]
+    KeywordStart,
     // START WITH
     KeywordStartWith,
     // STATEMENT
@@ -1045,6 +1455,9 @@ group TokenGroup {
     // TRAILING
     #[group(TrimPositionKeywordGroup)]
     KeywordTrailing,
+    // TRANSACTION
+    #[group(CanBeIdentifierGroup)]
+    KeywordTransaction,
     // TRIGGER
     #[group(PrivilegeKeywordGroup)]
     KeywordTrigger,
@@ -1124,6 +1537,9 @@ group TokenGroup {
     // VOLATILE
     #[group(CanBeIdentifierGroup)]
     KeywordVolatile,
+    // WAIT
+    #[group(CanBeIdentifierGroup)]
+    KeywordWait,
     // WHEN
     KeywordWhen,
     // WHERE
@@ -1195,6 +1611,9 @@ group TokenGroup {
     // WINDOW
     #[group(CanBeIdentifierGroup)]
     KeywordWindow,
+    // WORK
+    #[group(CanBeIdentifierGroup)]
+    KeywordWork,
     // WITHIN GROUP
     #[group(CanBeIdentifierGroup)]
     KeywordWithinGroup,
@@ -1294,11 +1713,23 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordInclude,
     // FULLTEXT
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
     KeywordFulltext,
     // SPATIAL
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
     KeywordSpatial,
+    // BITMAP
+    #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
+    KeywordBitmap,
+    // CLUSTERED
+    #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
+    KeywordClustered,
+    // NONCLUSTERED
+    #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
+    KeywordNonclustered,
+    // PRIMARY
+    #[group(CanBeIdentifierGroup)]
+    KeywordPrimary,
     // FOREIGN
     #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordForeign,
@@ -1368,6 +1799,87 @@ group TokenGroup {
     // MODIFY
     #[group(CanBeIdentifierGroup)]
     KeywordModify,
+    // SEARCH
+    #[group(CanBeIdentifierGroup)]
+    KeywordSearch,
+    // DEPTH
+    #[group(CanBeIdentifierGroup)]
+    KeywordDepth,
+    // BREADTH
+    #[group(CanBeIdentifierGroup)]
+    KeywordBreadth,
+    // VALIDATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordValidate,
+    // POLICY
+    #[group(CanBeIdentifierGroup)]
+    KeywordPolicy,
+    // RULE
+    #[group(CanBeIdentifierGroup)]
+    KeywordRule,
+    // SECURITY
+    #[group(CanBeIdentifierGroup)]
+    KeywordSecurity,
+    // LEVEL
+    #[group(CanBeIdentifierGroup)]
+    KeywordLevel,
+    // PRIVILEGES
+    #[group(CanBeIdentifierGroup)]
+    KeywordPrivileges,
+    // TABLES
+    #[group(CanBeIdentifierGroup)]
+    KeywordTables,
+    // REPEATABLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordRepeatable,
+    // LINEAR
+    #[group(CanBeIdentifierGroup)]
+    KeywordLinear,
+    // HASH
+    #[group(CanBeIdentifierGroup)]
+    KeywordHash,
+    // PARTITIONS
+    #[group(CanBeIdentifierGroup)]
+    KeywordPartitions,
+    // SCHEDULE
+    #[group(CanBeIdentifierGroup)]
+    KeywordSchedule,
+    // INFILE
+    #[group(CanBeIdentifierGroup)]
+    KeywordInfile,
+    // FIELDS
+    #[group(CanBeIdentifierGroup)]
+    KeywordFields,
+    // OPTIONALLY
+    #[group(CanBeIdentifierGroup)]
+    KeywordOptionally,
+    // TERMINATED
+    #[group(CanBeIdentifierGroup)]
+    KeywordTerminated,
+    // ENCLOSED
+    #[group(CanBeIdentifierGroup)]
+    KeywordEnclosed,
+    // ESCAPED
+    #[group(CanBeIdentifierGroup)]
+    KeywordEscaped,
+    // STARTING
+    #[group(CanBeIdentifierGroup)]
+    KeywordStarting,
+    // CONSISTENT
+    #[group(CanBeIdentifierGroup)]
+    KeywordConsistent,
+    // SNAPSHOT
+    #[group(CanBeIdentifierGroup)]
+    KeywordSnapshot,
+    // LOW_PRIORITY
+    #[group(CanBeIdentifierGroup)]
+    KeywordLowPriority,
+    // CONCURRENT
+    #[group(CanBeIdentifierGroup)]
+    KeywordConcurrent,
+    // LINES
+    #[group(CanBeIdentifierGroup)]
+    KeywordLines,
   }
 
   // Jinja template tokens
@@ -1471,7 +1983,7 @@ group NodeGroup {
       scope: Option<TableScopeActionModifierKeywordGroup>,
       persistence: Option<TablePersistenceActionModifierKeywordGroup>,
       // Postfix modifiers (after TABLE)
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       table: Option<TableReference>,
       // Schema path
       columns: Vec<ColumnDefinition>,
@@ -1491,7 +2003,7 @@ group NodeGroup {
     },
     CreateViewStatement {
       alternative_action: Option<CreateAlternativeActionModifierGroup>,
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       with_clause: Option<WithClause>,
       view: Option<TableReference>,
       columns: Vec<CanBeIdentifierGroup>,
@@ -1500,7 +2012,10 @@ group NodeGroup {
     },
     #[group(TableIndexGroup)]
     CreateIndexStatement {
-      if_not_exists: Option<KeywordExists>,
+      unique: Option<KeywordUnique>,
+      index_type: Option<IndexTypeModifier>,
+      concurrently: Option<KeywordConcurrently>,
+      if_not_exists: Option<IfNotExistsClause>,
       index: Option<CanBeIdentifierGroup>,
       table: Option<TableReference>,
       columns: Vec<OrderedExpression>,
@@ -1508,19 +2023,19 @@ group NodeGroup {
       properties: Vec<TablePropertyGroup>,
     },
     CreateSchemaStatement {
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       name: Option<SchemaReference>,
       authorization: Option<CanBeIdentifierGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     CreateDatabaseStatement {
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       name: Option<DatabaseReference>,
       properties: Vec<TablePropertyGroup>,
     },
     CreateFunctionStatement {
       alternative_action: Option<CreateAlternativeActionModifierGroup>,
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       name: Option<FunctionReference>,
       parameters: Vec<ColumnDefinition>,
       return_type: Option<DataType>,
@@ -1529,31 +2044,34 @@ group NodeGroup {
     },
     CreateProcedureStatement {
       alternative_action: Option<CreateAlternativeActionModifierGroup>,
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       name: Option<FunctionReference>,
       parameters: Vec<ColumnDefinition>,
       language: Option<CanBeIdentifierGroup>,
       body: Option<StatementGroup>,
     },
     CreateTriggerStatement {
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       name: Option<CanBeIdentifierGroup>,
-      timing: Option<TriggerTimingKeywordGroup>,
-      events: Vec<TriggerEventKeywordGroup>,
+      timing: Option<TriggerTiming>,
+      events: Vec<TriggerEvent>,
       table: Option<TableReference>,
-      for_each: Option<TriggerForEachKeywordGroup>,
-      when_condition: Option<ExpressionGroup>,
+      granularity: Option<GranularityClause>,
+      when_condition: Option<WhenClause>,
       execute_function: Option<FunctionReference>,
-      body: Option<StatementGroup>,
+      body: Option<TriggerBody>,
     },
     CreateSequenceStatement {
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       name: Option<TableReference>,
       data_type: Option<DataType>,
       properties: Vec<TablePropertyGroup>,
     },
+    CreateEventStatement {},
+    CreateDatabaseLinkStatement {},
+    CreateSynonymStatement {},
     CreateTypeStatement {
-      if_not_exists: Option<KeywordExists>,
+      if_not_exists: Option<IfNotExistsClause>,
       name: Option<TypeReference>,
       data_type: Option<DataType>,
       columns: Vec<ColumnDefinition>,
@@ -1649,6 +2167,8 @@ group NodeGroup {
     AlterProcedureStatement {
       name: Option<FunctionReference>,
     },
+    RenameTableStatement {},
+    AlterSessionStatement {},
     AlterTriggerStatement {
       name: Option<TableReference>,
     },
@@ -1712,139 +2232,190 @@ group NodeGroup {
   // DROP TABLE/VIEW/INDEX ...
   group StatementGroup, DdlStatementGroup, DropStatementGroup {
     DropTableStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       tables: Vec<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropViewStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       views: Vec<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropIndexStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       index: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropSchemaStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<SchemaReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropDatabaseStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<DatabaseReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropFunctionStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<FunctionReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropProcedureStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<FunctionReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropTriggerStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropSequenceStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropTypeStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TypeReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropDictionaryStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropFileFormatStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropModelStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropNamespaceStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropSemanticViewStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropSinkStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropSourceStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropStageStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropStorageIntegrationStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropStreamlitStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropTagStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
     DropWarehouseStatement {
-      if_exists: Option<KeywordExists>,
+      if_exists: Option<IfExistsClause>,
       name: Option<TableReference>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      behavior: Option<DropBehaviorClause>,
     },
   }
   // TRUNCATE [TABLE] [ONLY] ...
   #[group(StatementGroup, DdlStatementGroup)]
   TruncateTableStatement {
     tables: Vec<TableReference>,
-    behavior: Option<DropBehaviorKeywordGroup>,
+    behavior: Option<DropBehaviorClause>,
   },
 
   // Data control: GRANT, REVOKE
   group StatementGroup, DclStatementGroup {
     // GRANT ... TO ...
     GrantStatement {
-      privileges: Vec<PrivilegeKeywordGroup>,
+      privileges: Option<PrivilegeList>,
       on_target: Option<ReferenceGroup>,
-      to_principals: Vec<CanBeIdentifierGroup>,
+      to_grantees: Option<GranteeList>,
     },
     // REVOKE ... FROM ...
     RevokeStatement {
-      privileges: Vec<PrivilegeKeywordGroup>,
+      privileges: Option<PrivilegeList>,
       on_target: Option<ReferenceGroup>,
-      from_principals: Vec<CanBeIdentifierGroup>,
-      behavior: Option<DropBehaviorKeywordGroup>,
+      from_grantees: Option<GranteeList>,
+      behavior: Option<DropBehaviorClause>,
     },
   }
+
+  // Comma-separated privilege list in GRANT/REVOKE, e.g `SELECT (a, b), INSERT`
+  #[group(NodeGroup)]
+  PrivilegeList {
+    privileges: Vec<Privilege>,
+  },
+
+  // Single privilege entry, e.g `SELECT` or `SELECT (a, b)` or `ALL PRIVILEGES`
+  #[group(NodeGroup)]
+  Privilege {
+    kind: Option<PrivilegeKeywordGroup>,
+    columns: Option<NodeGroup>,
+  },
+
+  // Comma-separated grantee list in GRANT/REVOKE, e.g `alice, bob`
+  #[group(NodeGroup)]
+  GranteeList {
+    grantees: Vec<Grantee>,
+  },
+
+  // Single grantee, e.g `alice` or `'alice'@'localhost'`
+  #[group(NodeGroup)]
+  Grantee {
+    name: Option<CanBeIdentifierGroup>,
+  },
+
+  // ON <object-kind> <reference> clause in GRANT/REVOKE
+  #[group(NodeGroup)]
+  GrantTargetClause {
+    object_kind: Option<DdlKeywordGroup>,
+    target: Option<ReferenceGroup>,
+  },
+
+  // Drop behavior clause, e.g CASCADE, RESTRICT, RESTART IDENTITY, CONTINUE IDENTITY
+  #[group(NodeGroup)]
+  DropBehaviorClause {},
+
+  // IF EXISTS modifier clause
+  #[group(NodeGroup)]
+  IfExistsClause {},
+
+  // IF NOT EXISTS modifier clause
+  #[group(NodeGroup)]
+  IfNotExistsClause {},
+
+  // Index type prefix modifier, e.g FULLTEXT, SPATIAL, BITMAP, CLUSTERED, PRIMARY XML
+  #[group(NodeGroup)]
+  IndexTypeModifier {
+    primary: Option<KeywordPrimary>,
+    kind: Option<IndexTypeModifierKeywordGroup>,
+  },
 
   // BEGIN ... END
   #[group(StatementGroup, TclStatementGroup)]
@@ -1859,6 +2430,16 @@ group NodeGroup {
   },
 
   // Other statements
+  // CREATE [OR REPLACE] PACKAGE ...
+  #[group(StatementGroup)]
+  CreatePackageStatement {
+    name: Option<CanBeIdentifierGroup>,
+  },
+  // FLASHBACK TABLE ... TO BEFORE DROP
+  #[group(StatementGroup)]
+  FlashbackStatement {
+    table: Option<TableReference>,
+  },
   // EXPLAIN SELECT ...
   #[group(StatementGroup)]
   ExplainStatement {
@@ -1975,7 +2556,7 @@ group NodeGroup {
   // DETACH [DATABASE] [IF EXISTS] name
   #[group(StatementGroup)]
   DetachStatement {
-    if_exists: Option<KeywordExists>,
+    if_exists: Option<IfExistsClause>,
     name: Option<CanBeIdentifierGroup>,
   },
   // FETCH [NEXT|PRIOR|FIRST|LAST|ALL|count] [FROM|IN] cursor
@@ -1992,11 +2573,21 @@ group NodeGroup {
   #[group(StatementGroup)]
   LockStatement {
     tables: Vec<TableReference>,
+    mode: Option<LockModeClause>,
   },
+
+  // IN ... MODE clause for LOCK
+  #[group(NodeGroup)]
+  LockModeClause {},
   // VACUUM
   #[group(StatementGroup)]
   VacuumStatement {
     tables: Vec<TableReference>,
+  },
+  // REINDEX [name] (SQLite)
+  #[group(StatementGroup)]
+  ReindexStatement {
+    target: Option<ExpressionGroup>,
   },
   // KILL query_id
   #[group(StatementGroup)]
@@ -2025,6 +2616,46 @@ group NodeGroup {
   ReleaseSavepointStatement {
     name: Option<CanBeIdentifierGroup>,
   },
+  // LISTEN channel (Postgres)
+  #[group(StatementGroup)]
+  ListenStatement {
+    channel: Option<CanBeIdentifierGroup>,
+  },
+  // NOTIFY channel [, payload] (Postgres)
+  #[group(StatementGroup)]
+  NotifyStatement {
+    channel: Option<CanBeIdentifierGroup>,
+    payload: Option<ExpressionGroup>,
+  },
+  // DO [LANGUAGE lang] code (Postgres)
+  #[group(StatementGroup)]
+  DoStatement {
+    language: Option<CanBeIdentifierGroup>,
+  },
+  // TABLE table_name [ORDER BY ...] [LIMIT ...] (Postgres/MySQL)
+  #[group(StatementGroup)]
+  TableStatement {
+    table: Option<TableReference>,
+    order_by: Option<OrderByClause>,
+    limit: Option<LimitClause>,
+    offset: Option<OffsetClause>,
+    fetch: Option<FetchClause>,
+  },
+  // CREATE [OR REPLACE] POLICY name ON table ... (Postgres)
+  #[group(StatementGroup)]
+  CreatePolicyStatement {
+    name: Option<CanBeIdentifierGroup>,
+    table: Option<TableReference>,
+  },
+  // CREATE [OR REPLACE] RULE name AS ON event TO table DO ... (Postgres)
+  #[group(StatementGroup)]
+  CreateRuleStatement {
+    name: Option<CanBeIdentifierGroup>,
+    table: Option<TableReference>,
+  },
+  // ALTER DEFAULT PRIVILEGES ... (Postgres)
+  #[group(StatementGroup)]
+  AlterDefaultPrivilegesStatement {},
 
   // Clauses: structural parts of statements
   group ClauseGroup {
@@ -2040,6 +2671,88 @@ group NodeGroup {
       percent: Option<KeywordPercent>,
       with_ties: Option<KeywordTies>,
     },
+    // FOR JSON <AUTO|PATH> ...
+    ForJsonClause {
+      mode: Option<Identifier>,
+    },
+    // FOR XML <RAW|AUTO|EXPLICIT|PATH> ...
+    ForXmlClause {
+      mode: Option<Identifier>,
+    },
+    // OPTION (hint, ...)
+    OptionClause {
+      expressions: Vec<ExpressionGroup>,
+    },
+    // EXEC[UTE] ...
+    ExecStatement {
+      expressions: Vec<ExpressionGroup>,
+    },
+    // IF ... [ELSE ...]
+    IfStatement {
+      condition: Option<ExpressionGroup>,
+      statements: Vec<StatementGroup>,
+    },
+    // GO [count]
+    BatchSeparator {},
+    // THROW ...
+    ThrowStatement {},
+    // RAISERROR (...)
+    RaiserrorStatement {},
+    // WAITFOR ...
+    WaitforStatement {},
+    // PRINT expr
+    PrintStatement {},
+    // DBCC ...
+    DbccStatement {},
+    // RECONFIGURE ...
+    ReconfigureStatement {},
+    // UPDATE STATISTICS ...
+    UpdateStatisticsStatement {},
+    // BACKUP ...
+    BackupStatement {},
+    // RESTORE ...
+    RestoreStatement {},
+    // BULK INSERT ...
+    BulkInsertStatement {},
+    // CHECKPOINT ...
+    CheckpointStatement {},
+    // RECEIVE ...
+    ReceiveStatement {},
+    // SEND ...
+    SendStatement {},
+    // END CONVERSATION ...
+    EndConversationStatement {},
+    // T-SQL CREATE <object> ...
+    CreateObjectStatement {},
+    // T-SQL ALTER <object> ...
+    AlterObjectStatement {},
+    // ENABLE ...
+    EnableStatement {},
+    // DISABLE ...
+    DisableStatement {},
+    // OPEN ...
+    OpenStatement {},
+    // DENY ...
+    DenyStatement {},
+    // RETURN [expr]
+    ReturnStatement {
+      value: Option<ExpressionGroup>,
+    },
+    // PERIOD FOR SYSTEM_TIME (...)
+    PeriodForSystemTimeClause {
+      columns: Vec<ColumnReference>,
+    },
+    // Inline INDEX definition
+    InlineIndexDefinition {
+      name: Option<Identifier>,
+      columns: Vec<ColumnReference>,
+    },
+    // T-SQL ALTER TABLE action
+    TsqlAlterTableAction {},
+    // MASKED WITH (...)
+    MaskedConstraint {},
+    // ON [PRIMARY] / TEXTIMAGE_ON [PRIMARY]
+    FilegroupProperty {},
     // FROM table
     FromClause {
       tables: Vec<TableExpressionGroup>,
@@ -2124,6 +2837,27 @@ group NodeGroup {
       recursive: Option<KeywordRecursive>,
       ctes: Vec<CommonTableExpressionClause>,
     },
+    // SEARCH { BREADTH | DEPTH } FIRST BY col [, ...] SET seq_col
+    CteSearchClause {
+      columns: Vec<ColumnReference>,
+      set_column: Option<ColumnReference>,
+    },
+    // CYCLE col [, ...] SET mark_col [TO val DEFAULT val] USING path_col
+    CteCycleClause {
+      columns: Vec<ColumnReference>,
+      set_column: Option<ColumnReference>,
+      using_column: Option<ColumnReference>,
+    },
+    // ATTACH PARTITION p_1 {DEFAULT | FOR VALUES ...}
+    AttachPartitionClause {
+      partition: Option<TableReference>,
+    },
+    // RENAME CONSTRAINT old_c TO new_c
+    RenameConstraintClause {},
+    // VALIDATE CONSTRAINT fk_c
+    ValidateConstraintClause {},
+    // [NO] {ENABLE | DISABLE | FORCE} ROW LEVEL SECURITY
+    RowLevelSecurityClause {},
     // PARTITION BY col
     PartitionByClause {
       expressions: Vec<ExpressionGroup>,
@@ -2184,6 +2918,23 @@ group NodeGroup {
       nowait: Option<KeywordNowait>,
       wait: Option<ExpressionGroup>,
     },
+    // Trigger granularity, e.g FOR EACH ROW | FOR EACH STATEMENT
+    GranularityClause {
+      granularity: Option<TriggerForEachKeywordGroup>,
+    },
+    // BEFORE | AFTER | INSTEAD OF (trigger timing)
+    TriggerTiming {
+      timing: Option<TriggerTimingKeywordGroup>,
+    },
+    // INSERT | UPDATE [OF col, ...] | DELETE (single trigger event)
+    TriggerEvent {
+      event: Option<TriggerEventKeywordGroup>,
+      columns: Vec<ColumnReference>,
+    },
+    // BEGIN ... END (trigger body block)
+    TriggerBody {
+      body: Vec<StatementGroup>,
+    },
     // CONNECT BY PRIOR parent_id = id (Oracle)
     ConnectByClause {
       condition: Option<ExpressionGroup>,
@@ -2216,11 +2967,7 @@ group NodeGroup {
       expression: Option<ExpressionGroup>,
       expressions: Vec<ExpressionGroup>,
     },
-    // MATCH_RECOGNIZE (...)
-    MatchRecognizeClause {
-      partition_by_clause: Option<PartitionByClause>,
-      order_by_clause: Option<OrderByClause>,
-    },
+    ModelClause {},
     // TABLESAMPLE [method] (size [PERCENT|ROWS])
     TableSampleClause {
       method: Option<CanBeIdentifierGroup>,
@@ -2274,13 +3021,38 @@ group NodeGroup {
   #[group(ExpressionGroup)]
   BetweenExpression {
     operand: Option<ExpressionGroup>,
+    negated: Option<KeywordNot>,
     low: Option<ExpressionGroup>,
     high: Option<ExpressionGroup>,
+  },
+  // val MEMBER OF(json_array)
+  #[group(ExpressionGroup)]
+  MemberOfExpression {},
+  // expr IS [NOT] A SET (Oracle)
+  #[group(ExpressionGroup)]
+  IsASetExpression {},
+  // expr MULTISET {UNION|INTERSECT|EXCEPT} [ALL|DISTINCT] expr (Oracle)
+  #[group(ExpressionGroup)]
+  MultisetExpression {},
+  // agg KEEP (DENSE_RANK FIRST|LAST ORDER BY ...) (Oracle)
+  #[group(ExpressionGroup)]
+  KeepExpression {},
+  // dt AT TIME ZONE 'UTC' (T-SQL)
+  #[group(ExpressionGroup)]
+  AtTimeZoneExpression {
+    expressions: Vec<ExpressionGroup>,
+  },
+  // NEXT VALUE FOR seq [OVER (...)] (T-SQL)
+  #[group(ExpressionGroup)]
+  NextValueForExpression {
+    sequence: Option<TableReference>,
+    window: Option<WindowSpecification>,
   },
   // col IN (1, 2, 3)
   #[group(ExpressionGroup)]
   InExpression {
     operand: Option<ExpressionGroup>,
+    negated: Option<KeywordNot>,
     items: Vec<ExpressionGroup>,
     subquery: Option<SelectStatement>,
   },
@@ -2288,12 +3060,14 @@ group NodeGroup {
   #[group(ExpressionGroup)]
   IsExpression {
     operand: Option<ExpressionGroup>,
+    negated: Option<KeywordNot>,
     right: Option<ExpressionGroup>,
   },
   // col LIKE 'pattern'
   #[group(ExpressionGroup)]
   LikeExpression {
     operand: Option<ExpressionGroup>,
+    negated: Option<KeywordNot>,
     pattern: Option<ExpressionGroup>,
       escape: Option<ExpressionGroup>,
     },
@@ -2301,6 +3075,7 @@ group NodeGroup {
     #[group(ExpressionGroup)]
     IlikeExpression {
       operand: Option<ExpressionGroup>,
+      negated: Option<KeywordNot>,
       pattern: Option<ExpressionGroup>,
       escape: Option<ExpressionGroup>,
     },
@@ -2308,18 +3083,27 @@ group NodeGroup {
     #[group(ExpressionGroup)]
     RlikeExpression {
       operand: Option<ExpressionGroup>,
+      negated: Option<KeywordNot>,
       pattern: Option<ExpressionGroup>,
     },
     // col SIMILAR TO 'pattern'
     #[group(ExpressionGroup)]
     SimilarToExpression {
       operand: Option<ExpressionGroup>,
+      negated: Option<KeywordNot>,
       pattern: Option<ExpressionGroup>,
       escape: Option<ExpressionGroup>,
     },
     // col GLOB 'pattern'
     #[group(ExpressionGroup)]
     GlobExpression {
+      operand: Option<ExpressionGroup>,
+      negated: Option<KeywordNot>,
+      pattern: Option<ExpressionGroup>,
+    },
+    // col MATCH 'pattern' (SQLite FTS)
+    #[group(ExpressionGroup)]
+    MatchExpression {
       operand: Option<ExpressionGroup>,
       pattern: Option<ExpressionGroup>,
     },
@@ -2400,6 +3184,11 @@ group NodeGroup {
       operand: Option<ExpressionGroup>,
       data_type: DataType,
     },
+    // $1, $2 (Postgres positional parameter)
+    #[group(ExpressionGroup)]
+    PositionalParameter {
+      parameter: Option<Parameter>,
+    },
     // placeholder: ?, $1, :name
     #[group(ExpressionGroup)]
     PlaceholderExpression {
@@ -2411,6 +3200,18 @@ group NodeGroup {
     LambdaExpression {
       parameters: Vec<CanBeIdentifierGroup>,
       body: Option<ExpressionGroup>,
+    },
+    // doc -> 'key'
+    #[group(ExpressionGroup)]
+    JsonAccessExpression {
+      operand: Option<ExpressionGroup>,
+      path: Option<ExpressionGroup>,
+    },
+    // doc ->> 'key'
+    #[group(ExpressionGroup)]
+    JsonAccessTextExpression {
+      operand: Option<ExpressionGroup>,
+      path: Option<ExpressionGroup>,
     },
     // (1, 2, 3)
     #[group(ExpressionGroup)]
@@ -2560,12 +3361,12 @@ group NodeGroup {
     group ExpressionGroup, CallExpressionGroup {
       // fn(args)
       FunctionCall {
-        function_reference: Option<FunctionReference>,
+        function_reference: Option<TableReference>,
         arguments: Vec<ExpressionGroup>,
       },
       // ROW_NUMBER() OVER (...)
       WindowFunctionCall {
-        function_reference: Option<FunctionReference>,
+        function_reference: Option<TableReference>,
         arguments: Vec<ExpressionGroup>,
         window_specification: Option<WindowSpecification>,
       },
@@ -2576,6 +3377,10 @@ group NodeGroup {
       // 42, 3.14
       NumberLiteral {
         token: Number,
+      },
+      // x'FF', X'FF' (SQLite blob literal)
+      BlobLiteral {
+        token: HexString,
       },
       // 'hello'
       StringLiteral {
@@ -2633,6 +3438,10 @@ group NodeGroup {
       TypeReference {
         parts: Vec<CanBeIdentifierGroup>,
       },
+      // utf8, utf8mb4, latin1
+      CharsetName {
+        parts: Vec<CanBeIdentifierGroup>,
+      },
     }
 
     // Table expressions: produce a table, not a scalar value
@@ -2670,6 +3479,28 @@ group NodeGroup {
         table: Option<TableExpressionGroup>,
         table_sample_clause: Option<TableSampleClause>,
       },
+      // FOR SYSTEM_TIME ... (T-SQL)
+      ForSystemTimeExpression {
+        table: Option<TableExpressionGroup>,
+        expressions: Vec<ExpressionGroup>,
+      },
+      // WITH (table_hint, ...) / WITH (col_def, ...) (T-SQL)
+      TableWithExpression {
+        table: Option<TableExpressionGroup>,
+        with_property: Option<WithProperty>,
+      },
+      // USE/FORCE/IGNORE INDEX (...) (MySQL)
+      IndexHintExpression {
+        table: Option<TableExpressionGroup>,
+        indexes: Vec<CanBeIdentifierGroup>,
+      },
+      // VERSIONS BETWEEN ... (Oracle)
+      VersionsBetweenExpression {
+        table: Option<TableExpressionGroup>,
+        expression: Option<ExpressionGroup>,
+      },
+      // JSON_TABLE(doc, path COLUMNS (...))
+      JsonTableExpression {},
       // CROSS APPLY / OUTER APPLY (SQL Server)
       ApplyExpression {
         left: Option<TableExpressionGroup>,
@@ -2682,14 +3513,19 @@ group NodeGroup {
         limit_clause: Option<LimitClause>,
         offset_clause: Option<OffsetClause>,
       },
-      // TABLE(fn()) table function
-      TableFunctionExpression {
-        call: Option<CallExpressionGroup>,
+      // Wrapper around a table expression item (`FROM t`, `FROM generate_series(1, 5)`, `FROM (SELECT ...) AS s`)
+      TableExpression {
+        expression: Option<TableExpressionGroup>,
       },
       // MATCH_RECOGNIZE (...) (Oracle)
       MatchRecognizeExpression {
         table: Option<TableExpressionGroup>,
-        match_recognize_clause: Option<MatchRecognizeClause>,
+        partition_by_clause: Option<PartitionByClause>,
+        order_by_clause: Option<OrderByClause>,
+      },
+      // table_func(...) WITH ORDINALITY (Postgres)
+      TableOrdinalityExpression {
+        table: Option<TableExpressionGroup>,
       },
       // table AS alias
       TableAliasExpression {
@@ -2822,14 +3658,24 @@ group NodeGroup {
         constraint_name: Option<ConstraintName>,
       },
       // GENERATED ALWAYS AS (expr) STORED/VIRTUAL
-      GeneratedConstraint {
+      GeneratedExpressionConstraint {
         constraint_name: Option<ConstraintName>,
+        mode: Option<GeneratedModeKeywordGroup>,
         value: Option<ExpressionGroup>,
         storage: Option<GeneratedStorageKeywordGroup>,
       },
       // GENERATED ALWAYS AS IDENTITY
-      IdentityConstraint {
+      GeneratedIdentityConstraint {
         constraint_name: Option<ConstraintName>,
+        mode: Option<GeneratedModeKeywordGroup>,
+        on_null: Option<KeywordNull>,
+        options: Option<ExpressionGroup>,
+      },
+      // GENERATED ALWAYS AS ROW START / END [HIDDEN]
+      GeneratedRowEventConstraint {
+        constraint_name: Option<ConstraintName>,
+        mode: Option<GeneratedModeKeywordGroup>,
+        boundary: Option<GeneratedEventBoundaryKeywordGroup>,
       },
       // COMMENT 'text'
       CommentConstraint {

@@ -9,9 +9,6 @@ pub use handlers::{
   KeyConstraintConfig, KeyConstraintFeatures, PropertyEquals, PropertyValue, TablePropertyConfig,
 };
 
-#[cfg(test)]
-mod tests;
-
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::base_dialect::parser_config::CtasSupport;
@@ -67,6 +64,41 @@ impl ParserContext<'_> {
 
     // [3] post-name
     D::parse_create_table_post_name(self);
+
+    // Recover any redundant tokens between post-name properties and table body
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen)
+      && self
+        .match_create_table_as_clause_from::<D>(config.as_clauses, 0)
+        .is_none()
+      && D::parser_config()
+        .create_table_post_body_properties
+        .match_prefix::<D>(self)
+        .is_none()
+    {
+      let end_tokens = &D::parser_config().statement_end_tokens;
+      let mut index = 0usize;
+      let has_lparen = loop {
+        let kind = self.peek_nth_significant_token::<D>(index).kind;
+        if kind == OreqlSyntaxKind::LParen {
+          break true;
+        }
+        if end_tokens.contains(kind) {
+          break false;
+        }
+        index += 1;
+      };
+      if has_lparen {
+        self.synchronize_until::<D>(
+          OreqlDiagnosticKind::UnexpectedToken,
+          |kind| {
+            matches!(
+              kind,
+              OreqlSyntaxKind::LParen | OreqlSyntaxKind::KeywordAs | OreqlSyntaxKind::KeywordLike
+            )
+          },
+        );
+      }
+    }
 
     // dispatch
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen)

@@ -66,6 +66,28 @@ impl ParserContext<'_> {
     // Parse post-name / pre-AS properties via dispatch table
     D::parse_create_view_post_name(self);
 
+    // Recover any redundant tokens before AS (only when AS is actually present ahead)
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAs) {
+      let end_tokens = &D::parser_config().statement_end_tokens;
+      let mut index = 0usize;
+      let has_as = loop {
+        let kind = self.peek_nth_significant_token::<D>(index).kind;
+        if kind == OreqlSyntaxKind::KeywordAs {
+          break true;
+        }
+        if end_tokens.contains(kind) {
+          break false;
+        }
+        index += 1;
+      };
+      if has_as {
+        self.synchronize_until::<D>(
+          OreqlDiagnosticKind::UnexpectedToken,
+          |kind| kind == OreqlSyntaxKind::KeywordAs,
+        );
+      }
+    }
+
     // Expect `AS`, parse query body, and parse post-body properties
     self.expect::<D>(
       OreqlSyntaxKind::KeywordAs,
@@ -162,9 +184,10 @@ mod tests {
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (TableExpression
+        (TableReference
+          (Whitespace " ")
+          (Identifier "t"))))))"#
     );
   }
 
@@ -205,12 +228,13 @@ mod tests {
   (KeywordTemporary "TEMPORARY")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (Whitespace " ")
-  (KeywordIf "IF")
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordExists "EXISTS")
+  (IfNotExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordNot "NOT")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
   (TableReference
     (Whitespace " ")
     (Identifier "v"))

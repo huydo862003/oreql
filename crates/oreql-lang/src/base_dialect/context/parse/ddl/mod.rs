@@ -8,7 +8,9 @@ pub use create::{
   PropertyEquals, PropertyValue, TablePropertyConfig,
 };
 
-use crate::OreqlSyntaxKind;
+use crate::base_dialect::DialectParser;
+use crate::base_dialect::context::ParserContext;
+use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 /// Target reference shape parsed after a DDL/comment object keyword (shared by `DROP`, `ALTER`, `COMMENT ON`)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,4 +35,36 @@ pub struct ObjectHandlerConfig {
   pub prefix_tokens: usize,
   pub node_kind: OreqlSyntaxKind,
   pub target_kind: ObjectTargetKind,
+}
+
+impl ParserContext<'_> {
+  /// Parse `IF EXISTS` wrapped in [`OreqlSyntaxKind::IfExistsClause`]
+  #[inline]
+  pub fn parse_if_exists_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIf));
+    self.eat_next_significant_token::<D>(); // IF
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordExists,
+      OreqlDiagnosticKind::ExpectedToken { expected: "EXISTS" },
+    );
+    self.builder.finish_node(OreqlSyntaxKind::IfExistsClause);
+  }
+
+  /// Parse `IF NOT EXISTS` wrapped in [`OreqlSyntaxKind::IfNotExistsClause`]
+  #[inline]
+  pub fn parse_if_not_exists_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIf));
+    self.eat_next_significant_token::<D>(); // IF
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordNot,
+      OreqlDiagnosticKind::ExpectedToken { expected: "NOT" },
+    );
+    self.expect::<D>(
+      OreqlSyntaxKind::KeywordExists,
+      OreqlDiagnosticKind::ExpectedToken { expected: "EXISTS" },
+    );
+    self.builder.finish_node(OreqlSyntaxKind::IfNotExistsClause);
+  }
 }

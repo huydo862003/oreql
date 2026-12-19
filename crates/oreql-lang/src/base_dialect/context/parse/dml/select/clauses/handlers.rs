@@ -48,12 +48,8 @@ impl ParserContext<'_> {
         .allowed_unquoted
         .contains(self.next_significant_kind::<D>())
       {
-        let (kind, text_ref) = {
-          let peek = self.peek_next_significant_token::<D>();
-          (peek.kind, peek.string)
-        };
-        let is_wait = kind == OreqlSyntaxKind::Identifier
-          && text_ref.get(self.string_pool).eq_ignore_ascii_case(b"WAIT");
+        let kind = self.next_significant_kind::<D>();
+        let is_wait = kind == OreqlSyntaxKind::KeywordWait;
         self.eat_next_significant_token::<D>();
         if is_wait {
           D::parse_expression(self);
@@ -93,22 +89,17 @@ impl ParserContext<'_> {
   pub fn parse_dml_or_conflict_modifier<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOr));
     self.eat_next_significant_token::<D>(); // OR
-    let (kind, text_ref) = {
-      let peek = self.peek_next_significant_token::<D>();
-      (peek.kind, peek.string)
-    };
-    let is_valid_action = matches!(
-      kind,
+    if matches!(
+      self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordReplace
         | OreqlSyntaxKind::KeywordIgnore
         | OreqlSyntaxKind::KeywordRollback
-    ) || (kind == OreqlSyntaxKind::Identifier && {
-      let text = text_ref.get(self.string_pool);
-      text.eq_ignore_ascii_case(b"ABORT") || text.eq_ignore_ascii_case(b"FAIL")
-    });
-    if is_valid_action {
+        | OreqlSyntaxKind::KeywordAbort
+        | OreqlSyntaxKind::KeywordFail
+    ) {
       self.eat_next_significant_token::<D>();
     } else {
+      let text_ref = self.peek_next_significant_token::<D>().string;
       self.emit_error(
         OreqlDiagnosticKind::ExpectedOneOf {
           expected: "REPLACE, IGNORE, ABORT, FAIL, or ROLLBACK",

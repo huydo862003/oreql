@@ -29,13 +29,11 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse `IN {ACCESS SHARE|ROW SHARE|...} MODE` lock mode clause
   #[inline]
   pub(crate) fn parse_lock_mode_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIn));
     self.eat_next_significant_token::<D>(); // IN
     loop {
-      let (next, text_ref) = {
-        let peek = self.peek_next_significant_token::<D>();
-        (peek.kind, peek.string)
-      };
+      let next = self.next_significant_kind::<D>();
       if matches!(
         next,
         OreqlSyntaxKind::Eof
@@ -45,13 +43,13 @@ impl ParserContext<'_> {
       ) {
         break;
       }
-      let is_mode = next == OreqlSyntaxKind::Identifier
-        && text_ref.get(self.string_pool).eq_ignore_ascii_case(b"MODE");
+      let is_mode = next == OreqlSyntaxKind::KeywordMode;
       self.eat_next_significant_token::<D>();
       if is_mode {
         break;
       }
     }
+    self.builder.finish_node(OreqlSyntaxKind::LockModeClause);
   }
 
   /// [Backbone] Parse `ANALYZE [prefix_modifiers] [table [, ...]] [post_table]`

@@ -50,10 +50,12 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
-    // Check for subquery: IN (SELECT ...) or IN (WITH ...)
+    // Check for subquery: IN (SELECT ...), IN (WITH ...), or IN (VALUES ...)
     if matches!(
       self.next_significant_kind::<D>(),
-      OreqlSyntaxKind::KeywordSelect | OreqlSyntaxKind::KeywordWith
+      OreqlSyntaxKind::KeywordSelect
+        | OreqlSyntaxKind::KeywordWith
+        | OreqlSyntaxKind::KeywordValues
     ) {
       self.builder.start_node();
       D::parse_dml_query_statement(self);

@@ -1,0 +1,70 @@
+use super::*;
+
+/// MERGE with CTE
+#[test]
+fn base__merge__with_cte__should_parse() {
+  assert_tree!(
+    "WITH src AS (SELECT 1 AS id) MERGE INTO t USING src ON t.id = src.id WHEN MATCHED THEN DELETE",
+    r#"(MergeStatement
+  (WithClause
+    (KeywordWith "WITH")
+    (CommonTableExpressionClause
+      (Whitespace " ")
+      (Identifier "src")
+      (Whitespace " ")
+      (KeywordAs "AS")
+      (Whitespace " ")
+      (LParen "(")
+      (SelectStatement
+        (SelectClause
+          (KeywordSelect "SELECT")
+          (AliasExpression
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "1"))
+            (Whitespace " ")
+            (KeywordAs "AS")
+            (Whitespace " ")
+            (Identifier "id"))))
+      (RParen ")")))
+  (Whitespace " ")
+  (KeywordMerge "MERGE")
+  (Whitespace " ")
+  (KeywordInto "INTO")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (KeywordUsing "USING")
+  (TableExpression
+    (TableReference
+      (Whitespace " ")
+      (Identifier "src")))
+  (JoinOnClause
+    (Whitespace " ")
+    (KeywordOn "ON")
+    (BinaryExpression
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "t")
+        (Dot ".")
+        (Identifier "id"))
+      (Operator
+        (Whitespace " ")
+        (Eq "="))
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "src")
+        (Dot ".")
+        (Identifier "id"))))
+  (MergeWhenClause
+    (Whitespace " ")
+    (KeywordWhen "WHEN")
+    (Whitespace " ")
+    (KeywordMatched "MATCHED")
+    (Whitespace " ")
+    (KeywordThen "THEN")
+    (Whitespace " ")
+    (KeywordDelete "DELETE")))"#
+  );
+}

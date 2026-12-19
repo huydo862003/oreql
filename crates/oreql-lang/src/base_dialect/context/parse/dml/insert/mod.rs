@@ -1,6 +1,4 @@
 mod handlers;
-#[cfg(test)]
-mod tests;
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
@@ -54,8 +52,16 @@ impl ParserContext<'_> {
 
     // Target table and optional column list
     self.builder.start_node();
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInto)
+      && self.peek_nth_significant_token::<D>(1).kind == OreqlSyntaxKind::KeywordInto
+    {
+      self.synchronize_until::<D>(
+        OreqlDiagnosticKind::UnexpectedToken,
+        |kind| kind == OreqlSyntaxKind::KeywordInto,
+      );
+    }
     self.eat_if::<D>(OreqlSyntaxKind::KeywordInto);
-    D::parse_table_expression(self);
+    self.parse_table_target::<D>();
     // Distinguish column list `(a, b)` from parenthesized query `(SELECT ...)`
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       let after_paren = self.get_token_index_of_nth_significant::<D>(1);
@@ -96,6 +102,7 @@ impl ParserContext<'_> {
 
     // Post-body clauses: ON CONFLICT, ON DUPLICATE KEY UPDATE, RETURNING
     self.parse_unique_dispatch::<D>(config.post_body_clauses);
+    self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::InsertStatement);
   }
 }

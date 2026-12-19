@@ -106,6 +106,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordValues => {
         self.builder.start_node();
         D::parse_values_clause(self);
+        self.parse_unique_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
         self.builder.finish_node(OreqlSyntaxKind::SelectStatement);
       }
       OreqlSyntaxKind::LParen => {

@@ -32,16 +32,16 @@ impl ParserContext<'_> {
     // [2] postfix modifiers via dispatch
     D::parse_create_trigger_postfix_modifier(self);
 
-    // Trigger name
+    // Trigger name (may be schema-qualified, e.g dbo.tr_instead)
     D::parse_identifier(self);
+    while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
+      D::parse_identifier(self);
+    }
 
-    // [3] Timing via dispatch: BEFORE | AFTER | INSTEAD OF
-    D::parse_create_trigger_timing(self);
+    // [3] Post-name properties via dispatch: timing and events
+    D::parse_create_trigger_post_name(self);
 
-    // [4] Event(s) via dispatch: INSERT | UPDATE | DELETE, possibly OR-separated
-    D::parse_create_trigger_events(self);
-
-    // Recover unexpected tokens between events and ON keyword
+    // Recover unexpected tokens between post-name and ON keyword
     if !matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordOn
@@ -60,58 +60,8 @@ impl ParserContext<'_> {
       D::parse_table_reference(self);
     }
 
-    // [5] post-ON properties via dispatch, e.g `REFERENCING ...`, `DEFERRABLE`, `FOLLOWS`
+    // [4] Post-ON properties via dispatch: FOR EACH ROW, WHEN, REFERENCING, etc.
     D::parse_create_trigger_post_on(self);
-
-    // Optional FOR EACH ROW | FOR EACH STATEMENT
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordFor) {
-      let (each_kind, each_text) = {
-        let peek = self.peek_next_significant_token::<D>();
-        (peek.kind, peek.string)
-      };
-      if each_kind == OreqlSyntaxKind::Identifier
-        && each_text
-          .get(self.string_pool)
-          .eq_ignore_ascii_case(b"EACH")
-      {
-        self.eat_next_significant_token::<D>(); // EACH
-      } else {
-        self.emit_error(
-          OreqlDiagnosticKind::ExpectedToken { expected: "EACH" },
-          each_text.start_byte_offset,
-          each_text.end_byte_offset,
-        );
-      }
-      if matches!(
-        self.next_significant_kind::<D>(),
-        OreqlSyntaxKind::KeywordRow | OreqlSyntaxKind::KeywordStatement
-      ) {
-        self.eat_next_significant_token::<D>();
-      } else {
-        let peek = self.peek_next_significant_token::<D>();
-        let start = peek.string.start_byte_offset;
-        let end = peek.string.end_byte_offset;
-        self.emit_error(
-          OreqlDiagnosticKind::ExpectedOneOf {
-            expected: "ROW or STATEMENT",
-          },
-          start,
-          end,
-        );
-      }
-    }
-
-    // Optional WHEN (condition)
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordWhen)
-      && self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen)
-    {
-      self.eat_next_significant_token::<D>(); // (
-      D::parse_expression(self);
-      self.expect::<D>(
-        OreqlSyntaxKind::RParen,
-        OreqlDiagnosticKind::ExpectedToken { expected: ")" },
-      );
-    }
 
     // Trigger body via dispatch table (`EXECUTE ...`, `BEGIN ... END`, `AS BEGIN ... END`)
     D::parse_create_trigger_body(self);
@@ -186,25 +136,47 @@ impl ParserContext<'_> {
     self.parse_repeatable_dispatch::<D>(properties);
   }
 
-  /// [Backbone] Parse trigger timing via dispatch, e.g `BEFORE`, `AFTER`, `INSTEAD OF`
+  /// [Backbone] Parse post-name properties for CREATE TRIGGER via dispatch
   #[inline]
-  pub fn parse_create_trigger_timing<D: DialectParser>(&mut self, timing: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(timing);
+  pub fn parse_create_trigger_post_name<D: DialectParser>(
+    &mut self,
+    properties: &SyntaxDispatchTable,
+  ) {
+    self.parse_repeatable_dispatch::<D>(properties);
   }
 
-  /// [Backbone] Parse trigger events via dispatch, e.g `INSERT`, `UPDATE`, `DELETE`
-  ///
-  /// Events can be OR-separated: `INSERT OR UPDATE OR DELETE`
+  /// [Dispatch handler] Parse trigger timing, wraps in `TriggerTiming`
   #[inline]
-  pub fn parse_create_trigger_events<D: DialectParser>(&mut self, events: &SyntaxDispatchTable) {
-    while let Some((entry, matched_count)) = events.match_prefix::<D>(self) {
-      if let Some(parse_fn) = entry.parse_fn {
-        parse_fn(self);
-      } else {
-        for _ in 0..matched_count {
-          self.eat_next_significant_token::<D>();
-        }
+  pub(crate) fn parse_trigger_timing<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // BEFORE | AFTER
+    // Handle INSTEAD OF (two tokens)
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOf) {
+      self.eat_next_significant_token::<D>(); // OF
+    }
+    self.builder.finish_node(OreqlSyntaxKind::TriggerTiming);
+  }
+
+  /// [Dispatch handler] Parse trigger event(s), wraps each in `TriggerEvent`
+  ///
+  /// Handles OR-separated events: `INSERT OR UPDATE OF col1, col2 OR DELETE`
+  #[inline]
+  pub(crate) fn parse_trigger_event<D: DialectParser>(&mut self) {
+    loop {
+      self.builder.start_node();
+      debug_assert!(matches!(
+        self.next_significant_kind::<D>(),
+        OreqlSyntaxKind::KeywordInsert
+          | OreqlSyntaxKind::KeywordUpdate
+          | OreqlSyntaxKind::KeywordDelete
+          | OreqlSyntaxKind::KeywordTruncate
+      ));
+      self.eat_next_significant_token::<D>(); // INSERT | UPDATE | DELETE | TRUNCATE
+      // Optional OF column_name, ... after UPDATE
+      if self.eat_if::<D>(OreqlSyntaxKind::KeywordOf) {
+        self.parse_comma_separated_identifiers::<D>();
       }
+      self.builder.finish_node(OreqlSyntaxKind::TriggerEvent);
       // Continue if OR-separated
       if !self.eat_if::<D>(OreqlSyntaxKind::KeywordOr) {
         break;
@@ -212,21 +184,40 @@ impl ParserContext<'_> {
     }
   }
 
-  /// [Dispatch handler] Trigger event: eats the event keyword and optional `OF col1, col2, ...`
+  /// [Dispatch handler] Parse trigger granularity (`FOR EACH ROW | FOR EACH STATEMENT`), wraps in `GranularityClause`
   #[inline]
-  pub(crate) fn parse_trigger_event<D: DialectParser>(&mut self) {
-    debug_assert!(matches!(
-      self.next_significant_kind::<D>(),
-      OreqlSyntaxKind::KeywordInsert
-        | OreqlSyntaxKind::KeywordUpdate
-        | OreqlSyntaxKind::KeywordDelete
-        | OreqlSyntaxKind::KeywordTruncate
-    ));
-    self.eat_next_significant_token::<D>(); // INSERT | UPDATE | DELETE | TRUNCATE
-    // Optional OF column_name, ... after UPDATE
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordOf) {
-      self.parse_comma_separated_identifiers::<D>();
+  pub(crate) fn parse_trigger_granularity<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFor));
+    self.eat_next_significant_token::<D>(); // FOR
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordEach) {
+      self.eat_next_significant_token::<D>(); // EACH
+    } else {
+      let each_text = self.peek_next_significant_token::<D>().string;
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedToken { expected: "EACH" },
+        each_text.start_byte_offset,
+        each_text.end_byte_offset,
+      );
     }
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordRow | OreqlSyntaxKind::KeywordStatement
+    ) {
+      self.eat_next_significant_token::<D>();
+    } else {
+      let peek = self.peek_next_significant_token::<D>();
+      let start = peek.string.start_byte_offset;
+      let end = peek.string.end_byte_offset;
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedOneOf {
+          expected: "ROW or STATEMENT",
+        },
+        start,
+        end,
+      );
+    }
+    self.builder.finish_node(OreqlSyntaxKind::GranularityClause);
   }
 
   /// Synchronize past unexpected tokens after trigger events until `ON` keyword
@@ -253,10 +244,12 @@ mod tests {
   (KeywordTrigger "TRIGGER")
   (Whitespace " ")
   (Identifier "trg")
-  (Whitespace " ")
-  (KeywordBefore "BEFORE")
-  (Whitespace " ")
-  (KeywordInsert "INSERT")
+  (TriggerTiming
+    (Whitespace " ")
+    (KeywordBefore "BEFORE"))
+  (TriggerEvent
+    (Whitespace " ")
+    (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
   (TableReference
@@ -284,25 +277,29 @@ mod tests {
   (KeywordTrigger "TRIGGER")
   (Whitespace " ")
   (Identifier "trg")
-  (Whitespace " ")
-  (KeywordAfter "AFTER")
-  (Whitespace " ")
-  (KeywordUpdate "UPDATE")
+  (TriggerTiming
+    (Whitespace " ")
+    (KeywordAfter "AFTER"))
+  (TriggerEvent
+    (Whitespace " ")
+    (KeywordUpdate "UPDATE"))
   (Whitespace " ")
   (KeywordOr "OR")
-  (Whitespace " ")
-  (KeywordDelete "DELETE")
+  (TriggerEvent
+    (Whitespace " ")
+    (KeywordDelete "DELETE"))
   (Whitespace " ")
   (KeywordOn "ON")
   (TableReference
     (Whitespace " ")
     (Identifier "t"))
-  (Whitespace " ")
-  (KeywordFor "FOR")
-  (Whitespace " ")
-  (Identifier "EACH")
-  (Whitespace " ")
-  (KeywordRow "ROW")
+  (GranularityClause
+    (Whitespace " ")
+    (KeywordFor "FOR")
+    (Whitespace " ")
+    (KeywordEach "EACH")
+    (Whitespace " ")
+    (KeywordRow "ROW"))
   (Whitespace " ")
   (KeywordExecute "EXECUTE")
   (Whitespace " ")
@@ -325,10 +322,12 @@ mod tests {
   (KeywordTrigger "TRIGGER")
   (Whitespace " ")
   (Identifier "trg")
-  (Whitespace " ")
-  (KeywordAfter "AFTER")
-  (Whitespace " ")
-  (KeywordInsert "INSERT")
+  (TriggerTiming
+    (Whitespace " ")
+    (KeywordAfter "AFTER"))
+  (TriggerEvent
+    (Whitespace " ")
+    (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
   (TableReference
@@ -356,18 +355,21 @@ mod tests {
   (KeywordTemporary "TEMP")
   (Whitespace " ")
   (KeywordTrigger "TRIGGER")
-  (Whitespace " ")
-  (KeywordIf "IF")
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordExists "EXISTS")
+  (IfNotExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordNot "NOT")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
   (Whitespace " ")
   (Identifier "trg")
-  (Whitespace " ")
-  (KeywordAfter "AFTER")
-  (Whitespace " ")
-  (KeywordInsert "INSERT")
+  (TriggerTiming
+    (Whitespace " ")
+    (KeywordAfter "AFTER"))
+  (TriggerEvent
+    (Whitespace " ")
+    (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
   (TableReference

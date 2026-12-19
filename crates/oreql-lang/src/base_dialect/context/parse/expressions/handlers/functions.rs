@@ -194,26 +194,14 @@ impl ParserContext<'_> {
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
     );
     D::parse_expression(self);
-    // PLACING is tokenized as an Identifier; verify its text case-insensitively
-    let (placing_kind, placing_text) = {
-      let peek = self.peek_next_significant_token::<D>();
-      (peek.kind, peek.string)
-    };
-    if placing_kind == OreqlSyntaxKind::Identifier
-      && placing_text
-        .get(self.string_pool)
-        .eq_ignore_ascii_case(b"PLACING")
-    {
-      self.eat_next_significant_token::<D>(); // PLACING
+    if self.expect::<D>(
+      OreqlSyntaxKind::KeywordPlacing,
+      OreqlDiagnosticKind::ExpectedToken {
+        expected: "PLACING",
+      },
+    ) {
       D::parse_expression(self);
     } else {
-      self.emit_error(
-        OreqlDiagnosticKind::ExpectedToken {
-          expected: "PLACING",
-        },
-        placing_text.start_byte_offset,
-        placing_text.end_byte_offset,
-      );
       // Silently recover inside OVERLAY(...) up to FROM, FOR, or ) to avoid cascading errors
       self.consume_error_tokens_until::<D>(|kind| {
         matches!(

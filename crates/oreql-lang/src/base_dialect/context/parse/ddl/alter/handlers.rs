@@ -12,15 +12,8 @@ impl ParserContext<'_> {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAdd));
     self.eat_next_significant_token::<D>(); // ADD
     self.eat_if::<D>(OreqlSyntaxKind::KeywordColumn); // optional COLUMN
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordIf) {
-      self.expect::<D>(
-        OreqlSyntaxKind::KeywordNot,
-        OreqlDiagnosticKind::ExpectedToken { expected: "NOT" },
-      );
-      self.expect::<D>(
-        OreqlSyntaxKind::KeywordExists,
-        OreqlDiagnosticKind::ExpectedToken { expected: "EXISTS" },
-      );
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIf) {
+      self.parse_if_not_exists_clause::<D>();
     }
     D::parse_non_cta_column_definition(self);
     // Recover unexpected tokens to next ALTER action keyword or statement end
@@ -35,30 +28,40 @@ impl ParserContext<'_> {
   ) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAdd));
     self.eat_next_significant_token::<D>(); // ADD
-    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConstraint));
-    self.eat_next_significant_token::<D>(); // CONSTRAINT
-    D::parse_identifier(self);
-    // Dispatch constraint body using the same table_constraints table as CREATE TABLE
-    if let Some((entry, matched_count)) = table_constraints.match_prefix::<D>(self) {
-      if let Some(parse_fn) = entry.parse_fn {
-        parse_fn(self);
-      } else {
-        for _ in 0..matched_count {
-          self.eat_next_significant_token::<D>();
+    loop {
+      debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConstraint));
+      self.eat_next_significant_token::<D>(); // CONSTRAINT
+      D::parse_identifier(self);
+      // Dispatch constraint body using the same table_constraints table as CREATE TABLE
+      if let Some((entry, matched_count)) = table_constraints.match_prefix::<D>(self) {
+        if let Some(parse_fn) = entry.parse_fn {
+          parse_fn(self);
+        } else {
+          for _ in 0..matched_count {
+            self.eat_next_significant_token::<D>();
+          }
         }
+      } else {
+        let peek = self.peek_next_significant_token::<D>();
+        let start = peek.string.start_byte_offset;
+        let end = peek.string.end_byte_offset;
+        self.emit_error(
+          OreqlDiagnosticKind::ExpectedOneOf {
+            expected: "PRIMARY KEY, UNIQUE, FOREIGN KEY, CHECK, or EXCLUDE",
+          },
+          start,
+          end,
+        );
+        self.consume_alter_action_error::<D>();
+        break;
       }
-    } else {
-      let peek = self.peek_next_significant_token::<D>();
-      let start = peek.string.start_byte_offset;
-      let end = peek.string.end_byte_offset;
-      self.emit_error(
-        OreqlDiagnosticKind::ExpectedOneOf {
-          expected: "PRIMARY KEY, UNIQUE, FOREIGN KEY, CHECK, or EXCLUDE",
-        },
-        start,
-        end,
-      );
-      self.consume_alter_action_error::<D>();
+      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::Comma)
+        && self.peek_nth_significant_token::<D>(1).kind == OreqlSyntaxKind::KeywordConstraint
+      {
+        self.eat_next_significant_token::<D>(); // ,
+      } else {
+        break;
+      }
     }
   }
 
@@ -68,16 +71,16 @@ impl ParserContext<'_> {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.eat_next_significant_token::<D>(); // DROP
     self.eat_if::<D>(OreqlSyntaxKind::KeywordColumn); // optional COLUMN
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordIf) {
-      self.expect::<D>(
-        OreqlSyntaxKind::KeywordExists,
-        OreqlDiagnosticKind::ExpectedToken { expected: "EXISTS" },
-      );
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIf) {
+      self.parse_if_exists_clause::<D>();
     }
     D::parse_identifier(self);
     // Optional CASCADE or RESTRICT
-    if !self.eat_if::<D>(OreqlSyntaxKind::KeywordCascade) {
-      self.eat_if::<D>(OreqlSyntaxKind::KeywordRestrict);
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordCascade | OreqlSyntaxKind::KeywordRestrict
+    ) {
+      self.parse_drop_behavior_clause::<D>();
     }
   }
 
@@ -88,16 +91,16 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // DROP
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConstraint));
     self.eat_next_significant_token::<D>(); // CONSTRAINT
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordIf) {
-      self.expect::<D>(
-        OreqlSyntaxKind::KeywordExists,
-        OreqlDiagnosticKind::ExpectedToken { expected: "EXISTS" },
-      );
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIf) {
+      self.parse_if_exists_clause::<D>();
     }
     D::parse_identifier(self);
     // Optional CASCADE or RESTRICT
-    if !self.eat_if::<D>(OreqlSyntaxKind::KeywordCascade) {
-      self.eat_if::<D>(OreqlSyntaxKind::KeywordRestrict);
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordCascade | OreqlSyntaxKind::KeywordRestrict
+    ) {
+      self.parse_drop_behavior_clause::<D>();
     }
   }
 
@@ -110,7 +113,9 @@ impl ParserContext<'_> {
     ));
     self.eat_next_significant_token::<D>(); // ALTER or MODIFY
     self.eat_if::<D>(OreqlSyntaxKind::KeywordColumn); // optional COLUMN
+    self.builder.start_node();
     D::parse_identifier(self);
+    self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
     // Dispatch column action via backbone hook
     D::parse_alter_column_action(self);
   }
@@ -138,6 +143,23 @@ impl ParserContext<'_> {
         end,
       );
       self.consume_alter_action_error::<D>();
+    }
+  }
+
+  /// Parse bare `ALTER COLUMN col data_type [COLLATE ...] [NULL | NOT NULL]` (T-SQL)
+  #[inline]
+  pub fn parse_alter_column_bare_type<D: DialectParser>(&mut self) {
+    D::parse_data_type(self);
+    if self.eat_if::<D>(OreqlSyntaxKind::KeywordCollate) {
+      D::parse_identifier(self);
+    }
+    if self.eat_if::<D>(OreqlSyntaxKind::KeywordNot) {
+      self.expect::<D>(
+        OreqlSyntaxKind::KeywordNull,
+        OreqlDiagnosticKind::ExpectedToken { expected: "NULL" },
+      );
+    } else {
+      self.eat_if::<D>(OreqlSyntaxKind::KeywordNull);
     }
   }
 

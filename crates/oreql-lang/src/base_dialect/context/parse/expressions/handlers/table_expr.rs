@@ -102,10 +102,27 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
+    self.parse_repeatable_dispatch::<D>(&D::parser_config().table_sample_post_clauses);
     self.builder.finish_node(OreqlSyntaxKind::TableSampleClause);
     self
       .builder
       .finish_node(OreqlSyntaxKind::TableSampleExpression);
+  }
+
+  /// [Dispatch handler] Parse `REPEATABLE (seed)` after `TABLESAMPLE (...)` (wired via `table_sample_post_clauses`)
+  #[inline]
+  pub fn parse_table_sample_repeatable_clause<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRepeatable));
+    self.eat_next_significant_token::<D>(); // REPEATABLE
+    self.expect::<D>(
+      OreqlSyntaxKind::LParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: "(" },
+    );
+    D::parse_expression(self);
+    self.expect::<D>(
+      OreqlSyntaxKind::RParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+    );
   }
 
   /// [Dispatch handler] Parse `PIVOT (agg FOR col IN (...))` (wired via `table_expression_postfixes`)
@@ -153,5 +170,66 @@ impl ParserContext<'_> {
     );
     self.builder.finish_node(clause_kind);
     self.builder.finish_node(expression_kind);
+  }
+
+  /// [Dispatch handler] Parse `JSON_TABLE(doc_expr, path_expr [ON EMPTY|ERROR]* COLUMNS (col DataType [PATH path] ...))`
+  #[inline]
+  pub fn parse_json_table<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonTable));
+    self.eat_next_significant_token::<D>(); // JSON_TABLE
+    self.expect::<D>(
+      OreqlSyntaxKind::LParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: "(" },
+    );
+    D::parse_expression(self); // JSON document expression
+    if self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+      D::parse_expression(self); // Row path expression
+    }
+    // Optional pre-COLUMNS clauses (e.g. ERROR ON ERROR / NULL ON EMPTY)
+    while !matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordColumns | OreqlSyntaxKind::RParen | OreqlSyntaxKind::Eof
+    ) {
+      self.eat_next_significant_token::<D>();
+    }
+    if self.eat_if::<D>(OreqlSyntaxKind::KeywordColumns) {
+      self.expect::<D>(
+        OreqlSyntaxKind::LParen,
+        OreqlDiagnosticKind::ExpectedToken { expected: "(" },
+      );
+      if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::RParen) {
+        loop {
+          self.builder.start_node();
+          D::parse_identifier(self);
+          D::parse_data_type(self);
+          while !matches!(
+            self.next_significant_kind::<D>(),
+            OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen | OreqlSyntaxKind::Eof
+          ) {
+            if self.eat_if::<D>(OreqlSyntaxKind::KeywordPath) {
+              D::parse_expression(self);
+            } else {
+              self.eat_next_significant_token::<D>();
+            }
+          }
+          self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
+          if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+            break;
+          }
+        }
+      }
+      self.expect::<D>(
+        OreqlSyntaxKind::RParen,
+        OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+      );
+    }
+    self.expect::<D>(
+      OreqlSyntaxKind::RParen,
+      OreqlDiagnosticKind::ExpectedToken { expected: ")" },
+    );
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::JsonTableExpression);
   }
 }

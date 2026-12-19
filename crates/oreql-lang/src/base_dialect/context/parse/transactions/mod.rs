@@ -14,8 +14,11 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_begin<D: DialectParser>(&mut self) {
     self.builder.start_node();
-    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordBegin));
-    self.eat_next_significant_token::<D>(); // BEGIN
+    debug_assert!(matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordBegin | OreqlSyntaxKind::KeywordStart
+    ));
+    self.eat_next_significant_token::<D>(); // BEGIN or START
 
     // Optional TRANSACTION or WORK keyword before options (ANSI/PG)
     self.eat_optional_transaction_or_work::<D>();
@@ -89,18 +92,14 @@ impl ParserContext<'_> {
     self.parse_repeatable_dispatch::<D>(options);
   }
 
-  /// Consume an optional `TRANSACTION` or `WORK` filler identifier
+  /// Consume an optional `TRANSACTION` or `WORK` filler keyword
   #[inline]
   fn eat_optional_transaction_or_work<D: DialectParser>(&mut self) {
-    let (kind, text_ref) = {
-      let peek = self.peek_next_significant_token::<D>();
-      (peek.kind, peek.string)
-    };
-    if kind == OreqlSyntaxKind::Identifier {
-      let bytes = text_ref.get(self.string_pool);
-      if bytes.eq_ignore_ascii_case(b"TRANSACTION") || bytes.eq_ignore_ascii_case(b"WORK") {
-        self.eat_next_significant_token::<D>();
-      }
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordTransaction | OreqlSyntaxKind::KeywordWork
+    ) {
+      self.eat_next_significant_token::<D>();
     }
   }
 }
@@ -116,7 +115,7 @@ mod tests {
       r#"(BeginStatement
   (KeywordBegin "BEGIN")
   (Whitespace " ")
-  (Identifier "WORK"))"#
+  (KeywordWork "WORK"))"#
     );
   }
 
@@ -140,7 +139,7 @@ mod tests {
       r#"(RollbackStatement
   (KeywordRollback "ROLLBACK")
   (Whitespace " ")
-  (Identifier "WORK")
+  (KeywordWork "WORK")
   (Whitespace " ")
   (KeywordTo "TO")
   (Whitespace " ")
@@ -157,7 +156,7 @@ mod tests {
       r#"(BeginStatement
   (KeywordBegin "BEGIN")
   (Whitespace " ")
-  (Identifier "TRANSACTION"))"#
+  (KeywordTransaction "TRANSACTION"))"#
     );
   }
 

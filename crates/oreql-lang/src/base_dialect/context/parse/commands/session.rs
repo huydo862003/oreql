@@ -34,7 +34,15 @@ impl ParserContext<'_> {
 
     // Parse comma-separated variable assignments
     loop {
+      let lhs_checkpoint = self.builder.checkpoint();
       D::parse_identifier(self);
+      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::Dot) {
+        self.builder.start_node_at(lhs_checkpoint);
+        while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
+          D::parse_identifier(self);
+        }
+        self.builder.finish_node(OreqlSyntaxKind::DotExpression);
+      }
       if matches!(
         self.next_significant_kind::<D>(),
         OreqlSyntaxKind::Eq | OreqlSyntaxKind::ColonEq | OreqlSyntaxKind::KeywordTo
@@ -146,6 +154,29 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::ReleaseSavepointStatement);
   }
 
+  /// [Backbone] Parse `LISTEN channel`
+  #[inline]
+  pub fn parse_listen_statement<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordListen));
+    self.eat_next_significant_token::<D>(); // LISTEN
+    D::parse_identifier(self);
+    self.builder.finish_node(OreqlSyntaxKind::ListenStatement);
+  }
+
+  /// [Backbone] Parse `NOTIFY channel [, 'payload']`
+  #[inline]
+  pub fn parse_notify_statement<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordNotify));
+    self.eat_next_significant_token::<D>(); // NOTIFY
+    D::parse_identifier(self);
+    if self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+      D::parse_expression(self);
+    }
+    self.builder.finish_node(OreqlSyntaxKind::NotifyStatement);
+  }
+
   /// [Backbone] Parse `DECLARE name [AS] data_type [DEFAULT expr | = expr]` or `DECLARE name CURSOR [FOR query]`
   #[inline]
   pub fn parse_declare_statement<D: DialectParser>(&mut self) {
@@ -155,26 +186,24 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>();
     D::parse_identifier(self);
 
-    // Dispatch between `CURSOR [FOR query]` and variable `[AS] data_type [DEFAULT|= expr]`
-    let (cursor_kind, cursor_text) = {
-      let peek = self.peek_next_significant_token::<D>();
-      (peek.kind, peek.string)
-    };
-    if cursor_kind == OreqlSyntaxKind::Identifier
-      && cursor_text
-        .get(self.string_pool)
-        .eq_ignore_ascii_case(b"CURSOR")
-    {
-      self.eat_next_significant_token::<D>(); // CURSOR
+    // Dispatch between `CURSOR [FOR query]` and variable `[AS] data_type [DEFAULT|= expr] [, ...]`
+    if self.eat_if::<D>(OreqlSyntaxKind::KeywordCursor) {
       if self.eat_if::<D>(OreqlSyntaxKind::KeywordFor) {
         D::parse_dml_query_statement(self);
       }
     } else {
-      self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
-      D::parse_data_type(self);
-      if self.eat_if::<D>(OreqlSyntaxKind::KeywordDefault) || self.eat_if::<D>(OreqlSyntaxKind::Eq)
-      {
-        D::parse_expression(self);
+      loop {
+        self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
+        D::parse_data_type(self);
+        if self.eat_if::<D>(OreqlSyntaxKind::KeywordDefault)
+          || self.eat_if::<D>(OreqlSyntaxKind::Eq)
+        {
+          D::parse_expression(self);
+        }
+        if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+          break;
+        }
+        D::parse_identifier(self);
       }
     }
 

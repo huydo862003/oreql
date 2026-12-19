@@ -14,9 +14,6 @@ pub use io::LoadConfig;
 pub use maintenance::{AnalyzeConfig, KillConfig, PragmaConfig, VacuumConfig};
 pub use session::SetConfig;
 
-#[cfg(test)]
-mod tests;
-
 use crate::OreqlSyntaxKind;
 use crate::base_dialect::context::ParserContext;
 
