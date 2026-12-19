@@ -1,0 +1,30 @@
+use super::*;
+
+#[test]
+fn oracle__cast_with_format__should_parse() {
+  assert_expression!(
+    OracleDialect,
+    "CAST(x AS VARCHAR2(20) FORMAT '999')",
+    r#"(CastExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (Identifier "x")
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (DataType
+    (Whitespace " ")
+    (KeywordVarchar "VARCHAR2")
+    (DataTypeParameter
+      (LParen "(")
+      (NumberLiteral
+        (Number "20"))
+      (RParen ")")))
+  (FormatClause
+    (Whitespace " ")
+    (KeywordFormat "FORMAT")
+    (StringLiteral
+      (Whitespace " ")
+      (String "'999'")))
+  (RParen ")"))"#
+  );
+}

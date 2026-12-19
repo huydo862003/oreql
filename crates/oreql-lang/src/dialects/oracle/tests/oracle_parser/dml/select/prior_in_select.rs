@@ -1,0 +1,57 @@
+use super::*;
+
+#[test]
+fn oracle__select__prior_in_select_list__should_parse() {
+  assert_tree!(
+    OracleDialect,
+    "SELECT id, PRIOR parent_id FROM tree START WITH parent_id IS NULL CONNECT BY NOCYCLE PRIOR id = parent_id",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (ColumnReference
+      (Whitespace " ")
+      (Identifier "id"))
+    (Comma ",")
+    (UnaryExpression
+      (Operator
+        (Whitespace " ")
+        (KeywordPrior "PRIOR"))
+      (Whitespace " ")
+      (Identifier "parent_id")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (TableReference
+        (Whitespace " ")
+        (Identifier "tree"))))
+  (StartWithClause
+    (Whitespace " ")
+    (KeywordStartWith "START WITH")
+    (IsExpression
+      (Whitespace " ")
+      (Identifier "parent_id")
+      (Whitespace " ")
+      (KeywordIs "IS")
+      (NullLiteral
+        (Whitespace " ")
+        (KeywordNull "NULL"))))
+  (ConnectByClause
+    (Whitespace " ")
+    (KeywordConnectBy "CONNECT BY")
+    (Whitespace " ")
+    (KeywordNocycle "NOCYCLE")
+    (BinaryExpression
+      (UnaryExpression
+        (Operator
+          (Whitespace " ")
+          (KeywordPrior "PRIOR"))
+        (Whitespace " ")
+        (Identifier "id"))
+      (Operator
+        (Whitespace " ")
+        (Eq "="))
+      (Whitespace " ")
+      (Identifier "parent_id"))))"#
+  );
+}
