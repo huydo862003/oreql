@@ -1,0 +1,146 @@
+use super::*;
+
+/* EXPLAIN QUERY PLAN */
+
+/// EXPLAIN QUERY PLAN wrapping a SELECT statement
+#[test]
+fn sqlite__explain_query_plan_select() {
+  assert_tree!(
+    SqliteDialect,
+    "EXPLAIN QUERY PLAN SELECT 1",
+    r#"(ExplainStatement
+  (KeywordExplain "EXPLAIN")
+  (Whitespace " ")
+  (KeywordQuery "QUERY")
+  (Whitespace " ")
+  (KeywordPlan "PLAN")
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
+  );
+}
+
+/// EXPLAIN QUERY PLAN wrapping a SELECT with FROM clause
+#[test]
+fn sqlite__explain_query_plan_select_from() {
+  assert_tree!(
+    SqliteDialect,
+    "EXPLAIN QUERY PLAN SELECT * FROM t",
+    r#"(ExplainStatement
+  (KeywordExplain "EXPLAIN")
+  (Whitespace " ")
+  (KeywordQuery "QUERY")
+  (Whitespace " ")
+  (KeywordPlan "PLAN")
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (StarExpression
+        (Whitespace " ")
+        (Star "*")))
+    (FromClause
+      (Whitespace " ")
+      (KeywordFrom "FROM")
+      (TableExpression
+        (TableReference
+          (Whitespace " ")
+          (Identifier "t"))))))"#
+  );
+}
+
+/// EXPLAIN QUERY PLAN wrapping an INSERT statement
+#[test]
+fn sqlite__explain_query_plan_insert() {
+  assert_tree!(
+    SqliteDialect,
+    "EXPLAIN QUERY PLAN INSERT INTO t VALUES (1)",
+    r#"(ExplainStatement
+  (KeywordExplain "EXPLAIN")
+  (Whitespace " ")
+  (KeywordQuery "QUERY")
+  (Whitespace " ")
+  (KeywordPlan "PLAN")
+  (InsertStatement
+    (Whitespace " ")
+    (KeywordInsert "INSERT")
+    (IntoClause
+      (Whitespace " ")
+      (KeywordInto "INTO")
+      (TableReference
+        (Whitespace " ")
+        (Identifier "t")))
+    (ValuesClause
+      (Whitespace " ")
+      (KeywordValues "VALUES")
+      (ParenExpression
+        (Whitespace " ")
+        (LParen "(")
+        (NumberLiteral
+          (Number "1"))
+        (RParen ")")))))"#
+  );
+}
+
+/// EXPLAIN QUERY PLAN wrapping an UPDATE statement
+#[test]
+fn sqlite__explain_query_plan_update() {
+  assert_tree!(
+    SqliteDialect,
+    "EXPLAIN QUERY PLAN UPDATE t SET a = 1",
+    r#"(ExplainStatement
+  (KeywordExplain "EXPLAIN")
+  (Whitespace " ")
+  (KeywordQuery "QUERY")
+  (Whitespace " ")
+  (KeywordPlan "PLAN")
+  (UpdateStatement
+    (Whitespace " ")
+    (KeywordUpdate "UPDATE")
+    (TableExpression
+      (TableReference
+        (Whitespace " ")
+        (Identifier "t")))
+    (SetClause
+      (Whitespace " ")
+      (KeywordSet "SET")
+      (BinaryExpression
+        (Whitespace " ")
+        (Identifier "a")
+        (Operator
+          (Whitespace " ")
+          (Eq "="))
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
+  );
+}
+
+/// EXPLAIN QUERY PLAN wrapping a DELETE statement
+#[test]
+fn sqlite__explain_query_plan_delete() {
+  assert_tree!(
+    SqliteDialect,
+    "EXPLAIN QUERY PLAN DELETE FROM t",
+    r#"(ExplainStatement
+  (KeywordExplain "EXPLAIN")
+  (Whitespace " ")
+  (KeywordQuery "QUERY")
+  (Whitespace " ")
+  (KeywordPlan "PLAN")
+  (DeleteStatement
+    (Whitespace " ")
+    (KeywordDelete "DELETE")
+    (FromClause
+      (Whitespace " ")
+      (KeywordFrom "FROM")
+      (TableExpression
+        (TableReference
+          (Whitespace " ")
+          (Identifier "t"))))))"#
+  );
+}
