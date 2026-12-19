@@ -1,0 +1,44 @@
+use super::*;
+
+/// CAST to INTEGER
+#[test]
+fn postgres__cast__integer__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "CAST(x AS INTEGER)",
+    r#"(CastExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (Identifier "x")
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (DataType
+    (Whitespace " ")
+    (KeywordInt "INTEGER"))
+  (RParen ")"))"#
+  );
+}
+
+/// CAST to VARCHAR with length
+#[test]
+fn postgres__cast__varchar__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "CAST(y AS VARCHAR(255))",
+    r#"(CastExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (Identifier "y")
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (DataType
+    (Whitespace " ")
+    (KeywordVarchar "VARCHAR")
+    (DataTypeParameter
+      (LParen "(")
+      (NumberLiteral
+        (Number "255"))
+      (RParen ")")))
+  (RParen ")"))"#
+  );
+}

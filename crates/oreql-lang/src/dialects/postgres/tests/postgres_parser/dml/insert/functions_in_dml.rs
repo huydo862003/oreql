@@ -1,0 +1,80 @@
+use super::*;
+
+/// INSERT with function calls in VALUES
+#[test]
+fn postgres__insert__functions_in_values__should_parse() {
+  assert_tree!(
+    PostgresDialect,
+    "INSERT INTO t (a, b) VALUES (NOW(), COALESCE(1, 2))",
+    r#"(InsertStatement
+  (KeywordInsert "INSERT")
+  (IntoClause
+    (Whitespace " ")
+    (KeywordInto "INTO")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "t"))
+    (Whitespace " ")
+    (LParen "(")
+    (ColumnReference
+      (Identifier "a"))
+    (Comma ",")
+    (ColumnReference
+      (Whitespace " ")
+      (Identifier "b"))
+    (RParen ")"))
+  (ValuesClause
+    (Whitespace " ")
+    (KeywordValues "VALUES")
+    (TupleExpression
+      (Whitespace " ")
+      (LParen "(")
+      (FunctionCall
+        (Identifier "NOW")
+        (LParen "(")
+        (RParen ")"))
+      (Comma ",")
+      (FunctionCall
+        (Whitespace " ")
+        (Identifier "COALESCE")
+        (LParen "(")
+        (NumberLiteral
+          (Number "1"))
+        (Comma ",")
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))
+        (RParen ")"))
+      (RParen ")"))))"#
+  );
+}
+
+/// INSERT with DEFAULT as a value
+#[test]
+fn postgres__insert__default_value__should_parse() {
+  assert_tree!(
+    PostgresDialect,
+    "INSERT INTO t (id) VALUES (DEFAULT)",
+    r#"(InsertStatement
+  (KeywordInsert "INSERT")
+  (IntoClause
+    (Whitespace " ")
+    (KeywordInto "INTO")
+    (TableReference
+      (Whitespace " ")
+      (Identifier "t"))
+    (Whitespace " ")
+    (LParen "(")
+    (ColumnReference
+      (Identifier "id"))
+    (RParen ")"))
+  (ValuesClause
+    (Whitespace " ")
+    (KeywordValues "VALUES")
+    (ParenExpression
+      (Whitespace " ")
+      (LParen "(")
+      (KeywordDefault "DEFAULT")
+      (RParen ")"))))"#
+  );
+}

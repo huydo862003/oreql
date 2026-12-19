@@ -1,0 +1,40 @@
+use super::*;
+
+#[test]
+fn postgres__select__tablesample_bernoulli_repeatable__should_parse() {
+  assert_tree!(
+    PostgresDialect,
+    "SELECT * FROM t TABLESAMPLE BERNOULLI (10) REPEATABLE (42)",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (StarExpression
+      (Whitespace " ")
+      (Star "*")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (TableSampleExpression
+        (TableReference
+          (Whitespace " ")
+          (Identifier "t"))
+        (TableSampleClause
+          (Whitespace " ")
+          (KeywordTableSample "TABLESAMPLE")
+          (Whitespace " ")
+          (Identifier "BERNOULLI")
+          (Whitespace " ")
+          (LParen "(")
+          (NumberLiteral
+            (Number "10"))
+          (RParen ")")
+          (Whitespace " ")
+          (KeywordRepeatable "REPEATABLE")
+          (Whitespace " ")
+          (LParen "(")
+          (NumberLiteral
+            (Number "42"))
+          (RParen ")"))))))"#
+  );
+}
