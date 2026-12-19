@@ -1,0 +1,37 @@
+use super::*;
+
+/// CREATE VIEW with column list
+#[test]
+fn mysql__create_view_with_columns() {
+  assert_tree!(
+    MysqlDialect,
+    "CREATE VIEW v (a, b) AS SELECT 1, 2",
+    r#"(CreateViewStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordView "VIEW")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "v"))
+  (Whitespace " ")
+  (LParen "(")
+  (Identifier "a")
+  (Comma ",")
+  (Whitespace " ")
+  (Identifier "b")
+  (RParen ")")
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1"))
+      (Comma ",")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "2")))))"#
+  );
+}

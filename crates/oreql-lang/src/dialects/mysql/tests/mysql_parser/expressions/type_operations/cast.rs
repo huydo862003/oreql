@@ -1,0 +1,44 @@
+use super::*;
+
+/// CAST to INT
+#[test]
+fn mysql__cast__int__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "CAST(x AS INT)",
+    r#"(CastExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (Identifier "x")
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (DataType
+    (Whitespace " ")
+    (KeywordInt "INT"))
+  (RParen ")"))"#
+  );
+}
+
+/// CAST to VARCHAR with length
+#[test]
+fn mysql__cast__varchar_with_length__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "CAST(y AS VARCHAR(255))",
+    r#"(CastExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (Identifier "y")
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (DataType
+    (Whitespace " ")
+    (KeywordVarchar "VARCHAR")
+    (DataTypeParameter
+      (LParen "(")
+      (NumberLiteral
+        (Number "255"))
+      (RParen ")")))
+  (RParen ")"))"#
+  );
+}

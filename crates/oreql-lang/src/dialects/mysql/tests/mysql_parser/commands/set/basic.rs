@@ -1,0 +1,36 @@
+use super::*;
+
+/// SET user variable
+#[test]
+fn mysql__set__user_variable() {
+  assert_tree!(
+    MysqlDialect,
+    "SET @var = 1",
+    r#"(SetStatement
+  (KeywordSet "SET")
+  (Whitespace " ")
+  (At "@")
+  (Identifier "var")
+  (Whitespace " ")
+  (Eq "=")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "1")))"#
+  );
+}
+
+/// SET NAMES charset
+#[test]
+fn mysql__set__names() {
+  assert_tree!(
+    MysqlDialect,
+    "SET NAMES utf8",
+    r#"(SetStatement
+  (KeywordSet "SET")
+  (Whitespace " ")
+  (KeywordNames "NAMES")
+  (CharsetName
+    (Whitespace " ")
+    (Identifier "utf8")))"#
+  );
+}

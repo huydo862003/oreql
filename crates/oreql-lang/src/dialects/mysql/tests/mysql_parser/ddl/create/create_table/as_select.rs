@@ -1,0 +1,26 @@
+use super::*;
+
+/// CREATE TABLE AS SELECT
+#[test]
+fn mysql__create_table__as_select() {
+  assert_tree!(
+    MysqlDialect,
+    "CREATE TABLE t AS SELECT 1",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (TableReference
+    (Whitespace " ")
+    (Identifier "t"))
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
+  );
+}

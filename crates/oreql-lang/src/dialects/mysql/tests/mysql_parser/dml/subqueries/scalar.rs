@@ -1,0 +1,77 @@
+use super::*;
+
+/// Scalar subquery in SELECT clause
+#[test]
+fn mysql__scalar_subquery() {
+  assert_tree!(
+    MysqlDialect,
+    "SELECT (SELECT count(*) FROM t)",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (SubqueryExpression
+      (Whitespace " ")
+      (LParen "(")
+      (SelectStatement
+        (SelectClause
+          (KeywordSelect "SELECT")
+          (FunctionCall
+            (Whitespace " ")
+            (Identifier "count")
+            (LParen "(")
+            (StarExpression
+              (Star "*"))
+            (RParen ")")))
+        (FromClause
+          (Whitespace " ")
+          (KeywordFrom "FROM")
+          (TableExpression
+            (TableReference
+              (Whitespace " ")
+              (Identifier "t")))))
+      (RParen ")"))))"#
+  );
+}
+
+/// Scalar subquery alongside a column in SELECT clause
+#[test]
+fn mysql__scalar_subquery_with_column() {
+  assert_tree!(
+    MysqlDialect,
+    "SELECT a, (SELECT max(b) FROM s) FROM t",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (ColumnReference
+      (Whitespace " ")
+      (Identifier "a"))
+    (Comma ",")
+    (SubqueryExpression
+      (Whitespace " ")
+      (LParen "(")
+      (SelectStatement
+        (SelectClause
+          (KeywordSelect "SELECT")
+          (FunctionCall
+            (Whitespace " ")
+            (Identifier "max")
+            (LParen "(")
+            (Identifier "b")
+            (RParen ")")))
+        (FromClause
+          (Whitespace " ")
+          (KeywordFrom "FROM")
+          (TableExpression
+            (TableReference
+              (Whitespace " ")
+              (Identifier "s")))))
+      (RParen ")")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (TableReference
+        (Whitespace " ")
+        (Identifier "t")))))"#
+  );
+}

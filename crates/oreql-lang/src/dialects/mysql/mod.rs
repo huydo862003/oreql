@@ -1,19 +1,25 @@
-use std::sync::LazyLock;
+use crate::base_dialect::{
+  DialectParser, DialectParserConfig, DialectTokenizerConfig, ParserContext,
+};
 
-use crate::base_dialect::{DialectParser, DialectParserConfig, DialectTokenizerConfig};
+mod handlers;
+mod parser_config;
+mod tokenizer_config;
 
-/// Mysql dialect
+#[cfg(test)]
+mod tests;
+
+/// MySQL dialect
 pub struct MysqlDialect;
 
 impl DialectParser for MysqlDialect {
   fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
-    static CONFIG: LazyLock<DialectTokenizerConfig<MysqlDialect>> =
-      LazyLock::new(DialectTokenizerConfig::default);
-    &CONFIG
+    &tokenizer_config::MYSQL_TOKENIZER_CONFIG
   }
   fn parser_config() -> &'static DialectParserConfig<Self> {
-    static CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> =
-      LazyLock::new(DialectParserConfig::default);
-    &CONFIG
+    &parser_config::MYSQL_PARSER_CONFIG
+  }
+  fn parse_load_statement(context: &mut ParserContext<'_>) {
+    handlers::parse_load_statement(context);
   }
 }
