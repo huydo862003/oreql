@@ -64,6 +64,24 @@ pub fn define_dialect_config_impl(input: TokenStream) -> TokenStream {
     let field_name = &field.name;
     let field_type = &field.ty;
     let with_name = format_ident!("with_{}", field_name);
+    let extend_method = if is_syntax_dispatch_table(field_type)
+      && let FieldDefault::Expr(expr) = &field.default
+    {
+      let extend_name = format_ident!("extend_{}", field_name);
+      quote! {
+        #[inline]
+        pub fn #extend_name(
+          mut self,
+          extra: &[(&[crate::OreqlSyntaxKind], crate::types::SyntaxDispatchEntry)],
+        ) -> Self {
+          let base = self.#field_name.unwrap_or_else(|| #expr);
+          self.#field_name = Some(base.extend(extra));
+          self
+        }
+      }
+    } else {
+      quote! {}
+    };
 
     /* Code generation */
 
@@ -73,6 +91,7 @@ pub fn define_dialect_config_impl(input: TokenStream) -> TokenStream {
         self.#field_name = Some(#field_name);
         self
       }
+      #extend_method
     }
   });
 
@@ -223,4 +242,16 @@ fn topo_sort_fields(fields: &[ConfigField]) -> syn::Result<Vec<usize>> {
   }
 
   Ok(ordered)
+}
+
+fn is_syntax_dispatch_table(ty: &syn::Type) -> bool {
+  matches!(
+    ty,
+    syn::Type::Path(path)
+      if path
+        .path
+        .segments
+        .last()
+        .is_some_and(|segment| segment.ident == "SyntaxDispatchTable")
+  )
 }
