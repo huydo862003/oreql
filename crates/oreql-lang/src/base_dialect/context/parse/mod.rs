@@ -13,7 +13,7 @@ pub use commands::{
 pub use ddl::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
   CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, KeyConstraintFeatures,
-  ObjectHandlerConfig, ObjectTargetKind, PropertyEquals, PropertyValue, TablePropertyConfig,
+  ObjectHandlerConfig, ObjectTargetKind, PropertyEqMode, PropertyValueKind, TablePropertyConfig,
 };
 pub use dml::{
   DeleteConfig, DmlQueryConfig, FromTablesConfig, InsertConfig, MergeConfig, SelectConfig,

@@ -19,8 +19,8 @@ pub use context::{
   CommentConfig, CreateTableConfig, CreateTableSchemaConfig, DataTypeConfig, DeleteConfig,
   DmlQueryConfig, ExpressionConfig, FromTablesConfig, IdentifierConfig, InsertConfig,
   JsonPathTokenizeConfig, KeyConstraintConfig, KeyConstraintFeatures, KillConfig, LoadConfig,
-  MergeConfig, ObjectHandlerConfig, ObjectTargetKind, ParserContext, PragmaConfig, PropertyEquals,
-  PropertyValue, SelectConfig, SelectItemConfig, SetConfig, ShowConfig, TableExpressionConfig,
+  MergeConfig, ObjectHandlerConfig, ObjectTargetKind, ParserContext, PragmaConfig, PropertyEqMode,
+  PropertyValueKind, SelectConfig, SelectItemConfig, SetConfig, ShowConfig, TableExpressionConfig,
   TablePropertyConfig, UpdateConfig, VacuumConfig, WithClauseConfig, WithStatementConfig,
 };
 pub use parser_config::DialectParserConfig;

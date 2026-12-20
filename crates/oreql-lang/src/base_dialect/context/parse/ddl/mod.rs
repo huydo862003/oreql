@@ -5,7 +5,7 @@ mod truncate;
 pub use create::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
   CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, KeyConstraintFeatures,
-  PropertyEquals, PropertyValue, TablePropertyConfig,
+  PropertyEqMode, PropertyValueKind, TablePropertyConfig,
 };
 
 use crate::base_dialect::DialectParser;
@@ -32,7 +32,7 @@ pub enum ObjectTargetKind {
 /// Config for dispatch handlers that parse `<object_tokens> [modifiers] target [post]`
 #[derive(Debug, Clone, Copy)]
 pub struct ObjectHandlerConfig {
-  pub prefix_tokens: usize,
+  pub prefix: &'static [OreqlSyntaxKind],
   pub node_kind: OreqlSyntaxKind,
   pub target_kind: ObjectTargetKind,
 }

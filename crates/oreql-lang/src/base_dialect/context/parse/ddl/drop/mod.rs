@@ -46,8 +46,8 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse a `DROP <object_tokens> [IF EXISTS] target [CASCADE|RESTRICT]` body (wired via `drop_objects`)
   #[inline]
   pub fn parse_drop_object<D: DialectParser>(&mut self, config: &ObjectHandlerConfig) {
-    debug_assert!(config.prefix_tokens > 0);
-    for _ in 0..config.prefix_tokens {
+    debug_assert!(!config.prefix.is_empty());
+    for _ in config.prefix {
       self.eat_next_significant_token::<D>();
     }
 

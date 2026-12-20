@@ -65,8 +65,8 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse generic `ALTER <object_tokens> [IF EXISTS] target ...` body
   #[inline]
   pub fn parse_alter_object<D: DialectParser>(&mut self, config: &ObjectHandlerConfig) {
-    debug_assert!(config.prefix_tokens > 0);
-    for _ in 0..config.prefix_tokens {
+    debug_assert!(!config.prefix.is_empty());
+    for _ in config.prefix {
       self.eat_next_significant_token::<D>();
     }
 

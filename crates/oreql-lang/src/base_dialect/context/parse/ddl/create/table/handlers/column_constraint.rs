@@ -26,46 +26,9 @@ pub enum ColumnConstraintValue {
 #[derive(Clone, Copy)]
 pub struct ColumnConstraintConfig<'a> {
   pub node_kind: OreqlSyntaxKind,
-  pub prefix_tokens: usize,
+  pub prefix: &'static [OreqlSyntaxKind],
   pub value: ColumnConstraintValue,
   pub constraint_modifiers: Option<&'a SyntaxDispatchTable>,
-}
-
-impl<'a> ColumnConstraintConfig<'a> {
-  pub const fn flag(
-    node_kind: OreqlSyntaxKind,
-    prefix_tokens: usize,
-    constraint_modifiers: Option<&'a SyntaxDispatchTable>,
-  ) -> Self {
-    Self {
-      node_kind,
-      prefix_tokens,
-      value: ColumnConstraintValue::None,
-      constraint_modifiers,
-    }
-  }
-
-  pub const fn expr(
-    node_kind: OreqlSyntaxKind,
-    prefix_tokens: usize,
-    constraint_modifiers: Option<&'a SyntaxDispatchTable>,
-  ) -> Self {
-    Self {
-      node_kind,
-      prefix_tokens,
-      value: ColumnConstraintValue::Expression,
-      constraint_modifiers,
-    }
-  }
-
-  pub const fn ident(node_kind: OreqlSyntaxKind, prefix_tokens: usize) -> Self {
-    Self {
-      node_kind,
-      prefix_tokens,
-      value: ColumnConstraintValue::Identifier,
-      constraint_modifiers: None,
-    }
-  }
 }
 
 impl ParserContext<'_> {
@@ -75,10 +38,10 @@ impl ParserContext<'_> {
     &mut self,
     config: &ColumnConstraintConfig,
   ) {
-    debug_assert!(config.prefix_tokens > 0);
+    debug_assert!(!config.prefix.is_empty());
     self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
-    for _ in 0..config.prefix_tokens {
+    for _ in config.prefix {
       debug_assert!(!self.is_at_significant_kind::<D>(OreqlSyntaxKind::Eof));
       self.eat_next_significant_token::<D>();
     }

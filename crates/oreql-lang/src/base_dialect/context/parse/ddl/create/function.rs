@@ -104,7 +104,7 @@ impl ParserContext<'_> {
       // Parameter type
       D::parse_data_type(self);
 
-      // Optional default value: `DEFAULT expr` or `= expr`
+      // Optional default val: `DEFAULT expr` or `= expr`
       if self.eat_if::<D>(OreqlSyntaxKind::KeywordDefault) || self.eat_if::<D>(OreqlSyntaxKind::Eq)
       {
         D::parse_expression(self);

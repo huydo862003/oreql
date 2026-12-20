@@ -12,7 +12,7 @@ mod view;
 pub use table::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
   CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, KeyConstraintFeatures,
-  PropertyEquals, PropertyValue, TablePropertyConfig,
+  PropertyEqMode, PropertyValueKind, TablePropertyConfig,
 };
 
 use crate::OreqlSyntaxKind;

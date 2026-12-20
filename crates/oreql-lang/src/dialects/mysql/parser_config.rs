@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use crate::OreqlSyntaxKind::*;
 use crate::base_dialect::{
-  DialectParser, DialectParserConfig, PropertyEquals, TablePropertyConfig,
+  DialectParser, DialectParserConfig, PropertyEqMode, PropertyValueKind, TablePropertyConfig,
 };
 use crate::dialects::MysqlDialect;
 use crate::types::{
@@ -566,61 +566,67 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordDefault, KeywordCharacterSet],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            2,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordDefault, KeywordCharacterSet],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordDefault, KeywordCharset],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            2,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordDefault, KeywordCharset],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordCharacterSet],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordCharacterSet],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordCharset],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordCharset],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordDefault, KeywordCollate],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CollateProperty,
-            2,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CollateProperty,
+            prefix: &[KeywordDefault, KeywordCollate],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordCollate],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CollateProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CollateProperty,
+            prefix: &[KeywordCollate],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
@@ -640,21 +646,23 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordRowFormat],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            RowFormatProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: RowFormatProperty,
+            prefix: &[KeywordRowFormat],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordTablespace],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            TablespaceProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: TablespaceProperty,
+            prefix: &[KeywordTablespace],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
@@ -667,78 +675,89 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordClusterBy],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr_list(
-            ClusterByProperty,
-            1,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: ClusterByProperty,
+            prefix: &[KeywordClusterBy],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::ExpressionList,
+          })
         }),
       ),
       (
         &[KeywordDistributedBy],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr_list(
-            DistributedByProperty,
-            1,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: DistributedByProperty,
+            prefix: &[KeywordDistributedBy],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::ExpressionList,
+          })
         }),
       ),
       (
         &[KeywordSortBy],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr_list(
-            SortByProperty,
-            1,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: SortByProperty,
+            prefix: &[KeywordSortBy],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::ExpressionList,
+          })
         }),
       ),
       (
         &[KeywordStored, KeywordAs],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            StoredAsProperty,
-            2,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: StoredAsProperty,
+            prefix: &[KeywordStored, KeywordAs],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordLocation],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr(
-            LocationProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: LocationProperty,
+            prefix: &[KeywordLocation],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Expression,
+          })
         }),
       ),
       (
         &[KeywordTblproperties],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr(
-            TablePropertiesProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: TablePropertiesProperty,
+            prefix: &[KeywordTblproperties],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Expression,
+          })
         }),
       ),
       (
         &[KeywordWith, LParen],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr(
-            WithProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: WithProperty,
+            prefix: &[KeywordWith],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Expression,
+          })
         }),
       ),
       (
         &[KeywordOptions],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr(
-            OptionsProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: OptionsProperty,
+            prefix: &[KeywordOptions],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Expression,
+          })
         }),
       ),
       (
@@ -756,29 +775,34 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordUsing],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            UsingProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: UsingProperty,
+            prefix: &[KeywordUsing],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordWithout, KeywordRowid],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::flag(
-            WithoutRowidProperty,
-            2,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: WithoutRowidProperty,
+            prefix: &[KeywordWithout, KeywordRowid],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::None,
+          })
         }),
       ),
       (
         &[KeywordStrict],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::flag(
-            StrictProperty,
-            1,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: StrictProperty,
+            prefix: &[KeywordStrict],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::None,
+          })
         }),
       ),
       (
@@ -814,61 +838,67 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordDefault, KeywordCharacterSet],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            2,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordDefault, KeywordCharacterSet],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordDefault, KeywordCharset],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            2,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordDefault, KeywordCharset],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordCharacterSet],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordCharacterSet],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordCharset],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordCharset],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordDefault, KeywordCollate],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CollateProperty,
-            2,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CollateProperty,
+            prefix: &[KeywordDefault, KeywordCollate],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordCollate],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CollateProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CollateProperty,
+            prefix: &[KeywordCollate],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
@@ -888,21 +918,23 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordRowFormat],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            RowFormatProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: RowFormatProperty,
+            prefix: &[KeywordRowFormat],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordTablespace],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            TablespaceProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: TablespaceProperty,
+            prefix: &[KeywordTablespace],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
@@ -915,78 +947,89 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordClusterBy],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr_list(
-            ClusterByProperty,
-            1,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: ClusterByProperty,
+            prefix: &[KeywordClusterBy],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::ExpressionList,
+          })
         }),
       ),
       (
         &[KeywordDistributedBy],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr_list(
-            DistributedByProperty,
-            1,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: DistributedByProperty,
+            prefix: &[KeywordDistributedBy],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::ExpressionList,
+          })
         }),
       ),
       (
         &[KeywordSortBy],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr_list(
-            SortByProperty,
-            1,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: SortByProperty,
+            prefix: &[KeywordSortBy],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::ExpressionList,
+          })
         }),
       ),
       (
         &[KeywordStored, KeywordAs],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            StoredAsProperty,
-            2,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: StoredAsProperty,
+            prefix: &[KeywordStored, KeywordAs],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordLocation],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr(
-            LocationProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: LocationProperty,
+            prefix: &[KeywordLocation],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Expression,
+          })
         }),
       ),
       (
         &[KeywordTblproperties],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr(
-            TablePropertiesProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: TablePropertiesProperty,
+            prefix: &[KeywordTblproperties],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Expression,
+          })
         }),
       ),
       (
         &[KeywordWith, LParen],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr(
-            WithProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: WithProperty,
+            prefix: &[KeywordWith],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Expression,
+          })
         }),
       ),
       (
         &[KeywordOptions],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::expr(
-            OptionsProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: OptionsProperty,
+            prefix: &[KeywordOptions],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Expression,
+          })
         }),
       ),
       (
@@ -1004,29 +1047,34 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordUsing],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            UsingProperty,
-            1,
-            PropertyEquals::None,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: UsingProperty,
+            prefix: &[KeywordUsing],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordWithout, KeywordRowid],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::flag(
-            WithoutRowidProperty,
-            2,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: WithoutRowidProperty,
+            prefix: &[KeywordWithout, KeywordRowid],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::None,
+          })
         }),
       ),
       (
         &[KeywordStrict],
         SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::flag(
-            StrictProperty,
-            1,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: StrictProperty,
+            prefix: &[KeywordStrict],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::None,
+          })
         }),
       ),
       (
@@ -1160,41 +1208,45 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (
         &[KeywordDefault, KeywordCharset],
         SyntaxDispatchEntry::handler(10, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            2,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordDefault, KeywordCharset],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordDefault, KeywordCharacterSet],
         SyntaxDispatchEntry::handler(10, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            2,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordDefault, KeywordCharacterSet],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordCharset],
         SyntaxDispatchEntry::handler(10, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordCharset],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
       (
         &[KeywordCharacterSet],
         SyntaxDispatchEntry::handler(10, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig::ident(
-            CharacterSetProperty,
-            1,
-            PropertyEquals::Optional,
-          ))
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CharacterSetProperty,
+            prefix: &[KeywordCharacterSet],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
         }),
       ),
     ])

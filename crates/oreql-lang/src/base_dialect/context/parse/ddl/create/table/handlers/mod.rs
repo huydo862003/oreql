@@ -9,5 +9,5 @@ mod table_constraint;
 pub use column_constraint::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
 };
-pub use property::{PropertyEquals, PropertyValue, TablePropertyConfig};
+pub use property::{PropertyEqMode, PropertyValueKind, TablePropertyConfig};
 pub use table_constraint::{KeyConstraintConfig, KeyConstraintFeatures};

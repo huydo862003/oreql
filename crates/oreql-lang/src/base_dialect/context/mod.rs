@@ -4,9 +4,9 @@ pub use parse::{
   CommentConfig, CreateTableConfig, CreateTableSchemaConfig, DataTypeConfig, DeleteConfig,
   DmlQueryConfig, ExpressionConfig, FromTablesConfig, IdentifierConfig, InsertConfig,
   KeyConstraintConfig, KeyConstraintFeatures, KillConfig, LoadConfig, MergeConfig,
-  ObjectHandlerConfig, ObjectTargetKind, PragmaConfig, PropertyEquals, PropertyValue, SelectConfig,
-  SelectItemConfig, SetConfig, ShowConfig, TableExpressionConfig, TablePropertyConfig,
-  UpdateConfig, VacuumConfig, WithClauseConfig, WithStatementConfig,
+  ObjectHandlerConfig, ObjectTargetKind, PragmaConfig, PropertyEqMode, PropertyValueKind,
+  SelectConfig, SelectItemConfig, SetConfig, ShowConfig, TableExpressionConfig,
+  TablePropertyConfig, UpdateConfig, VacuumConfig, WithClauseConfig, WithStatementConfig,
 };
 use std::collections::VecDeque;
 

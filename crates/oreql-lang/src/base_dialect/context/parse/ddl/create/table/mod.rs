@@ -6,7 +6,8 @@
 mod handlers;
 pub use handlers::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
-  KeyConstraintConfig, KeyConstraintFeatures, PropertyEquals, PropertyValue, TablePropertyConfig,
+  KeyConstraintConfig, KeyConstraintFeatures, PropertyEqMode, PropertyValueKind,
+  TablePropertyConfig,
 };
 
 use crate::base_dialect::DialectParser;
