@@ -15,9 +15,8 @@ fn tsql__select__string_split__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (CallExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "STRING_SPLIT"))
+        (Whitespace " ")
+        (Identifier "STRING_SPLIT")
         (LParen "(")
         (StringLiteral
           (String "'a,b,c'"))

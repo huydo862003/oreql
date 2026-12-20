@@ -6,9 +6,8 @@ fn base__copy__with_from_file__should_parse() {
     "COPY users FROM '/tmp/data.csv'",
     r#"(CopyStatement
   (KeywordCopy "COPY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (KeywordFrom "FROM")
   (Whitespace " ")

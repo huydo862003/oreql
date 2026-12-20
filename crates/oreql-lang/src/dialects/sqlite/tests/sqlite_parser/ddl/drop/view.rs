@@ -10,9 +10,8 @@ fn sqlite__drop_view() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v")))"#
+  (Whitespace " ")
+  (Identifier "v"))"#
   );
 }
 
@@ -33,8 +32,7 @@ fn sqlite__if_exists() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v")))"#
+  (Whitespace " ")
+  (Identifier "v"))"#
   );
 }

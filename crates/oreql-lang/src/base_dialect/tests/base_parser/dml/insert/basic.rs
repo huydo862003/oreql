@@ -10,9 +10,8 @@ fn base__insert__multi_values__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")
@@ -61,9 +60,8 @@ fn base__insert__default_values__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordDefault "DEFAULT")
@@ -81,17 +79,14 @@ fn base__insert_values_tree_snapshot() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))
+    (Whitespace " ")
+    (Identifier "users")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name"))
+    (Whitespace " ")
+    (Identifier "name")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

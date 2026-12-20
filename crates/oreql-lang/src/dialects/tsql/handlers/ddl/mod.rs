@@ -123,7 +123,7 @@ fn parse_tsql_object_clauses_inner(context: &mut ParserContext<'_>, stop_at_rpar
       }
       OreqlSyntaxKind::Identifier => {
         if context.peek_nth_significant_token::<TsqlDialect>(1).kind == OreqlSyntaxKind::Dot {
-          TsqlDialect::parse_table_reference(context);
+          TsqlDialect::parse_name_reference(context);
         } else {
           parse_tsql_option_item(context);
         }

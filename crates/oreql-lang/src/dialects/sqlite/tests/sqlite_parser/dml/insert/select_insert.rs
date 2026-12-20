@@ -11,23 +11,20 @@ fn sqlite__insert_statement__with_select_as_source__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "src"))))))"#
+        (Whitespace " ")
+        (Identifier "src")))))"#
   );
 }
 
@@ -42,35 +39,29 @@ fn sqlite__insert_statement__with_select_as_source_and_column_list__should_parse
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b"))
+    (Whitespace " ")
+    (Identifier "b")
     (RParen ")"))
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a"))
+      (Whitespace " ")
+      (Identifier "a")
       (Comma ",")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "b")))
+      (Whitespace " ")
+      (Identifier "b"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "src"))))))"#
+        (Whitespace " ")
+        (Identifier "src")))))"#
   );
 }

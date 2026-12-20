@@ -9,9 +9,8 @@ fn oracle__create_view__with_columns__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (LParen "(")
   (Identifier "x")
@@ -28,15 +27,13 @@ fn oracle__create_view__with_columns__should_parse() {
       (Whitespace " ")
       (KeywordA "a")
       (Comma ",")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "b")))
+      (Whitespace " ")
+      (Identifier "b"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }

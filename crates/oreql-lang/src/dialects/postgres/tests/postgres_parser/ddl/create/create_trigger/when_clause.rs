@@ -20,9 +20,8 @@ fn postgres__create_trigger__when_clause__should_parse() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")

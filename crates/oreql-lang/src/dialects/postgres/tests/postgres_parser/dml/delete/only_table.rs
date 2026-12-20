@@ -13,9 +13,8 @@ fn postgres__delete__only_table__should_parse() {
     (Whitespace " ")
     (KeywordOnly "ONLY")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

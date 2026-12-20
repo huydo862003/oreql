@@ -12,9 +12,8 @@ fn sqlite__create_view_statement__with_temp_modifier__should_parse() {
   (KeywordTemporary "TEMP")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
@@ -39,9 +38,8 @@ fn sqlite__create_view_statement__with_temporary_modifier__should_parse() {
   (KeywordTemporary "TEMPORARY")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement

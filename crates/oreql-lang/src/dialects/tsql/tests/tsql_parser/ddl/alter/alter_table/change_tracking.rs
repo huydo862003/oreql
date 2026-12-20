@@ -9,7 +9,7 @@ fn tsql__alter_table__enable_change_tracking__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

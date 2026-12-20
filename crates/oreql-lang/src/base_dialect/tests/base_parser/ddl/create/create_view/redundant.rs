@@ -9,9 +9,8 @@ fn base__create_view__redundant_before_as__should_recover_as() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (ErrorNode
     (Whitespace " ")
     (Identifier "FOO"))

@@ -13,9 +13,8 @@ fn postgres__create_index__with_storage_params_tablespace__should_parse() {
   (Identifier "idx_t_a")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

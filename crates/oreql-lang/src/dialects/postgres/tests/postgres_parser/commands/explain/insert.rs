@@ -14,9 +14,8 @@ fn postgres__explain__insert__should_parse() {
     (IntoClause
       (Whitespace " ")
       (KeywordInto "INTO")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (ValuesClause
       (Whitespace " ")
       (KeywordValues "VALUES")

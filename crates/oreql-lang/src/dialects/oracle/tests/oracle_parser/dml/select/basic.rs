@@ -15,9 +15,8 @@ fn oracle__select__star__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }
 
@@ -32,16 +31,14 @@ fn oracle__select__columns__should_parse() {
     (Whitespace " ")
     (KeywordA "a")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b")))
+    (Whitespace " ")
+    (Identifier "b"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }
 
@@ -64,8 +61,7 @@ fn oracle__select__alias__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

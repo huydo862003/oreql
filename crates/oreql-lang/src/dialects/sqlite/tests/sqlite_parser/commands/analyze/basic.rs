@@ -19,8 +19,7 @@ fn sqlite__analyze_statement__with_table_name__should_parse() {
     "ANALYZE t",
     r#"(AnalyzeStatement
   (KeywordAnalyze "ANALYZE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

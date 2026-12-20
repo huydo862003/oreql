@@ -13,7 +13,7 @@ fn tsql__commands__create_fulltext_index__should_parse() {
   (KeywordIndex "INDEX")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

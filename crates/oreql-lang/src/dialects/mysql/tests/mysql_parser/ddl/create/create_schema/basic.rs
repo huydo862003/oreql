@@ -10,8 +10,7 @@ fn mysql__create_schema__basic() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "myschema")))"#
+  (Whitespace " ")
+  (Identifier "myschema"))"#
   );
 }

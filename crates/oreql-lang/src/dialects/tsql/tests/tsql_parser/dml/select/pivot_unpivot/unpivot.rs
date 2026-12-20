@@ -17,9 +17,8 @@ fn tsql__select__unpivot__should_parse() {
     (TableExpression
       (TableAliasExpression
         (UnpivotExpression
-          (TableReference
-            (Whitespace " ")
-            (Identifier "sales"))
+          (Whitespace " ")
+          (Identifier "sales")
           (UnpivotClause
             (Whitespace " ")
             (KeywordUnpivot "UNPIVOT")

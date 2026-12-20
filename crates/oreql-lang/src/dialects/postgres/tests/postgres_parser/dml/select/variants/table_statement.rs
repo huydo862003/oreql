@@ -7,9 +7,8 @@ fn postgres__select__table_statement__should_parse() {
     "TABLE users ORDER BY id LIMIT 10",
     r#"(TableStatement
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (OrderByClause
     (Whitespace " ")
     (KeywordOrderBy "ORDER BY")

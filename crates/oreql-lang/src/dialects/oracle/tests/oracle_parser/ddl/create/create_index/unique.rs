@@ -15,9 +15,8 @@ fn oracle__create_index__unique__should_parse() {
   (Identifier "idx_email")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

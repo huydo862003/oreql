@@ -9,17 +9,15 @@ fn postgres__alter_table__attach_partition__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "p"))
+  (Whitespace " ")
+  (Identifier "p")
   (AttachPartitionClause
     (Whitespace " ")
     (KeywordAttach "ATTACH")
     (Whitespace " ")
     (KeywordPartition "PARTITION")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "p_1"))
+    (Whitespace " ")
+    (Identifier "p_1")
     (PartitionBoundProperty
       (Whitespace " ")
       (KeywordFor "FOR")

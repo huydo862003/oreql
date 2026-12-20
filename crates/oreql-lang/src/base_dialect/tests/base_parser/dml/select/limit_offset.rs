@@ -9,16 +9,14 @@ fn base__select_order_limit_offset() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (OrderByClause
     (Whitespace " ")
     (KeywordOrderBy "ORDER BY")
@@ -51,16 +49,14 @@ fn base__select_limit_comma_offset() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (LimitClause
     (Whitespace " ")
     (KeywordLimit "LIMIT")
@@ -82,16 +78,14 @@ fn base__select_offset_before_limit_produces_error() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (OffsetClause
     (Whitespace " ")
     (KeywordOffset "OFFSET")
@@ -115,16 +109,14 @@ fn base__select_fetch_first_rows_only() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (FetchClause
     (Whitespace " ")
     (KeywordFetch "FETCH")
@@ -147,16 +139,14 @@ fn base__fetch_clause_sql2008_variants_and_diagnostics() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (FetchClause
     (Whitespace " ")
     (KeywordFetch "FETCH")
@@ -173,16 +163,14 @@ fn base__fetch_clause_sql2008_variants_and_diagnostics() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (FetchClause
     (Whitespace " ")
     (KeywordFetch "FETCH")

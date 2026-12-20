@@ -9,9 +9,8 @@ fn tsql__create_table__named_default_column_constraint__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

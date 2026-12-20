@@ -9,9 +9,8 @@ fn oracle__alter_table__modify_column__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordModify "MODIFY")
   (Whitespace " ")
@@ -44,9 +43,8 @@ fn oracle__alter_table__enable_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordEnable "ENABLE")
   (Whitespace " ")

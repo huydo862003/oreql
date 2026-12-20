@@ -11,17 +11,14 @@ fn mysql__insert__on_duplicate_key_update__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name"))
+    (Whitespace " ")
+    (Identifier "name")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

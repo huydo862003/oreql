@@ -16,7 +16,7 @@ fn tsql__select__for_system_time_as_of__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (ForSystemTimeExpression
-        (TableReference
+        (DotExpression
           (Whitespace " ")
           (Identifier "dbo")
           (Dot ".")
@@ -51,7 +51,7 @@ fn tsql__select__for_system_time_between__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (ForSystemTimeExpression
-        (TableReference
+        (DotExpression
           (Whitespace " ")
           (Identifier "dbo")
           (Dot ".")

@@ -138,11 +138,7 @@ impl DialectParser for OracleDialect {
           context.eat_next_significant_token::<Self>(); // (
           if !context.is_at_significant_kind::<Self>(OreqlSyntaxKind::RParen) {
             loop {
-              context.builder.start_node();
               Self::parse_identifier(context);
-              context
-                .builder
-                .finish_node(OreqlSyntaxKind::ColumnReference);
               if !context.eat_if::<Self>(OreqlSyntaxKind::Comma) {
                 break;
               }

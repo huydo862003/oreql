@@ -13,13 +13,11 @@ fn base__insert__redundant_between_hooks__should_recover_into() {
       (Identifier "FOO"))
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -43,9 +41,8 @@ fn base__insert__redundant_trailing_tokens__should_emit_error() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")

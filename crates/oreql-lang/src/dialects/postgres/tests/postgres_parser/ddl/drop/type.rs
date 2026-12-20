@@ -10,9 +10,8 @@ fn postgres__drop_type__basic__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }
 
@@ -31,9 +30,8 @@ fn postgres__drop_type__if_exists_cascade__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#

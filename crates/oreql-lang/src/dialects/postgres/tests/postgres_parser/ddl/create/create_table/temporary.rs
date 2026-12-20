@@ -12,9 +12,8 @@ fn postgres__create_table__temporary__should_parse() {
   (KeywordTemporary "TEMP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

@@ -13,9 +13,8 @@ fn oracle__create_table__global_temp__should_parse() {
   (KeywordTemporary "TEMPORARY")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

@@ -14,7 +14,7 @@ fn tsql__drop_table__if_exists__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -36,12 +36,11 @@ fn tsql__drop_index__on_table__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "ix_users_email"))
+  (Whitespace " ")
+  (Identifier "ix_users_email")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

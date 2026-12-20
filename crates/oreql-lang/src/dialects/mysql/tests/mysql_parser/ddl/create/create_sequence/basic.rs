@@ -10,8 +10,7 @@ fn mysql__create_sequence__basic() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "myseq")))"#
+  (Whitespace " ")
+  (Identifier "myseq"))"#
   );
 }

@@ -15,9 +15,8 @@ fn mysql__revoke__select_on_table__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList
@@ -42,9 +41,8 @@ fn mysql__revoke__all_on_table__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList
@@ -73,9 +71,8 @@ fn mysql__revoke__multiple_privileges__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList

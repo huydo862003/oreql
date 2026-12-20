@@ -19,25 +19,22 @@ fn mysql__create_view__definer_and_cascaded_check_option__should_parse() {
     (String "'localhost'"))
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v_t"))
+  (Whitespace " ")
+  (Identifier "v_t")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id")))
+      (Whitespace " ")
+      (Identifier "id"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))))
+        (Whitespace " ")
+        (Identifier "t"))))
   (Whitespace " ")
   (KeywordWith "WITH")
   (Whitespace " ")

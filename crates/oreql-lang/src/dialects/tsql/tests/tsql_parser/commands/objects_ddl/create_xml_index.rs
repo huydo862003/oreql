@@ -18,7 +18,7 @@ fn tsql__commands__create_primary_xml_index__should_parse() {
   (Identifier "pxml_t")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

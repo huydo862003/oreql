@@ -14,16 +14,14 @@ fn base__select__top_n__should_parse() {
       (NumberLiteral
         (Whitespace " ")
         (Number "10")))
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }
 
@@ -43,15 +41,13 @@ fn base__select__top_percent__should_parse() {
         (Number "10"))
       (Whitespace " ")
       (KeywordPercent "PERCENT"))
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

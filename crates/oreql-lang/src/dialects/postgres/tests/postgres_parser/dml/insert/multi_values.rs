@@ -11,13 +11,11 @@ fn postgres__insert__multi_values__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

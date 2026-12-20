@@ -16,9 +16,8 @@ fn oracle__select__match_recognize__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (MatchRecognizeExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))
+        (Whitespace " ")
+        (Identifier "t")
         (Whitespace " ")
         (KeywordMatchRecognize "MATCH_RECOGNIZE")
         (Whitespace " ")

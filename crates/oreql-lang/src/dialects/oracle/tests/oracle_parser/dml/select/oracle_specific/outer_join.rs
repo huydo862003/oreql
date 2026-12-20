@@ -16,14 +16,12 @@ fn oracle__select__outer_join_plus__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordA "a")))
+      (Whitespace " ")
+      (KeywordA "a"))
     (Comma ",")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "b"))))
+      (Whitespace " ")
+      (Identifier "b")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

@@ -8,16 +8,14 @@ fn base__subquery__in_subquery__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -32,16 +30,14 @@ fn base__subquery__in_subquery__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "id")))
+            (Whitespace " ")
+            (Identifier "id"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "s"))))))
+              (Whitespace " ")
+              (Identifier "s")))))
       (RParen ")"))))"#
   );
 }

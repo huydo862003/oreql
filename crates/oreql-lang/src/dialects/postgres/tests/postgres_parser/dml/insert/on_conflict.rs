@@ -11,13 +11,11 @@ fn postgres__insert__on_conflict_do_nothing__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -51,13 +49,11 @@ fn postgres__insert__on_conflict_column_do_nothing__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -75,8 +71,7 @@ fn postgres__insert__on_conflict_column_do_nothing__should_parse() {
     (KeywordConflict "CONFLICT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")")
     (Whitespace " ")
     (KeywordDo "DO")
@@ -96,13 +91,11 @@ fn postgres__insert__on_conflict_do_update__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -120,8 +113,7 @@ fn postgres__insert__on_conflict_do_update__should_parse() {
     (KeywordConflict "CONFLICT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")")
     (Whitespace " ")
     (KeywordDo "DO")
@@ -155,13 +147,11 @@ fn postgres__insert__on_conflict_on_constraint__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

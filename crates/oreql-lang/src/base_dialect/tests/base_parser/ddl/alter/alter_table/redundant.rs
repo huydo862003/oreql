@@ -9,9 +9,8 @@ fn base__alter_table__redundant_trailing_tokens__should_emit_error() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")

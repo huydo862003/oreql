@@ -9,8 +9,7 @@ fn oracle__drop_sequence__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq1")))"#
+  (Whitespace " ")
+  (Identifier "seq1"))"#
   );
 }

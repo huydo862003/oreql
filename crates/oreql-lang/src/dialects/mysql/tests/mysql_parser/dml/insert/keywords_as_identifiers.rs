@@ -11,17 +11,14 @@ fn mysql__insert__keywords_as_identifiers() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (KeywordCursor "cursor"))
+    (Whitespace " ")
+    (KeywordCursor "cursor")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (KeywordPlan "plan"))
+    (KeywordPlan "plan")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (KeywordQuery "query"))
+    (Whitespace " ")
+    (KeywordQuery "query")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

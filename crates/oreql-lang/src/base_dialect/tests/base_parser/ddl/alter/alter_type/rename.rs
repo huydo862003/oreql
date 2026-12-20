@@ -8,15 +8,13 @@ fn base__alter_type__rename__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "mytype"))
+  (Whitespace " ")
+  (Identifier "mytype")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "newtype")))"#
+  (Whitespace " ")
+  (Identifier "newtype"))"#
   );
 }

@@ -10,9 +10,8 @@ fn postgres__create_type__composite__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "point"))
+  (Whitespace " ")
+  (Identifier "point")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")

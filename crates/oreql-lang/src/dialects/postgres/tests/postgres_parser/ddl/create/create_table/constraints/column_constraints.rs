@@ -10,9 +10,8 @@ fn postgres__create_table__column_not_null__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -39,9 +38,8 @@ fn postgres__create_table__column_default_literal__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -69,9 +67,8 @@ fn postgres__create_table__column_unique__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -96,9 +93,8 @@ fn postgres__create_table__column_primary_key__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -123,9 +119,8 @@ fn postgres__create_table__column_check__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -162,9 +157,8 @@ fn postgres__create_table__column_references__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -175,9 +169,8 @@ fn postgres__create_table__column_references__should_parse() {
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "other"))
+      (Whitespace " ")
+      (Identifier "other")
       (LParen "(")
       (OrderedExpression
         (Identifier "id"))
@@ -196,9 +189,8 @@ fn postgres__create_table__column_generated_always_as_identity__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

@@ -52,7 +52,7 @@ impl ParserContext<'_> {
     D::parse_alter_table_postfix_modifier(self);
 
     // Table reference
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
 
     // Actions via dispatch table (supporting comma-separated multi-action ALTER TABLE)
     D::parse_alter_table_actions(self);
@@ -75,11 +75,11 @@ impl ParserContext<'_> {
 
     // Target reference
     match config.target_kind {
-      ObjectTargetKind::TableList | ObjectTargetKind::Table => D::parse_table_reference(self),
-      ObjectTargetKind::Schema => D::parse_schema_reference(self),
-      ObjectTargetKind::Database => D::parse_database_reference(self),
-      ObjectTargetKind::Function => D::parse_function_reference(self),
-      ObjectTargetKind::Type => D::parse_type_reference(self),
+      ObjectTargetKind::TableList | ObjectTargetKind::Table => D::parse_name_reference(self),
+      ObjectTargetKind::Schema => D::parse_name_reference(self),
+      ObjectTargetKind::Database => D::parse_name_reference(self),
+      ObjectTargetKind::Function => D::parse_name_reference(self),
+      ObjectTargetKind::Type => D::parse_name_reference(self),
     }
 
     // Object-specific actions via dispatch table

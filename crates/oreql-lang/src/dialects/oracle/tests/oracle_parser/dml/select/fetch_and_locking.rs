@@ -8,16 +8,14 @@ fn oracle__select__fetch_first_percent_with_ties__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id")))
+    (Whitespace " ")
+    (Identifier "id"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (FetchClause
     (Whitespace " ")
     (KeywordFetch "FETCH")
@@ -45,16 +43,14 @@ fn oracle__select__for_update_of_wait__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id")))
+    (Whitespace " ")
+    (Identifier "id"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ForUpdateClause
     (Whitespace " ")
     (KeywordFor "FOR")
@@ -62,13 +58,11 @@ fn oracle__select__for_update_of_wait__should_parse() {
     (KeywordUpdate "UPDATE")
     (Whitespace " ")
     (KeywordOf "OF")
-    (TableReference
-      (Whitespace " ")
-      (KeywordA "a"))
+    (Whitespace " ")
+    (KeywordA "a")
     (Comma ",")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "b"))
+    (Whitespace " ")
+    (Identifier "b")
     (Whitespace " ")
     (KeywordWait "WAIT")
     (NumberLiteral

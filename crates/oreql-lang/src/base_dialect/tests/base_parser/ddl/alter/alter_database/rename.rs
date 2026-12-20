@@ -8,15 +8,13 @@ fn base__alter_database__rename__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb"))
+  (Whitespace " ")
+  (Identifier "mydb")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "newdb")))"#
+  (Whitespace " ")
+  (Identifier "newdb"))"#
   );
 }

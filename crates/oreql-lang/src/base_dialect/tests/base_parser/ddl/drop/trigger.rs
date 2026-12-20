@@ -8,8 +8,7 @@ fn base__drop_trigger__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTrigger "TRIGGER")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "trg")))"#
+  (Whitespace " ")
+  (Identifier "trg"))"#
   );
 }

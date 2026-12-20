@@ -74,7 +74,7 @@ impl ParserContext<'_> {
     if showable_objects.contains(self.next_significant_kind::<D>()) {
       self.eat_next_significant_token::<D>();
     }
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
   }
 
   /// [Dispatch handler] Parse `FROM target` (wrapped in `FromClause`) or `IN target` in `SHOW`
@@ -87,11 +87,11 @@ impl ParserContext<'_> {
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFrom) {
       self.builder.start_node();
       self.eat_next_significant_token::<D>(); // FROM
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
       self.builder.finish_node(OreqlSyntaxKind::FromClause);
     } else {
       self.eat_next_significant_token::<D>(); // IN
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
     }
   }
 
@@ -121,7 +121,7 @@ impl ParserContext<'_> {
         self.parse_comma_separated_expressions::<D>();
       }
     } else {
-      D::parse_function_reference(self);
+      D::parse_name_reference(self);
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         self.parse_parenthesized_expression_list::<D>();
       } else if !Self::is_at_command_end(self.next_significant_kind::<D>()) {
@@ -237,31 +237,26 @@ impl ParserContext<'_> {
     }
 
     if config.node_kind == OreqlSyntaxKind::CommentColumnStatement {
-      self.builder.start_node();
-      D::parse_identifier(self);
-      while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
-        D::parse_identifier(self);
-      }
-      self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
+      D::parse_name_reference(self);
     } else {
       match config.target_kind {
         ObjectTargetKind::TableList | ObjectTargetKind::Table => {
-          D::parse_table_reference(self);
+          D::parse_name_reference(self);
         }
         ObjectTargetKind::Schema => {
-          D::parse_schema_reference(self);
+          D::parse_name_reference(self);
         }
         ObjectTargetKind::Database => {
-          D::parse_database_reference(self);
+          D::parse_name_reference(self);
         }
         ObjectTargetKind::Function => {
-          D::parse_function_reference(self);
+          D::parse_name_reference(self);
           if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
             self.parse_parenthesized_expression_list::<D>();
           }
         }
         ObjectTargetKind::Type => {
-          D::parse_type_reference(self);
+          D::parse_name_reference(self);
         }
       }
     }

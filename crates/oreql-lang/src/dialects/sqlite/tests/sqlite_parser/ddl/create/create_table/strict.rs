@@ -10,9 +10,8 @@ fn sqlite__strict() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

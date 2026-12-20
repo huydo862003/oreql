@@ -9,9 +9,8 @@ fn oracle__drop_table__cascade_constraints_purge__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE"))

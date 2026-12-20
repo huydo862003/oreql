@@ -8,8 +8,7 @@ fn base__lock__with_table__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users")))"#
+  (Whitespace " ")
+  (Identifier "users"))"#
   );
 }

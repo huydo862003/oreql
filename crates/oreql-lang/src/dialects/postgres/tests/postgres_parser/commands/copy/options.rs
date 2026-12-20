@@ -18,9 +18,8 @@ fn postgres__copy__with_parenthesized_options__should_parse() {
     sql,
     r#"(CopyStatement
   (KeywordCopy "COPY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (KeywordFrom "FROM")
   (Whitespace " ")
@@ -48,9 +47,8 @@ fn postgres__copy__parenthesized_options_nested_parens__should_parse() {
     "COPY users TO STDOUT (FORMAT csv, FORCE_QUOTE (id, name))",
     r#"(CopyStatement
   (KeywordCopy "COPY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (KeywordTo "TO")
   (Whitespace " ")
@@ -81,9 +79,8 @@ fn postgres__copy__with_options_and_where__should_parse() {
     "COPY users FROM STDIN WITH (FORMAT csv) WHERE id > 0",
     r#"(CopyStatement
   (KeywordCopy "COPY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (KeywordFrom "FROM")
   (Whitespace " ")
@@ -118,9 +115,8 @@ fn postgres__copy__where_clause__should_parse() {
     "COPY users FROM STDIN WHERE active = true",
     r#"(CopyStatement
   (KeywordCopy "COPY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (KeywordFrom "FROM")
   (Whitespace " ")

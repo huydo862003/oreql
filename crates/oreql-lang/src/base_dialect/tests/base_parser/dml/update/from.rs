@@ -8,9 +8,8 @@ fn base__update__with_from__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users")))
+    (Whitespace " ")
+    (Identifier "users"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -30,9 +29,8 @@ fn base__update__with_from__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (KeywordSource "source"))
+        (Whitespace " ")
+        (KeywordSource "source")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")

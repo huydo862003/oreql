@@ -27,9 +27,8 @@ fn tsql__select__for_xml_explicit_type__should_parse() {
       (Identifier "Parent"))
     (Comma ",")
     (AliasExpression
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id"))
+      (Whitespace " ")
+      (Identifier "id")
       (Whitespace " ")
       (KeywordAs "AS")
       (Whitespace " ")
@@ -38,7 +37,7 @@ fn tsql__select__for_xml_explicit_type__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
+      (DotExpression
         (Whitespace " ")
         (Identifier "dbo")
         (Dot ".")

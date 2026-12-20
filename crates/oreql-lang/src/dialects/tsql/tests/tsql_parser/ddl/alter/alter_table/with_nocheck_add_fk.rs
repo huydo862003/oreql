@@ -9,7 +9,7 @@ fn tsql__alter_table__with_nocheck_add_fk__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -31,21 +31,19 @@ fn tsql__alter_table__with_nocheck_add_fk__should_parse() {
       (Whitespace " ")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "uid")))
+        (Identifier "uid"))
       (RParen ")")
       (ReferencesConstraint
         (Whitespace " ")
         (KeywordReferences "REFERENCES")
-        (TableReference
+        (DotExpression
           (Whitespace " ")
           (Identifier "dbo")
           (Dot ".")
           (Identifier "users"))
         (LParen "(")
         (OrderedExpression
-          (ColumnReference
-            (Identifier "id")))
+          (Identifier "id"))
         (RParen ")")))))"#
   );
 }

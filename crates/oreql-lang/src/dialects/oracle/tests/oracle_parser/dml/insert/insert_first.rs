@@ -25,9 +25,8 @@ fn oracle__insert__insert_first_when_else__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t1")))
+    (Whitespace " ")
+    (Identifier "t1"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")
@@ -41,9 +40,8 @@ fn oracle__insert__insert_first_when_else__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t2")))
+    (Whitespace " ")
+    (Identifier "t2"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")
@@ -56,15 +54,13 @@ fn oracle__insert__insert_first_when_else__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "x")))
+      (Whitespace " ")
+      (Identifier "x"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "src"))))))"#
+        (Whitespace " ")
+        (Identifier "src")))))"#
   );
 }

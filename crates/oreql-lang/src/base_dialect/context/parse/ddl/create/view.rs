@@ -32,7 +32,7 @@ impl ParserContext<'_> {
     D::parse_create_view_postfix_modifier(self);
 
     // Parse view name and optional column list `(col1, col2, ...)`
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.eat_next_significant_token::<D>(); // (
       loop {
@@ -169,9 +169,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
@@ -185,9 +184,8 @@ mod tests {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
     );
   }
 
@@ -203,9 +201,8 @@ mod tests {
   (KeywordReplace "REPLACE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
@@ -235,9 +232,8 @@ mod tests {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (LParen "(")
   (Identifier "a")
@@ -269,9 +265,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (LParen "(")
   (Identifier "a")
@@ -318,9 +313,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (LParen "(")
   (Identifier "a")

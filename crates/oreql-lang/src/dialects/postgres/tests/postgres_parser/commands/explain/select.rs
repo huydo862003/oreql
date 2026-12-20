@@ -30,16 +30,14 @@ fn postgres__explain__select_with_where__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))
+        (Whitespace " ")
+        (Identifier "t")))
     (WhereClause
       (Whitespace " ")
       (KeywordWhere "WHERE")

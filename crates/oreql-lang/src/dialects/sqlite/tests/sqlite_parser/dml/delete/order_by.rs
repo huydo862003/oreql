@@ -12,9 +12,8 @@ fn sqlite__delete_statement__with_order_by_and_limit__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (OrderByClause
     (Whitespace " ")
     (KeywordOrderBy "ORDER BY")

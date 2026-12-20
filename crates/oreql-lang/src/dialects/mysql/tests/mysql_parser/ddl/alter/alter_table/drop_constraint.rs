@@ -10,9 +10,8 @@ fn mysql__alter_table__drop_constraint() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordDrop "DROP")
   (Whitespace " ")
@@ -32,9 +31,8 @@ fn mysql__alter_table__drop_index() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordDrop "DROP")
   (Whitespace " ")

@@ -13,9 +13,8 @@ fn base__grant__all_on_table__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -70,9 +69,8 @@ fn base__grant__column_privileges_with_grant_option__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordTable "TABLE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList

@@ -16,7 +16,7 @@ fn tsql__select__tablesample_percent_repeatable__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableSampleExpression
-        (TableReference
+        (DotExpression
           (Whitespace " ")
           (Identifier "dbo")
           (Dot ".")

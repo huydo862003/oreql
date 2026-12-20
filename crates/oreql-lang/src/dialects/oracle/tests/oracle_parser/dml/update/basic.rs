@@ -8,9 +8,8 @@ fn oracle__update__basic__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

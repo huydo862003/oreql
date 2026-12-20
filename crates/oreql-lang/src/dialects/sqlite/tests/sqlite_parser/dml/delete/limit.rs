@@ -12,9 +12,8 @@ fn sqlite__delete_statement__with_limit_clause__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (LimitClause
     (Whitespace " ")
     (KeywordLimit "LIMIT")

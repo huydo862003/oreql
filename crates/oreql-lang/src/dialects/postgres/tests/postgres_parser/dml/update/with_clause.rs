@@ -31,9 +31,8 @@ fn postgres__update__with_cte__should_parse() {
   (Whitespace " ")
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -49,8 +48,7 @@ fn postgres__update__with_cte__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "src")))))"#
+      (Whitespace " ")
+      (Identifier "src"))))"#
   );
 }

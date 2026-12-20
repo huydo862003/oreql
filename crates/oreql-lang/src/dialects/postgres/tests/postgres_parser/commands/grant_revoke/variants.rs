@@ -21,9 +21,8 @@ fn postgres__grant__column_privileges_with_grant_option__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "emp")))
+    (Whitespace " ")
+    (Identifier "emp"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -59,9 +58,8 @@ fn postgres__revoke__grant_option_for_cascade__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "emp")))
+    (Whitespace " ")
+    (Identifier "emp"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList

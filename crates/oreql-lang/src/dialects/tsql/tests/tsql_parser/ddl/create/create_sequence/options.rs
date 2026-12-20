@@ -9,7 +9,7 @@ fn tsql__create_sequence__as_bigint_with_options__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

@@ -49,8 +49,7 @@ fn mysql__window__rows_between__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp")))))"#
+      (Whitespace " ")
+      (Identifier "emp"))))"#
   );
 }

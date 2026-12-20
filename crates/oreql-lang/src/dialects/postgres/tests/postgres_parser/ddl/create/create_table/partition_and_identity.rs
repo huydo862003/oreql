@@ -9,9 +9,8 @@ fn postgres__create_table__partition_by_range__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "p"))
+  (Whitespace " ")
+  (Identifier "p")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -49,17 +48,15 @@ fn postgres__create_table__partition_of_for_values__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "p_2026"))
+  (Whitespace " ")
+  (Identifier "p_2026")
   (TablePartitionOfClause
     (Whitespace " ")
     (KeywordPartition "PARTITION")
     (Whitespace " ")
     (KeywordOf "OF")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "p")))
+    (Whitespace " ")
+    (Identifier "p"))
   (PartitionBoundProperty
     (Whitespace " ")
     (KeywordFor "FOR")
@@ -93,9 +90,8 @@ fn postgres__create_table__generated_always_as_identity__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

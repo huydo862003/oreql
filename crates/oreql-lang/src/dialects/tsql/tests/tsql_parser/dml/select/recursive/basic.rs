@@ -12,12 +12,10 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
       (Identifier "cte")
       (Whitespace " ")
       (LParen "(")
-      (ColumnReference
-        (Identifier "id"))
+      (Identifier "id")
       (Comma ",")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "parent_id"))
+      (Whitespace " ")
+      (Identifier "parent_id")
       (RParen ")")
       (Whitespace " ")
       (KeywordAs "AS")
@@ -27,18 +25,16 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "id"))
+            (Whitespace " ")
+            (Identifier "id")
             (Comma ",")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "parent_id")))
+            (Whitespace " ")
+            (Identifier "parent_id"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
+              (DotExpression
                 (Whitespace " ")
                 (Identifier "dbo")
                 (Dot ".")
@@ -63,13 +59,13 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (ColumnReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "t")
               (Dot ".")
               (Identifier "id"))
             (Comma ",")
-            (ColumnReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "t")
               (Dot ".")
@@ -80,7 +76,7 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
             (JoinExpression
               (TableExpression
                 (TableAliasExpression
-                  (TableReference
+                  (DotExpression
                     (Whitespace " ")
                     (Identifier "dbo")
                     (Dot ".")
@@ -93,9 +89,8 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
               (KeywordJoin "JOIN")
               (TableExpression
                 (TableAliasExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "cte"))
+                  (Whitespace " ")
+                  (Identifier "cte")
                   (Whitespace " ")
                   (Identifier "c")))
               (JoinOnClause
@@ -119,15 +114,13 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id")))
+    (Whitespace " ")
+    (Identifier "id"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }

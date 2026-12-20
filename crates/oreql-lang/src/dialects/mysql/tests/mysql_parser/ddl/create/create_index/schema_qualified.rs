@@ -17,9 +17,8 @@ fn mysql__create_index__schema_qualified() {
     (Identifier "idx"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

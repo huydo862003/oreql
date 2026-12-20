@@ -9,16 +9,15 @@ fn tsql__create_table__filetable__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
     (Identifier "docs"))
   (Whitespace " ")
   (KeywordAs "AS")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "FILETABLE"))
+  (Whitespace " ")
+  (Identifier "FILETABLE")
   (WithProperty
     (Whitespace " ")
     (KeywordWith "WITH")
@@ -46,7 +45,7 @@ fn tsql__create_table__column_features_and_inline_index__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -145,8 +144,7 @@ fn tsql__create_table__column_features_and_inline_index__should_parse() {
     (KeywordNonclustered "NONCLUSTERED")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "name"))
+    (Identifier "name")
     (RParen ")"))
   (RParen ")"))"#
   );

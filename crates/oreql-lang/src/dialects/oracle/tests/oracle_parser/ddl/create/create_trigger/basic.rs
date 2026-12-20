@@ -19,16 +19,14 @@ fn oracle__create_trigger__basic__should_parse() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordExecute "EXECUTE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")"))"#
   );

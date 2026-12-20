@@ -8,9 +8,8 @@ fn oracle__update__returning_into__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "emp")))
+    (Whitespace " ")
+    (Identifier "emp"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -44,14 +43,12 @@ fn oracle__update__returning_into__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "sal")))
+    (Whitespace " ")
+    (Identifier "sal"))
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "v_sal"))))"#
+    (Whitespace " ")
+    (Identifier "v_sal")))"#
   );
 }

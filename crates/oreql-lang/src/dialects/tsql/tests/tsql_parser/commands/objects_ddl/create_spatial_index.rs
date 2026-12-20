@@ -16,7 +16,7 @@ fn tsql__commands__create_spatial_index__should_parse() {
   (Identifier "sidx_geo")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

@@ -10,18 +10,16 @@ fn oracle__merge__when_matched_update_delete_where__should_parse() {
   (Whitespace " ")
   (KeywordInto "INTO")
   (TableAliasExpression
-    (TableReference
-      (Whitespace " ")
-      (KeywordTarget "target"))
+    (Whitespace " ")
+    (KeywordTarget "target")
     (Whitespace " ")
     (Identifier "t"))
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
     (TableAliasExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordSource "source"))
+      (Whitespace " ")
+      (KeywordSource "source")
       (Whitespace " ")
       (Identifier "s")))
   (JoinOnClause

@@ -19,28 +19,26 @@ fn tsql__insert__top_percent__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "dbo")
       (Dot ".")
       (Identifier "t"))
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id")))
+      (Whitespace " ")
+      (Identifier "id"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
+        (DotExpression
           (Whitespace " ")
           (Identifier "dbo")
           (Dot ".")
@@ -58,15 +56,14 @@ fn tsql__insert__exec_procedure__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "dbo")
       (Dot ".")
       (Identifier "t"))
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (ExecStatement
     (Whitespace " ")

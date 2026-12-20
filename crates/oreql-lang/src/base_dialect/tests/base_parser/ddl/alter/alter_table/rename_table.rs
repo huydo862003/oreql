@@ -8,15 +8,13 @@ fn base__alter_table__with_rename_to__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t2")))"#
+  (Whitespace " ")
+  (Identifier "t2"))"#
   );
 }

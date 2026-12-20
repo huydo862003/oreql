@@ -128,7 +128,7 @@ impl ParserContext<'_> {
     }
     // Parse postfix modifiers, target name, and post-name properties
     D::parse_refresh_postfix_modifier(self);
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     D::parse_refresh_post_name(self);
     self.builder.finish_node(OreqlSyntaxKind::RefreshStatement);
   }
@@ -161,7 +161,7 @@ impl ParserContext<'_> {
     D::parse_cache_prefix_modifier(self);
     self.eat_if::<D>(OreqlSyntaxKind::KeywordTable);
     // Parse target table, post-name properties, and optional `AS query`
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     D::parse_cache_post_name(self);
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordAs) {
       D::parse_dml_query_statement(self);
@@ -196,7 +196,7 @@ impl ParserContext<'_> {
       );
     }
     // Parse target table reference
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::UncacheStatement);
   }
 

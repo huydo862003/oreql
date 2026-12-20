@@ -15,17 +15,15 @@ fn oracle__inner_join__should_parse() {
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordInner "INNER")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "u")))
+        (Whitespace " ")
+        (Identifier "u"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -61,17 +59,15 @@ fn oracle__left_join__should_parse() {
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordLeft "LEFT")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "u")))
+        (Whitespace " ")
+        (Identifier "u"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -107,16 +103,14 @@ fn oracle__cross_join__should_parse() {
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordCross "CROSS")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "u"))))))"#
+        (Whitespace " ")
+        (Identifier "u")))))"#
   );
 }

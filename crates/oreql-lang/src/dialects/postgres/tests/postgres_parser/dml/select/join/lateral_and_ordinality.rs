@@ -15,9 +15,8 @@ fn postgres__select__lateral_subquery__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (Comma ",")
     (TableExpression
       (TableAliasExpression
@@ -38,9 +37,8 @@ fn postgres__select__lateral_subquery__should_parse() {
                 (KeywordFrom "FROM")
                 (TableExpression
                   (TableAliasExpression
-                    (TableReference
-                      (Whitespace " ")
-                      (Identifier "orders"))
+                    (Whitespace " ")
+                    (Identifier "orders")
                     (Whitespace " ")
                     (Identifier "o"))))
               (WhereClause
@@ -84,9 +82,8 @@ fn postgres__select__with_ordinality__should_parse() {
       (TableAliasExpression
         (TableOrdinalityExpression
           (CallExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "generate_series"))
+            (Whitespace " ")
+            (Identifier "generate_series")
             (LParen "(")
             (NumberLiteral
               (Number "1"))
@@ -104,12 +101,10 @@ fn postgres__select__with_ordinality__should_parse() {
         (Whitespace " ")
         (Identifier "s")
         (LParen "(")
-        (ColumnReference
-          (Identifier "n"))
+        (Identifier "n")
         (Comma ",")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "ord"))
+        (Whitespace " ")
+        (Identifier "ord")
         (RParen ")")))))"#
   );
 }

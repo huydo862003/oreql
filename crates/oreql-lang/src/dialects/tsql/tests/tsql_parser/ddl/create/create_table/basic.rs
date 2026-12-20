@@ -9,9 +9,8 @@ fn tsql__create_table__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -52,9 +51,8 @@ fn tsql__create_table__temp_and_global_temp__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "#local_tmp"))
+  (Whitespace " ")
+  (Identifier "#local_tmp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -75,7 +73,7 @@ fn tsql__create_table__on_filegroup__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

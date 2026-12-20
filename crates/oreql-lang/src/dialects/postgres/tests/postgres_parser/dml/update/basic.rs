@@ -9,9 +9,8 @@ fn postgres__update__basic__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -36,9 +35,8 @@ fn postgres__update__multiple_sets__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -73,9 +71,8 @@ fn postgres__update__with_where__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -112,7 +109,7 @@ fn postgres__update__schema_qualified__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "myschema")
       (Dot ".")

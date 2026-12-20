@@ -9,9 +9,8 @@ fn sqlite__update_returning() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -27,8 +26,7 @@ fn sqlite__update_returning() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))))"#
+    (Whitespace " ")
+    (Identifier "a")))"#
   );
 }

@@ -8,8 +8,7 @@ fn base__create_database__with_name__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "db")))"#
+  (Whitespace " ")
+  (Identifier "db"))"#
   );
 }

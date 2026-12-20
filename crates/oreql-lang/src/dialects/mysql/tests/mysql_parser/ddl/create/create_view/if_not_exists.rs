@@ -17,9 +17,8 @@ fn mysql__create_view__if_not_exists() {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement

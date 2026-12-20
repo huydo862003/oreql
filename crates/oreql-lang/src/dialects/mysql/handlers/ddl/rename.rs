@@ -12,12 +12,12 @@ pub fn parse_rename_statement(context: &mut ParserContext<'_>) {
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "TABLE" },
   );
   loop {
-    MysqlDialect::parse_table_reference(context);
+    MysqlDialect::parse_name_reference(context);
     context.expect::<MysqlDialect>(
       OreqlSyntaxKind::KeywordTo,
       crate::OreqlDiagnosticKind::ExpectedToken { expected: "TO" },
     );
-    MysqlDialect::parse_table_reference(context);
+    MysqlDialect::parse_name_reference(context);
     if !context.eat_if::<MysqlDialect>(OreqlSyntaxKind::Comma) {
       break;
     }

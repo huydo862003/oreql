@@ -74,7 +74,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>();
     // Parse optional object kind and target reference
     D::parse_use_prefix_modifier(self);
-    D::parse_database_reference(self);
+    D::parse_name_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::UseStatement);
   }
 
@@ -101,7 +101,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>();
     // Parse optional options/object kind and target reference
     D::parse_describe_prefix_modifier(self);
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::DescribeStatement);
   }
 
@@ -121,7 +121,7 @@ impl ParserContext<'_> {
     // Consume `CALL` keyword and procedure reference
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCall));
     self.eat_next_significant_token::<D>();
-    D::parse_function_reference(self);
+    D::parse_name_reference(self);
     // Parse optional parenthesized argument list
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.parse_parenthesized_expression_list::<D>();

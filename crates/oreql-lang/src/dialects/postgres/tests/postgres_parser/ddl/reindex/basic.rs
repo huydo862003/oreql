@@ -19,8 +19,7 @@ fn postgres__reindex__table_name__should_parse() {
     "REINDEX t",
     r#"(ReindexStatement
   (KeywordReindex "REINDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

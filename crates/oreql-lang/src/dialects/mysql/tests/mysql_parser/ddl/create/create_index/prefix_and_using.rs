@@ -13,9 +13,8 @@ fn mysql__create_index__prefix_and_using_btree__should_parse() {
   (Identifier "idx_name_prefix")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

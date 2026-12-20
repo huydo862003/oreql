@@ -11,9 +11,8 @@ fn mysql__replace_statement__without_column_list__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")

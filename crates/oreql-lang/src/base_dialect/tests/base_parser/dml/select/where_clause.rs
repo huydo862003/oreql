@@ -10,16 +10,14 @@ fn base__select__with_where_equality__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "x")))
+    (Whitespace " ")
+    (Identifier "x"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -43,16 +41,14 @@ fn base__select__with_where_and__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -89,16 +85,14 @@ fn base__select__with_where_or__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -135,16 +129,14 @@ fn base__select__with_duplicate_where__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -178,16 +170,14 @@ fn base__select__with_where_after_group_by__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")

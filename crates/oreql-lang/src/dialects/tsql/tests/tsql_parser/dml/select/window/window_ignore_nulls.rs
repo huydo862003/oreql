@@ -36,8 +36,7 @@ fn tsql__select__first_value_ignore_nulls__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

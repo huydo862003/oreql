@@ -18,43 +18,37 @@ fn mysql__insert__with_clause__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id")))
+          (Whitespace " ")
+          (Identifier "id"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "t2")))))
+            (Whitespace " ")
+            (Identifier "t2"))))
       (RParen ")")))
   (Whitespace " ")
   (KeywordInsert "INSERT")
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t1"))
+    (Whitespace " ")
+    (Identifier "t1")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id")))
+      (Whitespace " ")
+      (Identifier "id"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "cte"))))))"#
+        (Whitespace " ")
+        (Identifier "cte")))))"#
   );
 }

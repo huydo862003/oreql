@@ -8,7 +8,7 @@ fn sqlite__analyze_statement__with_schema_qualified_name__should_parse() {
     "ANALYZE main.t",
     r#"(AnalyzeStatement
   (KeywordAnalyze "ANALYZE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "main")
     (Dot ".")

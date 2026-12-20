@@ -9,13 +9,11 @@ fn postgres__drop_table__multi_restrict__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t1"))
+  (Whitespace " ")
+  (Identifier "t1")
   (Comma ",")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t2"))
+  (Whitespace " ")
+  (Identifier "t2")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordRestrict "RESTRICT")))"#

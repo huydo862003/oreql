@@ -12,9 +12,8 @@ fn sqlite__create_virtual_table_statement__with_module_name_only__should_parse()
   (KeywordVirtual "VIRTUAL")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (UsingProperty
     (Whitespace " ")
     (KeywordUsing "USING")
@@ -35,9 +34,8 @@ fn sqlite__create_virtual_table_statement__with_module_argument_list__should_par
   (KeywordVirtual "VIRTUAL")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (UsingProperty
     (Whitespace " ")
     (KeywordUsing "USING")
@@ -70,9 +68,8 @@ fn sqlite__create_virtual_table_statement__with_if_not_exists_guard_and_module_a
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (UsingProperty
     (Whitespace " ")
     (KeywordUsing "USING")

@@ -12,9 +12,8 @@ fn sqlite__explain_update() {
     (Whitespace " ")
     (KeywordUpdate "UPDATE")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (SetClause
       (Whitespace " ")
       (KeywordSet "SET")

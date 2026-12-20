@@ -9,9 +9,8 @@ fn oracle__create_table__identity_and_virtual_column__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -74,9 +73,8 @@ fn oracle__create_table__partition_by_range__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "p"))
+  (Whitespace " ")
+  (Identifier "p")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -123,9 +121,8 @@ fn oracle__create_table__generated_by_default_on_null_as_identity__should_parse(
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

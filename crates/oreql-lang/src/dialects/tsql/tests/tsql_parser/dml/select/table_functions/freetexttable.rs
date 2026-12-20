@@ -16,9 +16,8 @@ fn tsql__select__freetexttable__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (CallExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "FREETEXTTABLE"))
+        (Whitespace " ")
+        (Identifier "FREETEXTTABLE")
         (LParen "(")
         (DotExpression
           (Identifier "dbo")

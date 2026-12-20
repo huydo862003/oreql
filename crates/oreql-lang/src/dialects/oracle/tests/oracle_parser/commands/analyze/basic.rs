@@ -9,9 +9,8 @@ fn oracle__analyze_table__compute_statistics__should_parse() {
   (KeywordAnalyze "ANALYZE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordCompute "COMPUTE")
   (Whitespace " ")

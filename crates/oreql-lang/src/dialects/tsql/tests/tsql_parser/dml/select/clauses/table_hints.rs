@@ -16,9 +16,8 @@ fn tsql__select__with_nolock__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableWithExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))
+        (Whitespace " ")
+        (Identifier "t")
         (WithProperty
           (Whitespace " ")
           (KeywordWith "WITH")

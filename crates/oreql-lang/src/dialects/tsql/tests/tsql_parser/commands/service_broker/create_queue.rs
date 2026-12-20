@@ -9,7 +9,7 @@ fn tsql__commands__create_queue__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordQueue "QUEUE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

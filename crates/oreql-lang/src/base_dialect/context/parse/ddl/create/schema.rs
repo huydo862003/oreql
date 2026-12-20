@@ -31,7 +31,7 @@ impl ParserContext<'_> {
 
     // Schema name (optional when `CREATE SCHEMA AUTHORIZATION user`)
     if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAuthorization) {
-      D::parse_schema_reference(self);
+      D::parse_name_reference(self);
     }
 
     // Optional AUTHORIZATION user
@@ -87,9 +87,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "myschema")))"#
+  (Whitespace " ")
+  (Identifier "myschema"))"#
     );
   }
 }

@@ -9,16 +9,14 @@ fn postgres__select__where_equality__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -43,16 +41,14 @@ fn postgres__select__where_is_null__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -76,16 +72,14 @@ fn postgres__select__where_between__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -114,16 +108,14 @@ fn postgres__select__where_in__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -157,16 +149,14 @@ fn postgres__select__where_like__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -190,16 +180,14 @@ fn postgres__select__where_not__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -228,16 +216,14 @@ fn postgres__select__with_where__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

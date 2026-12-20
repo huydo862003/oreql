@@ -13,17 +13,15 @@ fn oracle__create_package__should_parse() {
   (KeywordReplace "REPLACE")
   (Whitespace " ")
   (KeywordPackage "PACKAGE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "pkg_emp"))
+  (Whitespace " ")
+  (Identifier "pkg_emp")
   (Whitespace " ")
   (KeywordAs "AS")
   (CreateProcedureStatement
     (Whitespace " ")
     (KeywordProcedure "PROCEDURE")
-    (FunctionReference
-      (Whitespace " ")
-      (Identifier "hire"))
+    (Whitespace " ")
+    (Identifier "hire")
     (LParen "(")
     (ColumnDefinition
       (Identifier "id")

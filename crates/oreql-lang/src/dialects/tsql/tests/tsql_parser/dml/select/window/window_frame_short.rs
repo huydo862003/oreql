@@ -39,9 +39,8 @@ fn tsql__select__window_rows_preceding_short__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }
 
@@ -83,8 +82,7 @@ fn tsql__select__window_range_unbounded_preceding_short__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

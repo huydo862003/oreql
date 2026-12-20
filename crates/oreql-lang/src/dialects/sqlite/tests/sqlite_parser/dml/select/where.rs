@@ -9,16 +9,14 @@ fn sqlite__select_statement__with_equality_in_where__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -43,16 +41,14 @@ fn sqlite__select_statement__with_and_condition_in_where__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -97,9 +93,8 @@ fn sqlite__select_statement__with_collate_in_where__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordData "data"))))
+      (Whitespace " ")
+      (KeywordData "data")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

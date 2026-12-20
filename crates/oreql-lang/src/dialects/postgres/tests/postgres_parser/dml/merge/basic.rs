@@ -11,18 +11,16 @@ fn postgres__merge__basic__should_parse() {
   (Whitespace " ")
   (KeywordInto "INTO")
   (TableAliasExpression
-    (TableReference
-      (Whitespace " ")
-      (KeywordTarget "target"))
+    (Whitespace " ")
+    (KeywordTarget "target")
     (Whitespace " ")
     (Identifier "t"))
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
     (TableAliasExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordSource "source"))
+      (Whitespace " ")
+      (KeywordSource "source")
       (Whitespace " ")
       (Identifier "s")))
   (JoinOnClause
@@ -78,8 +76,7 @@ fn postgres__merge__basic__should_parse() {
     (KeywordInsert "INSERT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")")
     (ValuesClause
       (Whitespace " ")

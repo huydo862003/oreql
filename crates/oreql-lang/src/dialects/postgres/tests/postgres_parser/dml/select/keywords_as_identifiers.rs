@@ -20,9 +20,8 @@ fn postgres__select__keyword_access_share_as_columns() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }
 
@@ -40,9 +39,8 @@ fn postgres__select__keyword_transaction_as_table_name() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordTransaction "transaction")))))"#
+      (Whitespace " ")
+      (KeywordTransaction "transaction"))))"#
   );
 }
 

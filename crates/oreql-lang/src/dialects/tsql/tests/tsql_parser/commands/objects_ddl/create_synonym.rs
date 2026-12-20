@@ -9,14 +9,14 @@ fn tsql__commands__create_synonym__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSynonym "SYNONYM")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
     (Identifier "my_syn"))
   (Whitespace " ")
   (KeywordFor "FOR")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "other_db")
     (Dot ".")

@@ -12,9 +12,8 @@ fn sqlite__drop_schema__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "s")))"#
+  (Whitespace " ")
+  (Identifier "s"))"#
   );
 }
 
@@ -30,9 +29,8 @@ fn sqlite__drop_sequence__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s")))"#
+  (Whitespace " ")
+  (Identifier "s"))"#
   );
 }
 
@@ -48,9 +46,8 @@ fn sqlite__drop_type__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }
 
@@ -66,9 +63,8 @@ fn sqlite__drop_function__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f")))"#
+  (Whitespace " ")
+  (Identifier "f"))"#
   );
 }
 
@@ -84,8 +80,7 @@ fn sqlite__drop_database__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "db")))"#
+  (Whitespace " ")
+  (Identifier "db"))"#
   );
 }

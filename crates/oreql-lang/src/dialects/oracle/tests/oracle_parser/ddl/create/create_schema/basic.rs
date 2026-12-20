@@ -9,8 +9,7 @@ fn oracle__create_schema__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "myschema")))"#
+  (Whitespace " ")
+  (Identifier "myschema"))"#
   );
 }

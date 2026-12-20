@@ -13,7 +13,7 @@ fn tsql__commands__disable_trigger_all__should_parse() {
   (KeywordAll "ALL")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -30,12 +30,11 @@ fn tsql__commands__enable_trigger__should_parse() {
   (KeywordEnable "ENABLE")
   (Whitespace " ")
   (KeywordTrigger "TRIGGER")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "tr_audit"))
+  (Whitespace " ")
+  (Identifier "tr_audit")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

@@ -66,7 +66,7 @@ pub fn parse_load_statement(context: &mut ParserContext<'_>) {
     context.builder.start_node();
     context.eat_next_significant_token::<MysqlDialect>(); // INTO
     context.eat_if::<MysqlDialect>(OreqlSyntaxKind::KeywordTable);
-    MysqlDialect::parse_table_reference(context);
+    MysqlDialect::parse_name_reference(context);
     context.builder.finish_node(OreqlSyntaxKind::IntoClause);
   }
 

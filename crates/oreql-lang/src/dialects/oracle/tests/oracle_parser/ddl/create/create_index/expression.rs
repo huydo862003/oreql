@@ -13,9 +13,8 @@ fn oracle__create_index__expression__should_parse() {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

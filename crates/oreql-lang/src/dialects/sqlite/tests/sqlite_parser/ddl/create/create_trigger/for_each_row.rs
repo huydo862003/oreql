@@ -20,9 +20,8 @@ fn sqlite__for_each_row() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")

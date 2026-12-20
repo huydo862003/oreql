@@ -11,9 +11,8 @@ fn postgres__delete__keywords_as_identifiers() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordPlacing "placing"))))
+      (Whitespace " ")
+      (KeywordPlacing "placing")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

@@ -12,9 +12,8 @@ fn base__create_view__with_or_replace__should_parse() {
   (KeywordReplace "REPLACE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement

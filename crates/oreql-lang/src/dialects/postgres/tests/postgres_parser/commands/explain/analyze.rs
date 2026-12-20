@@ -14,15 +14,13 @@ fn postgres__explain__analyze_with_select__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }

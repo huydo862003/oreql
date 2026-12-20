@@ -15,9 +15,8 @@ fn postgres__create_index__unique_nulls_not_distinct__should_parse() {
   (Identifier "idx_email")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

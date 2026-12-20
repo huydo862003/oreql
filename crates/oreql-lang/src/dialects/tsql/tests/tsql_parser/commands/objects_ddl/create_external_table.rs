@@ -11,7 +11,7 @@ fn tsql__commands__create_external_table__should_parse() {
   (KeywordExternal "EXTERNAL")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

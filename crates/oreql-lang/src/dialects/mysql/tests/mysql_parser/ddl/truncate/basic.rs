@@ -10,8 +10,7 @@ fn mysql__truncate_table() {
   (KeywordTruncate "TRUNCATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

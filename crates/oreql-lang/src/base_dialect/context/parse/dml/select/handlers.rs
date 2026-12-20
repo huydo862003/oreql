@@ -59,9 +59,7 @@ impl ParserContext<'_> {
       self.parse_parenthesized_column_reference_list::<D>();
     } else {
       // Snowflake single-column shorthand `EXCLUDE col`
-      self.builder.start_node();
       D::parse_identifier(self);
-      self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
     }
     self
       .builder

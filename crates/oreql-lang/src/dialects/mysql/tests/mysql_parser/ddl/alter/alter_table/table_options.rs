@@ -9,9 +9,8 @@ fn mysql__alter_table__engine_and_charset__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (EngineProperty
     (Whitespace " ")
     (KeywordEngine "ENGINE")

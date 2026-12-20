@@ -8,9 +8,8 @@ fn base__create_table__keyword_abort_as_table_name() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (KeywordAbort "abort"))
+  (Whitespace " ")
+  (KeywordAbort "abort")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -30,9 +29,8 @@ fn base__create_table__keyword_mode_as_column_name() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -52,9 +50,8 @@ fn base__create_table__keyword_exclusive_as_column_name() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -81,9 +78,8 @@ fn base__create_table__keyword_transaction_as_table_name() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (KeywordTransaction "transaction"))
+  (Whitespace " ")
+  (KeywordTransaction "transaction")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

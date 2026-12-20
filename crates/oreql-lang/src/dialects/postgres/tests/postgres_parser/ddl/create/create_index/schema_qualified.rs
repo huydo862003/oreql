@@ -14,7 +14,7 @@ fn postgres__create_index__schema_qualified__should_parse() {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "myschema")
     (Dot ".")

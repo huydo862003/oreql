@@ -9,16 +9,14 @@ fn tsql__alter_table__alter_column__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordColumn "COLUMN")
-  (ColumnReference
-    (Whitespace " ")
-    (Identifier "c"))
+  (Whitespace " ")
+  (Identifier "c")
   (DataType
     (Whitespace " ")
     (KeywordVarchar "VARCHAR")

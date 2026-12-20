@@ -14,9 +14,8 @@ fn postgres__create_function__or_replace__should_parse() {
   (KeywordReplace "REPLACE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")

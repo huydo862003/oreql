@@ -13,9 +13,8 @@ fn oracle__create_index__reverse_and_tablespace_online_parallel__should_parse() 
   (Identifier "idx_rev")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -35,9 +34,8 @@ fn oracle__create_index__reverse_and_tablespace_online_parallel__should_parse() 
   (Identifier "idx_opts")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -79,9 +77,8 @@ fn oracle__create_index__bitmap_join_index__should_parse() {
   (Identifier "idx_bm_join")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "orders"))
+  (Whitespace " ")
+  (Identifier "orders")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -95,17 +92,15 @@ fn oracle__create_index__bitmap_join_index__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "orders"))
+        (Whitespace " ")
+        (Identifier "orders")
         (Whitespace " ")
         (Identifier "o")))
     (Comma ",")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "customers"))
+        (Whitespace " ")
+        (Identifier "customers")
         (Whitespace " ")
         (Identifier "c"))))
   (WhereClause

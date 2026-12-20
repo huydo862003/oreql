@@ -9,9 +9,8 @@ fn oracle__create_function__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")

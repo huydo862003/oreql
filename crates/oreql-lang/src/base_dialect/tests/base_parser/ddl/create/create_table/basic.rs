@@ -9,9 +9,8 @@ fn base__simple_create_table() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -31,9 +30,8 @@ fn base__create_table_columns_and_constraints() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -92,19 +90,16 @@ fn base__create_table_columns_and_constraints() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "org_id")))
+      (Identifier "org_id"))
     (RParen ")")
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "orgs"))
+      (Whitespace " ")
+      (Identifier "orgs")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "id")))
+        (Identifier "id"))
       (RParen ")")
       (OnDeleteAction
         (Whitespace " ")
@@ -141,16 +136,14 @@ fn base__create_table_inline_like_and_index() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (TableCopyClause
     (KeywordLike "LIKE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "other"))
+    (Whitespace " ")
+    (Identifier "other")
     (Whitespace " ")
     (KeywordIncluding "INCLUDING")
     (Whitespace " ")
@@ -171,8 +164,7 @@ fn base__create_table_inline_like_and_index() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")"))
   (RParen ")"))"#
   );
@@ -186,9 +178,8 @@ fn base__create_table_generated_and_identity() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -239,9 +230,8 @@ fn base__create_table_bare_as_computed_column() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -284,9 +274,8 @@ fn base__create_with_modifiers() {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -310,9 +299,8 @@ fn base__create_table_multiset_volatile() {
   (KeywordVolatile "VOLATILE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -332,15 +320,13 @@ fn base__create_table_typed_table_with_of_clause() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableOfClause
     (Whitespace " ")
     (KeywordOf "OF")
-    (TypeReference
-      (Whitespace " ")
-      (Identifier "my_type"))))"#,
+    (Whitespace " ")
+    (Identifier "my_type")))"#,
     vec![]
   );
 }
@@ -353,9 +339,8 @@ fn base__create_table_cta_optional_column_types() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -385,9 +370,8 @@ fn base__create_table_cta_optional_column_types() {
   (RParen ")")
   (Whitespace " ")
   (KeywordAs "AS")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "other")))"#,
+  (Whitespace " ")
+  (Identifier "other"))"#,
     vec![]
   );
 }
@@ -403,9 +387,8 @@ fn base__create_table_unrecognized_prefix_modifier_recovers_to_table() {
     (KeywordUnknown "UNKNOWN"))
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -426,9 +409,8 @@ fn base__create_table_schema_recovers_from_unexpected_tokens() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -460,9 +442,8 @@ fn base__create_table_column_list_recovers_from_unexpected_tokens() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (PrimaryKeyConstraint
@@ -470,17 +451,15 @@ fn base__create_table_column_list_recovers_from_unexpected_tokens() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "a")))
+      (Identifier "a"))
     (ErrorNode
       (Whitespace " ")
       (DQuestion "??")
       (Question "?"))
     (Comma ",")
     (OrderedExpression
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "b")))
+      (Whitespace " ")
+      (Identifier "b"))
     (RParen ")"))
   (RParen ")"))"#,
     vec![OreqlDiagnosticKind::UnexpectedToken]
@@ -495,9 +474,8 @@ fn base__create_table_trailing_garbage_wrapped_in_error_node() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -538,9 +516,8 @@ fn base__create_table_non_cta_requires_column_types() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

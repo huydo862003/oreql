@@ -8,9 +8,8 @@ fn base__drop_table__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }
 
@@ -27,9 +26,8 @@ fn base__drop_table__with_if_exists__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }
 
@@ -41,9 +39,8 @@ fn base__drop_table__with_cascade__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#

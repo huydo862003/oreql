@@ -20,9 +20,8 @@ fn sqlite__select__keyword_abort_as_column() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }
 
@@ -41,13 +40,11 @@ fn sqlite__select__keyword_query_plan_as_table_names() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordQuery "query")))
+      (Whitespace " ")
+      (KeywordQuery "query"))
     (Comma ",")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordPlan "plan")))))"#
+      (Whitespace " ")
+      (KeywordPlan "plan"))))"#
   );
 }

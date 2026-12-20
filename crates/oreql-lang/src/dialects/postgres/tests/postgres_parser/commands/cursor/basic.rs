@@ -46,9 +46,8 @@ fn postgres__execute_prepared__should_parse() {
     "EXECUTE my_plan(1, 2)",
     r#"(ExecuteStatement
   (KeywordExecute "EXECUTE")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "my_plan"))
+  (Whitespace " ")
+  (Identifier "my_plan")
   (LParen "(")
   (NumberLiteral
     (Number "1"))

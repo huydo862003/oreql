@@ -16,9 +16,8 @@ fn base__create_index__redundant_before_on__should_recover_on() {
     (Identifier "FOO"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

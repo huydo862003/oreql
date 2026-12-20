@@ -8,15 +8,13 @@ fn base__create_table_like() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableCopyClause
     (Whitespace " ")
     (KeywordLike "LIKE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "other"))))"#
+    (Whitespace " ")
+    (Identifier "other")))"#
   );
 }
 
@@ -28,15 +26,13 @@ fn base__create_table_like_including_excluding() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableCopyClause
     (Whitespace " ")
     (KeywordLike "LIKE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "other"))
+    (Whitespace " ")
+    (Identifier "other")
     (Whitespace " ")
     (KeywordIncluding "INCLUDING")
     (Whitespace " ")
@@ -56,17 +52,15 @@ fn base__create_table_shallow_clone_and_copy() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableCopyClause
     (Whitespace " ")
     (KeywordShallow "SHALLOW")
     (Whitespace " ")
     (KeywordClone "CLONE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "other"))))"#
+    (Whitespace " ")
+    (Identifier "other")))"#
   );
 
   assert_tree!(
@@ -75,15 +69,13 @@ fn base__create_table_shallow_clone_and_copy() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableCopyClause
     (Whitespace " ")
     (KeywordCopy "COPY")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "other"))))"#
+    (Whitespace " ")
+    (Identifier "other")))"#
   );
 }
 
@@ -95,14 +87,12 @@ fn base__create_table_as_table_reference() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAs "AS")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "other")))"#
+  (Whitespace " ")
+  (Identifier "other"))"#
   );
 }
 
@@ -114,16 +104,14 @@ fn base__create_table_like_parenthesized() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableCopyClause
     (Whitespace " ")
     (KeywordLike "LIKE")
     (Whitespace " ")
     (LParen "(")
-    (TableReference
-      (Identifier "other"))
+    (Identifier "other")
     (RParen ")")))"#,
     vec![]
   );
@@ -137,16 +125,14 @@ fn base__create_table_as_table_and_bare_table() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "other")))"#,
+  (Whitespace " ")
+  (Identifier "other"))"#,
     vec![]
   );
 
@@ -156,14 +142,12 @@ fn base__create_table_as_table_and_bare_table() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "other")))"#,
+  (Whitespace " ")
+  (Identifier "other"))"#,
     vec![]
   );
 }
@@ -176,9 +160,8 @@ fn base__create_table_as_clone_of_and_deep_clone() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableCopyClause
     (Whitespace " ")
     (KeywordAs "AS")
@@ -186,9 +169,8 @@ fn base__create_table_as_clone_of_and_deep_clone() {
     (KeywordClone "CLONE")
     (Whitespace " ")
     (KeywordOf "OF")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "other"))))"#,
+    (Whitespace " ")
+    (Identifier "other")))"#,
     vec![]
   );
 
@@ -198,17 +180,15 @@ fn base__create_table_as_clone_of_and_deep_clone() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableCopyClause
     (Whitespace " ")
     (KeywordDeep "DEEP")
     (Whitespace " ")
     (KeywordClone "CLONE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "other"))))"#,
+    (Whitespace " ")
+    (Identifier "other")))"#,
     vec![]
   );
 }
@@ -221,14 +201,12 @@ fn base__create_table_with_data_and_with_no_data() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAs "AS")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "other"))
+  (Whitespace " ")
+  (Identifier "other")
   (Whitespace " ")
   (KeywordWith "WITH")
   (Whitespace " ")
@@ -244,14 +222,12 @@ fn base__create_table_with_data_and_with_no_data() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAs "AS")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "other"))
+  (Whitespace " ")
+  (Identifier "other")
   (Whitespace " ")
   (KeywordWith "WITH")
   (Whitespace " ")

@@ -10,9 +10,8 @@ fn sqlite__create_table_statement__with_fk_no_action__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "\"Track\""))
+  (Whitespace " ")
+  (Identifier "\"Track\"")
   (Whitespace " ")
   (LParen "(")
   (ForeignKeyConstraint
@@ -20,20 +19,17 @@ fn sqlite__create_table_statement__with_fk_no_action__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "\"AlbumId\"")))
+      (Identifier "\"AlbumId\""))
     (RParen ")")
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "\"Album\""))
+      (Whitespace " ")
+      (Identifier "\"Album\"")
       (Whitespace " ")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "\"AlbumId\"")))
+        (Identifier "\"AlbumId\""))
       (RParen ")")
       (OnDeleteAction
         (Whitespace " ")
@@ -67,9 +63,8 @@ fn sqlite__create_table_statement__with_fk_cascade_and_restrict_actions__should_
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "\"Track\""))
+  (Whitespace " ")
+  (Identifier "\"Track\"")
   (Whitespace " ")
   (LParen "(")
   (ForeignKeyConstraint
@@ -77,8 +72,7 @@ fn sqlite__create_table_statement__with_fk_cascade_and_restrict_actions__should_
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "\"AlbumId\"")))
+      (Identifier "\"AlbumId\""))
     (RParen ")"))
   (ErrorNode
     (Whitespace " ")
@@ -107,9 +101,8 @@ fn sqlite__create_table_statement__with_fk_set_null_and_set_default_actions__sho
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "\"Track\""))
+  (Whitespace " ")
+  (Identifier "\"Track\"")
   (Whitespace " ")
   (LParen "(")
   (ForeignKeyConstraint
@@ -117,8 +110,7 @@ fn sqlite__create_table_statement__with_fk_set_null_and_set_default_actions__sho
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "\"AlbumId\"")))
+      (Identifier "\"AlbumId\""))
     (RParen ")"))
   (ErrorNode
     (Whitespace " ")
@@ -151,9 +143,8 @@ fn sqlite__create_table_statement__with_inline_reference_on_delete_cascade__shou
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "store"))
+  (Whitespace " ")
+  (Identifier "store")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -172,9 +163,8 @@ fn sqlite__create_table_statement__with_inline_reference_on_delete_cascade__shou
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "staff"))
+      (Whitespace " ")
+      (Identifier "staff")
       (OnUpdateAction
         (Whitespace " ")
         (KeywordOn "ON")

@@ -10,8 +10,7 @@ fn mysql__create_database__basic() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
   );
 }

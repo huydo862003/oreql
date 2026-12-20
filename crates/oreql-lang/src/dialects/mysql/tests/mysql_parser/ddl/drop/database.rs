@@ -10,9 +10,8 @@ fn mysql__drop_database() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
   );
 }
 
@@ -31,8 +30,7 @@ fn mysql__drop_database_if_exists() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
   );
 }

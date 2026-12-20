@@ -9,16 +9,14 @@ fn oracle__alter_table__alter_column_type__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordColumn "COLUMN")
-  (ColumnReference
-    (Whitespace " ")
-    (Identifier "name"))
+  (Whitespace " ")
+  (Identifier "name")
   (Whitespace " ")
   (KeywordType "TYPE")
   (DataType

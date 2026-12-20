@@ -8,9 +8,8 @@ fn oracle__select__prior_in_select_list__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))
+    (Whitespace " ")
+    (Identifier "id")
     (Comma ",")
     (UnaryExpression
       (Operator
@@ -22,9 +21,8 @@ fn oracle__select__prior_in_select_list__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "tree"))))
+      (Whitespace " ")
+      (Identifier "tree")))
   (StartWithClause
     (Whitespace " ")
     (KeywordStartWith "START WITH")

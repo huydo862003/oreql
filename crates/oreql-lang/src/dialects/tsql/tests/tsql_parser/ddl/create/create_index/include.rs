@@ -13,9 +13,8 @@ fn tsql__create_index__include_where__should_parse() {
   (Identifier "ix_t_a")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

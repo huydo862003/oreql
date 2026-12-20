@@ -13,9 +13,8 @@ fn tsql__alter_index__rebuild__should_parse() {
   (Identifier "ix_t_a")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordRebuild "REBUILD"))"#
   );

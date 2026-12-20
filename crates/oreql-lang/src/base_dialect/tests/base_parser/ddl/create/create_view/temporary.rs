@@ -10,9 +10,8 @@ fn base__create_view__with_temporary__should_parse() {
   (KeywordTemporary "TEMP")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement

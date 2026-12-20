@@ -9,9 +9,8 @@ fn postgres__lock__table__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users")))"#
+  (Whitespace " ")
+  (Identifier "users"))"#
   );
 }
 
@@ -24,12 +23,10 @@ fn postgres__lock__multiple_tables__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Comma ",")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "orders")))"#
+  (Whitespace " ")
+  (Identifier "orders"))"#
   );
 }

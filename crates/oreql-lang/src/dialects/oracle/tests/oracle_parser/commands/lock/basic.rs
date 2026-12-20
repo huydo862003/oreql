@@ -9,9 +9,8 @@ fn oracle__lock_table__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")

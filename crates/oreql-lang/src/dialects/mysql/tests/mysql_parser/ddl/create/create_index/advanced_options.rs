@@ -13,9 +13,8 @@ fn mysql__create_index__invisible_comment_algorithm_lock__should_parse() {
   (Identifier "idx_inv")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -57,9 +56,8 @@ fn mysql__create_index__composite_prefix__should_parse() {
   (Identifier "idx_comp_prefix")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

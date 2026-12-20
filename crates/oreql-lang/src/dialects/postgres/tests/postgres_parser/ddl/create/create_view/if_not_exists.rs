@@ -17,9 +17,8 @@ fn postgres__create_view__if_not_exists__should_parse() {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement

@@ -19,9 +19,8 @@ fn mysql__load_data_infile__should_parse() {
     (KeywordInto "INTO")
     (Whitespace " ")
     (KeywordTable "TABLE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))))"#
+    (Whitespace " ")
+    (Identifier "users")))"#
   );
 }
 
@@ -48,9 +47,8 @@ fn mysql__load_data_local_options__should_parse() {
     (KeywordInto "INTO")
     (Whitespace " ")
     (KeywordTable "TABLE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users")))
+    (Whitespace " ")
+    (Identifier "users"))
   (Whitespace " ")
   (KeywordFields "FIELDS")
   (Whitespace " ")

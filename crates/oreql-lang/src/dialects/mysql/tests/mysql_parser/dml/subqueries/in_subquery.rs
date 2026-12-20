@@ -16,9 +16,8 @@ fn mysql__in_subquery() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -33,16 +32,14 @@ fn mysql__in_subquery() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "a")))
+            (Whitespace " ")
+            (Identifier "a"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "s"))))))
+              (Whitespace " ")
+              (Identifier "s")))))
       (RParen ")"))))"#
   );
 }

@@ -9,9 +9,8 @@ fn mysql__update__set() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -36,9 +35,8 @@ fn mysql__update__with_where() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

@@ -9,20 +9,17 @@ fn oracle__select__order_siblings_by__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))
+    (Whitespace " ")
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name")))
+    (Whitespace " ")
+    (Identifier "name"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp"))))
+      (Whitespace " ")
+      (Identifier "emp")))
   (StartWithClause
     (Whitespace " ")
     (KeywordStartWith "START WITH")

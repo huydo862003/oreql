@@ -16,9 +16,8 @@ fn sqlite__exists_subquery() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -54,9 +53,8 @@ fn sqlite__not_exists_subquery() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -80,9 +78,8 @@ fn sqlite__not_exists_subquery() {
               (Whitespace " ")
               (KeywordFrom "FROM")
               (TableExpression
-                (TableReference
-                  (Whitespace " ")
-                  (Identifier "s"))))
+                (Whitespace " ")
+                (Identifier "s")))
             (WhereClause
               (Whitespace " ")
               (KeywordWhere "WHERE")

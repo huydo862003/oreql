@@ -9,9 +9,8 @@ fn tsql__create_table__fk_on_delete_cascade__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -25,14 +24,12 @@ fn tsql__create_table__fk_on_delete_cascade__should_parse() {
       (ReferencesConstraint
         (Whitespace " ")
         (KeywordReferences "REFERENCES")
-        (TableReference
-          (Whitespace " ")
-          (Identifier "dept"))
+        (Whitespace " ")
+        (Identifier "dept")
         (Whitespace " ")
         (LParen "(")
         (OrderedExpression
-          (ColumnReference
-            (Identifier "id")))
+          (Identifier "id"))
         (RParen ")")
         (OnDeleteAction
           (Whitespace " ")

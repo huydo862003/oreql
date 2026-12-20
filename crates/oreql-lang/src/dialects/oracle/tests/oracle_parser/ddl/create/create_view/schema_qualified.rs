@@ -9,7 +9,7 @@ fn oracle__create_view__schema_qualified__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "myschema")
     (Dot ".")
@@ -26,8 +26,7 @@ fn oracle__create_view__schema_qualified__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }

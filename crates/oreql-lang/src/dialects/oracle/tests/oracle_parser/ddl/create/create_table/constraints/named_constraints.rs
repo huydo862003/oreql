@@ -9,9 +9,8 @@ fn oracle__create_table__named_pk_and_not_null__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -36,8 +35,7 @@ fn oracle__create_table__named_pk_and_not_null__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")"))
   (RParen ")"))"#
   );
@@ -52,9 +50,8 @@ fn oracle__create_table__named_check_constraint__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -96,9 +93,8 @@ fn oracle__create_table__inline_named_column_constraints__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -164,9 +160,8 @@ fn oracle__create_table__deferrable_constraint__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -186,8 +181,7 @@ fn oracle__create_table__deferrable_constraint__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")")
     (Whitespace " ")
     (KeywordDeferrable "DEFERRABLE")

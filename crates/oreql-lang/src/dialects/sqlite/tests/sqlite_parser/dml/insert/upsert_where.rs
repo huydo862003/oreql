@@ -10,17 +10,14 @@ fn sqlite__insert__upsert_do_update_where__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name"))
+    (Whitespace " ")
+    (Identifier "name")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -42,8 +39,7 @@ fn sqlite__insert__upsert_do_update_where__should_parse() {
     (KeywordConflict "CONFLICT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")")
     (Whitespace " ")
     (KeywordDo "DO")

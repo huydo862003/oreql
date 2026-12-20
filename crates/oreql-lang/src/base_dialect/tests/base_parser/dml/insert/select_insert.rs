@@ -10,27 +10,23 @@ fn base__insert__with_select__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))
+    (Whitespace " ")
+    (Identifier "users")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id")))
+      (Whitespace " ")
+      (Identifier "id"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "temp_users"))))))"#
+        (Whitespace " ")
+        (Identifier "temp_users")))))"#
   );
 }

@@ -10,9 +10,8 @@ fn sqlite__create_table_statement__with_named_primary_key_constraint__should_par
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "\"foo t\""))
+  (Whitespace " ")
+  (Identifier "\"foo t\"")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -42,9 +41,8 @@ fn sqlite__create_table_statement__with_named_foreign_key_table_constraint__shou
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "\"Track\""))
+  (Whitespace " ")
+  (Identifier "\"Track\"")
   (Whitespace " ")
   (LParen "(")
   (ForeignKeyConstraint
@@ -57,8 +55,7 @@ fn sqlite__create_table_statement__with_named_foreign_key_table_constraint__shou
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "\"TrackId\"")))
+      (Identifier "\"TrackId\""))
     (RParen ")"))
   (RParen ")"))"#
   );

@@ -9,7 +9,7 @@ fn tsql__alter_table__add_check_and_unique_constraints__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -46,8 +46,7 @@ fn tsql__alter_table__add_check_and_unique_constraints__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "email")))
+      (Identifier "email"))
     (RParen ")")))"#
   );
 }

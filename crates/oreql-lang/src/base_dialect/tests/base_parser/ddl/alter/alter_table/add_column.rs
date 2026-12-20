@@ -8,9 +8,8 @@ fn base__alter_table__with_add_column_keyword__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
@@ -37,9 +36,8 @@ fn base__alter_table__with_add_implicit_column__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (ColumnDefinition
@@ -59,9 +57,8 @@ fn base__alter_table__with_add_constraint_pk__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
@@ -74,8 +71,7 @@ fn base__alter_table__with_add_constraint_pk__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")")))"#
   );
 }

@@ -7,9 +7,8 @@ fn base__update__keyword_forward_as_table_and_column() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (KeywordForward "forward")))
+    (Whitespace " ")
+    (KeywordForward "forward"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

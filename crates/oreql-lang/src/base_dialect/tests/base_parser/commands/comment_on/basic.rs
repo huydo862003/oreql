@@ -10,9 +10,8 @@ fn base__comment_on__with_table__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (KeywordIs "IS")
   (StringLiteral
@@ -31,7 +30,7 @@ fn base__comment_on__with_column__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordColumn "COLUMN")
-  (ColumnReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "users")
     (Dot ".")

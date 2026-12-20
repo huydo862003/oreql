@@ -18,7 +18,7 @@ fn tsql__create_index__filtered_with_options_on_filegroup__should_parse() {
   (Identifier "ix_users_email")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

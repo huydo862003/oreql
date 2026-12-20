@@ -10,9 +10,8 @@ fn postgres__create_type__enum__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "mood"))
+  (Whitespace " ")
+  (Identifier "mood")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")

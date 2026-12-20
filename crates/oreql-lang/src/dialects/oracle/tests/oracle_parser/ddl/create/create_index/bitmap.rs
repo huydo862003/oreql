@@ -16,9 +16,8 @@ fn oracle__create_index__bitmap__should_parse() {
   (Identifier "idx_status")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

@@ -13,7 +13,7 @@ pub fn parse_tsql_bulk_insert_statement(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::KeywordInsert,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "INSERT" },
   );
-  TsqlDialect::parse_table_reference(context);
+  TsqlDialect::parse_name_reference(context);
   context.expect::<TsqlDialect>(
     OreqlSyntaxKind::KeywordFrom,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "FROM" },
@@ -38,7 +38,7 @@ pub fn parse_tsql_update_statistics_statement(context: &mut ParserContext<'_>) {
       expected: "STATISTICS",
     },
   );
-  TsqlDialect::parse_table_reference(context);
+  TsqlDialect::parse_name_reference(context);
   if context.is_at_significant_kind::<TsqlDialect>(OreqlSyntaxKind::LParen) {
     context.parse_parenthesized_identifier_list::<TsqlDialect>();
   } else if context.is_at_significant_kind::<TsqlDialect>(OreqlSyntaxKind::Identifier) {

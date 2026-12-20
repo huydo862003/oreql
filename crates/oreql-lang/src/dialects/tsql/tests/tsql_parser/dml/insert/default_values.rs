@@ -10,9 +10,8 @@ fn tsql__insert__default_values__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordDefault "DEFAULT")

@@ -16,9 +16,8 @@ fn postgres__revoke__usage_on_schema__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordSchema "SCHEMA")
-    (SchemaReference
-      (Whitespace " ")
-      (Identifier "myschema")))
+    (Whitespace " ")
+    (Identifier "myschema"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList

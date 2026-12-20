@@ -19,9 +19,8 @@ fn oracle__select__connect_by_nocycle__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp"))))
+      (Whitespace " ")
+      (Identifier "emp")))
   (StartWithClause
     (Whitespace " ")
     (KeywordStartWith "START WITH")

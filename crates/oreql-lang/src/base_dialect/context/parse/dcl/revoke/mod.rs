@@ -21,9 +21,8 @@ mod tests {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList
@@ -46,9 +45,8 @@ mod tests {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList

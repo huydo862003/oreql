@@ -9,7 +9,7 @@ fn tsql__create_procedure__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordProcedure "PROCEDURE")
-  (FunctionReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

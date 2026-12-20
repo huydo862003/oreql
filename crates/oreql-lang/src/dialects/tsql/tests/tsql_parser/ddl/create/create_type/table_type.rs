@@ -9,7 +9,7 @@ fn tsql__create_type__as_table__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

@@ -11,17 +11,15 @@ fn oracle__create_package_body__should_parse() {
   (KeywordPackage "PACKAGE")
   (Whitespace " ")
   (KeywordBody "BODY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "pkg_emp"))
+  (Whitespace " ")
+  (Identifier "pkg_emp")
   (Whitespace " ")
   (KeywordAs "AS")
   (CreateProcedureStatement
     (Whitespace " ")
     (KeywordProcedure "PROCEDURE")
-    (FunctionReference
-      (Whitespace " ")
-      (Identifier "hire"))
+    (Whitespace " ")
+    (Identifier "hire")
     (LParen "(")
     (ColumnDefinition
       (Identifier "id")

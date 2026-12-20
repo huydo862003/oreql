@@ -10,13 +10,11 @@ fn base__insert__with_returning__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))
+    (Whitespace " ")
+    (Identifier "users")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -30,9 +28,8 @@ fn base__insert__with_returning__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))))"#
+    (Whitespace " ")
+    (Identifier "id")))"#
   );
 }
 
@@ -46,13 +43,11 @@ fn base__insert__with_returning_star__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))
+    (Whitespace " ")
+    (Identifier "users")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

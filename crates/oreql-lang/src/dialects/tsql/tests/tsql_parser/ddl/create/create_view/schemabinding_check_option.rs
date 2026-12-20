@@ -9,7 +9,7 @@ fn tsql__create_view__schemabinding_and_check_option__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -24,15 +24,14 @@ fn tsql__create_view__schemabinding_and_check_option__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id")))
+      (Whitespace " ")
+      (Identifier "id"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
         (TableWithExpression
-          (TableReference
+          (DotExpression
             (Whitespace " ")
             (Identifier "dbo")
             (Dot ".")

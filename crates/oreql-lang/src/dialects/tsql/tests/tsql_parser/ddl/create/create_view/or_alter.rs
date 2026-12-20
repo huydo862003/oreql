@@ -13,7 +13,7 @@ fn tsql__create_or_alter_view__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

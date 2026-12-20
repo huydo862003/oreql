@@ -9,9 +9,8 @@ fn mysql__alter_table__convert_to_character_set__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordConvert "CONVERT")
   (Whitespace " ")

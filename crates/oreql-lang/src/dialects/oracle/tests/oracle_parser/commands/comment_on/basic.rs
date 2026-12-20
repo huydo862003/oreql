@@ -11,9 +11,8 @@ fn oracle__comment_on_table__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordIs "IS")
   (StringLiteral

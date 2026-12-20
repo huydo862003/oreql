@@ -9,16 +9,14 @@ fn postgres__subquery__exists_in_where__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -38,9 +36,8 @@ fn postgres__subquery__exists_in_where__should_parse() {
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "s"))))
+              (Whitespace " ")
+              (Identifier "s")))
           (WhereClause
             (Whitespace " ")
             (KeywordWhere "WHERE")

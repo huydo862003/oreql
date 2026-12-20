@@ -94,7 +94,7 @@ pub fn parse_tsql_alter_table_switch(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::KeywordTo,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "TO" },
   );
-  TsqlDialect::parse_table_reference(context);
+  TsqlDialect::parse_name_reference(context);
   if context.eat_if::<TsqlDialect>(OreqlSyntaxKind::KeywordPartition) {
     TsqlDialect::parse_expression(context);
   }

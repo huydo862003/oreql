@@ -18,7 +18,7 @@ fn tsql__commands__create_clustered_columnstore_index__should_parse() {
   (Identifier "cci_t")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

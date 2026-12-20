@@ -12,8 +12,7 @@ fn postgres__reindex__concurrently__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (KeywordConcurrently "CONCURRENTLY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

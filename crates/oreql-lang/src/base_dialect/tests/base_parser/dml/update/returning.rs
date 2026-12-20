@@ -8,9 +8,8 @@ fn base__update__with_returning__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users")))
+    (Whitespace " ")
+    (Identifier "users"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -38,12 +37,10 @@ fn base__update__with_returning__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))
+    (Whitespace " ")
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "age"))))"#
+    (Whitespace " ")
+    (Identifier "age")))"#
   );
 }

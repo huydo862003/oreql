@@ -11,9 +11,8 @@ fn oracle__create_materialized_view__refresh_fast_on_commit__should_parse() {
   (KeywordMaterialized "MATERIALIZED")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "mv_t"))
+  (Whitespace " ")
+  (Identifier "mv_t")
   (Whitespace " ")
   (KeywordRefresh "REFRESH")
   (Whitespace " ")
@@ -28,15 +27,13 @@ fn oracle__create_materialized_view__refresh_fast_on_commit__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id")))
+      (Whitespace " ")
+      (Identifier "id"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }

@@ -9,9 +9,8 @@ fn postgres__create_table__inherits_and_with__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "child"))
+  (Whitespace " ")
+  (Identifier "child")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -25,8 +24,7 @@ fn postgres__create_table__inherits_and_with__should_parse() {
     (KeywordInherits "INHERITS")
     (Whitespace " ")
     (LParen "(")
-    (TableReference
-      (Identifier "parent"))
+    (Identifier "parent")
     (RParen ")"))
   (WithProperty
     (Whitespace " ")

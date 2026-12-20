@@ -28,9 +28,8 @@ fn postgres__vacuum__parenthesized_options_with_table__should_parse() {
   (Whitespace " ")
   (KeywordAnalyze "ANALYZE")
   (RParen ")")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }
 

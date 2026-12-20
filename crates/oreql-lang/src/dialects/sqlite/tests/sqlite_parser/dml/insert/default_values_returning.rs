@@ -10,9 +10,8 @@ fn sqlite__insert__default_values_returning__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordDefault "DEFAULT")
@@ -21,8 +20,7 @@ fn sqlite__insert__default_values_returning__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))))"#
+    (Whitespace " ")
+    (Identifier "id")))"#
   );
 }

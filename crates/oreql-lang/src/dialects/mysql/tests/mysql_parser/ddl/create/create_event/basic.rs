@@ -9,9 +9,8 @@ fn mysql__create_event__on_schedule_every__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordEvent "EVENT")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "ev_cleanup"))
+  (Whitespace " ")
+  (Identifier "ev_cleanup")
   (Whitespace " ")
   (KeywordOn "ON")
   (Whitespace " ")
@@ -32,8 +31,7 @@ fn mysql__create_event__on_schedule_every__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "logs"))))))"#
+        (Whitespace " ")
+        (Identifier "logs")))))"#
   );
 }

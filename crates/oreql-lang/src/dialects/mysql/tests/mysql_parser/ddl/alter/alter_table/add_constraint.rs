@@ -10,9 +10,8 @@ fn mysql__alter_table__add_constraint() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
@@ -25,8 +24,7 @@ fn mysql__alter_table__add_constraint() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")")))"#
   );
 }
@@ -41,9 +39,8 @@ fn mysql__alter_table__add_unique_index() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (ColumnDefinition

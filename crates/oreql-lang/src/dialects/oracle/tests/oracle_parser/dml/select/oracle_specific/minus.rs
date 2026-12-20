@@ -16,9 +16,8 @@ fn oracle__select__minus__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t1")))))
+        (Whitespace " ")
+        (Identifier "t1"))))
   (Whitespace " ")
   (KeywordExcept "MINUS")
   (SelectStatement
@@ -31,8 +30,7 @@ fn oracle__select__minus__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t2"))))))"#
+        (Whitespace " ")
+        (Identifier "t2")))))"#
   );
 }

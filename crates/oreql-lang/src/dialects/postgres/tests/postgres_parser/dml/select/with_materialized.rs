@@ -20,29 +20,25 @@ fn postgres__select__cte_as_materialized__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id")))
+          (Whitespace " ")
+          (Identifier "id"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "t")))))
+            (Whitespace " ")
+            (Identifier "t"))))
       (RParen ")")))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id")))
+    (Whitespace " ")
+    (Identifier "id"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }

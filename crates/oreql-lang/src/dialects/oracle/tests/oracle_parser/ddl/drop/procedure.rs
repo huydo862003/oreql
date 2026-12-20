@@ -9,8 +9,7 @@ fn oracle__drop_procedure__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordProcedure "PROCEDURE")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "p1")))"#
+  (Whitespace " ")
+  (Identifier "p1"))"#
   );
 }

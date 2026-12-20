@@ -8,9 +8,8 @@ fn base__create_sequence__with_start_value__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (Whitespace " ")
   (KeywordStartWith "START WITH")
   (NumberLiteral

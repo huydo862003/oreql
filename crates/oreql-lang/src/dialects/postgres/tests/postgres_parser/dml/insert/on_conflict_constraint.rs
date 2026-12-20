@@ -10,17 +10,14 @@ fn postgres__insert__on_conflict_on_constraint__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name"))
+    (Whitespace " ")
+    (Identifier "name")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

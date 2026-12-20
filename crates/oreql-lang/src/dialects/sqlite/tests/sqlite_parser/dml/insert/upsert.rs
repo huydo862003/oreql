@@ -11,9 +11,8 @@ fn sqlite__insert_on_conflict_do_nothing() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")
@@ -48,9 +47,8 @@ fn sqlite__insert_on_conflict_do_update() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")
@@ -67,8 +65,7 @@ fn sqlite__insert_on_conflict_do_update() {
     (KeywordConflict "CONFLICT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")")
     (Whitespace " ")
     (KeywordDo "DO")
@@ -104,9 +101,8 @@ fn sqlite__insert_on_conflict_do_update_with_where() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")
@@ -123,8 +119,7 @@ fn sqlite__insert_on_conflict_do_update_with_where() {
     (KeywordConflict "CONFLICT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")")
     (WhereClause
       (Whitespace " ")

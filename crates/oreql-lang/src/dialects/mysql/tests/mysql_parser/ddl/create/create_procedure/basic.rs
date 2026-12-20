@@ -9,9 +9,8 @@ fn mysql__create_procedure__in_out_begin_end__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordProcedure "PROCEDURE")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "p_sum"))
+  (Whitespace " ")
+  (Identifier "p_sum")
   (LParen "(")
   (ColumnDefinition
     (KeywordIn "IN")
@@ -65,9 +64,8 @@ fn mysql__create_procedure__delimiter_and_multiple_statements__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordProcedure "PROCEDURE")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "p_multi"))
+  (Whitespace " ")
+  (Identifier "p_multi")
   (LParen "(")
   (ColumnDefinition
     (KeywordIn "IN")
@@ -92,9 +90,8 @@ fn mysql__create_procedure__delimiter_and_multiple_statements__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a"))))
+      (Whitespace " ")
+      (Identifier "a")))
   (Semicolon ";")
   (SetStatement
     (Whitespace " ")

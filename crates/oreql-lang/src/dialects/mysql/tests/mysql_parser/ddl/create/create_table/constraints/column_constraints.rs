@@ -10,9 +10,8 @@ fn mysql__not_null_and_default() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -52,9 +51,8 @@ fn mysql__unique_column_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -79,9 +77,8 @@ fn mysql__primary_key_column_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -106,9 +103,8 @@ fn mysql__check_column_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -144,9 +140,8 @@ fn mysql__references_column_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -157,13 +152,11 @@ fn mysql__references_column_constraint() {
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "other"))
+      (Whitespace " ")
+      (Identifier "other")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "id")))
+        (Identifier "id"))
       (RParen ")")))
   (RParen ")"))"#
   );
@@ -179,9 +172,8 @@ fn mysql__auto_increment_column_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

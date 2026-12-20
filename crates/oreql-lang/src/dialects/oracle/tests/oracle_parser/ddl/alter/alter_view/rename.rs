@@ -9,15 +9,13 @@ fn oracle__alter_view__rename__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v2")))"#
+  (Whitespace " ")
+  (Identifier "v2"))"#
   );
 }

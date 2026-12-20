@@ -17,9 +17,8 @@ fn oracle__select__as_of_timestamp__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableSampleExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))
+        (Whitespace " ")
+        (Identifier "t")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")

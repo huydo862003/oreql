@@ -12,9 +12,8 @@ fn mysql__create_table__temporary() {
   (KeywordTemporary "TEMPORARY")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

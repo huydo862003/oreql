@@ -10,15 +10,13 @@ fn sqlite__rename_table() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "new_t")))"#
+  (Whitespace " ")
+  (Identifier "new_t"))"#
   );
 }

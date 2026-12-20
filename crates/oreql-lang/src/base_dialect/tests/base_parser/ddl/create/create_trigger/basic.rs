@@ -18,9 +18,8 @@ fn base__create_trigger__with_after_insert__should_parse() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")

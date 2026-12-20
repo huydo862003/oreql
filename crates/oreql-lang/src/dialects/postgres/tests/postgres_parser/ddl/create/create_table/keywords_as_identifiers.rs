@@ -9,9 +9,8 @@ fn postgres__create_table__keywords_as_identifiers() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (KeywordNowait "nowait"))
+  (Whitespace " ")
+  (KeywordNowait "nowait")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

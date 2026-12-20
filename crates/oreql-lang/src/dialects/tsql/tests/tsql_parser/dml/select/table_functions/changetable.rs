@@ -21,7 +21,7 @@ fn tsql__select__changetable_changes__should_parse() {
           (KeywordChangetable "CHANGETABLE")
           (LParen "(")
           (Identifier "CHANGES")
-          (TableReference
+          (DotExpression
             (Whitespace " ")
             (Identifier "dbo")
             (Dot ".")

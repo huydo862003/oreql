@@ -14,9 +14,8 @@ fn oracle__drop_table__if_exists__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp")))"#
+  (Whitespace " ")
+  (Identifier "emp"))"#
   );
 }
 
@@ -29,8 +28,7 @@ fn oracle__drop_table__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

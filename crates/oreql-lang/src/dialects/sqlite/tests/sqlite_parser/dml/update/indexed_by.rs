@@ -9,9 +9,8 @@ fn sqlite__update_indexed_by() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ErrorNode
     (Whitespace " ")
     (KeywordIndexedBy "INDEXED BY")

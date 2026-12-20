@@ -8,7 +8,7 @@ fn tsql__update__compound_assignment_operators__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "dbo")
       (Dot ".")

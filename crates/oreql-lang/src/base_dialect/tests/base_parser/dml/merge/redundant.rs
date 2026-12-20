@@ -10,9 +10,8 @@ fn base__merge__redundant_before_using__should_recover_using() {
   (Whitespace " ")
   (KeywordInto "INTO")
   (TableAliasExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (KeywordAs "AS")
     (Whitespace " ")
@@ -23,9 +22,8 @@ fn base__merge__redundant_before_using__should_recover_using() {
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (JoinOnClause
     (Whitespace " ")
     (KeywordOn "ON")

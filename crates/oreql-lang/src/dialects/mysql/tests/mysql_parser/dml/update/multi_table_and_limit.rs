@@ -9,15 +9,13 @@ fn mysql__update__multi_table_join__should_parse() {
   (KeywordUpdate "UPDATE")
   (JoinExpression
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t1")))
+      (Whitespace " ")
+      (Identifier "t1"))
     (Whitespace " ")
     (KeywordJoin "JOIN")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t2")))
+      (Whitespace " ")
+      (Identifier "t2"))
     (JoinOnClause
       (Whitespace " ")
       (KeywordOn "ON")
@@ -63,9 +61,8 @@ fn mysql__update__order_by_limit__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

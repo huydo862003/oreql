@@ -9,7 +9,7 @@ fn tsql__commands__bulk_insert__should_parse() {
   (KeywordBulk "BULK")
   (Whitespace " ")
   (KeywordInsert "INSERT")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

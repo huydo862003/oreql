@@ -18,16 +18,14 @@ fn oracle__delete__with_clause__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id")))
+          (Whitespace " ")
+          (Identifier "id"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "t2")))))
+            (Whitespace " ")
+            (Identifier "t2"))))
       (RParen ")")))
   (Whitespace " ")
   (KeywordDelete "DELETE")
@@ -35,9 +33,8 @@ fn oracle__delete__with_clause__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t1"))))
+      (Whitespace " ")
+      (Identifier "t1")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

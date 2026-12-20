@@ -10,9 +10,8 @@ fn mysql__drop_schema__basic() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "myschema")))"#
+  (Whitespace " ")
+  (Identifier "myschema"))"#
   );
 }
 
@@ -31,8 +30,7 @@ fn mysql__drop_schema__if_exists() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "myschema")))"#
+  (Whitespace " ")
+  (Identifier "myschema"))"#
   );
 }

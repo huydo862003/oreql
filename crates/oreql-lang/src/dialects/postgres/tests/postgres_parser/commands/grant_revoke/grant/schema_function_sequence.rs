@@ -16,9 +16,8 @@ fn postgres__grant__usage_on_schema__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordSchema "SCHEMA")
-    (SchemaReference
-      (Whitespace " ")
-      (Identifier "myschema")))
+    (Whitespace " ")
+    (Identifier "myschema"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -44,9 +43,8 @@ fn postgres__grant__execute_on_function__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordFunction "FUNCTION")
-    (FunctionReference
-      (Whitespace " ")
-      (Identifier "myfunc")))
+    (Whitespace " ")
+    (Identifier "myfunc"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -72,9 +70,8 @@ fn postgres__grant__on_sequence__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordSequence "SEQUENCE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "myseq")))
+    (Whitespace " ")
+    (Identifier "myseq"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList

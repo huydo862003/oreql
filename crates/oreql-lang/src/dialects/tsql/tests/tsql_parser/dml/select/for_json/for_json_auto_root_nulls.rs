@@ -8,18 +8,16 @@ fn tsql__select__for_json_auto_root_include_nulls__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))
+    (Whitespace " ")
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name")))
+    (Whitespace " ")
+    (Identifier "name"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
+      (DotExpression
         (Whitespace " ")
         (Identifier "dbo")
         (Dot ".")

@@ -9,9 +9,8 @@ fn postgres__lock__in_access_share_mode__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")
@@ -33,9 +32,8 @@ fn postgres__lock__in_row_share_mode__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")
@@ -57,9 +55,8 @@ fn postgres__lock__in_row_exclusive_mode__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")
@@ -81,9 +78,8 @@ fn postgres__lock__in_share_update_exclusive_mode__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")
@@ -107,9 +103,8 @@ fn postgres__lock__in_share_mode__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")
@@ -129,9 +124,8 @@ fn postgres__lock__in_share_row_exclusive_mode__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")
@@ -155,9 +149,8 @@ fn postgres__lock__in_exclusive_mode__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")
@@ -177,9 +170,8 @@ fn postgres__lock__in_access_exclusive_mode__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")

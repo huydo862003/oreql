@@ -10,9 +10,8 @@ fn sqlite__drop_trigger() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTrigger "TRIGGER")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "tr")))"#
+  (Whitespace " ")
+  (Identifier "tr"))"#
   );
 }
 
@@ -33,8 +32,7 @@ fn sqlite__if_exists() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "tr")))"#
+  (Whitespace " ")
+  (Identifier "tr"))"#
   );
 }

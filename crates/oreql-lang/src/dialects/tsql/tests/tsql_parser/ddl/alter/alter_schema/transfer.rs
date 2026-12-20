@@ -9,12 +9,11 @@ fn tsql__alter_schema__transfer__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "sales"))
+  (Whitespace " ")
+  (Identifier "sales")
   (Whitespace " ")
   (KeywordTransfer "TRANSFER")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

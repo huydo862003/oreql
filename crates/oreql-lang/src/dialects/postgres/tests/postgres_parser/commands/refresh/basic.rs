@@ -11,8 +11,7 @@ fn postgres__refresh_materialized_view__should_parse() {
   (KeywordMaterialized "MATERIALIZED")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "mv_users")))"#
+  (Whitespace " ")
+  (Identifier "mv_users"))"#
   );
 }

@@ -10,9 +10,8 @@ fn postgres__alter_table__alter_column_set_not_null__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (AlterTableAlterColumnClause
     (Whitespace " ")
     (KeywordAlter "ALTER")
@@ -40,9 +39,8 @@ fn postgres__alter_table__alter_column_drop_not_null__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (AlterTableAlterColumnClause
     (Whitespace " ")
     (KeywordAlter "ALTER")

@@ -9,14 +9,13 @@ fn postgres__select__schema_qualified_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
+      (DotExpression
         (Whitespace " ")
         (Identifier "public")
         (Dot ".")

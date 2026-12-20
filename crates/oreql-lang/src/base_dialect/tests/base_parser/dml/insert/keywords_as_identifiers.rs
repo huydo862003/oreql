@@ -9,13 +9,11 @@ fn base__insert__keyword_cursor_as_table_name() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (KeywordCursor "cursor"))
+    (Whitespace " ")
+    (KeywordCursor "cursor")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (KeywordPlan "plan"))
+    (KeywordPlan "plan")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

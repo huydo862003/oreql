@@ -21,7 +21,7 @@ fn tsql__commands__create_event_session_with_target__should_parse() {
   (KeywordAdd "ADD")
   (Whitespace " ")
   (KeywordEvent "EVENT")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "sqlserver")
     (Dot ".")
@@ -30,7 +30,7 @@ fn tsql__commands__create_event_session_with_target__should_parse() {
   (KeywordAdd "ADD")
   (Whitespace " ")
   (KeywordTarget "TARGET")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "package0")
     (Dot ".")

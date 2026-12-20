@@ -10,7 +10,7 @@ fn mysql__create_view__schema_qualified() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "mydb")
     (Dot ".")

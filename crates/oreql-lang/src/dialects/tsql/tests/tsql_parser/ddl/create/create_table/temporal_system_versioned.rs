@@ -9,7 +9,7 @@ fn tsql__create_table__temporal_system_versioned__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -80,12 +80,10 @@ fn tsql__create_table__temporal_system_versioned__should_parse() {
     (KeywordSystemTime "SYSTEM_TIME")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "ValidFrom"))
+    (Identifier "ValidFrom")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "ValidTo"))
+    (Whitespace " ")
+    (Identifier "ValidTo")
     (RParen ")"))
   (RParen ")")
   (WithProperty

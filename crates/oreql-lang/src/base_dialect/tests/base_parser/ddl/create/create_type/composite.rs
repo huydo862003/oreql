@@ -8,9 +8,8 @@ fn base__create_type__as_composite__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "point"))
+  (Whitespace " ")
+  (Identifier "point")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")

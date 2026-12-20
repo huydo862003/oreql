@@ -18,23 +18,20 @@ fn oracle__update__with_clause__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id")))
+          (Whitespace " ")
+          (Identifier "id"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "t2")))))
+            (Whitespace " ")
+            (Identifier "t2"))))
       (RParen ")")))
   (Whitespace " ")
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t1")))
+    (Whitespace " ")
+    (Identifier "t1"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

@@ -9,22 +9,18 @@ fn mysql__rename_table__multi__should_parse() {
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t1"))
+  (Whitespace " ")
+  (Identifier "t1")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t1_old"))
+  (Whitespace " ")
+  (Identifier "t1_old")
   (Comma ",")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t2"))
+  (Whitespace " ")
+  (Identifier "t2")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t2_new")))"#
+  (Whitespace " ")
+  (Identifier "t2_new"))"#
   );
 }

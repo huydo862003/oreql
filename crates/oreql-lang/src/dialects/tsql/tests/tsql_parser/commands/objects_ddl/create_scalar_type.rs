@@ -9,7 +9,7 @@ fn tsql__commands__create_scalar_type__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

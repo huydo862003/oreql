@@ -9,9 +9,8 @@ fn tsql__create_table__named_pk_clustered__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -31,8 +30,7 @@ fn tsql__create_table__named_pk_clustered__should_parse() {
     (KeywordClustered "CLUSTERED")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (RParen ")"))"#
   );

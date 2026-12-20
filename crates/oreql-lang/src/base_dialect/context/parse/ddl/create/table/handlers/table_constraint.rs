@@ -279,7 +279,7 @@ impl ParserContext<'_> {
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReferences));
     self.eat_next_significant_token::<D>(); // REFERENCES
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.parse_parenthesized_column_list::<D>();
     }
@@ -431,9 +431,7 @@ impl ParserContext<'_> {
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         D::parse_expression(self);
       } else {
-        self.builder.start_node();
         D::parse_identifier(self);
-        self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
         // Optional prefix length, e.g `col(10)` in MySQL indexes
         if self.eat_if::<D>(OreqlSyntaxKind::LParen) {
           D::parse_expression(self);

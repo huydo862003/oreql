@@ -9,9 +9,8 @@ fn mysql__create_table__partition_by_range__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "logs"))
+  (Whitespace " ")
+  (Identifier "logs")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -42,9 +41,8 @@ fn mysql__create_table__partition_by_range_columns__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "logs"))
+  (Whitespace " ")
+  (Identifier "logs")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -87,9 +85,8 @@ fn mysql__create_table__partition_by_hash_partitions__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "items"))
+  (Whitespace " ")
+  (Identifier "items")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

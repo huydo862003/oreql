@@ -11,9 +11,8 @@ fn oracle__create_view__temporary__should_parse() {
   (KeywordTemporary "TEMPORARY")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
@@ -26,8 +25,7 @@ fn oracle__create_view__temporary__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }

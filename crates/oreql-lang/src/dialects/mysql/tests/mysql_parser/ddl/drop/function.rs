@@ -10,8 +10,7 @@ fn mysql__drop_function__basic() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "myfunc")))"#
+  (Whitespace " ")
+  (Identifier "myfunc"))"#
   );
 }

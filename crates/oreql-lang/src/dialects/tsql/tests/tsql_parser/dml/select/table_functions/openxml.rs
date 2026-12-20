@@ -17,9 +17,8 @@ fn tsql__select__openxml_with__should_parse() {
     (TableExpression
       (TableWithExpression
         (CallExpression
-          (TableReference
-            (Whitespace " ")
-            (Identifier "OPENXML"))
+          (Whitespace " ")
+          (Identifier "OPENXML")
           (LParen "(")
           (PositionalParameter
             (Parameter "@doc"))

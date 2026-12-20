@@ -9,30 +9,26 @@ fn postgres__select__join_using__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinUsingClause
         (Whitespace " ")
         (KeywordUsing "USING")
         (Whitespace " ")
         (LParen "(")
-        (ColumnReference
-          (Identifier "id"))
+        (Identifier "id")
         (RParen ")")))))"#
   );
 }

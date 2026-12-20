@@ -18,9 +18,8 @@ fn sqlite__select_qualified_star() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }
 
@@ -34,9 +33,8 @@ fn sqlite__select_column_alias() {
   (SelectClause
     (KeywordSelect "SELECT")
     (AliasExpression
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a"))
+      (Whitespace " ")
+      (Identifier "a")
       (Whitespace " ")
       (KeywordAs "AS")
       (Whitespace " ")
@@ -45,8 +43,7 @@ fn sqlite__select_column_alias() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

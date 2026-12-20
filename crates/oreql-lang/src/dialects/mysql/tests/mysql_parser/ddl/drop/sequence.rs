@@ -10,8 +10,7 @@ fn mysql__drop_sequence__basic() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "myseq")))"#
+  (Whitespace " ")
+  (Identifier "myseq"))"#
   );
 }

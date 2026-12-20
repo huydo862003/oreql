@@ -9,9 +9,8 @@ fn oracle__create_sequence__options__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq1"))
+  (Whitespace " ")
+  (Identifier "seq1")
   (Whitespace " ")
   (KeywordStartWith "START WITH")
   (NumberLiteral

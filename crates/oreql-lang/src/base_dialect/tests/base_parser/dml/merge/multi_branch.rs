@@ -9,15 +9,13 @@ fn base__merge__when_not_matched_by_source__should_parse() {
   (KeywordMerge "MERGE")
   (Whitespace " ")
   (KeywordInto "INTO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (JoinOnClause
     (Whitespace " ")
     (KeywordOn "ON")
@@ -62,15 +60,13 @@ fn base__merge__when_not_matched_by_target__should_parse() {
   (KeywordMerge "MERGE")
   (Whitespace " ")
   (KeywordInto "INTO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (JoinOnClause
     (Whitespace " ")
     (KeywordOn "ON")
@@ -105,8 +101,7 @@ fn base__merge__when_not_matched_by_target__should_parse() {
     (KeywordInsert "INSERT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")")
     (ValuesClause
       (Whitespace " ")
@@ -131,15 +126,13 @@ fn base__merge__with_multi_branch__should_parse() {
   (KeywordMerge "MERGE")
   (Whitespace " ")
   (KeywordInto "INTO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (JoinOnClause
     (Whitespace " ")
     (KeywordOn "ON")
@@ -196,12 +189,10 @@ fn base__merge__with_multi_branch__should_parse() {
     (KeywordInsert "INSERT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "val"))
+    (Whitespace " ")
+    (Identifier "val")
     (RParen ")")
     (ValuesClause
       (Whitespace " ")

@@ -21,9 +21,8 @@ fn sqlite__create_index_statement__with_if_not_exists_guard__should_parse() {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

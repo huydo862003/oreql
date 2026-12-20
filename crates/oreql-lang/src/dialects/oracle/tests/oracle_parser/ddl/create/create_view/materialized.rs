@@ -11,9 +11,8 @@ fn oracle__create_materialized_view__should_parse() {
   (KeywordMaterialized "MATERIALIZED")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "mv"))
+  (Whitespace " ")
+  (Identifier "mv")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
@@ -27,8 +26,7 @@ fn oracle__create_materialized_view__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "emp"))))))"#
+        (Whitespace " ")
+        (Identifier "emp")))))"#
   );
 }

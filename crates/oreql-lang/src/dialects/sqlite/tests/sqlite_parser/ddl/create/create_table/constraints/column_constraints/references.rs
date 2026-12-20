@@ -10,9 +10,8 @@ fn sqlite__references_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -23,13 +22,11 @@ fn sqlite__references_constraint() {
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "other"))
+      (Whitespace " ")
+      (Identifier "other")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "id")))
+        (Identifier "id"))
       (RParen ")")))
   (RParen ")"))"#
   );

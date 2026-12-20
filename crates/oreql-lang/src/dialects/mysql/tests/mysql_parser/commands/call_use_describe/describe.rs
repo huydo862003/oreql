@@ -7,8 +7,7 @@ fn mysql__describe_table__should_parse() {
     "DESCRIBE users",
     r#"(DescribeStatement
   (KeywordDescribe "DESCRIBE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users")))"#
+  (Whitespace " ")
+  (Identifier "users"))"#
   );
 }

@@ -21,9 +21,8 @@ fn oracle__grant__column_privileges_with_grant_option__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "emp")))
+    (Whitespace " ")
+    (Identifier "emp"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList

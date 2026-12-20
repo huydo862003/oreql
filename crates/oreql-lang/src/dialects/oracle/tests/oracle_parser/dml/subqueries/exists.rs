@@ -14,9 +14,8 @@ fn oracle__subquery__exists__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -36,9 +35,8 @@ fn oracle__subquery__exists__should_parse() {
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "u")))))
+              (Whitespace " ")
+              (Identifier "u"))))
         (RParen ")")))))"#
   );
 }

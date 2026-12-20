@@ -15,9 +15,8 @@ fn tsql__select__for_json_path__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ForJsonClause
     (Whitespace " ")
     (KeywordFor "FOR")

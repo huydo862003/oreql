@@ -9,7 +9,7 @@ fn tsql__commands__update_statistics__should_parse() {
   (KeywordUpdate "UPDATE")
   (Whitespace " ")
   (KeywordStatistics "STATISTICS")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

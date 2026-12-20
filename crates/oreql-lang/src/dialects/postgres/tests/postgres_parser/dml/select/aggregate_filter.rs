@@ -35,8 +35,7 @@ fn postgres__select__aggregate_filter_without_over__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "users")))))"#
+      (Whitespace " ")
+      (Identifier "users"))))"#
   );
 }

@@ -12,16 +12,14 @@ fn postgres__delete__using__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (UsingClause
     (Whitespace " ")
     (KeywordUsing "USING")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "s"))))
+      (Whitespace " ")
+      (Identifier "s")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

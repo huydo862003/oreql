@@ -14,9 +14,8 @@ fn sqlite__create_index_statement__with_partial_where_clause__should_parse() {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -53,9 +52,8 @@ fn sqlite__create_index_statement__with_unique_modifier_and_partial_where_clause
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

@@ -8,9 +8,8 @@ fn sqlite__update__keywords_as_identifiers() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (KeywordAbsolute "absolute")))
+    (Whitespace " ")
+    (KeywordAbsolute "absolute"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

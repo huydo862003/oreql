@@ -15,25 +15,22 @@ fn oracle__select__union__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))))
+        (Whitespace " ")
+        (Identifier "t"))))
   (Whitespace " ")
   (KeywordUnion "UNION")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "b")))
+      (Whitespace " ")
+      (Identifier "b"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "u"))))))"#
+        (Whitespace " ")
+        (Identifier "u")))))"#
   );
 }
 
@@ -52,9 +49,8 @@ fn oracle__select__union_all__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))))
+        (Whitespace " ")
+        (Identifier "t"))))
   (Whitespace " ")
   (KeywordUnion "UNION")
   (SetQuantifier
@@ -64,15 +60,13 @@ fn oracle__select__union_all__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "b")))
+      (Whitespace " ")
+      (Identifier "b"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "u"))))))"#
+        (Whitespace " ")
+        (Identifier "u")))))"#
   );
 }

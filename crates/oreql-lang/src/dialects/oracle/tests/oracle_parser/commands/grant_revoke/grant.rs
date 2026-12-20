@@ -14,9 +14,8 @@ fn oracle__grant__select_on_table__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList

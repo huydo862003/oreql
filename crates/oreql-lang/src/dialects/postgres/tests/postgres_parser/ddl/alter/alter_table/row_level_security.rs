@@ -9,9 +9,8 @@ fn postgres__alter_table__enable_row_level_security__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "orders"))
+  (Whitespace " ")
+  (Identifier "orders")
   (RowLevelSecurityClause
     (Whitespace " ")
     (KeywordEnable "ENABLE")

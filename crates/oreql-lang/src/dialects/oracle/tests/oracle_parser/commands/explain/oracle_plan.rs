@@ -22,8 +22,7 @@ fn oracle__explain_plan_for__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "emp"))))))"#
+        (Whitespace " ")
+        (Identifier "emp")))))"#
   );
 }

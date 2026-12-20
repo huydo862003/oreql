@@ -9,16 +9,14 @@ fn sqlite__select_indexed_by() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ErrorNode
     (Whitespace " ")
     (KeywordIndexedBy "INDEXED BY")
@@ -53,9 +51,8 @@ fn sqlite__select_not_indexed() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ErrorNode
     (Whitespace " ")
     (KeywordNot "NOT")

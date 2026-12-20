@@ -10,16 +10,14 @@ fn mysql__select__sql_calc_found_rows__should_parse() {
     (KeywordSelect "SELECT")
     (Whitespace " ")
     (KeywordSqlCalcFoundRows "SQL_CALC_FOUND_ROWS")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id")))
+    (Whitespace " ")
+    (Identifier "id"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "users"))))
+      (Whitespace " ")
+      (Identifier "users")))
   (LimitClause
     (Whitespace " ")
     (KeywordLimit "LIMIT")

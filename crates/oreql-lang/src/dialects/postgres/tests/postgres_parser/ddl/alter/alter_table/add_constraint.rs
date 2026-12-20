@@ -10,9 +10,8 @@ fn postgres__alter_table__add_constraint_pk__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
@@ -25,8 +24,7 @@ fn postgres__alter_table__add_constraint_pk__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")")))"#
   );
 }

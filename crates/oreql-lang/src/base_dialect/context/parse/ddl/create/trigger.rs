@@ -57,7 +57,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordOn,
       OreqlDiagnosticKind::ExpectedToken { expected: "ON" },
     ) {
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
     }
 
     // [4] Post-ON properties via dispatch: FOR EACH ROW, WHEN, REFERENCING, etc.
@@ -93,7 +93,7 @@ impl ParserContext<'_> {
     if !self.eat_if::<D>(OreqlSyntaxKind::KeywordFunction) {
       self.eat_if::<D>(OreqlSyntaxKind::KeywordProcedure);
     }
-    D::parse_function_reference(self);
+    D::parse_name_reference(self);
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.parse_parenthesized_expression_list::<D>();
     }
@@ -252,16 +252,14 @@ mod tests {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordExecute "EXECUTE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")"))"#
     );
@@ -290,9 +288,8 @@ mod tests {
     (KeywordDelete "DELETE"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")
@@ -304,9 +301,8 @@ mod tests {
   (KeywordExecute "EXECUTE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")"))"#
     );
@@ -330,16 +326,14 @@ mod tests {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordExecute "EXECUTE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")"))"#
     );
@@ -372,9 +366,8 @@ mod tests {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")

@@ -14,9 +14,8 @@ fn mysql__explain_delete__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "users"))))
+        (Whitespace " ")
+        (Identifier "users")))
     (WhereClause
       (Whitespace " ")
       (KeywordWhere "WHERE")

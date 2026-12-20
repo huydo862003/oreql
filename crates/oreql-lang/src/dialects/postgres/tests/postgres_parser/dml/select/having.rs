@@ -9,9 +9,8 @@ fn postgres__select__having__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
     (CallExpression
       (Whitespace " ")
@@ -24,9 +23,8 @@ fn postgres__select__having__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")

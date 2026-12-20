@@ -9,9 +9,8 @@ fn oracle__alter_table__enable_disable_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordEnable "ENABLE")
   (Whitespace " ")
@@ -27,9 +26,8 @@ fn oracle__alter_table__enable_disable_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordDisable "DISABLE")
   (Whitespace " ")

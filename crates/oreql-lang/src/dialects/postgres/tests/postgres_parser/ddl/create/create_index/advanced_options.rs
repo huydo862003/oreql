@@ -13,9 +13,8 @@ fn postgres__create_index__opclass_collate_nulls_order__should_parse() {
   (Identifier "idx_opclass")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -53,9 +52,8 @@ fn postgres__create_index__only_partitioned__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordOnly "ONLY")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "partitioned_t"))
+  (Whitespace " ")
+  (Identifier "partitioned_t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

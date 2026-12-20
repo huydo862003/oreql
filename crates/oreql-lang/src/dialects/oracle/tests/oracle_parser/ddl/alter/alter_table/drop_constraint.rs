@@ -9,9 +9,8 @@ fn oracle__alter_table__drop_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordDrop "DROP")
   (Whitespace " ")

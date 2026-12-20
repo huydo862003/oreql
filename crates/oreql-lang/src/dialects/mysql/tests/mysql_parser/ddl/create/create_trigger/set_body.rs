@@ -19,9 +19,8 @@ fn mysql__create_trigger__set_single_statement_body__should_parse() {
     (KeywordUpdate "UPDATE"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")

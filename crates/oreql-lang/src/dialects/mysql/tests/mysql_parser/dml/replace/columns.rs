@@ -11,17 +11,14 @@ fn mysql__replace_statement__with_column_list__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "foo"))
+    (Whitespace " ")
+    (Identifier "foo")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "x"))
+    (Identifier "x")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "y"))
+    (Whitespace " ")
+    (Identifier "y")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

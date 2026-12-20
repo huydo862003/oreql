@@ -9,9 +9,8 @@ fn postgres__create_database__with_encoding__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "app_db"))
+  (Whitespace " ")
+  (Identifier "app_db")
   (Whitespace " ")
   (KeywordWith "WITH")
   (Whitespace " ")

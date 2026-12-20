@@ -10,9 +10,8 @@ fn mysql__drop_trigger() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTrigger "TRIGGER")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "trg")))"#
+  (Whitespace " ")
+  (Identifier "trg"))"#
   );
 }
 
@@ -31,8 +30,7 @@ fn mysql__drop_trigger__if_exists() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "trg")))"#
+  (Whitespace " ")
+  (Identifier "trg"))"#
   );
 }

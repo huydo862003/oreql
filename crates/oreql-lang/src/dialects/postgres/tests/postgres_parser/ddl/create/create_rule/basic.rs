@@ -19,9 +19,8 @@ fn postgres__create_rule__do_instead_nothing__should_parse() {
   (KeywordInsert "INSERT")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "audit_log"))
+  (Whitespace " ")
+  (Identifier "audit_log")
   (Whitespace " ")
   (KeywordDo "DO")
   (Whitespace " ")

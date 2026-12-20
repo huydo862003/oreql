@@ -15,7 +15,7 @@ pub fn parse_create_policy_statement(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::KeywordOn,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "ON" },
   );
-  PostgresDialect::parse_table_reference(context);
+  PostgresDialect::parse_name_reference(context);
   if context.eat_if::<PostgresDialect>(OreqlSyntaxKind::KeywordAs) {
     PostgresDialect::parse_identifier(context);
   }
@@ -73,7 +73,7 @@ pub fn parse_create_rule_statement(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::KeywordTo,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "TO" },
   );
-  PostgresDialect::parse_table_reference(context);
+  PostgresDialect::parse_name_reference(context);
   if context.is_at_significant_kind::<PostgresDialect>(OreqlSyntaxKind::KeywordWhere) {
     PostgresDialect::parse_where_clause(context);
   }

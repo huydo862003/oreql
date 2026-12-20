@@ -9,9 +9,8 @@ fn oracle__create_table__tablespace__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -41,9 +40,8 @@ fn oracle__create_table__global_temporary_on_commit_preserve__should_parse() {
   (KeywordTemporary "TEMPORARY")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "temp_emp"))
+  (Whitespace " ")
+  (Identifier "temp_emp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

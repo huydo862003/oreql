@@ -20,9 +20,8 @@ fn sqlite__create_trigger_statement__with_when_clause__should_parse() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (WhenClause
     (Whitespace " ")
     (KeywordWhen "WHEN")

@@ -47,9 +47,8 @@ fn sqlite__explain_query_plan_select_from() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }
 
@@ -71,9 +70,8 @@ fn sqlite__explain_query_plan_insert() {
     (IntoClause
       (Whitespace " ")
       (KeywordInto "INTO")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (ValuesClause
       (Whitespace " ")
       (KeywordValues "VALUES")
@@ -102,9 +100,8 @@ fn sqlite__explain_query_plan_update() {
     (Whitespace " ")
     (KeywordUpdate "UPDATE")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (SetClause
       (Whitespace " ")
       (KeywordSet "SET")
@@ -139,8 +136,7 @@ fn sqlite__explain_query_plan_delete() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }

@@ -8,7 +8,7 @@ fn base__create_view__with_schema_qualified_name__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "myschema")
     (Dot ".")

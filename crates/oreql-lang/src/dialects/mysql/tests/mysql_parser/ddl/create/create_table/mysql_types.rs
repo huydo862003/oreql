@@ -9,9 +9,8 @@ fn mysql__create_table__enum_and_engine__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

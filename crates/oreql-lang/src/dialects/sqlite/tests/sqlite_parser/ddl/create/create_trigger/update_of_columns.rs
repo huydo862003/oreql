@@ -26,9 +26,8 @@ fn sqlite__create_trigger__update_of_columns__should_parse() {
     (Identifier "email"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")

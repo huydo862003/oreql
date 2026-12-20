@@ -12,7 +12,7 @@ pub fn parse_tsql_changetable(context: &mut ParserContext<'_>) {
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "(" },
   );
   TsqlDialect::parse_identifier(context); // CHANGES | VERSION
-  TsqlDialect::parse_table_reference(context);
+  TsqlDialect::parse_name_reference(context);
   if context.eat_if::<TsqlDialect>(OreqlSyntaxKind::Comma) {
     TsqlDialect::parse_expression(context);
   }
@@ -82,7 +82,7 @@ pub fn parse_tsql_predict(context: &mut ParserContext<'_>) {
     if context.is_at_significant_kind::<TsqlDialect>(OreqlSyntaxKind::Parameter) {
       TsqlDialect::parse_expression(context);
     } else {
-      TsqlDialect::parse_table_reference(context);
+      TsqlDialect::parse_name_reference(context);
       if context.eat_if::<TsqlDialect>(OreqlSyntaxKind::KeywordAs) {
         TsqlDialect::parse_identifier(context);
       }

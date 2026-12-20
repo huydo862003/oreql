@@ -9,9 +9,8 @@ fn tsql__create_table__named_check_constraint__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

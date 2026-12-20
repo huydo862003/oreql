@@ -9,14 +9,12 @@ fn postgres__create_table__of_type__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (TableOfClause
     (Whitespace " ")
     (KeywordOf "OF")
-    (TypeReference
-      (Whitespace " ")
-      (Identifier "my_type"))))"#
+    (Whitespace " ")
+    (Identifier "my_type")))"#
   );
 }

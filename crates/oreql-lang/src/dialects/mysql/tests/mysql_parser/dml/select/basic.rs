@@ -24,20 +24,17 @@ fn mysql__select__columns_from_table() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b")))
+    (Whitespace " ")
+    (Identifier "b"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }
 
@@ -50,16 +47,14 @@ fn mysql__select__where_clause() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id")))
+    (Whitespace " ")
+    (Identifier "id"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

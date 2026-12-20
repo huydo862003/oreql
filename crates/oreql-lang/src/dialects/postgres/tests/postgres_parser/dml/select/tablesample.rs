@@ -16,9 +16,8 @@ fn postgres__select__tablesample_bernoulli_repeatable__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableSampleExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))
+        (Whitespace " ")
+        (Identifier "t")
         (TableSampleClause
           (Whitespace " ")
           (KeywordTableSample "TABLESAMPLE")

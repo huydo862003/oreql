@@ -20,15 +20,13 @@ fn tsql__merge__top_percent__should_parse() {
     (KeywordPercent "PERCENT"))
   (Whitespace " ")
   (KeywordInto "INTO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (JoinOnClause
     (Whitespace " ")
     (KeywordOn "ON")

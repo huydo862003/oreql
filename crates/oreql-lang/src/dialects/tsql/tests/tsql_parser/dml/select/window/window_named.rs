@@ -23,9 +23,8 @@ fn tsql__select__named_window_clause__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WindowClause
     (Whitespace " ")
     (KeywordWindow "WINDOW")

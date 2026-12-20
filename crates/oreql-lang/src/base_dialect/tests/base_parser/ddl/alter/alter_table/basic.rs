@@ -8,16 +8,14 @@ fn base__alter_table_alter_column_type() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordColumn "COLUMN")
-  (ColumnReference
-    (Whitespace " ")
-    (Identifier "name"))
+  (Whitespace " ")
+  (Identifier "name")
   (Whitespace " ")
   (KeywordType "TYPE")
   (DataType
@@ -34,15 +32,13 @@ fn base__alter_view_rename_to() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v1"))
+  (Whitespace " ")
+  (Identifier "v1")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v2")))"#
+  (Whitespace " ")
+  (Identifier "v2"))"#
   );
 }

@@ -8,9 +8,8 @@ fn oracle__select__keep_dense_rank_first__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "dept_id"))
+    (Whitespace " ")
+    (Identifier "dept_id")
     (Comma ",")
     (KeepExpression
       (CallExpression
@@ -37,9 +36,8 @@ fn oracle__select__keep_dense_rank_first__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp"))))
+      (Whitespace " ")
+      (Identifier "emp")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")

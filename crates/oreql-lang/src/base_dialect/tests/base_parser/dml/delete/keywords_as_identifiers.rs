@@ -10,9 +10,8 @@ fn base__delete__keyword_absolute_as_table_name() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordAbsolute "absolute"))))
+      (Whitespace " ")
+      (KeywordAbsolute "absolute")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

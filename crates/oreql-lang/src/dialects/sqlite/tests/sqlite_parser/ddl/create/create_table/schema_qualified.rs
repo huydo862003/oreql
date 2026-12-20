@@ -10,7 +10,7 @@ fn sqlite__create_table_statement__with_schema_qualified_name__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "main")
     (Dot ".")

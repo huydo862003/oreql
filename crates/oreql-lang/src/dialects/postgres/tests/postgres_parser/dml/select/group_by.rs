@@ -9,9 +9,8 @@ fn postgres__select__group_by__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
     (CallExpression
       (Whitespace " ")
@@ -24,9 +23,8 @@ fn postgres__select__group_by__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")
@@ -44,13 +42,11 @@ fn postgres__select__group_by_multi_col__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b"))
+    (Whitespace " ")
+    (Identifier "b")
     (Comma ",")
     (CallExpression
       (Whitespace " ")
@@ -63,9 +59,8 @@ fn postgres__select__group_by_multi_col__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")
@@ -86,9 +81,8 @@ fn postgres__select__group_by_rollup__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
     (CallExpression
       (Whitespace " ")
@@ -100,9 +94,8 @@ fn postgres__select__group_by_rollup__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")
@@ -125,13 +118,11 @@ fn postgres__select__group_by_cube__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b"))
+    (Whitespace " ")
+    (Identifier "b")
     (Comma ",")
     (CallExpression
       (Whitespace " ")
@@ -143,9 +134,8 @@ fn postgres__select__group_by_cube__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")
@@ -171,9 +161,8 @@ fn postgres__select__group_by_grouping_sets__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
     (CallExpression
       (Whitespace " ")
@@ -185,9 +174,8 @@ fn postgres__select__group_by_grouping_sets__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")

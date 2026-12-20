@@ -9,7 +9,7 @@ fn tsql__commands__set_identity_insert_on__should_parse() {
   (KeywordSet "SET")
   (Whitespace " ")
   (KeywordIdentityInsert "IDENTITY_INSERT")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -28,7 +28,7 @@ fn tsql__commands__set_identity_insert_off__should_parse() {
   (KeywordSet "SET")
   (Whitespace " ")
   (KeywordIdentityInsert "IDENTITY_INSERT")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

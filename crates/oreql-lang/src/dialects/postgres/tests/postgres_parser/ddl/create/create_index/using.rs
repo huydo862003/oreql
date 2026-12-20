@@ -14,9 +14,8 @@ fn postgres__create_index__using_gin__should_parse() {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordUsing "USING")
   (Whitespace " ")
@@ -43,9 +42,8 @@ fn postgres__create_index__using_btree_with_ordering__should_parse() {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordUsing "USING")
   (Whitespace " ")

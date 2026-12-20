@@ -10,9 +10,8 @@ fn postgres__create_table__fk_no_action__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ForeignKeyConstraint
@@ -25,9 +24,8 @@ fn postgres__create_table__fk_no_action__should_parse() {
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "album"))
+      (Whitespace " ")
+      (Identifier "album")
       (Whitespace " ")
       (LParen "(")
       (OrderedExpression
@@ -65,9 +63,8 @@ fn postgres__create_table__fk_on_delete_cascade__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ForeignKeyConstraint
@@ -80,9 +77,8 @@ fn postgres__create_table__fk_on_delete_cascade__should_parse() {
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "album"))
+      (Whitespace " ")
+      (Identifier "album")
       (Whitespace " ")
       (LParen "(")
       (OrderedExpression
@@ -109,9 +105,8 @@ fn postgres__create_table__fk_set_null_set_default__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ForeignKeyConstraint
@@ -124,9 +119,8 @@ fn postgres__create_table__fk_set_null_set_default__should_parse() {
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "album"))
+      (Whitespace " ")
+      (Identifier "album")
       (Whitespace " ")
       (LParen "(")
       (OrderedExpression
@@ -164,9 +158,8 @@ fn postgres__create_table__inline_references_on_update_cascade__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -182,9 +175,8 @@ fn postgres__create_table__inline_references_on_update_cascade__should_parse() {
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "staff"))
+      (Whitespace " ")
+      (Identifier "staff")
       (OnUpdateAction
         (Whitespace " ")
         (KeywordOn "ON")

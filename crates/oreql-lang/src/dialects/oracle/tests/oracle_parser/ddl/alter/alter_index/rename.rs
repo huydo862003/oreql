@@ -9,15 +9,13 @@ fn oracle__alter_index__rename__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx"))
+  (Whitespace " ")
+  (Identifier "idx")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx2")))"#
+  (Whitespace " ")
+  (Identifier "idx2"))"#
   );
 }

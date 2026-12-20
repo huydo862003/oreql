@@ -14,7 +14,7 @@ fn tsql__drop_procedure__if_exists__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (FunctionReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

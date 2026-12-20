@@ -113,9 +113,7 @@ impl ParserContext<'_> {
     ));
     self.eat_next_significant_token::<D>(); // ALTER or MODIFY
     self.eat_if::<D>(OreqlSyntaxKind::KeywordColumn); // optional COLUMN
-    self.builder.start_node();
     D::parse_identifier(self);
-    self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
     // Dispatch column action via backbone hook
     D::parse_alter_column_action(self);
   }
@@ -205,7 +203,7 @@ impl ParserContext<'_> {
     if !self.eat_if::<D>(OreqlSyntaxKind::KeywordTo) {
       self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
     }
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
   }
 
   /// [Dispatch handler] `RENAME COLUMN old TO new`

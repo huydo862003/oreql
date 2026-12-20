@@ -10,8 +10,7 @@ fn base__refresh__with_materialized_view__should_parse() {
   (KeywordMaterialized "MATERIALIZED")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "mv1")))"#
+  (Whitespace " ")
+  (Identifier "mv1"))"#
   );
 }

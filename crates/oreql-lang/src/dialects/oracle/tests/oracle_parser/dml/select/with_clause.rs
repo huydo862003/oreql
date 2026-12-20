@@ -30,15 +30,13 @@ fn oracle__select__with_cte__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "x")))
+    (Whitespace " ")
+    (Identifier "x"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }

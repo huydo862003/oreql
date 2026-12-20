@@ -55,50 +55,6 @@ impl ParserContext<'_> {
     kind == OreqlSyntaxKind::Identifier || allowed.contains(kind)
   }
 
-  /// Parse a dotted name reference, e.g `a.b.c`
-  #[inline]
-  fn parse_reference<D: DialectParser>(
-    &mut self,
-    allowed: &SyntaxKindSet,
-    node_kind: OreqlSyntaxKind,
-  ) {
-    self.builder.start_node();
-    if Self::is_identifier(
-      self.next_significant_kind::<D>(),
-      allowed,
-    ) {
-      self.eat_next_significant_token::<D>();
-      while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
-        if Self::is_identifier(
-          self.next_significant_kind::<D>(),
-          allowed,
-        ) {
-          self.eat_next_significant_token::<D>();
-        } else {
-          let peek = self.peek_next_significant_token::<D>();
-          let start = peek.string.start_byte_offset;
-          let end = peek.string.end_byte_offset;
-          self.emit_error(
-            OreqlDiagnosticKind::ExpectedIdentifier,
-            start,
-            end,
-          );
-          break;
-        }
-      }
-    } else {
-      let peek = self.peek_next_significant_token::<D>();
-      let start = peek.string.start_byte_offset;
-      let end = peek.string.end_byte_offset;
-      self.emit_error(
-        OreqlDiagnosticKind::ExpectedIdentifier,
-        start,
-        end,
-      );
-    }
-    self.builder.finish_node(node_kind);
-  }
-
   /// [Backbone] Parse a single identifier (or allowed unquoted identifier keyword), emitting `ExpectedIdentifier` on failure
   #[inline]
   pub fn parse_identifier<D: DialectParser>(&mut self, config: &IdentifierConfig) {
@@ -117,20 +73,60 @@ impl ParserContext<'_> {
     }
   }
 
-  /// [Backbone] Parse a dotted table reference, e.g `db.schema.table`
+  /// [Backbone] Parse a dotted name reference, emitting bare `Identifier` for single-part names
+  /// or `DotExpression` for multi-part names (e.g. `db.schema.table`)
   #[inline]
-  pub fn parse_table_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(
-      config.allowed_unquoted,
-      OreqlSyntaxKind::TableReference,
-    );
+  pub fn parse_name_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
+    let allowed = config.allowed_unquoted;
+    if Self::is_identifier(
+      self.next_significant_kind::<D>(),
+      allowed,
+    ) {
+      let checkpoint = self.builder.checkpoint();
+      self.eat_next_significant_token::<D>();
+      let mut is_dotted = false;
+      while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
+        if !is_dotted {
+          is_dotted = true;
+          self.builder.start_node_at(checkpoint);
+        }
+        if Self::is_identifier(
+          self.next_significant_kind::<D>(),
+          allowed,
+        ) {
+          self.eat_next_significant_token::<D>();
+        } else {
+          let peek = self.peek_next_significant_token::<D>();
+          let start = peek.string.start_byte_offset;
+          let end = peek.string.end_byte_offset;
+          self.emit_error(
+            OreqlDiagnosticKind::ExpectedIdentifier,
+            start,
+            end,
+          );
+          break;
+        }
+      }
+      if is_dotted {
+        self.builder.finish_node(OreqlSyntaxKind::DotExpression);
+      }
+    } else {
+      let peek = self.peek_next_significant_token::<D>();
+      let start = peek.string.start_byte_offset;
+      let end = peek.string.end_byte_offset;
+      self.emit_error(
+        OreqlDiagnosticKind::ExpectedIdentifier,
+        start,
+        end,
+      );
+    }
   }
 
   /// Parse a DML target table (`INSERT INTO`, `MERGE INTO`): `table_ref [[AS] alias]` without table-valued function calls
   #[inline]
   pub fn parse_table_target<D: DialectParser>(&mut self) {
     let table_checkpoint = self.builder.checkpoint();
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     let has_explicit_as = self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
     if has_explicit_as
       || D::parser_config()
@@ -174,10 +170,10 @@ impl ParserContext<'_> {
           .builder
           .finish_node(OreqlSyntaxKind::SubqueryExpression);
       } else {
-        D::parse_table_reference(self);
+        D::parse_name_reference(self);
       }
     } else {
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         self.builder.start_node_at(table_checkpoint);
         self.parse_function_call_args::<D>();
@@ -220,42 +216,6 @@ impl ParserContext<'_> {
     }
     self.builder.start_node_at(table_checkpoint);
     self.builder.finish_node(OreqlSyntaxKind::TableExpression);
-  }
-
-  /// [Backbone] Parse a dotted type reference, e.g `schema.my_type`
-  #[inline]
-  pub fn parse_type_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(
-      config.allowed_unquoted,
-      OreqlSyntaxKind::TypeReference,
-    );
-  }
-
-  /// [Backbone] Parse a dotted function reference, e.g `schema.my_func`
-  #[inline]
-  pub fn parse_function_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(
-      config.allowed_unquoted,
-      OreqlSyntaxKind::FunctionReference,
-    );
-  }
-
-  /// [Backbone] Parse a schema reference, e.g `my_schema`
-  #[inline]
-  pub fn parse_schema_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(
-      config.allowed_unquoted,
-      OreqlSyntaxKind::SchemaReference,
-    );
-  }
-
-  /// [Backbone] Parse a dotted database reference, e.g `my_database`
-  #[inline]
-  pub fn parse_database_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
-    self.parse_reference::<D>(
-      config.allowed_unquoted,
-      OreqlSyntaxKind::DatabaseReference,
-    );
   }
 
   /// [Backbone] Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `DECIMAL(10, 2)`, `ARRAY<INT>`, `INT[]`

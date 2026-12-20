@@ -14,9 +14,8 @@ fn postgres__grant__select_on_table__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -40,9 +39,8 @@ fn postgres__grant__all_on_table_to_public__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -74,9 +72,8 @@ fn postgres__grant__multiple_privileges__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -109,9 +106,8 @@ fn postgres__grant__column_privileges__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordTable "TABLE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -135,9 +131,8 @@ fn postgres__grant__with_grant_option__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList

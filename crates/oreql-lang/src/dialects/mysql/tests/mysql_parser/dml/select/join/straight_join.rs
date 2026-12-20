@@ -16,15 +16,13 @@ fn mysql__select__straight_join__should_parse() {
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t1")))
+        (Whitespace " ")
+        (Identifier "t1"))
       (Whitespace " ")
       (KeywordStraightJoin "STRAIGHT_JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t2")))
+        (Whitespace " ")
+        (Identifier "t2"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")

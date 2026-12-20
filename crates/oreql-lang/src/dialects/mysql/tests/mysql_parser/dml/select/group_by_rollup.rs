@@ -8,9 +8,8 @@ fn mysql__select__group_by_with_rollup__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "dept"))
+    (Whitespace " ")
+    (Identifier "dept")
     (Comma ",")
     (CallExpression
       (Whitespace " ")
@@ -23,9 +22,8 @@ fn mysql__select__group_by_with_rollup__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp"))))
+      (Whitespace " ")
+      (Identifier "emp")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")

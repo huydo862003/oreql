@@ -782,10 +782,10 @@ pub trait DialectParser: Sized + 'static {
     });
   }
 
-  /// Parse a dotted table reference, e.g `db.schema.table`
+  /// Parse a dotted name reference (table, schema, function, etc)
   #[inline]
-  fn parse_table_reference(context: &mut ParserContext<'_>) {
-    context.parse_table_reference::<Self>(&IdentifierConfig {
+  fn parse_name_reference(context: &mut ParserContext<'_>) {
+    context.parse_name_reference::<Self>(&IdentifierConfig {
       allowed_unquoted: &Self::parser_config().allowed_unquoted_identifier_tokens,
     });
   }
@@ -796,38 +796,6 @@ pub trait DialectParser: Sized + 'static {
     context.parse_table_expression::<Self>(&TableExpressionConfig::from_dialect::<
       Self,
     >());
-  }
-
-  /// Parse a dotted type reference, e.g `schema.my_type`
-  #[inline]
-  fn parse_type_reference(context: &mut ParserContext<'_>) {
-    context.parse_type_reference::<Self>(&IdentifierConfig {
-      allowed_unquoted: &Self::parser_config().allowed_unquoted_identifier_tokens,
-    });
-  }
-
-  /// Parse a dotted function reference, e.g `schema.my_func`
-  #[inline]
-  fn parse_function_reference(context: &mut ParserContext<'_>) {
-    context.parse_function_reference::<Self>(&IdentifierConfig {
-      allowed_unquoted: &Self::parser_config().allowed_unquoted_identifier_tokens,
-    });
-  }
-
-  /// Parse a schema reference, e.g `my_schema`
-  #[inline]
-  fn parse_schema_reference(context: &mut ParserContext<'_>) {
-    context.parse_schema_reference::<Self>(&IdentifierConfig {
-      allowed_unquoted: &Self::parser_config().allowed_unquoted_identifier_tokens,
-    });
-  }
-
-  /// Parse a database reference, e.g `my_database`
-  #[inline]
-  fn parse_database_reference(context: &mut ParserContext<'_>) {
-    context.parse_database_reference::<Self>(&IdentifierConfig {
-      allowed_unquoted: &Self::parser_config().allowed_unquoted_identifier_tokens,
-    });
   }
 
   /// Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `ARRAY<INT>`

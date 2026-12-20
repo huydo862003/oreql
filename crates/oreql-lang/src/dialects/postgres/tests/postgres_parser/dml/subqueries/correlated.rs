@@ -9,9 +9,8 @@ fn postgres__subquery__correlated__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
     (SubqueryExpression
       (Whitespace " ")
@@ -29,9 +28,8 @@ fn postgres__subquery__correlated__should_parse() {
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "s"))))
+            (Whitespace " ")
+            (Identifier "s")))
         (WhereClause
           (Whitespace " ")
           (KeywordWhere "WHERE")
@@ -54,8 +52,7 @@ fn postgres__subquery__correlated__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

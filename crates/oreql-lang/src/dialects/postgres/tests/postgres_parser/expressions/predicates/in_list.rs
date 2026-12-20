@@ -70,16 +70,14 @@ fn postgres__in_list__in_subquery__should_parse() {
     (SelectStatement
       (SelectClause
         (KeywordSelect "SELECT")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "val")))
+        (Whitespace " ")
+        (Identifier "val"))
       (FromClause
         (Whitespace " ")
         (KeywordFrom "FROM")
         (TableExpression
-          (TableReference
-            (Whitespace " ")
-            (Identifier "t"))))))
+          (Whitespace " ")
+          (Identifier "t")))))
   (RParen ")"))"#
   );
 }

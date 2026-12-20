@@ -12,7 +12,7 @@ fn base__create_index__on_schema_qualified_table__should_parse() {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "myschema")
     (Dot ".")

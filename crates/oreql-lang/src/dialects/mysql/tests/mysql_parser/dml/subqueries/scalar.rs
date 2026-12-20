@@ -26,9 +26,8 @@ fn mysql__scalar_subquery() {
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "t")))))
+            (Whitespace " ")
+            (Identifier "t"))))
       (RParen ")"))))"#
   );
 }
@@ -42,9 +41,8 @@ fn mysql__scalar_subquery_with_column() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
     (SubqueryExpression
       (Whitespace " ")
@@ -62,16 +60,14 @@ fn mysql__scalar_subquery_with_column() {
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "s")))))
+            (Whitespace " ")
+            (Identifier "s"))))
       (RParen ")")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

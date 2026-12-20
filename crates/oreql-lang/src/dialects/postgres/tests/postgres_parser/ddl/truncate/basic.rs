@@ -8,9 +8,8 @@ fn postgres__truncate__table_name__should_parse() {
     "TRUNCATE t",
     r#"(TruncateTableStatement
   (KeywordTruncate "TRUNCATE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }
 
@@ -24,8 +23,7 @@ fn postgres__truncate__with_table_keyword__should_parse() {
   (KeywordTruncate "TRUNCATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

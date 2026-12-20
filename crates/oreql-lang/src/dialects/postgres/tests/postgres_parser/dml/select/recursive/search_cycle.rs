@@ -21,20 +21,17 @@ fn postgres__select__cte_search_depth_first__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "id"))
+            (Whitespace " ")
+            (Identifier "id")
             (Comma ",")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "parent_id")))
+            (Whitespace " ")
+            (Identifier "parent_id"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "nodes"))))
+              (Whitespace " ")
+              (Identifier "nodes")))
           (WhereClause
             (Whitespace " ")
             (KeywordWhere "WHERE")
@@ -55,13 +52,13 @@ fn postgres__select__cte_search_depth_first__should_parse() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (ColumnReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "n")
               (Dot ".")
               (Identifier "id"))
             (Comma ",")
-            (ColumnReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "n")
               (Dot ".")
@@ -72,18 +69,16 @@ fn postgres__select__cte_search_depth_first__should_parse() {
             (JoinExpression
               (TableExpression
                 (TableAliasExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "nodes"))
+                  (Whitespace " ")
+                  (Identifier "nodes")
                   (Whitespace " ")
                   (Identifier "n")))
               (Whitespace " ")
               (KeywordJoin "JOIN")
               (TableExpression
                 (TableAliasExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "tree"))
+                  (Whitespace " ")
+                  (Identifier "tree")
                   (Whitespace " ")
                   (Identifier "t")))
               (JoinOnClause
@@ -113,14 +108,12 @@ fn postgres__select__cte_search_depth_first__should_parse() {
         (KeywordFirst "FIRST")
         (Whitespace " ")
         (KeywordBy "BY")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "id"))
+        (Whitespace " ")
+        (Identifier "id")
         (Whitespace " ")
         (KeywordSet "SET")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "ordercol")))))
+        (Whitespace " ")
+        (Identifier "ordercol"))))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
@@ -131,8 +124,7 @@ fn postgres__select__cte_search_depth_first__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "tree")))))"#
+      (Whitespace " ")
+      (Identifier "tree"))))"#
   );
 }

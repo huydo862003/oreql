@@ -8,7 +8,7 @@ fn tsql__select__graph_match__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "p")
       (Dot ".")
@@ -18,9 +18,8 @@ fn tsql__select__graph_match__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "Person"))
+        (Whitespace " ")
+        (Identifier "Person")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")
@@ -28,9 +27,8 @@ fn tsql__select__graph_match__should_parse() {
     (Comma ",")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "friend"))
+        (Whitespace " ")
+        (Identifier "friend")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")
@@ -38,9 +36,8 @@ fn tsql__select__graph_match__should_parse() {
     (Comma ",")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "Person"))
+        (Whitespace " ")
+        (Identifier "Person")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")

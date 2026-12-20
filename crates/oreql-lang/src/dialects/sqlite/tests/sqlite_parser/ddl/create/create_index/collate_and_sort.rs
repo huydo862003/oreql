@@ -13,9 +13,8 @@ fn sqlite__create_index__collate_and_sort__should_parse() {
   (Identifier "idx_name_nocase")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

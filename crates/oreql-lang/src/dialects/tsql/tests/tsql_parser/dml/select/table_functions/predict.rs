@@ -14,7 +14,7 @@ fn tsql__select__predict__should_parse() {
       (Dot ".")
       (Star "*"))
     (Comma ",")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "p")
       (Dot ".")
@@ -40,7 +40,7 @@ fn tsql__select__predict__should_parse() {
             (KeywordData "DATA")
             (Whitespace " ")
             (Eq "=")
-            (TableReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "dbo")
               (Dot ".")

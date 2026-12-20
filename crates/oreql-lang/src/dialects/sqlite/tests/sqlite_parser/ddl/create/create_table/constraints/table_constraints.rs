@@ -10,9 +10,8 @@ fn sqlite__composite_primary_key() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -34,13 +33,11 @@ fn sqlite__composite_primary_key() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "a")))
+      (Identifier "a"))
     (Comma ",")
     (OrderedExpression
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "b")))
+      (Whitespace " ")
+      (Identifier "b"))
     (RParen ")"))
   (RParen ")"))"#
   );
@@ -58,9 +55,8 @@ fn sqlite__unique_table_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -75,8 +71,7 @@ fn sqlite__unique_table_constraint() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "a")))
+      (Identifier "a"))
     (RParen ")"))
   (RParen ")"))"#
   );
@@ -94,9 +89,8 @@ fn sqlite__check_table_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -136,9 +130,8 @@ fn sqlite__foreign_key_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -160,19 +153,16 @@ fn sqlite__foreign_key_constraint() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "a")))
+      (Identifier "a"))
     (RParen ")")
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "other"))
+      (Whitespace " ")
+      (Identifier "other")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "id")))
+        (Identifier "id"))
       (RParen ")")))
   (RParen ")"))"#
   );
@@ -190,9 +180,8 @@ fn sqlite__foreign_key_with_actions() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -207,19 +196,16 @@ fn sqlite__foreign_key_with_actions() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "a")))
+      (Identifier "a"))
     (RParen ")")
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "other"))
+      (Whitespace " ")
+      (Identifier "other")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "id")))
+        (Identifier "id"))
       (RParen ")")
       (OnDeleteAction
         (Whitespace " ")
@@ -253,9 +239,8 @@ fn sqlite__named_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -275,8 +260,7 @@ fn sqlite__named_constraint() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "a")))
+      (Identifier "a"))
     (RParen ")"))
   (RParen ")"))"#
   );

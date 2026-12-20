@@ -9,7 +9,7 @@ fn tsql__create_function__inline_table_valued__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -38,18 +38,16 @@ fn tsql__create_function__inline_table_valued__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id"))
+          (Whitespace " ")
+          (Identifier "id")
           (Comma ",")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "name")))
+          (Whitespace " ")
+          (Identifier "name"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "dbo")
               (Dot ".")

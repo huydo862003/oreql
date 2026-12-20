@@ -9,9 +9,8 @@ fn base__update__redundant_before_set__should_recover_set() {
   (KeywordUpdate "UPDATE")
   (TableExpression
     (TableAliasExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))
+      (Whitespace " ")
+      (Identifier "t")
       (Whitespace " ")
       (KeywordAs "AS")
       (Whitespace " ")

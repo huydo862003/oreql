@@ -12,7 +12,7 @@ fn sqlite__create_virtual_table_statement__with_schema_qualified_name__should_pa
   (KeywordVirtual "VIRTUAL")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "main")
     (Dot ".")

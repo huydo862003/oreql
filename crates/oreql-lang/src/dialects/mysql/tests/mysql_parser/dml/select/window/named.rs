@@ -23,9 +23,8 @@ fn mysql__window__named_window__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp"))))
+      (Whitespace " ")
+      (Identifier "emp")))
   (WindowClause
     (Whitespace " ")
     (KeywordWindow "WINDOW")

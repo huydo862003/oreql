@@ -11,25 +11,22 @@ fn mysql__inner_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordInner "INNER")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -67,24 +64,21 @@ fn mysql__inner_join_using() {
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordInner "INNER")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinUsingClause
         (Whitespace " ")
         (KeywordUsing "USING")
         (Whitespace " ")
         (LParen "(")
-        (ColumnReference
-          (Identifier "id"))
+        (Identifier "id")
         (RParen ")")))))"#
   );
 }
@@ -98,30 +92,26 @@ fn mysql__join_using() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinUsingClause
         (Whitespace " ")
         (KeywordUsing "USING")
         (Whitespace " ")
         (LParen "(")
-        (ColumnReference
-          (Identifier "id"))
+        (Identifier "id")
         (RParen ")")))))"#
   );
 }
@@ -137,25 +127,22 @@ fn mysql__left_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordLeft "LEFT")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -187,25 +174,22 @@ fn mysql__cross_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordCross "CROSS")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s"))))))"#
+        (Whitespace " ")
+        (Identifier "s")))))"#
   );
 }
 
@@ -220,25 +204,22 @@ fn mysql__right_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordRight "RIGHT")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")

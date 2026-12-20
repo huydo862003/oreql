@@ -10,15 +10,13 @@ fn mysql__alter_index__rename() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx"))
+  (Whitespace " ")
+  (Identifier "idx")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "newidx")))"#
+  (Whitespace " ")
+  (Identifier "newidx"))"#
   );
 }

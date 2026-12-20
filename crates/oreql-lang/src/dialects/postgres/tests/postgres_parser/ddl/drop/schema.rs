@@ -10,9 +10,8 @@ fn postgres__drop_schema__cascade__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#
@@ -34,9 +33,8 @@ fn postgres__drop_schema__if_exists_cascade__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#

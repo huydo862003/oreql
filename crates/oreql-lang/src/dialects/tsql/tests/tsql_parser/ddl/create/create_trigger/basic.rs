@@ -13,9 +13,8 @@ fn tsql__create_trigger__basic__should_parse() {
   (Identifier "trg_t")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAfter "AFTER")
   (Whitespace " ")

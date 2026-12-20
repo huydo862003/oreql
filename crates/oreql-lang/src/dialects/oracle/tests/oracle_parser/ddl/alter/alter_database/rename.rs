@@ -9,15 +9,13 @@ fn oracle__alter_database__rename__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "db"))
+  (Whitespace " ")
+  (Identifier "db")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "db2")))"#
+  (Whitespace " ")
+  (Identifier "db2"))"#
   );
 }

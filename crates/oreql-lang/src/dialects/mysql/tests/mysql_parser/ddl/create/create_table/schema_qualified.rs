@@ -10,7 +10,7 @@ fn mysql__create_table__schema_qualified() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "mydb")
     (Dot ".")

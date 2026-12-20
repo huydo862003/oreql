@@ -10,9 +10,8 @@ fn mysql__create_function__basic() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "myfunc"))
+  (Whitespace " ")
+  (Identifier "myfunc")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")

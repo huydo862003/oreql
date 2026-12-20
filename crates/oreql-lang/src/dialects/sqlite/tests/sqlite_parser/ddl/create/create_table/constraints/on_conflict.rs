@@ -12,9 +12,8 @@ fn sqlite__create_table__with_on_conflict_ignore__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "a"))
+  (Whitespace " ")
+  (Identifier "a")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -32,13 +31,11 @@ fn sqlite__create_table__with_on_conflict_ignore__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "b")))
+      (Identifier "b"))
     (Comma ",")
     (OrderedExpression
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "c")))
+      (Whitespace " ")
+      (Identifier "c"))
     (RParen ")")
     (Whitespace " ")
     (KeywordOn "ON")

@@ -19,9 +19,8 @@ fn oracle__create_trigger__for_each_row__should_parse() {
     (KeywordUpdate "UPDATE"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")

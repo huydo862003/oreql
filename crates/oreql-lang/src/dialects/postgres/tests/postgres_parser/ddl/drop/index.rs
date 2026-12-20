@@ -10,9 +10,8 @@ fn postgres__drop_index__basic__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx")))"#
+  (Whitespace " ")
+  (Identifier "idx"))"#
   );
 }
 

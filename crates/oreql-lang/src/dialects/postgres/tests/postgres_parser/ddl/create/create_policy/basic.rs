@@ -13,9 +13,8 @@ fn postgres__create_policy__for_select_using__should_parse() {
   (Identifier "tenant_isolation")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "orders"))
+  (Whitespace " ")
+  (Identifier "orders")
   (Whitespace " ")
   (KeywordFor "FOR")
   (Whitespace " ")

@@ -13,9 +13,8 @@ fn tsql__create_index__basic__should_parse() {
   (Identifier "ix_t_a")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -37,7 +36,7 @@ fn tsql__create_index__composite_asc_desc__should_parse() {
   (Identifier "ix_t_ab")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

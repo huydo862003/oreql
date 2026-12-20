@@ -34,7 +34,7 @@ impl ParserContext<'_> {
     D::parse_create_function_postfix_modifier(self);
 
     // Parse function name and optional parameter list
-    D::parse_function_reference(self);
+    D::parse_name_reference(self);
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.eat_next_significant_token::<D>(); // (
       self.parse_create_routine_params::<D>();
@@ -224,9 +224,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (ColumnDefinition
     (Identifier "x")
@@ -262,9 +261,8 @@ mod tests {
   (KeywordReplace "REPLACE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")
@@ -291,9 +289,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")
@@ -320,9 +317,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")
@@ -384,9 +380,8 @@ mod tests {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (ColumnDefinition
     (Identifier "x")

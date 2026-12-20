@@ -9,9 +9,8 @@ fn tsql__create_schema__authorization__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "sales"))
+  (Whitespace " ")
+  (Identifier "sales")
   (Whitespace " ")
   (KeywordAuthorization "AUTHORIZATION")
   (Whitespace " ")

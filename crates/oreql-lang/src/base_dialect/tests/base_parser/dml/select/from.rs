@@ -8,7 +8,7 @@ fn base__select__from_with_table_alias__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "t")
       (Dot ".")
@@ -18,9 +18,8 @@ fn base__select__from_with_table_alias__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "my_table"))
+        (Whitespace " ")
+        (Identifier "my_table")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")
@@ -36,7 +35,7 @@ fn base__select__from_with_bare_table_alias__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "t")
       (Dot ".")
@@ -46,9 +45,8 @@ fn base__select__from_with_bare_table_alias__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "my_table"))
+        (Whitespace " ")
+        (Identifier "my_table")
         (Whitespace " ")
         (Identifier "t")))))"#
   );
@@ -62,14 +60,13 @@ fn base__select__from_with_schema_qualified_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
+      (DotExpression
         (Whitespace " ")
         (Identifier "myschema")
         (Dot ".")
@@ -85,9 +82,8 @@ fn base__select__from_with_subquery__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

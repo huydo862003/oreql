@@ -15,9 +15,8 @@ fn tsql__select__generate_series__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (CallExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "GENERATE_SERIES"))
+        (Whitespace " ")
+        (Identifier "GENERATE_SERIES")
         (LParen "(")
         (NumberLiteral
           (Number "1"))

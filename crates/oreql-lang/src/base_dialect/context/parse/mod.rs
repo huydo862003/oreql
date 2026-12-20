@@ -241,9 +241,9 @@ impl ParserContext<'_> {
   /// Parse a comma-separated list of table references: `table, table, ...`
   #[inline]
   pub fn parse_comma_separated_table_references<D: DialectParser>(&mut self) {
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
     }
   }
 

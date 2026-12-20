@@ -11,9 +11,8 @@ fn sqlite__insert_values() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordValues "VALUES")
@@ -43,17 +42,14 @@ fn sqlite__insert_with_column_list() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b"))
+    (Whitespace " ")
+    (Identifier "b")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -84,23 +80,20 @@ fn sqlite__insert_from_select() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s"))))))"#
+        (Whitespace " ")
+        (Identifier "s")))))"#
   );
 }
 
@@ -117,9 +110,8 @@ fn sqlite__insert_default_values() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (ValuesClause
     (Whitespace " ")
     (KeywordDefault "DEFAULT")

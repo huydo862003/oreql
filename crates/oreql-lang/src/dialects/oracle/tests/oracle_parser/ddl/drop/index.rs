@@ -9,8 +9,7 @@ fn oracle__drop_index__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx_emp_name")))"#
+  (Whitespace " ")
+  (Identifier "idx_emp_name"))"#
   );
 }

@@ -12,9 +12,8 @@ fn mysql__create_temporary_view() {
   (KeywordTemporary "TEMPORARY")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement

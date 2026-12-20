@@ -33,9 +33,8 @@ fn sqlite__with_cte() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }
 
@@ -54,8 +53,7 @@ fn sqlite__with_recursive_cte() {
       (Whitespace " ")
       (Identifier "cte")
       (LParen "(")
-      (ColumnReference
-        (Identifier "n"))
+      (Identifier "n")
       (RParen ")")
       (Whitespace " ")
       (KeywordAs "AS")
@@ -88,9 +86,8 @@ fn sqlite__with_recursive_cte() {
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "cte"))))
+              (Whitespace " ")
+              (Identifier "cte")))
           (WhereClause
             (Whitespace " ")
             (KeywordWhere "WHERE")
@@ -114,8 +111,7 @@ fn sqlite__with_recursive_cte() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }

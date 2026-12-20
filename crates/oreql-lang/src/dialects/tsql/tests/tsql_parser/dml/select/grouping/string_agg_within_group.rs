@@ -8,9 +8,8 @@ fn tsql__select__string_agg_within_group__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "grp"))
+    (Whitespace " ")
+    (Identifier "grp")
     (Comma ",")
     (WithinGroupExpression
       (CallExpression
@@ -40,7 +39,7 @@ fn tsql__select__string_agg_within_group__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
+      (DotExpression
         (Whitespace " ")
         (Identifier "dbo")
         (Dot ".")

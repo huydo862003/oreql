@@ -9,9 +9,8 @@ fn oracle__flashback_table__to_before_drop__should_parse() {
   (KeywordFlashback "FLASHBACK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordTo "TO")
   (Whitespace " ")

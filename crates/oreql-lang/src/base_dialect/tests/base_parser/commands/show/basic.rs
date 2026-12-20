@@ -13,9 +13,8 @@ fn base__show__with_tables_from_like__should_parse() {
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "mydb")))
+    (Whitespace " ")
+    (Identifier "mydb"))
   (Whitespace " ")
   (KeywordLike "LIKE")
   (StringLiteral
@@ -34,9 +33,8 @@ fn base__show__with_create_table__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users")))"#
+  (Whitespace " ")
+  (Identifier "users"))"#
   );
 }
 
@@ -53,8 +51,7 @@ fn base__show__with_table_status__should_parse() {
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "mydb"))))"#
+    (Whitespace " ")
+    (Identifier "mydb")))"#
   );
 }

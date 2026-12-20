@@ -11,25 +11,22 @@ fn postgres__create_materialized_view__with_no_data__should_parse() {
   (KeywordMaterialized "MATERIALIZED")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "mv_t"))
+  (Whitespace " ")
+  (Identifier "mv_t")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id")))
+      (Whitespace " ")
+      (Identifier "id"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))))
+        (Whitespace " ")
+        (Identifier "t"))))
   (Whitespace " ")
   (KeywordWith "WITH")
   (Whitespace " ")

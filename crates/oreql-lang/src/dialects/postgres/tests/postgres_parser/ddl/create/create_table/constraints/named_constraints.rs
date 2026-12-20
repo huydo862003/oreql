@@ -10,9 +10,8 @@ fn postgres__create_table__named_column_primary_key__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "\"foo\""))
+  (Whitespace " ")
+  (Identifier "\"foo\"")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -42,9 +41,8 @@ fn postgres__create_table__named_foreign_key_table_constraint__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "\"Track\""))
+  (Whitespace " ")
+  (Identifier "\"Track\"")
   (Whitespace " ")
   (LParen "(")
   (ForeignKeyConstraint
@@ -57,19 +55,16 @@ fn postgres__create_table__named_foreign_key_table_constraint__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "\"TrackId\"")))
+      (Identifier "\"TrackId\""))
     (RParen ")")
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "\"Artist\""))
+      (Whitespace " ")
+      (Identifier "\"Artist\"")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "\"ArtistId\"")))
+        (Identifier "\"ArtistId\""))
       (RParen ")")))
   (RParen ")"))"#
   );
@@ -85,9 +80,8 @@ fn postgres__create_table__named_primary_key_table_constraint__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -123,9 +117,8 @@ fn postgres__create_table__named_unique_table_constraint__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -161,9 +154,8 @@ fn postgres__create_table__named_check_table_constraint__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

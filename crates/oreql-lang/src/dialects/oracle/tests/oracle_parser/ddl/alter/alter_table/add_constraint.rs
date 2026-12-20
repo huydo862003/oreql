@@ -9,9 +9,8 @@ fn oracle__alter_table__add_pk_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
@@ -24,8 +23,7 @@ fn oracle__alter_table__add_pk_constraint__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")")))"#
   );
 }
@@ -39,9 +37,8 @@ fn oracle__alter_table__add_fk_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
@@ -54,20 +51,17 @@ fn oracle__alter_table__add_fk_constraint__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "dept_id")))
+      (Identifier "dept_id"))
     (RParen ")")
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "dept"))
+      (Whitespace " ")
+      (Identifier "dept")
       (Whitespace " ")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "id")))
+        (Identifier "id"))
       (RParen ")")
       (OnDeleteAction
         (Whitespace " ")
@@ -88,9 +82,8 @@ fn oracle__alter_table__add_check_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")

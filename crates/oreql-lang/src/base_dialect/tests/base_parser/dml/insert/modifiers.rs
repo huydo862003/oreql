@@ -14,17 +14,14 @@ fn base__insert__with_or_replace__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))
+    (Whitespace " ")
+    (Identifier "users")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name"))
+    (Whitespace " ")
+    (Identifier "name")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -54,13 +51,11 @@ fn base__insert__with_ignore__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))
+    (Whitespace " ")
+    (Identifier "users")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

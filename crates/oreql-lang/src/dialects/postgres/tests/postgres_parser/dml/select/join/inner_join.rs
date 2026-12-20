@@ -9,25 +9,22 @@ fn postgres__select__inner_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordInner "INNER")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")

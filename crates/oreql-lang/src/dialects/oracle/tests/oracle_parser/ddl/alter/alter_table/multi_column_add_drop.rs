@@ -9,9 +9,8 @@ fn oracle__alter_table__multi_column_add_drop__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
@@ -42,9 +41,8 @@ fn oracle__alter_table__multi_column_add_drop__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordDrop "DROP")
   (Whitespace " ")

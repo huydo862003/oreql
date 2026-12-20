@@ -22,9 +22,8 @@ fn base__create_trigger__redundant_before_on__should_recover_on() {
     (Identifier "FOO"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")

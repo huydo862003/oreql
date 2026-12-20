@@ -19,16 +19,14 @@ fn postgres__delete__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id")))
+          (Whitespace " ")
+          (Identifier "id"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "t"))))
+            (Whitespace " ")
+            (Identifier "t")))
         (WhereClause
           (Whitespace " ")
           (KeywordWhere "WHERE")
@@ -48,9 +46,8 @@ fn postgres__delete__with_cte__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -65,16 +62,14 @@ fn postgres__delete__with_cte__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "id")))
+            (Whitespace " ")
+            (Identifier "id"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "to_delete"))))))
+              (Whitespace " ")
+              (Identifier "to_delete")))))
       (RParen ")"))))"#
   );
 }

@@ -20,9 +20,8 @@ fn sqlite__create_trigger_statement__with_insert_body__should_parse() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")
@@ -72,9 +71,8 @@ fn sqlite__create_trigger_statement__with_update_body_and_when_clause__should_pa
     (Identifier "balance"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "accounts"))
+  (Whitespace " ")
+  (Identifier "accounts")
   (WhenClause
     (Whitespace " ")
     (KeywordWhen "WHEN")

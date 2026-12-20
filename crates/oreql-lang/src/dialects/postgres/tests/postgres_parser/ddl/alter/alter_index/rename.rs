@@ -9,15 +9,13 @@ fn postgres__alter_index__rename__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "myidx"))
+  (Whitespace " ")
+  (Identifier "myidx")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "newidx")))"#
+  (Whitespace " ")
+  (Identifier "newidx"))"#
   );
 }

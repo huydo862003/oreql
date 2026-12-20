@@ -19,8 +19,7 @@ fn sqlite__reindex_statement__with_table_name__should_parse() {
     "REINDEX t",
     r#"(ReindexStatement
   (KeywordReindex "REINDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

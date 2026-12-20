@@ -10,8 +10,7 @@ fn postgres__create_database__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
   );
 }

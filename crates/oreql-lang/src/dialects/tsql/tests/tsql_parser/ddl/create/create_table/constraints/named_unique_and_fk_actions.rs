@@ -9,9 +9,8 @@ fn tsql__create_table__named_unique_and_fk_actions__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -43,8 +42,7 @@ fn tsql__create_table__named_unique_and_fk_actions__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "email")))
+      (Identifier "email"))
     (RParen ")"))
   (Comma ",")
   (ForeignKeyConstraint
@@ -58,19 +56,16 @@ fn tsql__create_table__named_unique_and_fk_actions__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "uid")))
+      (Identifier "uid"))
     (RParen ")")
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "users"))
+      (Whitespace " ")
+      (Identifier "users")
       (LParen "(")
       (OrderedExpression
-        (ColumnReference
-          (Identifier "id")))
+        (Identifier "id"))
       (RParen ")")
       (OnDeleteAction
         (Whitespace " ")

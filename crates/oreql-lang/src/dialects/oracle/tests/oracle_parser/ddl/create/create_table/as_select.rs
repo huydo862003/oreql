@@ -9,9 +9,8 @@ fn oracle__create_table__as_select__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
@@ -24,8 +23,7 @@ fn oracle__create_table__as_select__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "u"))))))"#
+        (Whitespace " ")
+        (Identifier "u")))))"#
   );
 }

@@ -10,17 +10,14 @@ fn postgres__insert__keywords_as_identifiers() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (KeywordExclusive "exclusive"))
+    (Whitespace " ")
+    (KeywordExclusive "exclusive")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (KeywordShare "share"))
+    (KeywordShare "share")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (KeywordMode "mode"))
+    (Whitespace " ")
+    (KeywordMode "mode")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")

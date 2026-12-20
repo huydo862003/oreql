@@ -9,15 +9,13 @@ fn oracle__alter_sequence__rename__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq"))
+  (Whitespace " ")
+  (Identifier "seq")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq2")))"#
+  (Whitespace " ")
+  (Identifier "seq2"))"#
   );
 }

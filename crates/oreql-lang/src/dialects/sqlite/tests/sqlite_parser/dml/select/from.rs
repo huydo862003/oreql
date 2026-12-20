@@ -16,7 +16,7 @@ fn sqlite__select_statement__with_schema_qualified_table_in_from__should_parse()
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
+      (DotExpression
         (Whitespace " ")
         (Identifier "main")
         (Dot ".")
@@ -33,7 +33,7 @@ fn sqlite__select_statement__with_aliased_table_in_from__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "t")
       (Dot ".")
@@ -43,9 +43,8 @@ fn sqlite__select_statement__with_aliased_table_in_from__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))
+        (Whitespace " ")
+        (Identifier "t")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")
@@ -62,9 +61,8 @@ fn sqlite__select_statement__with_subquery_in_from__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -76,16 +74,14 @@ fn sqlite__select_statement__with_subquery_in_from__should_parse() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (ColumnReference
-                (Whitespace " ")
-                (Identifier "a")))
+              (Whitespace " ")
+              (Identifier "a"))
             (FromClause
               (Whitespace " ")
               (KeywordFrom "FROM")
               (TableExpression
-                (TableReference
-                  (Whitespace " ")
-                  (Identifier "t")))))
+                (Whitespace " ")
+                (Identifier "t"))))
           (RParen ")"))
         (Whitespace " ")
         (KeywordAs "AS")
@@ -111,9 +107,8 @@ fn sqlite__select_statement__with_table_valued_function_in_from__should_parse() 
     (KeywordFrom "FROM")
     (TableExpression
       (CallExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "GENERATE_SERIES"))
+        (Whitespace " ")
+        (Identifier "GENERATE_SERIES")
         (LParen "(")
         (NumberLiteral
           (Number "1"))

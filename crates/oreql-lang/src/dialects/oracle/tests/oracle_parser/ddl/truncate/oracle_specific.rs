@@ -9,9 +9,8 @@ fn oracle__truncate_table__drop_storage__should_parse() {
   (KeywordTruncate "TRUNCATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordDrop "DROP")
   (Whitespace " ")

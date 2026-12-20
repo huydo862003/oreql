@@ -10,9 +10,8 @@ fn mysql__create_table__keywords_as_identifiers() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "fail"))
+  (Whitespace " ")
+  (Identifier "fail")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

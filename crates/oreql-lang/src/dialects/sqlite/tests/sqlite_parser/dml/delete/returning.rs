@@ -12,9 +12,8 @@ fn sqlite__delete_returning() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")

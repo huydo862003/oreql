@@ -10,9 +10,8 @@ fn mysql__named_primary_key_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (PrimaryKeyConstraint
@@ -25,8 +24,7 @@ fn mysql__named_primary_key_constraint() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")"))
   (RParen ")"))"#
   );
@@ -42,9 +40,8 @@ fn mysql__named_unique_constraint() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -64,8 +61,7 @@ fn mysql__named_unique_constraint() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "a")))
+      (Identifier "a"))
     (RParen ")"))
   (RParen ")"))"#
   );

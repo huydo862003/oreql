@@ -9,9 +9,8 @@ fn mysql__update__with_subquery_in_set() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -37,9 +36,8 @@ fn mysql__update__with_subquery_in_set() {
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "s")))))
+              (Whitespace " ")
+              (Identifier "s"))))
         (RParen ")")))))"#
   );
 }

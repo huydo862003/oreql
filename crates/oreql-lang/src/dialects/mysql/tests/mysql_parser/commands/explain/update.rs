@@ -11,9 +11,8 @@ fn mysql__explain_update__should_parse() {
     (Whitespace " ")
     (KeywordUpdate "UPDATE")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "users")))
+      (Whitespace " ")
+      (Identifier "users"))
     (SetClause
       (Whitespace " ")
       (KeywordSet "SET")

@@ -16,9 +16,8 @@ fn oracle__select__flashback_as_of_timestamp__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableSampleExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "emp"))
+        (Whitespace " ")
+        (Identifier "emp")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")

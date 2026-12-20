@@ -16,7 +16,7 @@ fn tsql__create_index__clustered_and_unique_clustered__should_parse() {
   (Identifier "ix_t_id")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -45,7 +45,7 @@ fn tsql__create_index__covering_and_partial__should_parse() {
   (Identifier "ix_t_cov")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

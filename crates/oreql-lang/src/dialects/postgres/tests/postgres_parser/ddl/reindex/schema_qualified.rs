@@ -10,7 +10,7 @@ fn postgres__reindex__schema_qualified__should_parse() {
   (KeywordReindex "REINDEX")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "myschema")
     (Dot ".")

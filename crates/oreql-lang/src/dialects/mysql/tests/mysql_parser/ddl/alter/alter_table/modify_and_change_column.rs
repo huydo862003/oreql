@@ -9,9 +9,8 @@ fn mysql__alter_table__modify_and_change_column_positioning__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordModify "MODIFY")
   (Whitespace " ")
@@ -44,9 +43,8 @@ fn mysql__alter_table__modify_and_change_column_positioning__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordChange "CHANGE")
   (Whitespace " ")

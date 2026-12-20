@@ -9,9 +9,8 @@ fn oracle__drop_schema__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "hr"))
+  (Whitespace " ")
+  (Identifier "hr")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#

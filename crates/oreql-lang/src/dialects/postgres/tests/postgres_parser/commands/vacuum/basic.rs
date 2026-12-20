@@ -19,8 +19,7 @@ fn postgres__vacuum__table__should_parse() {
     "VACUUM t",
     r#"(VacuumStatement
   (KeywordVacuum "VACUUM")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

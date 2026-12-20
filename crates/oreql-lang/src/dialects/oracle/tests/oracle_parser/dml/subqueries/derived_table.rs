@@ -8,7 +8,7 @@ fn oracle__subquery__derived_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "d")
       (Dot ".")
@@ -35,9 +35,8 @@ fn oracle__subquery__derived_table__should_parse() {
               (Whitespace " ")
               (KeywordFrom "FROM")
               (TableExpression
-                (TableReference
-                  (Whitespace " ")
-                  (Identifier "t")))))
+                (Whitespace " ")
+                (Identifier "t"))))
           (RParen ")"))
         (Whitespace " ")
         (Identifier "d")))))"#

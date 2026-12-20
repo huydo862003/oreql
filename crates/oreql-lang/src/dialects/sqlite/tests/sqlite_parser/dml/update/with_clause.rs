@@ -31,9 +31,8 @@ fn sqlite__update_statement__with_cte__should_parse() {
   (Whitespace " ")
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

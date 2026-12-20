@@ -22,9 +22,8 @@ fn sqlite__temporary_trigger() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")
@@ -59,9 +58,8 @@ fn sqlite__temp_trigger() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")

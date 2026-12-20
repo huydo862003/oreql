@@ -66,7 +66,7 @@ impl ParserContext<'_> {
       OreqlDiagnosticKind::ExpectedToken { expected: "ON" },
     );
     self.parse_repeatable_dispatch::<D>(&D::parser_config().create_index_post_on_modifiers);
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
 
     // Post-ON / pre-column-list properties via dispatch table, e.g PostgreSQL `USING method`
     D::parse_create_index_post_on(self);
@@ -227,9 +227,8 @@ mod tests {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -250,9 +249,8 @@ mod tests {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -287,9 +285,8 @@ mod tests {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -320,9 +317,8 @@ mod tests {
   (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

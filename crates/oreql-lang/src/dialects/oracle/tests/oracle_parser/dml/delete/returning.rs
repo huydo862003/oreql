@@ -11,9 +11,8 @@ fn oracle__delete__returning_into__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp"))))
+      (Whitespace " ")
+      (Identifier "emp")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -29,14 +28,12 @@ fn oracle__delete__returning_into__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name")))
+    (Whitespace " ")
+    (Identifier "name"))
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "v_name"))))"#
+    (Whitespace " ")
+    (Identifier "v_name")))"#
   );
 }

@@ -10,9 +10,8 @@ fn postgres__create_sequence__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (Whitespace " ")
   (KeywordStartWith "START WITH")
   (NumberLiteral
@@ -38,8 +37,7 @@ fn postgres__create_sequence__if_not_exists__should_parse() {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s")))"#
+  (Whitespace " ")
+  (Identifier "s"))"#
   );
 }

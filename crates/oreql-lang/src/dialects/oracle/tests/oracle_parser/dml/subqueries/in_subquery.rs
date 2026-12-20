@@ -14,9 +14,8 @@ fn oracle__subquery__in__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -31,16 +30,14 @@ fn oracle__subquery__in__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "b")))
+            (Whitespace " ")
+            (Identifier "b"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "u"))))))
+              (Whitespace " ")
+              (Identifier "u")))))
       (RParen ")"))))"#
   );
 }

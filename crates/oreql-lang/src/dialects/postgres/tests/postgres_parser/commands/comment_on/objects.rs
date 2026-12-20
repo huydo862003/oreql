@@ -11,9 +11,8 @@ fn postgres__comment_on_view__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp_view"))
+  (Whitespace " ")
+  (Identifier "emp_view")
   (Whitespace " ")
   (KeywordIs "IS")
   (StringLiteral
@@ -33,9 +32,8 @@ fn postgres__comment_on_index__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx_emp"))
+  (Whitespace " ")
+  (Identifier "idx_emp")
   (Whitespace " ")
   (KeywordIs "IS")
   (StringLiteral
@@ -55,9 +53,8 @@ fn postgres__comment_on_function__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "fn_calc"))
+  (Whitespace " ")
+  (Identifier "fn_calc")
   (Whitespace " ")
   (KeywordIs "IS")
   (StringLiteral
@@ -77,9 +74,8 @@ fn postgres__comment_on_database__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "app_db"))
+  (Whitespace " ")
+  (Identifier "app_db")
   (Whitespace " ")
   (KeywordIs "IS")
   (StringLiteral

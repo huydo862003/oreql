@@ -21,11 +21,11 @@ pub fn parse_tsql_receive_statement(context: &mut ParserContext<'_>) {
     OreqlSyntaxKind::KeywordFrom,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "FROM" },
   );
-  TsqlDialect::parse_table_reference(context);
+  TsqlDialect::parse_name_reference(context);
   if context.is_at_significant_kind::<TsqlDialect>(OreqlSyntaxKind::KeywordInto) {
     context.builder.start_node();
     context.eat_next_significant_token::<TsqlDialect>(); // INTO
-    TsqlDialect::parse_table_reference(context);
+    TsqlDialect::parse_name_reference(context);
     context.builder.finish_node(OreqlSyntaxKind::IntoClause);
   }
   if context.is_at_significant_kind::<TsqlDialect>(OreqlSyntaxKind::KeywordWhere) {

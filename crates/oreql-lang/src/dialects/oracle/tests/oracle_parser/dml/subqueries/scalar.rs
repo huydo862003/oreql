@@ -24,16 +24,14 @@ fn oracle__subquery__scalar__should_parse() {
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
-              (Whitespace " ")
-              (Identifier "u")))))
+            (Whitespace " ")
+            (Identifier "u"))))
       (RParen ")")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

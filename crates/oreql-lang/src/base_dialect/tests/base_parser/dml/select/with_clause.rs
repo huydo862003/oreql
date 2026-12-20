@@ -32,9 +32,8 @@ fn base__select_with_cte() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }
 
@@ -51,12 +50,10 @@ fn base__select_with_cte_columns() {
       (Identifier "cte")
       (Whitespace " ")
       (LParen "(")
-      (ColumnReference
-        (Identifier "a"))
+      (Identifier "a")
       (Comma ",")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "b"))
+      (Whitespace " ")
+      (Identifier "b")
       (RParen ")")
       (Whitespace " ")
       (KeywordAs "AS")
@@ -83,8 +80,7 @@ fn base__select_with_cte_columns() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }

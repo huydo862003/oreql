@@ -13,13 +13,11 @@ fn oracle__insert_all__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t1"))
+    (Whitespace " ")
+    (Identifier "t1")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (KeywordA "a"))
+    (KeywordA "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -33,13 +31,11 @@ fn oracle__insert_all__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t2"))
+    (Whitespace " ")
+    (Identifier "t2")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "b"))
+    (Identifier "b")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -61,9 +57,8 @@ fn oracle__insert_all__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "DUAL"))))))"#
+        (Whitespace " ")
+        (Identifier "DUAL")))))"#
   );
 }
 
@@ -78,13 +73,11 @@ fn oracle__insert__returning_into__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (KeywordA "a"))
+    (KeywordA "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -98,14 +91,12 @@ fn oracle__insert__returning_into__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id")))
+    (Whitespace " ")
+    (Identifier "id"))
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "v_id"))))"#
+    (Whitespace " ")
+    (Identifier "v_id")))"#
   );
 }

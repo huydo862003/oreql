@@ -9,14 +9,12 @@ fn mysql__create_table__like_table__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t2"))
+  (Whitespace " ")
+  (Identifier "t2")
   (TableCopyClause
     (Whitespace " ")
     (KeywordLike "LIKE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t1"))))"#
+    (Whitespace " ")
+    (Identifier "t1")))"#
   );
 }

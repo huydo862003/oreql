@@ -14,7 +14,7 @@ fn tsql__grant_select__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "dbo")
       (Dot ".")

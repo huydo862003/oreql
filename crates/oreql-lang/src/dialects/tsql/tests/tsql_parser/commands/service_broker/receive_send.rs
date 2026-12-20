@@ -48,8 +48,7 @@ fn tsql__commands__receive_top_from_queue__should_parse() {
   (Identifier "message_body")
   (Whitespace " ")
   (KeywordFrom "FROM")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "q1")))"#
+  (Whitespace " ")
+  (Identifier "q1"))"#
   );
 }

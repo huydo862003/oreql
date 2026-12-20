@@ -37,9 +37,8 @@ fn sqlite__explain_select_from() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }
 
@@ -55,16 +54,14 @@ fn sqlite__explain_select_where() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))
+        (Whitespace " ")
+        (Identifier "t")))
     (WhereClause
       (Whitespace " ")
       (KeywordWhere "WHERE")

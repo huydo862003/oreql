@@ -14,9 +14,8 @@ fn postgres__revoke__cascade__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList
@@ -43,9 +42,8 @@ fn postgres__revoke__restrict__should_parse() {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList
@@ -80,9 +78,8 @@ fn postgres__revoke__grant_option_for__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordSchema "SCHEMA")
-    (SchemaReference
-      (Whitespace " ")
-      (Identifier "myschema")))
+    (Whitespace " ")
+    (Identifier "myschema"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList

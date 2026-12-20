@@ -16,9 +16,8 @@ fn mysql__create_index__fulltext__should_parse() {
   (Identifier "idx_ft")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "docs"))
+  (Whitespace " ")
+  (Identifier "docs")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -43,9 +42,8 @@ fn mysql__create_index__spatial__should_parse() {
   (Identifier "idx_sp")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "geo"))
+  (Whitespace " ")
+  (Identifier "geo")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

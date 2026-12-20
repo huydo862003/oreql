@@ -16,9 +16,9 @@ fn parse_tsql_enable_or_disable(context: &mut ParserContext<'_>, node_kind: Oreq
     },
   );
   if !context.eat_if::<TsqlDialect>(OreqlSyntaxKind::KeywordAll) {
-    TsqlDialect::parse_table_reference(context);
+    TsqlDialect::parse_name_reference(context);
     while context.eat_if::<TsqlDialect>(OreqlSyntaxKind::Comma) {
-      TsqlDialect::parse_table_reference(context);
+      TsqlDialect::parse_name_reference(context);
     }
   }
   context.expect::<TsqlDialect>(
@@ -28,7 +28,7 @@ fn parse_tsql_enable_or_disable(context: &mut ParserContext<'_>, node_kind: Oreq
   if context.eat_if::<TsqlDialect>(OreqlSyntaxKind::KeywordAll) {
     TsqlDialect::parse_identifier(context); // SERVER
   } else if !context.eat_if::<TsqlDialect>(OreqlSyntaxKind::KeywordDatabase) {
-    TsqlDialect::parse_table_reference(context);
+    TsqlDialect::parse_name_reference(context);
   }
   context.builder.finish_node(node_kind);
 }

@@ -10,17 +10,14 @@ fn oracle__insert__log_errors_reject_limit__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name"))
+    (Whitespace " ")
+    (Identifier "name")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -41,9 +38,8 @@ fn oracle__insert__log_errors_reject_limit__should_parse() {
   (Identifier "ERRORS")
   (Whitespace " ")
   (KeywordInto "INTO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "err_t"))
+  (Whitespace " ")
+  (Identifier "err_t")
   (Whitespace " ")
   (Identifier "REJECT")
   (Whitespace " ")

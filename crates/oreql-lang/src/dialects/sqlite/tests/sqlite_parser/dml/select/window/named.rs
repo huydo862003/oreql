@@ -9,9 +9,8 @@ fn sqlite__select__window_function_named_window__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
     (WindowCallExpression
       (CallExpression
@@ -28,9 +27,8 @@ fn sqlite__select__window_function_named_window__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WindowClause
     (Whitespace " ")
     (KeywordWindow "WINDOW")
@@ -76,9 +74,8 @@ fn sqlite__named_window() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WindowClause
     (Whitespace " ")
     (KeywordWindow "WINDOW")
@@ -121,9 +118,8 @@ fn sqlite__window_function_named_window_reference() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WindowClause
     (Whitespace " ")
     (KeywordWindow "WINDOW")

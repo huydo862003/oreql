@@ -30,7 +30,7 @@ impl ParserContext<'_> {
     } else if self.is_at_significant_kind::<D>(OreqlSyntaxKind::String) {
       self.eat_next_significant_token::<D>();
     } else {
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         self.parse_parenthesized_column_reference_list::<D>();
       }
@@ -130,7 +130,7 @@ impl ParserContext<'_> {
     }
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordInto) {
       self.eat_if::<D>(OreqlSyntaxKind::KeywordTable);
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
     }
     self.builder.finish_node(OreqlSyntaxKind::LoadStatement);
   }

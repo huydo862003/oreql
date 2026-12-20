@@ -9,7 +9,7 @@ fn tsql__alter_table__alter_column_collate__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -18,9 +18,8 @@ fn tsql__alter_table__alter_column_collate__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordColumn "COLUMN")
-  (ColumnReference
-    (Whitespace " ")
-    (Identifier "name"))
+  (Whitespace " ")
+  (Identifier "name")
   (DataType
     (Whitespace " ")
     (KeywordNvarchar "NVARCHAR")

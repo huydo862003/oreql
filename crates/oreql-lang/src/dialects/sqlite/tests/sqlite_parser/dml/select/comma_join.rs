@@ -9,24 +9,20 @@ fn sqlite__select_comma_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "b")))
+    (Whitespace " ")
+    (Identifier "b"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t1")))
+      (Whitespace " ")
+      (Identifier "t1"))
     (Comma ",")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t2")))))"#
+      (Whitespace " ")
+      (Identifier "t2"))))"#
   );
 }

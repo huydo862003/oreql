@@ -10,9 +10,8 @@ fn postgres__drop_database__basic__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
   );
 }
 
@@ -31,8 +30,7 @@ fn postgres__drop_database__if_exists__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
   );
 }

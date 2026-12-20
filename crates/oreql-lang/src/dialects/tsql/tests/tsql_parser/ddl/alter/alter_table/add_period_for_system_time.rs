@@ -9,7 +9,7 @@ fn tsql__alter_table__add_period_for_system_time__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -25,12 +25,10 @@ fn tsql__alter_table__add_period_for_system_time__should_parse() {
     (KeywordSystemTime "SYSTEM_TIME")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "ValidFrom"))
+    (Identifier "ValidFrom")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "ValidTo"))
+    (Whitespace " ")
+    (Identifier "ValidTo")
     (RParen ")")))"#
   );
 }

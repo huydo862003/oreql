@@ -11,7 +11,7 @@ pub fn parse_oracle_create_procedure(context: &mut ParserContext<'_>) {
     context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordReplace);
   }
   context.eat_next_significant_token::<OracleDialect>(); // PROCEDURE
-  OracleDialect::parse_function_reference(context);
+  OracleDialect::parse_name_reference(context);
   if context.eat_if::<OracleDialect>(OreqlSyntaxKind::LParen) {
     if !context.is_at_significant_kind::<OracleDialect>(OreqlSyntaxKind::RParen) {
       loop {
@@ -67,7 +67,7 @@ pub fn parse_oracle_create_database_link(context: &mut ParserContext<'_>) {
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordPublic);
   context.eat_next_significant_token::<OracleDialect>(); // DATABASE
   context.eat_next_significant_token::<OracleDialect>(); // LINK
-  OracleDialect::parse_table_reference(context);
+  OracleDialect::parse_name_reference(context);
   if context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordConnect) {
     context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordTo);
     OracleDialect::parse_identifier(context);
@@ -94,12 +94,12 @@ pub fn parse_oracle_create_synonym(context: &mut ParserContext<'_>) {
   }
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordPublic);
   context.eat_next_significant_token::<OracleDialect>(); // SYNONYM
-  OracleDialect::parse_table_reference(context);
+  OracleDialect::parse_name_reference(context);
   context.expect::<OracleDialect>(
     OreqlSyntaxKind::KeywordFor,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "FOR" },
   );
-  OracleDialect::parse_table_reference(context);
+  OracleDialect::parse_name_reference(context);
   context
     .builder
     .finish_node(OreqlSyntaxKind::CreateSynonymStatement);

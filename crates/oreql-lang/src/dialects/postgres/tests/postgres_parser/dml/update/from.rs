@@ -9,9 +9,8 @@ fn postgres__update__from__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -30,9 +29,8 @@ fn postgres__update__from__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "s"))))
+      (Whitespace " ")
+      (Identifier "s")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

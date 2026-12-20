@@ -8,9 +8,8 @@ fn postgres__truncate__cascade__should_parse() {
     "TRUNCATE t CASCADE",
     r#"(TruncateTableStatement
   (KeywordTruncate "TRUNCATE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#
@@ -25,9 +24,8 @@ fn postgres__truncate__restrict__should_parse() {
     "TRUNCATE t RESTRICT",
     r#"(TruncateTableStatement
   (KeywordTruncate "TRUNCATE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordRestrict "RESTRICT")))"#
@@ -42,13 +40,11 @@ fn postgres__truncate__multiple_tables_cascade__should_parse() {
     "TRUNCATE t, s CASCADE",
     r#"(TruncateTableStatement
   (KeywordTruncate "TRUNCATE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Comma ",")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#

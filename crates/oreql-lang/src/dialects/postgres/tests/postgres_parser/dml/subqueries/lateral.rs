@@ -9,11 +9,10 @@ fn postgres__subquery__lateral_in_from__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a"))
+    (Whitespace " ")
+    (Identifier "a")
     (Comma ",")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "sub")
       (Dot ".")
@@ -22,9 +21,8 @@ fn postgres__subquery__lateral_in_from__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (Comma ",")
     (TableExpression
       (TableAliasExpression
@@ -37,16 +35,14 @@ fn postgres__subquery__lateral_in_from__should_parse() {
             (SelectStatement
               (SelectClause
                 (KeywordSelect "SELECT")
-                (ColumnReference
-                  (Whitespace " ")
-                  (Identifier "b")))
+                (Whitespace " ")
+                (Identifier "b"))
               (FromClause
                 (Whitespace " ")
                 (KeywordFrom "FROM")
                 (TableExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "s"))))
+                  (Whitespace " ")
+                  (Identifier "s")))
               (WhereClause
                 (Whitespace " ")
                 (KeywordWhere "WHERE")
@@ -79,16 +75,14 @@ fn postgres__subquery__exists_lateral__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -118,16 +112,14 @@ fn postgres__subquery__exists_lateral__should_parse() {
                     (SelectStatement
                       (SelectClause
                         (KeywordSelect "SELECT")
-                        (ColumnReference
-                          (Whitespace " ")
-                          (Identifier "b")))
+                        (Whitespace " ")
+                        (Identifier "b"))
                       (FromClause
                         (Whitespace " ")
                         (KeywordFrom "FROM")
                         (TableExpression
-                          (TableReference
-                            (Whitespace " ")
-                            (Identifier "s"))))
+                          (Whitespace " ")
+                          (Identifier "s")))
                       (WhereClause
                         (Whitespace " ")
                         (KeywordWhere "WHERE")

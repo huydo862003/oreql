@@ -9,25 +9,22 @@ fn postgres__select__left_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordLeft "LEFT")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -57,25 +54,22 @@ fn postgres__select__right_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordRight "RIGHT")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -105,17 +99,15 @@ fn postgres__select__full_outer_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordFull "FULL")
       (Whitespace " ")
@@ -123,9 +115,8 @@ fn postgres__select__full_outer_join__should_parse() {
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s")))
+        (Whitespace " ")
+        (Identifier "s"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")

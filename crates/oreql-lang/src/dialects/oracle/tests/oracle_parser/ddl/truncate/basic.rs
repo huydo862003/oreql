@@ -9,8 +9,7 @@ fn oracle__truncate__basic__should_parse() {
   (KeywordTruncate "TRUNCATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

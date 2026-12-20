@@ -9,9 +9,8 @@ fn postgres__lock__with_nowait__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (Whitespace " ")
   (KeywordNowait "NOWAIT"))"#
   );
@@ -26,9 +25,8 @@ fn postgres__lock__in_access_exclusive_mode_nowait__should_parse() {
   (KeywordLock "LOCK")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "users"))
+  (Whitespace " ")
+  (Identifier "users")
   (LockModeClause
     (Whitespace " ")
     (KeywordIn "IN")

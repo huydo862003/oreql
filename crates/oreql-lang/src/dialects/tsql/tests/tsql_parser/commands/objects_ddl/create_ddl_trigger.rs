@@ -13,9 +13,8 @@ fn tsql__commands__create_ddl_trigger__should_parse() {
   (Identifier "tr_safety")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (KeywordDatabase "DATABASE"))
+  (Whitespace " ")
+  (KeywordDatabase "DATABASE")
   (Whitespace " ")
   (KeywordFor "FOR")
   (Whitespace " ")

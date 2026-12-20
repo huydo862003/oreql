@@ -9,7 +9,7 @@ fn postgres__select__from_table_alias__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "t")
       (Dot ".")
@@ -19,9 +19,8 @@ fn postgres__select__from_table_alias__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "my_table"))
+        (Whitespace " ")
+        (Identifier "my_table")
         (Whitespace " ")
         (KeywordAs "AS")
         (Whitespace " ")
@@ -38,7 +37,7 @@ fn postgres__select__from_bare_table_alias__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "t")
       (Dot ".")
@@ -48,9 +47,8 @@ fn postgres__select__from_bare_table_alias__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "my_table"))
+        (Whitespace " ")
+        (Identifier "my_table")
         (Whitespace " ")
         (Identifier "t")))))"#
   );
@@ -65,14 +63,13 @@ fn postgres__select__from_schema_qualified__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
+      (DotExpression
         (Whitespace " ")
         (Identifier "myschema")
         (Dot ".")
@@ -89,9 +86,8 @@ fn postgres__select__from_subquery__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -128,24 +124,21 @@ fn postgres__select__from_cross_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))
+        (Whitespace " ")
+        (Identifier "t"))
       (Whitespace " ")
       (KeywordCross "CROSS")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s"))))))"#
+        (Whitespace " ")
+        (Identifier "s")))))"#
   );
 }

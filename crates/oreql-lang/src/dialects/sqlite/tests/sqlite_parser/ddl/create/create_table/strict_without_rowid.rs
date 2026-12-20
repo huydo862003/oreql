@@ -9,9 +9,8 @@ fn sqlite__create_table__without_rowid_and_strict__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "kv"))
+  (Whitespace " ")
+  (Identifier "kv")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -51,9 +50,8 @@ fn sqlite__create_table__strict_and_without_rowid_comma__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "kv"))
+  (Whitespace " ")
+  (Identifier "kv")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -86,9 +84,8 @@ fn sqlite__create_table__without_rowid_and_strict_no_comma__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "kv"))
+  (Whitespace " ")
+  (Identifier "kv")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -120,9 +117,8 @@ fn sqlite__create_table__post_schema_leading_comma__should_recover() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "kv"))
+  (Whitespace " ")
+  (Identifier "kv")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -150,9 +146,8 @@ fn sqlite__create_table__post_schema_trailing_comma__should_recover() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "kv"))
+  (Whitespace " ")
+  (Identifier "kv")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -183,9 +178,8 @@ fn sqlite__create_table__post_schema_double_comma__should_recover() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "kv"))
+  (Whitespace " ")
+  (Identifier "kv")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

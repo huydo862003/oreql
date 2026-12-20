@@ -10,9 +10,8 @@ fn mysql__create_view_with_columns() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (LParen "(")
   (Identifier "a")

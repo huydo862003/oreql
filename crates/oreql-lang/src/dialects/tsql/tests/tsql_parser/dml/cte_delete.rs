@@ -18,14 +18,13 @@ fn tsql__delete__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id")))
+          (Whitespace " ")
+          (Identifier "id"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "dbo")
               (Dot ".")
@@ -37,9 +36,8 @@ fn tsql__delete__with_cte__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte"))))
+      (Whitespace " ")
+      (Identifier "cte")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

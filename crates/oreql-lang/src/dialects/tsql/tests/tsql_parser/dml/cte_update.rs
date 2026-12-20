@@ -18,18 +18,16 @@ fn tsql__update__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id"))
+          (Whitespace " ")
+          (Identifier "id")
           (Comma ",")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "val")))
+          (Whitespace " ")
+          (Identifier "val"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "dbo")
               (Dot ".")
@@ -38,9 +36,8 @@ fn tsql__update__with_cte__should_parse() {
   (Whitespace " ")
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "cte")))
+    (Whitespace " ")
+    (Identifier "cte"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

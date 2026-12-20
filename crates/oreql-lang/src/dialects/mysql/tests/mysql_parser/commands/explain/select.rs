@@ -18,8 +18,7 @@ fn mysql__explain_select__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "users"))))))"#
+        (Whitespace " ")
+        (Identifier "users")))))"#
   );
 }

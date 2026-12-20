@@ -30,7 +30,7 @@ pub fn parse_tsql_alter_index(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // INDEX
   TsqlDialect::parse_identifier(context);
   if context.eat_if::<TsqlDialect>(OreqlSyntaxKind::KeywordOn) {
-    TsqlDialect::parse_table_reference(context);
+    TsqlDialect::parse_name_reference(context);
   }
   if matches!(
     context.next_significant_kind::<TsqlDialect>(),
@@ -50,9 +50,9 @@ pub fn parse_tsql_alter_index(context: &mut ParserContext<'_>) {
 #[inline]
 pub fn parse_tsql_alter_schema_transfer(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // TRANSFER
-  TsqlDialect::parse_table_reference(context);
+  TsqlDialect::parse_name_reference(context);
   if context.eat_if::<TsqlDialect>(OreqlSyntaxKind::DColon) {
-    TsqlDialect::parse_table_reference(context);
+    TsqlDialect::parse_name_reference(context);
   }
 }
 

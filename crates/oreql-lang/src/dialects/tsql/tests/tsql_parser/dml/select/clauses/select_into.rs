@@ -8,22 +8,19 @@ fn tsql__select__into_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "new_t"))))
+      (Whitespace " ")
+      (Identifier "new_t")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

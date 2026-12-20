@@ -19,9 +19,8 @@ fn sqlite__tablesample() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableSampleExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))
+        (Whitespace " ")
+        (Identifier "t")
         (TableSampleClause
           (Whitespace " ")
           (KeywordTableSample "TABLESAMPLE")
@@ -92,9 +91,8 @@ fn sqlite__for_update() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ForUpdateClause
     (Whitespace " ")
     (KeywordFor "FOR")
@@ -114,16 +112,14 @@ fn sqlite__qualify_clause() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (QualifyClause
     (Whitespace " ")
     (KeywordQualify "QUALIFY")
@@ -160,16 +156,14 @@ fn sqlite__group_by_rollup() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (GroupByClause
     (Whitespace " ")
     (KeywordGroupBy "GROUP BY")

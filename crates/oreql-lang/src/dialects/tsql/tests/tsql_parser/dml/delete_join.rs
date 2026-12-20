@@ -7,16 +7,15 @@ fn tsql__delete__alias_from_join__should_parse() {
     "DELETE t FROM dbo.t t INNER JOIN dbo.src s ON t.id = s.id",
     r#"(DeleteStatement
   (KeywordDelete "DELETE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
         (TableAliasExpression
-          (TableReference
+          (DotExpression
             (Whitespace " ")
             (Identifier "dbo")
             (Dot ".")
@@ -29,7 +28,7 @@ fn tsql__delete__alias_from_join__should_parse() {
       (KeywordJoin "JOIN")
       (TableExpression
         (TableAliasExpression
-          (TableReference
+          (DotExpression
             (Whitespace " ")
             (Identifier "dbo")
             (Dot ".")

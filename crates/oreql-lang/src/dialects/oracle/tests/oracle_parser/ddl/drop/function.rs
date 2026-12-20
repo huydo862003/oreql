@@ -9,8 +9,7 @@ fn oracle__drop_function__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "fn_calc")))"#
+  (Whitespace " ")
+  (Identifier "fn_calc"))"#
   );
 }

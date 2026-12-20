@@ -10,9 +10,8 @@ fn postgres__reindex__index__should_parse() {
   (KeywordReindex "REINDEX")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx_name")))"#
+  (Whitespace " ")
+  (Identifier "idx_name"))"#
   );
 }
 
@@ -26,9 +25,8 @@ fn postgres__reindex__table__should_parse() {
   (KeywordReindex "REINDEX")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }
 
@@ -42,9 +40,8 @@ fn postgres__reindex__schema__should_parse() {
   (KeywordReindex "REINDEX")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "myschema")))"#
+  (Whitespace " ")
+  (Identifier "myschema"))"#
   );
 }
 
@@ -58,8 +55,7 @@ fn postgres__reindex__database__should_parse() {
   (KeywordReindex "REINDEX")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
   );
 }

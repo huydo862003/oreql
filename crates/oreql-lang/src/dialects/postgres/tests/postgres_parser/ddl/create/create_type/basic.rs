@@ -10,9 +10,8 @@ fn postgres__create_type__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "mytype"))
+  (Whitespace " ")
+  (Identifier "mytype")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")

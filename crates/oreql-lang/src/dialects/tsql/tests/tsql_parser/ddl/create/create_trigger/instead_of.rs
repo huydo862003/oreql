@@ -15,7 +15,7 @@ fn tsql__create_trigger__instead_of_insert__should_parse() {
   (Identifier "tr_instead")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -36,30 +36,27 @@ fn tsql__create_trigger__instead_of_insert__should_parse() {
     (IntoClause
       (Whitespace " ")
       (KeywordInto "INTO")
-      (TableReference
+      (DotExpression
         (Whitespace " ")
         (Identifier "dbo")
         (Dot ".")
         (Identifier "t"))
       (Whitespace " ")
       (LParen "(")
-      (ColumnReference
-        (Identifier "id"))
+      (Identifier "id")
       (RParen ")"))
     (SelectStatement
       (SelectClause
         (Whitespace " ")
         (KeywordSelect "SELECT")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "id")))
+        (Whitespace " ")
+        (Identifier "id"))
       (FromClause
         (Whitespace " ")
         (KeywordFrom "FROM")
         (TableExpression
-          (TableReference
-            (Whitespace " ")
-            (Identifier "inserted"))))))
+          (Whitespace " ")
+          (Identifier "inserted")))))
   (Semicolon ";")
   (Whitespace " ")
   (KeywordEnd "END"))"#

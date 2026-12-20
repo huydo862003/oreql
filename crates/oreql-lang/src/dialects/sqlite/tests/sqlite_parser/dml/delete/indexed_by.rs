@@ -12,9 +12,8 @@ fn sqlite__delete_indexed_by() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ErrorNode
     (Whitespace " ")
     (KeywordIndexedBy "INDEXED BY")

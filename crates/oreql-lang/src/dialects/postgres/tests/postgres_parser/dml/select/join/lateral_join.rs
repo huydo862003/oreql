@@ -9,16 +9,14 @@ fn postgres__select__lateral_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (Comma ",")
     (TableExpression
       (TableAliasExpression
@@ -31,16 +29,14 @@ fn postgres__select__lateral_join__should_parse() {
             (SelectStatement
               (SelectClause
                 (KeywordSelect "SELECT")
-                (ColumnReference
-                  (Whitespace " ")
-                  (Identifier "b")))
+                (Whitespace " ")
+                (Identifier "b"))
               (FromClause
                 (Whitespace " ")
                 (KeywordFrom "FROM")
                 (TableExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "s"))))
+                  (Whitespace " ")
+                  (Identifier "s")))
               (WhereClause
                 (Whitespace " ")
                 (KeywordWhere "WHERE")

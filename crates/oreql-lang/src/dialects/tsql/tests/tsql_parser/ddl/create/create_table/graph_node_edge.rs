@@ -9,7 +9,7 @@ fn tsql__create_table__graph_node_edge__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -27,8 +27,7 @@ fn tsql__create_table__graph_node_edge__should_parse() {
   (RParen ")")
   (Whitespace " ")
   (KeywordAs "AS")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "NODE")))"#
+  (Whitespace " ")
+  (Identifier "NODE"))"#
   );
 }

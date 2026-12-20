@@ -47,8 +47,7 @@ fn postgres__select__window_function_filter__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "employees")))))"#
+      (Whitespace " ")
+      (Identifier "employees"))))"#
   );
 }

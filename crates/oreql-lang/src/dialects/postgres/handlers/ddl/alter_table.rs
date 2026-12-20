@@ -13,7 +13,7 @@ pub fn parse_alter_table_attach_partition(context: &mut ParserContext<'_>) {
       expected: "PARTITION",
     },
   );
-  PostgresDialect::parse_table_reference(context);
+  PostgresDialect::parse_name_reference(context);
   if matches!(
     context.next_significant_kind::<PostgresDialect>(),
     OreqlSyntaxKind::KeywordDefault | OreqlSyntaxKind::KeywordFor

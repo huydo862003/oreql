@@ -7,8 +7,7 @@ fn mysql__use_database__should_parse() {
     "USE app_db",
     r#"(UseStatement
   (KeywordUse "USE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "app_db")))"#
+  (Whitespace " ")
+  (Identifier "app_db"))"#
   );
 }

@@ -10,9 +10,8 @@ fn postgres__drop_view__basic__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v")))"#
+  (Whitespace " ")
+  (Identifier "v"))"#
   );
 }
 
@@ -31,9 +30,8 @@ fn postgres__drop_view__if_exists_restrict__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordRestrict "RESTRICT")))"#
@@ -52,8 +50,7 @@ fn postgres__drop_view__materialized__should_parse() {
   (KeywordMaterialized "MATERIALIZED")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "mv")))"#
+  (Whitespace " ")
+  (Identifier "mv"))"#
   );
 }

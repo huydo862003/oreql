@@ -15,9 +15,8 @@ fn sqlite__explain_delete() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))))"#
+        (Whitespace " ")
+        (Identifier "t")))))"#
   );
 }
 
@@ -36,9 +35,8 @@ fn sqlite__explain_delete_where() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))))
+        (Whitespace " ")
+        (Identifier "t")))
     (WhereClause
       (Whitespace " ")
       (KeywordWhere "WHERE")

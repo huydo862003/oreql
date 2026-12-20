@@ -9,7 +9,7 @@ fn tsql__commands__create_clr_aggregate__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordAggregate "AGGREGATE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -40,7 +40,7 @@ fn tsql__commands__create_clr_aggregate__should_parse() {
   (KeywordExternal "EXTERNAL")
   (Whitespace " ")
   (Identifier "NAME")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "MyAsm")
     (Dot ".")

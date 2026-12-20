@@ -10,9 +10,8 @@ fn postgres__create_function__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")
@@ -42,9 +41,8 @@ fn postgres__create_function__procedure__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordProcedure "PROCEDURE")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "p"))
+  (Whitespace " ")
+  (Identifier "p")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")

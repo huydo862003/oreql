@@ -17,9 +17,8 @@ fn tsql__update__top__should_parse() {
         (Number "10"))
       (RParen ")")))
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

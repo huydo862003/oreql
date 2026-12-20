@@ -14,7 +14,7 @@ fn tsql__commands__create_xml_schema_collection__should_parse() {
   (KeywordSchema "SCHEMA")
   (Whitespace " ")
   (Identifier "COLLECTION")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

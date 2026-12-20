@@ -10,9 +10,8 @@ fn postgres__drop_sequence__basic__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s")))"#
+  (Whitespace " ")
+  (Identifier "s"))"#
   );
 }
 
@@ -31,9 +30,8 @@ fn postgres__drop_sequence__if_exists_cascade__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#

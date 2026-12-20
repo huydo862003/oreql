@@ -20,9 +20,8 @@ fn mysql__create_trigger__basic() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")

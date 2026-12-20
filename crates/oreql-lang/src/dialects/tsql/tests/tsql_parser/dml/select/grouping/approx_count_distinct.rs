@@ -18,8 +18,7 @@ fn tsql__select__approx_count_distinct__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "events")))))"#
+      (Whitespace " ")
+      (Identifier "events"))))"#
   );
 }

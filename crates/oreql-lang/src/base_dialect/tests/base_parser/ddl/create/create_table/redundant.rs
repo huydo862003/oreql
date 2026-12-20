@@ -9,9 +9,8 @@ fn base__create_table__redundant_before_body__should_recover_schema() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (ErrorNode
     (Whitespace " ")
     (Identifier "FOO"))

@@ -20,9 +20,8 @@ fn sqlite__before_insert() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")
@@ -59,9 +58,8 @@ fn sqlite__instead_of_insert() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")

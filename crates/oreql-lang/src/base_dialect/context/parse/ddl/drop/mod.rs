@@ -57,11 +57,11 @@ impl ParserContext<'_> {
     // Target reference(s)
     match config.target_kind {
       ObjectTargetKind::TableList => self.parse_comma_separated_table_references::<D>(),
-      ObjectTargetKind::Table => D::parse_table_reference(self),
-      ObjectTargetKind::Schema => D::parse_schema_reference(self),
-      ObjectTargetKind::Database => D::parse_database_reference(self),
-      ObjectTargetKind::Function => D::parse_function_reference(self),
-      ObjectTargetKind::Type => D::parse_type_reference(self),
+      ObjectTargetKind::Table => D::parse_name_reference(self),
+      ObjectTargetKind::Schema => D::parse_name_reference(self),
+      ObjectTargetKind::Database => D::parse_name_reference(self),
+      ObjectTargetKind::Function => D::parse_name_reference(self),
+      ObjectTargetKind::Type => D::parse_name_reference(self),
     }
 
     // [2] post-name properties via dispatch table
@@ -103,7 +103,7 @@ impl ParserContext<'_> {
   pub(crate) fn parse_drop_on_table<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
     self.eat_next_significant_token::<D>(); // ON
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
   }
 }
 
@@ -122,9 +122,8 @@ mod tests {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
     );
   }
 
@@ -141,9 +140,8 @@ mod tests {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#
@@ -165,9 +163,8 @@ mod tests {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "mv1")))"#
+  (Whitespace " ")
+  (Identifier "mv1"))"#
     );
   }
 
@@ -179,13 +176,11 @@ mod tests {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t1"))
+  (Whitespace " ")
+  (Identifier "t1")
   (Comma ",")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t2")))"#
+  (Whitespace " ")
+  (Identifier "t2"))"#
     );
   }
 
@@ -197,9 +192,8 @@ mod tests {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
     );
   }
 
@@ -211,9 +205,8 @@ mod tests {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "my_func")))"#
+  (Whitespace " ")
+  (Identifier "my_func"))"#
     );
   }
 
@@ -242,14 +235,12 @@ mod tests {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx"))
+  (Whitespace " ")
+  (Identifier "idx")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#
@@ -269,9 +260,8 @@ mod tests {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordCascade "CASCADE")))"#

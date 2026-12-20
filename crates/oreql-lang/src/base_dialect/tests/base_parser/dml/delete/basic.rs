@@ -10,9 +10,8 @@ fn base__delete_tree_snapshot() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "users"))))
+      (Whitespace " ")
+      (Identifier "users")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")

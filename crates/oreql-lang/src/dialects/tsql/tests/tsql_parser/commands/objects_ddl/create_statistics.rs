@@ -13,7 +13,7 @@ fn tsql__commands__create_statistics_filtered__should_parse() {
   (Identifier "st_t")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

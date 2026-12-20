@@ -101,7 +101,7 @@ impl ParserContext<'_> {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTable));
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // TABLE
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     self.parse_unique_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
     self.builder.finish_node(OreqlSyntaxKind::TableStatement);
   }
@@ -199,22 +199,29 @@ impl ParserContext<'_> {
             OreqlSyntaxKind::LParen | OreqlSyntaxKind::LBracket
           ))
       {
-        // Simple identifier or dotted reference - wrap in ColumnReference (or QualifiedStarExpression for `t.*`)
-        self.builder.start_node();
+        // Simple identifier or dotted reference - emit bare or as DotExpression (or QualifiedStarExpression for `t.*`)
+        let col_checkpoint = self.builder.checkpoint();
         self.eat_next_significant_token::<D>();
         let mut is_star = false;
+        let mut is_dotted = false;
         while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
+          if !is_dotted {
+            is_dotted = true;
+            self.builder.start_node_at(col_checkpoint);
+          }
           if self.eat_if::<D>(OreqlSyntaxKind::Star) {
             is_star = true;
             break;
           }
           D::parse_identifier(self);
         }
-        self.builder.finish_node(if is_star {
-          OreqlSyntaxKind::QualifiedStarExpression
-        } else {
-          OreqlSyntaxKind::ColumnReference
-        });
+        if is_star {
+          self
+            .builder
+            .finish_node(OreqlSyntaxKind::QualifiedStarExpression);
+        } else if is_dotted {
+          self.builder.finish_node(OreqlSyntaxKind::DotExpression);
+        }
       } else {
         D::parse_expression(self);
       }

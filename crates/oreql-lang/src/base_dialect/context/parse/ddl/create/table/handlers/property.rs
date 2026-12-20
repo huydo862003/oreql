@@ -97,7 +97,7 @@ impl ParserContext<'_> {
           | OreqlSyntaxKind::CustomStatementDelimiter
           | OreqlSyntaxKind::Eof
       ) {
-        D::parse_table_reference(self);
+        D::parse_name_reference(self);
         if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
           break;
         }

@@ -16,9 +16,8 @@ fn oracle__select__pivot__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (PivotExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "sales"))
+        (Whitespace " ")
+        (Identifier "sales")
         (PivotClause
           (Whitespace " ")
           (KeywordPivot "PIVOT")
@@ -65,9 +64,8 @@ fn oracle__select__unpivot__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (UnpivotExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "sales"))
+        (Whitespace " ")
+        (Identifier "sales")
         (UnpivotClause
           (Whitespace " ")
           (KeywordUnpivot "UNPIVOT")

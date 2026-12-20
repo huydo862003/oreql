@@ -13,8 +13,7 @@ fn base__drop_database__with_if_exists__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "db")))"#
+  (Whitespace " ")
+  (Identifier "db"))"#
   );
 }

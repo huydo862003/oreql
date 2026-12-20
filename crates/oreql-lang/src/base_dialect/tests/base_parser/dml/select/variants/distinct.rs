@@ -17,16 +17,14 @@ fn base__select__distinct_on__should_parse() {
       (LParen "(")
       (Identifier "dept")
       (RParen ")"))
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name")))
+    (Whitespace " ")
+    (Identifier "name"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "employees")))))"#
+      (Whitespace " ")
+      (Identifier "employees"))))"#
   );
 }
 
@@ -41,15 +39,13 @@ fn base__select_distinct() {
     (SetQuantifier
       (Whitespace " ")
       (KeywordDistinct "DISTINCT"))
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

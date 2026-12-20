@@ -61,7 +61,7 @@ impl ParserContext<'_> {
     D::parse_create_table_postfix_modifier(self);
 
     // name
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
 
     // [3] post-name
     D::parse_create_table_post_name(self);

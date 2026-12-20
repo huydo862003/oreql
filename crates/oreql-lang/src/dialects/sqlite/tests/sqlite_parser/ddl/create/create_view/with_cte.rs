@@ -9,9 +9,8 @@ fn sqlite__create_view__with_cte__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v_t"))
+  (Whitespace " ")
+  (Identifier "v_t")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
@@ -28,29 +27,25 @@ fn sqlite__create_view__with_cte__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "id")))
+            (Whitespace " ")
+            (Identifier "id"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "t")))))
+              (Whitespace " ")
+              (Identifier "t"))))
         (RParen ")")))
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "id")))
+      (Whitespace " ")
+      (Identifier "id"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "cte"))))))"#
+        (Whitespace " ")
+        (Identifier "cte")))))"#
   );
 }

@@ -16,9 +16,8 @@ fn tsql__select__containstable__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (CallExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "CONTAINSTABLE"))
+        (Whitespace " ")
+        (Identifier "CONTAINSTABLE")
         (LParen "(")
         (DotExpression
           (Identifier "dbo")

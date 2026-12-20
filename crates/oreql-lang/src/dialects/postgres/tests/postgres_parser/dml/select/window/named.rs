@@ -23,9 +23,8 @@ fn postgres__select__window_function_named_window__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "employees"))))
+      (Whitespace " ")
+      (Identifier "employees")))
   (WindowClause
     (Whitespace " ")
     (KeywordWindow "WINDOW")

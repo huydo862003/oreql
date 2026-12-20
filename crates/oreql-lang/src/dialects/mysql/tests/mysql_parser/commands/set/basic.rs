@@ -29,8 +29,7 @@ fn mysql__set__names() {
   (KeywordSet "SET")
   (Whitespace " ")
   (KeywordNames "NAMES")
-  (CharsetName
-    (Whitespace " ")
-    (Identifier "utf8")))"#
+  (Whitespace " ")
+  (Identifier "utf8"))"#
   );
 }

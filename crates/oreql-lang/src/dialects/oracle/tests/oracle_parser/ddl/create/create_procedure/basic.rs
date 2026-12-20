@@ -13,9 +13,8 @@ fn oracle__create_procedure__should_parse() {
   (KeywordReplace "REPLACE")
   (Whitespace " ")
   (KeywordProcedure "PROCEDURE")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "p1"))
+  (Whitespace " ")
+  (Identifier "p1")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

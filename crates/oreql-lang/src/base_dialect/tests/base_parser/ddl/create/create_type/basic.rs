@@ -8,9 +8,8 @@ fn base__create_type__with_enum_values__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "mood"))
+  (Whitespace " ")
+  (Identifier "mood")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")

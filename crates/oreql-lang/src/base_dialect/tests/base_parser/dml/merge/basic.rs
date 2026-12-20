@@ -8,15 +8,13 @@ fn base__merge_tree_snapshot() {
   (KeywordMerge "MERGE")
   (Whitespace " ")
   (KeywordInto "INTO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (JoinOnClause
     (Whitespace " ")
     (KeywordOn "ON")

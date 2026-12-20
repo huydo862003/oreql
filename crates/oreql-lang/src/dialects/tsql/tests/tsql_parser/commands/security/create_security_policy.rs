@@ -11,7 +11,7 @@ fn tsql__commands__create_security_policy__should_parse() {
   (KeywordSecurity "SECURITY")
   (Whitespace " ")
   (Identifier "POLICY")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "sec")
     (Dot ".")
@@ -22,7 +22,7 @@ fn tsql__commands__create_security_policy__should_parse() {
   (KeywordFilter "FILTER")
   (Whitespace " ")
   (Identifier "PREDICATE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "sec")
     (Dot ".")
@@ -32,7 +32,7 @@ fn tsql__commands__create_security_policy__should_parse() {
   (RParen ")")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

@@ -49,12 +49,10 @@ fn tsql__select__values_table_constructor__should_parse() {
         (Whitespace " ")
         (Identifier "v")
         (LParen "(")
-        (ColumnReference
-          (Identifier "id"))
+        (Identifier "id")
         (Comma ",")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "name"))
+        (Whitespace " ")
+        (Identifier "name")
         (RParen ")")))))"#
   );
 }

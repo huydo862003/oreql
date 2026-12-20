@@ -15,9 +15,8 @@ fn tsql__select__option_query_hints__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (OptionClause
     (Whitespace " ")
     (KeywordOption "OPTION")

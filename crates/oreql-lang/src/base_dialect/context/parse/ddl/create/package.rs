@@ -37,7 +37,7 @@ impl ParserContext<'_> {
     D::parse_create_package_postfix_modifier(self);
 
     // Package name
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
 
     // [3] post-name properties
     D::parse_create_package_post_name(self);
@@ -177,7 +177,7 @@ impl ParserContext<'_> {
   ) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // PROCEDURE or FUNCTION
-    D::parse_function_reference(self);
+    D::parse_name_reference(self);
     if self.eat_if::<D>(OreqlSyntaxKind::LParen) {
       self.parse_create_routine_params::<D>();
       self.expect::<D>(

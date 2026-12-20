@@ -19,9 +19,8 @@ fn sqlite__vacuum_statement__with_named_schema__should_parse() {
     "VACUUM main",
     r#"(VacuumStatement
   (KeywordVacuum "VACUUM")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "main")))"#
+  (Whitespace " ")
+  (Identifier "main"))"#
   );
 }
 
@@ -33,7 +32,6 @@ fn sqlite__vacuum_statement__with_into_clause__should_parse() {
     "VACUUM INTO 'backup.db'",
     r#"(VacuumStatement
   (KeywordVacuum "VACUUM")
-  (TableReference)
   (Whitespace " ")
   (KeywordInto "INTO")
   (StringLiteral

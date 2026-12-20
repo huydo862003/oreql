@@ -523,9 +523,7 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         &[KeywordNames],
         SyntaxDispatchEntry::handler(1, |context| {
           context.eat_next_significant_token::<MysqlDialect>(); // NAMES
-          context.builder.start_node();
           MysqlDialect::parse_identifier(context);
-          context.builder.finish_node(CharsetName);
         }),
       ),
       (

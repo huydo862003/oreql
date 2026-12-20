@@ -15,9 +15,8 @@ fn base__revoke__select_on_table__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordTable "TABLE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList
@@ -51,9 +50,8 @@ fn base__revoke__grant_option_for__should_parse() {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordSchema "SCHEMA")
-    (SchemaReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList

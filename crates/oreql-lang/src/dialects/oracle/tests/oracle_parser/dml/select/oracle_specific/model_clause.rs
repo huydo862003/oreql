@@ -8,24 +8,20 @@ fn oracle__select__model_clause__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "country"))
+    (Whitespace " ")
+    (Identifier "country")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "prod"))
+    (Whitespace " ")
+    (Identifier "prod")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "sales"))))
+      (Whitespace " ")
+      (Identifier "sales")))
   (ModelClause
     (Whitespace " ")
     (KeywordModel "MODEL")

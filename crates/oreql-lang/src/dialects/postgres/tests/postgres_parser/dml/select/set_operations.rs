@@ -10,32 +10,28 @@ fn postgres__select__union__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))))
+        (Whitespace " ")
+        (Identifier "t"))))
   (Whitespace " ")
   (KeywordUnion "UNION")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s"))))))"#
+        (Whitespace " ")
+        (Identifier "s")))))"#
   );
 }
 
@@ -49,16 +45,14 @@ fn postgres__select__union_all__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))))
+        (Whitespace " ")
+        (Identifier "t"))))
   (Whitespace " ")
   (KeywordUnion "UNION")
   (SetQuantifier
@@ -68,16 +62,14 @@ fn postgres__select__union_all__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s"))))))"#
+        (Whitespace " ")
+        (Identifier "s")))))"#
   );
 }
 
@@ -91,32 +83,28 @@ fn postgres__select__intersect__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))))
+        (Whitespace " ")
+        (Identifier "t"))))
   (Whitespace " ")
   (KeywordIntersect "INTERSECT")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s"))))))"#
+        (Whitespace " ")
+        (Identifier "s")))))"#
   );
 }
 
@@ -130,31 +118,27 @@ fn postgres__select__except__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t")))))
+        (Whitespace " ")
+        (Identifier "t"))))
   (Whitespace " ")
   (KeywordExcept "EXCEPT")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "s"))))))"#
+        (Whitespace " ")
+        (Identifier "s")))))"#
   );
 }

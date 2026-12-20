@@ -10,13 +10,11 @@ fn base__insert__with_on_conflict_do_nothing__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))
+    (Whitespace " ")
+    (Identifier "users")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -49,17 +47,14 @@ fn base__insert__with_on_conflict_do_update__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users"))
+    (Whitespace " ")
+    (Identifier "users")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name"))
+    (Whitespace " ")
+    (Identifier "name")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -81,8 +76,7 @@ fn base__insert__with_on_conflict_do_update__should_parse() {
     (KeywordConflict "CONFLICT")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "id"))
+    (Identifier "id")
     (RParen ")")
     (Whitespace " ")
     (KeywordDo "DO")

@@ -17,9 +17,8 @@ fn oracle__subquery__cross_apply__should_parse() {
     (JoinExpression
       (TableExpression
         (TableAliasExpression
-          (TableReference
-            (Whitespace " ")
-            (Identifier "dept"))
+          (Whitespace " ")
+          (Identifier "dept")
           (Whitespace " ")
           (Identifier "d")))
       (Whitespace " ")
@@ -41,9 +40,8 @@ fn oracle__subquery__cross_apply__should_parse() {
               (KeywordFrom "FROM")
               (TableExpression
                 (TableAliasExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "emp"))
+                  (Whitespace " ")
+                  (Identifier "emp")
                   (Whitespace " ")
                   (Identifier "e"))))
             (WhereClause
@@ -83,9 +81,8 @@ fn oracle__subquery__lateral__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "dept"))
+        (Whitespace " ")
+        (Identifier "dept")
         (Whitespace " ")
         (Identifier "d")))
     (Comma ",")
@@ -107,9 +104,8 @@ fn oracle__subquery__lateral__should_parse() {
               (KeywordFrom "FROM")
               (TableExpression
                 (TableAliasExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "emp"))
+                  (Whitespace " ")
+                  (Identifier "emp")
                   (Whitespace " ")
                   (Identifier "e"))))
             (WhereClause

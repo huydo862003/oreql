@@ -62,7 +62,7 @@ pub fn parse_oracle_insert_log_errors(context: &mut ParserContext<'_>) {
     context.eat_next_significant_token::<OracleDialect>(); // ERRORS
   }
   if context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordInto) {
-    OracleDialect::parse_table_reference(context);
+    OracleDialect::parse_name_reference(context);
   }
   if context.is_at_significant_kind::<OracleDialect>(OreqlSyntaxKind::LParen) {
     OracleDialect::parse_expression(context);
@@ -93,6 +93,6 @@ pub fn parse_oracle_merge_update(context: &mut ParserContext<'_>) {
 pub fn parse_oracle_returning_into(context: &mut ParserContext<'_>) {
   context.builder.start_node();
   context.eat_next_significant_token::<OracleDialect>(); // INTO
-  OracleDialect::parse_table_reference(context);
+  OracleDialect::parse_name_reference(context);
   context.builder.finish_node(OreqlSyntaxKind::IntoClause);
 }

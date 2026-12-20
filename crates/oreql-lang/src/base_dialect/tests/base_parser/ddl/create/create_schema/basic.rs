@@ -8,8 +8,7 @@ fn base__create_schema__with_name__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "s")))"#
+  (Whitespace " ")
+  (Identifier "s"))"#
   );
 }

@@ -8,9 +8,8 @@ fn tsql__update__output_from__should_parse() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -26,7 +25,7 @@ fn tsql__update__output_from__should_parse() {
   (OutputClause
     (Whitespace " ")
     (KeywordOutput "OUTPUT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "INSERTED")
       (Dot ".")
@@ -35,8 +34,7 @@ fn tsql__update__output_from__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))))"#
+      (Whitespace " ")
+      (Identifier "t"))))"#
   );
 }

@@ -30,7 +30,7 @@ pub fn parse_reindex_statement(context: &mut ParserContext<'_>) {
     kind,
     OreqlSyntaxKind::Eof | OreqlSyntaxKind::Semicolon | OreqlSyntaxKind::CustomStatementDelimiter
   ) {
-    PostgresDialect::parse_table_reference(context);
+    PostgresDialect::parse_name_reference(context);
   }
   context
     .builder

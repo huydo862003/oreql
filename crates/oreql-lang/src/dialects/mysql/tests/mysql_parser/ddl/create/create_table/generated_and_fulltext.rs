@@ -9,9 +9,8 @@ fn mysql__create_table__generated_always_stored__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -66,9 +65,8 @@ fn mysql__create_table__inline_fulltext_index__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "docs"))
+  (Whitespace " ")
+  (Identifier "docs")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition
@@ -97,8 +95,7 @@ fn mysql__create_table__inline_fulltext_index__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "body")))
+      (Identifier "body"))
     (RParen ")"))
   (RParen ")"))"#
   );
@@ -113,9 +110,8 @@ fn mysql__create_table__generated_virtual_and_as_shorthand__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

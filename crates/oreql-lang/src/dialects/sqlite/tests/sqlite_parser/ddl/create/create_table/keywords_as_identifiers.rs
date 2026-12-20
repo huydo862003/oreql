@@ -9,9 +9,8 @@ fn sqlite__create_table__keywords_as_identifiers() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (KeywordFail "fail"))
+  (Whitespace " ")
+  (KeywordFail "fail")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

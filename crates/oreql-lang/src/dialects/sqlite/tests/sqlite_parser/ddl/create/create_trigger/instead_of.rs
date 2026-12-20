@@ -21,9 +21,8 @@ fn sqlite__create_trigger__instead_of_insert__should_parse() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v_t"))
+  (Whitespace " ")
+  (Identifier "v_t")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")

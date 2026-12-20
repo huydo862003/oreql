@@ -492,12 +492,10 @@ impl ParserContext<'_> {
     );
   }
 
-  /// Parse a single identifier wrapped in a `ColumnReference` node
+  /// Parse a single identifier in a column list (e.g. `GROUP BY`, `ORDER BY`, `PARTITION BY`)
   #[inline]
   fn parse_column_reference_item<D: DialectParser>(&mut self) {
-    self.builder.start_node();
     D::parse_identifier(self);
-    self.builder.finish_node(OreqlSyntaxKind::ColumnReference);
   }
 
   /// [Backbone] Parse CTE `SEARCH { BREADTH | DEPTH } FIRST BY col [, ...] SET seq_col` clause

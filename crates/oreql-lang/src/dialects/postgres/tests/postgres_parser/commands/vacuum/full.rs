@@ -10,8 +10,7 @@ fn postgres__vacuum__full_table__should_parse() {
   (KeywordVacuum "VACUUM")
   (Whitespace " ")
   (KeywordFull "FULL")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

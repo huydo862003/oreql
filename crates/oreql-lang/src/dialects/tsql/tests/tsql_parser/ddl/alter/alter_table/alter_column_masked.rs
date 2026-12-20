@@ -9,7 +9,7 @@ fn tsql__alter_table__alter_column_add_drop_masked__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -18,9 +18,8 @@ fn tsql__alter_table__alter_column_add_drop_masked__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordColumn "COLUMN")
-  (ColumnReference
-    (Whitespace " ")
-    (Identifier "email"))
+  (Whitespace " ")
+  (Identifier "email")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")

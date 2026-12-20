@@ -13,9 +13,8 @@ fn oracle__create_view__or_replace__should_parse() {
   (KeywordReplace "REPLACE")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v"))
+  (Whitespace " ")
+  (Identifier "v")
   (Whitespace " ")
   (KeywordAs "AS")
   (SelectStatement
@@ -29,8 +28,7 @@ fn oracle__create_view__or_replace__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "DUAL"))))))"#
+        (Whitespace " ")
+        (Identifier "DUAL")))))"#
   );
 }

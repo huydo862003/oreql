@@ -6,9 +6,8 @@ fn base__execute__with_procedure_call__should_parse() {
     "EXECUTE my_proc(1, 'a')",
     r#"(ExecuteStatement
   (KeywordExecute "EXECUTE")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "my_proc"))
+  (Whitespace " ")
+  (Identifier "my_proc")
   (LParen "(")
   (NumberLiteral
     (Number "1"))

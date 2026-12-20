@@ -17,9 +17,8 @@ fn tsql__select__pivot__should_parse() {
     (TableExpression
       (TableAliasExpression
         (PivotExpression
-          (TableReference
-            (Whitespace " ")
-            (Identifier "sales"))
+          (Whitespace " ")
+          (Identifier "sales")
           (PivotClause
             (Whitespace " ")
             (KeywordPivot "PIVOT")

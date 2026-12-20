@@ -10,18 +10,16 @@ fn tsql__insert__output_clause__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (OutputClause
     (Whitespace " ")
     (KeywordOutput "OUTPUT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "INSERTED")
       (Dot ".")

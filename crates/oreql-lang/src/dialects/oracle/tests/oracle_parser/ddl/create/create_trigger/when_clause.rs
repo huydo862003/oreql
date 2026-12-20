@@ -19,9 +19,8 @@ fn oracle__create_trigger__when_clause__should_parse() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")

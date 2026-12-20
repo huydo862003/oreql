@@ -9,7 +9,7 @@ fn tsql__truncate_table__basic__should_parse() {
   (KeywordTruncate "TRUNCATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

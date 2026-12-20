@@ -9,7 +9,7 @@ fn mysql__subquery__derived_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "d")
       (Dot ".")
@@ -26,9 +26,8 @@ fn mysql__subquery__derived_table__should_parse() {
             (SelectClause
               (KeywordSelect "SELECT")
               (AliasExpression
-                (ColumnReference
-                  (Whitespace " ")
-                  (Identifier "a"))
+                (Whitespace " ")
+                (Identifier "a")
                 (Whitespace " ")
                 (KeywordAs "AS")
                 (Whitespace " ")
@@ -37,9 +36,8 @@ fn mysql__subquery__derived_table__should_parse() {
               (Whitespace " ")
               (KeywordFrom "FROM")
               (TableExpression
-                (TableReference
-                  (Whitespace " ")
-                  (Identifier "t")))))
+                (Whitespace " ")
+                (Identifier "t"))))
           (RParen ")"))
         (Whitespace " ")
         (KeywordAs "AS")

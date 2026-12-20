@@ -23,9 +23,8 @@ fn oracle__create_trigger__before_insert__should_parse() {
     (KeywordInsert "INSERT"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")

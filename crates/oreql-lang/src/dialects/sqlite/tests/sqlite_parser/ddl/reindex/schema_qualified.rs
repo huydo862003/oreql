@@ -8,7 +8,7 @@ fn sqlite__reindex_statement__with_schema_qualified_name__should_parse() {
     "REINDEX main.t",
     r#"(ReindexStatement
   (KeywordReindex "REINDEX")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "main")
     (Dot ".")

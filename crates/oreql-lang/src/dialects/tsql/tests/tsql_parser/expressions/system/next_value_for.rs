@@ -11,7 +11,7 @@ fn tsql__expressions__next_value_for__should_parse() {
   (KeywordValue "VALUE")
   (Whitespace " ")
   (KeywordFor "FOR")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

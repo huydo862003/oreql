@@ -12,9 +12,8 @@ fn postgres__comment_on__table__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordIs "IS")
   (StringLiteral
@@ -35,7 +34,7 @@ fn postgres__comment_on__column__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordColumn "COLUMN")
-  (ColumnReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "t")
     (Dot ".")
@@ -60,9 +59,8 @@ fn postgres__comment_on__schema__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
-  (SchemaReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (Whitespace " ")
   (KeywordIs "IS")
   (StringLiteral

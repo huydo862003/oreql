@@ -37,8 +37,7 @@ fn tsql__window__partition_and_order_by__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp")))))"#
+      (Whitespace " ")
+      (Identifier "emp"))))"#
   );
 }

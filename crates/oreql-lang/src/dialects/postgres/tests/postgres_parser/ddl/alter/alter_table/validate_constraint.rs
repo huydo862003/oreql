@@ -9,9 +9,8 @@ fn postgres__alter_table__validate_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (ValidateConstraintClause
     (Whitespace " ")
     (KeywordValidate "VALIDATE")

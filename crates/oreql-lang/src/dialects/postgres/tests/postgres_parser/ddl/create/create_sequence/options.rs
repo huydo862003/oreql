@@ -10,9 +10,8 @@ fn postgres__create_sequence__with_options__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (Whitespace " ")
   (KeywordIncrement "INCREMENT")
   (Whitespace " ")

@@ -16,9 +16,8 @@ fn mysql__select__use_index_hint__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (IndexHintExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "users"))
+        (Whitespace " ")
+        (Identifier "users")
         (Whitespace " ")
         (KeywordUse "USE")
         (Whitespace " ")

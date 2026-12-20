@@ -26,7 +26,7 @@ impl ParserContext<'_> {
       OreqlDiagnosticKind::ExpectedToken { expected: "TYPE" },
     );
     D::parse_create_type_postfix_modifier(self);
-    D::parse_type_reference(self);
+    D::parse_name_reference(self);
 
     // Parse type definition body (`AS <form>`, `FROM base_type`, or base type options)
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordAs) {
@@ -201,9 +201,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "point"))
+  (Whitespace " ")
+  (Identifier "point")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")
@@ -232,9 +231,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "floatrange"))
+  (Whitespace " ")
+  (Identifier "floatrange")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")
@@ -258,9 +256,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "mood"))
+  (Whitespace " ")
+  (Identifier "mood")
   (Whitespace " ")
   (KeywordAs "AS")
   (Whitespace " ")
@@ -298,9 +295,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordType "TYPE")
-  (TypeReference
-    (Whitespace " ")
-    (Identifier "ssn"))
+  (Whitespace " ")
+  (Identifier "ssn")
   (Whitespace " ")
   (KeywordFrom "FROM")
   (DataType

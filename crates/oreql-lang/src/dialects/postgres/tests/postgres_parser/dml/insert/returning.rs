@@ -11,13 +11,11 @@ fn postgres__insert__returning_column__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -31,9 +29,8 @@ fn postgres__insert__returning_column__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))))"#
+    (Whitespace " ")
+    (Identifier "id")))"#
   );
 }
 
@@ -48,13 +45,11 @@ fn postgres__insert__returning_star__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -85,13 +80,11 @@ fn postgres__insert__returning_multiple_columns__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t"))
+    (Whitespace " ")
+    (Identifier "t")
     (Whitespace " ")
     (LParen "(")
-    (ColumnReference
-      (Identifier "a"))
+    (Identifier "a")
     (RParen ")"))
   (ValuesClause
     (Whitespace " ")
@@ -105,12 +98,10 @@ fn postgres__insert__returning_multiple_columns__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))
+    (Whitespace " ")
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "created_at"))))"#
+    (Whitespace " ")
+    (Identifier "created_at")))"#
   );
 }

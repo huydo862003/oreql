@@ -13,13 +13,11 @@ fn mysql__explain_insert__should_parse() {
     (IntoClause
       (Whitespace " ")
       (KeywordInto "INTO")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "users"))
+      (Whitespace " ")
+      (Identifier "users")
       (Whitespace " ")
       (LParen "(")
-      (ColumnReference
-        (Identifier "id"))
+      (Identifier "id")
       (RParen ")"))
     (ValuesClause
       (Whitespace " ")

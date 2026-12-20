@@ -9,7 +9,7 @@ pub fn parse_tsql_next_value_for(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // NEXT
   context.eat_next_significant_token::<TsqlDialect>(); // VALUE
   context.eat_next_significant_token::<TsqlDialect>(); // FOR
-  TsqlDialect::parse_table_reference(context);
+  TsqlDialect::parse_name_reference(context);
   if context.eat_if::<TsqlDialect>(OreqlSyntaxKind::KeywordOver) {
     TsqlDialect::parse_window_specification(context);
   }

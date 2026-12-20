@@ -13,9 +13,8 @@ fn sqlite__update_or_replace() {
   (Whitespace " ")
   (KeywordReplace "REPLACE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -44,9 +43,8 @@ fn sqlite__update_or_ignore() {
   (Whitespace " ")
   (KeywordIgnore "IGNORE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -75,9 +73,8 @@ fn sqlite__update_or_abort() {
   (Whitespace " ")
   (KeywordAbort "ABORT")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -106,9 +103,8 @@ fn sqlite__update_or_rollback() {
   (Whitespace " ")
   (KeywordRollback "ROLLBACK")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -137,9 +133,8 @@ fn sqlite__update_or_fail() {
   (Whitespace " ")
   (KeywordFail "FAIL")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

@@ -9,7 +9,7 @@ fn tsql__alter_sequence__restart__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

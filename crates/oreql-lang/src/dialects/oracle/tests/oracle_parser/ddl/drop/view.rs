@@ -9,8 +9,7 @@ fn oracle__drop_view__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp_view")))"#
+  (Whitespace " ")
+  (Identifier "emp_view"))"#
   );
 }

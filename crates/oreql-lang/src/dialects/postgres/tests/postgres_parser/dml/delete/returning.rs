@@ -12,9 +12,8 @@ fn postgres__delete__returning_column__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -30,9 +29,8 @@ fn postgres__delete__returning_column__should_parse() {
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))))"#
+    (Whitespace " ")
+    (Identifier "id")))"#
   );
 }
 
@@ -48,9 +46,8 @@ fn postgres__delete__returning_star__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")

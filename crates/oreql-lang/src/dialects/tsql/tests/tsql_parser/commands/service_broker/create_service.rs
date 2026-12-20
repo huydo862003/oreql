@@ -15,7 +15,7 @@ fn tsql__commands__create_service__should_parse() {
   (KeywordOn "ON")
   (Whitespace " ")
   (KeywordQueue "QUEUE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

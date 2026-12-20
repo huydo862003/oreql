@@ -11,13 +11,12 @@ fn tsql__delete__output_deleted__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (OutputClause
     (Whitespace " ")
     (KeywordOutput "OUTPUT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "DELETED")
       (Dot ".")

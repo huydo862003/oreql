@@ -30,9 +30,8 @@ fn base__update__with_cte__should_parse() {
   (Whitespace " ")
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users")))
+    (Whitespace " ")
+    (Identifier "users"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")
@@ -59,16 +58,14 @@ fn base__update__with_cte__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "id")))
+            (Whitespace " ")
+            (Identifier "id"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "vals"))))))
+              (Whitespace " ")
+              (Identifier "vals")))))
       (RParen ")"))))"#
   );
 }

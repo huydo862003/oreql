@@ -10,9 +10,8 @@ fn mysql__drop_index() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx")))"#
+  (Whitespace " ")
+  (Identifier "idx"))"#
   );
 }
 
@@ -33,8 +32,7 @@ fn mysql__drop_index_if_exists() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "idx")))"#
+  (Whitespace " ")
+  (Identifier "idx"))"#
   );
 }

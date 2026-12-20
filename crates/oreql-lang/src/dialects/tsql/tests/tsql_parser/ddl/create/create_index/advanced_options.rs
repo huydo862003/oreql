@@ -18,7 +18,7 @@ fn tsql__create_index__unique_partial__should_parse() {
   (Identifier "ix_u_partial")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -60,7 +60,7 @@ fn tsql__create_index__partitioned_and_compression__should_parse() {
   (Identifier "ix_comp")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

@@ -7,9 +7,8 @@ fn base__update_tree_snapshot() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "users")))
+    (Whitespace " ")
+    (Identifier "users"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

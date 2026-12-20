@@ -31,16 +31,14 @@ fn postgres__select__with_cte__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }
 
@@ -96,9 +94,8 @@ fn postgres__select__with_recursive_cte__should_parse() {
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "nums"))))
+              (Whitespace " ")
+              (Identifier "nums")))
           (WhereClause
             (Whitespace " ")
             (KeywordWhere "WHERE")
@@ -115,16 +112,14 @@ fn postgres__select__with_recursive_cte__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "n")))
+    (Whitespace " ")
+    (Identifier "n"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "nums")))))"#
+      (Whitespace " ")
+      (Identifier "nums"))))"#
   );
 }
 
@@ -176,13 +171,11 @@ fn postgres__select__with_multiple_ctes__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "a")))
+      (Whitespace " ")
+      (Identifier "a"))
     (Comma ",")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "b")))))"#
+      (Whitespace " ")
+      (Identifier "b"))))"#
   );
 }

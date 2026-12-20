@@ -11,12 +11,11 @@ fn oracle__create_synonym__public_for__should_parse() {
   (KeywordPublic "PUBLIC")
   (Whitespace " ")
   (KeywordSynonym "SYNONYM")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "syn_t"))
+  (Whitespace " ")
+  (Identifier "syn_t")
   (Whitespace " ")
   (KeywordFor "FOR")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "hr")
     (Dot ".")

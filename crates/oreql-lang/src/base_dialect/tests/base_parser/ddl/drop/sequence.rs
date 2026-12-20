@@ -13,8 +13,7 @@ fn base__drop_sequence__with_if_exists__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s")))"#
+  (Whitespace " ")
+  (Identifier "s"))"#
   );
 }

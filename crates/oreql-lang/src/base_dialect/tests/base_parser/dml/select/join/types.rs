@@ -8,23 +8,20 @@ fn base__select_inner_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t1")))
+        (Whitespace " ")
+        (Identifier "t1"))
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t2")))
+        (Whitespace " ")
+        (Identifier "t2"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -53,25 +50,22 @@ fn base__select_left_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t1")))
+        (Whitespace " ")
+        (Identifier "t1"))
       (Whitespace " ")
       (KeywordLeft "LEFT")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t2")))
+        (Whitespace " ")
+        (Identifier "t2"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -100,25 +94,22 @@ fn base__select_cross_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t1")))
+        (Whitespace " ")
+        (Identifier "t1"))
       (Whitespace " ")
       (KeywordCross "CROSS")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t2"))))))"#
+        (Whitespace " ")
+        (Identifier "t2")))))"#
   );
 }
 
@@ -130,30 +121,26 @@ fn base__select_join_using() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t1")))
+        (Whitespace " ")
+        (Identifier "t1"))
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t2")))
+        (Whitespace " ")
+        (Identifier "t2"))
       (JoinUsingClause
         (Whitespace " ")
         (KeywordUsing "USING")
         (Whitespace " ")
         (LParen "(")
-        (ColumnReference
-          (Identifier "id"))
+        (Identifier "id")
         (RParen ")")))))"#
   );
 }
@@ -166,25 +153,22 @@ fn base__select_join_with_where() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "a")))
+    (Whitespace " ")
+    (Identifier "a"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t1")))
+        (Whitespace " ")
+        (Identifier "t1"))
       (Whitespace " ")
       (KeywordLeft "LEFT")
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t2")))
+        (Whitespace " ")
+        (Identifier "t2"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -234,9 +218,8 @@ fn base__select_lateral_join() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (Comma ",")
     (TableExpression
       (TableAliasExpression

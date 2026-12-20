@@ -9,15 +9,13 @@ fn tsql__merge__not_matched_by_source_output__should_parse() {
   (KeywordMerge "MERGE")
   (Whitespace " ")
   (KeywordInto "INTO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (KeywordUsing "USING")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (JoinOnClause
     (Whitespace " ")
     (KeywordOn "ON")
@@ -53,7 +51,7 @@ fn tsql__merge__not_matched_by_source_output__should_parse() {
   (OutputClause
     (Whitespace " ")
     (KeywordOutput "OUTPUT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "DELETED")
       (Dot ".")

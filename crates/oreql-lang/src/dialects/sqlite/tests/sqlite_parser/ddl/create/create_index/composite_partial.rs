@@ -22,9 +22,8 @@ fn sqlite__create_index__unique_composite_partial__should_parse() {
   (Identifier "idx_u_partial")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression
@@ -61,9 +60,8 @@ fn sqlite__create_index__expression_partial__should_parse() {
   (Identifier "idx_expr_partial")
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Whitespace " ")
   (LParen "(")
   (OrderedExpression

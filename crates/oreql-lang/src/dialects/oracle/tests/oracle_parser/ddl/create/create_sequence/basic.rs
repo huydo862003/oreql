@@ -9,8 +9,7 @@ fn oracle__create_sequence__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq1")))"#
+  (Whitespace " ")
+  (Identifier "seq1"))"#
   );
 }

@@ -9,16 +9,14 @@ fn postgres__create_table__like_table__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t2"))
+  (Whitespace " ")
+  (Identifier "t2")
   (Whitespace " ")
   (LParen "(")
   (TableCopyClause
     (KeywordLike "LIKE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t1")))
+    (Whitespace " ")
+    (Identifier "t1"))
   (RParen ")"))"#
   );
 }

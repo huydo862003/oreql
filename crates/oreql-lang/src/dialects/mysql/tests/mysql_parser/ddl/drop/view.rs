@@ -10,9 +10,8 @@ fn mysql__drop_view() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v")))"#
+  (Whitespace " ")
+  (Identifier "v"))"#
   );
 }
 
@@ -33,8 +32,7 @@ fn mysql__drop_view_if_exists() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v")))"#
+  (Whitespace " ")
+  (Identifier "v"))"#
   );
 }

@@ -9,7 +9,7 @@ fn tsql__create_function__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
-  (FunctionReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

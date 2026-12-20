@@ -8,8 +8,7 @@ fn base__drop_view__should_parse() {
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "v")))"#
+  (Whitespace " ")
+  (Identifier "v"))"#
   );
 }

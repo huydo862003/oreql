@@ -8,9 +8,8 @@ fn postgres__update__keywords_as_identifiers() {
     r#"(UpdateStatement
   (KeywordUpdate "UPDATE")
   (TableExpression
-    (TableReference
-      (Whitespace " ")
-      (KeywordBackward "backward")))
+    (Whitespace " ")
+    (KeywordBackward "backward"))
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

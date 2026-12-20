@@ -14,9 +14,8 @@ fn sqlite__explain_insert() {
     (IntoClause
       (Whitespace " ")
       (KeywordInto "INTO")
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (ValuesClause
       (Whitespace " ")
       (KeywordValues "VALUES")

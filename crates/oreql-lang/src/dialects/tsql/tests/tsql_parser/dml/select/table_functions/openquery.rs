@@ -16,9 +16,8 @@ fn tsql__select__openquery__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (CallExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "OPENQUERY"))
+        (Whitespace " ")
+        (Identifier "OPENQUERY")
         (LParen "(")
         (Identifier "LinkedSrv")
         (Comma ",")

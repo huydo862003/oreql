@@ -37,6 +37,6 @@ pub fn parse_tsql_set_statistics(context: &mut ParserContext<'_>) {
 #[inline]
 pub fn parse_tsql_set_identity_insert(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // IDENTITY_INSERT
-  TsqlDialect::parse_table_reference(context);
+  TsqlDialect::parse_name_reference(context);
   context.eat_next_significant_token::<TsqlDialect>(); // ON | OFF
 }

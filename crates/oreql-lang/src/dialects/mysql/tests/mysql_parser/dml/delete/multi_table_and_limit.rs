@@ -7,23 +7,20 @@ fn mysql__delete__multi_table_join__should_parse() {
     "DELETE t1 FROM t1 JOIN t2 ON t1.id = t2.id WHERE t2.flag = 1",
     r#"(DeleteStatement
   (KeywordDelete "DELETE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t1"))
+  (Whitespace " ")
+  (Identifier "t1")
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (JoinExpression
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t1")))
+        (Whitespace " ")
+        (Identifier "t1"))
       (Whitespace " ")
       (KeywordJoin "JOIN")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t2")))
+        (Whitespace " ")
+        (Identifier "t2"))
       (JoinOnClause
         (Whitespace " ")
         (KeywordOn "ON")
@@ -70,9 +67,8 @@ fn mysql__delete__order_by_limit__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (OrderByClause
     (Whitespace " ")
     (KeywordOrderBy "ORDER BY")

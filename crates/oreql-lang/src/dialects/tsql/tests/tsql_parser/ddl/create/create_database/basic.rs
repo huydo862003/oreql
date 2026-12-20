@@ -9,8 +9,7 @@ fn tsql__create_database__basic__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "app_db")))"#
+  (Whitespace " ")
+  (Identifier "app_db"))"#
   );
 }

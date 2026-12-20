@@ -11,9 +11,8 @@ fn oracle__create_database_link__basic__should_parse() {
   (KeywordDatabase "DATABASE")
   (Whitespace " ")
   (KeywordLink "LINK")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "remote_db"))
+  (Whitespace " ")
+  (Identifier "remote_db")
   (Whitespace " ")
   (KeywordConnect "CONNECT")
   (Whitespace " ")

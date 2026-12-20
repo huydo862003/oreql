@@ -8,21 +8,18 @@ fn oracle__select__versions_between_scn__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id"))
+    (Whitespace " ")
+    (Identifier "id")
     (Comma ",")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "name")))
+    (Whitespace " ")
+    (Identifier "name"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
       (VersionsBetweenExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "emp"))
+        (Whitespace " ")
+        (Identifier "emp")
         (Whitespace " ")
         (KeywordVersions "VERSIONS")
         (Whitespace " ")

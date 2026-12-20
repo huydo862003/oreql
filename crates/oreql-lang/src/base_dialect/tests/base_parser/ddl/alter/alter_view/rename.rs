@@ -8,15 +8,13 @@ fn base__alter_view__rename__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordView "VIEW")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "myview"))
+  (Whitespace " ")
+  (Identifier "myview")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "newview")))"#
+  (Whitespace " ")
+  (Identifier "newview"))"#
   );
 }

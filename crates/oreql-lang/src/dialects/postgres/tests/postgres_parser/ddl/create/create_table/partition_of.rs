@@ -9,17 +9,15 @@ fn postgres__create_table__partition_of__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "p1"))
+  (Whitespace " ")
+  (Identifier "p1")
   (TablePartitionOfClause
     (Whitespace " ")
     (KeywordPartition "PARTITION")
     (Whitespace " ")
     (KeywordOf "OF")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "parent")))
+    (Whitespace " ")
+    (Identifier "parent"))
   (PartitionBoundProperty
     (Whitespace " ")
     (KeywordFor "FOR")

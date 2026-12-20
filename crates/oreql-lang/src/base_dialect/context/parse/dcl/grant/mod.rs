@@ -111,10 +111,10 @@ impl ParserContext<'_> {
         for _ in 0..matched_count {
           self.eat_next_significant_token::<D>();
         }
-        D::parse_table_reference(self);
+        D::parse_name_reference(self);
       }
     } else {
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
     }
   }
 
@@ -137,7 +137,7 @@ impl ParserContext<'_> {
   pub(crate) fn parse_grant_database_target<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDatabase));
     self.eat_next_significant_token::<D>(); // DATABASE
-    D::parse_database_reference(self);
+    D::parse_name_reference(self);
   }
 
   /// [Dispatch handler] Parse `<keyword> <schema_ref>` target
@@ -145,7 +145,7 @@ impl ParserContext<'_> {
   pub(crate) fn parse_grant_schema_target<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSchema));
     self.eat_next_significant_token::<D>(); // SCHEMA
-    D::parse_schema_reference(self);
+    D::parse_name_reference(self);
   }
 
   /// [Dispatch handler] Parse `<keyword> <function_ref> [(args)]` target
@@ -156,7 +156,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordFunction | OreqlSyntaxKind::KeywordProcedure
     ));
     self.eat_next_significant_token::<D>(); // FUNCTION | PROCEDURE
-    D::parse_function_reference(self);
+    D::parse_name_reference(self);
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.parse_parenthesized_expression_list::<D>();
     }
@@ -167,7 +167,7 @@ impl ParserContext<'_> {
   pub(crate) fn parse_grant_type_target<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordType));
     self.eat_next_significant_token::<D>(); // TYPE
-    D::parse_type_reference(self);
+    D::parse_name_reference(self);
   }
 
   /* Private helpers */
@@ -268,9 +268,8 @@ mod tests {
   (GrantTargetClause
     (Whitespace " ")
     (KeywordOn "ON")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -318,9 +317,8 @@ mod tests {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordTable "TABLE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList
@@ -355,9 +353,8 @@ mod tests {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordTable "TABLE")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (Whitespace " ")
   (KeywordTo "TO")
   (GranteeList
@@ -396,9 +393,8 @@ mod tests {
     (KeywordOn "ON")
     (Whitespace " ")
     (KeywordSchema "SCHEMA")
-    (SchemaReference
-      (Whitespace " ")
-      (Identifier "s")))
+    (Whitespace " ")
+    (Identifier "s"))
   (Whitespace " ")
   (KeywordFrom "FROM")
   (GranteeList

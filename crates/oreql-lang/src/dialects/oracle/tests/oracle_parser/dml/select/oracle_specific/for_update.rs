@@ -16,9 +16,8 @@ fn oracle__select__for_update_wait__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "emp"))))
+      (Whitespace " ")
+      (Identifier "emp")))
   (ForUpdateClause
     (Whitespace " ")
     (KeywordFor "FOR")
@@ -26,9 +25,8 @@ fn oracle__select__for_update_wait__should_parse() {
     (KeywordUpdate "UPDATE")
     (Whitespace " ")
     (KeywordOf "OF")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "sal"))
+    (Whitespace " ")
+    (Identifier "sal")
     (Whitespace " ")
     (KeywordWait "WAIT")
     (NumberLiteral

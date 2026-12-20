@@ -18,18 +18,16 @@ fn tsql__merge__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "id"))
+          (Whitespace " ")
+          (Identifier "id")
           (Comma ",")
-          (ColumnReference
-            (Whitespace " ")
-            (Identifier "val")))
+          (Whitespace " ")
+          (Identifier "val"))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")
           (TableExpression
-            (TableReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "dbo")
               (Dot ".")
@@ -40,7 +38,7 @@ fn tsql__merge__with_cte__should_parse() {
   (Whitespace " ")
   (KeywordInto "INTO")
   (TableAliasExpression
-    (TableReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "dbo")
       (Dot ".")
@@ -51,9 +49,8 @@ fn tsql__merge__with_cte__should_parse() {
   (KeywordUsing "USING")
   (TableExpression
     (TableAliasExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte"))
+      (Whitespace " ")
+      (Identifier "cte")
       (Whitespace " ")
       (Identifier "s")))
   (JoinOnClause

@@ -10,15 +10,13 @@ fn mysql__alter_database__rename() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb"))
+  (Whitespace " ")
+  (Identifier "mydb")
   (Whitespace " ")
   (KeywordRename "RENAME")
   (Whitespace " ")
   (KeywordTo "TO")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "newdb")))"#
+  (Whitespace " ")
+  (Identifier "newdb"))"#
   );
 }

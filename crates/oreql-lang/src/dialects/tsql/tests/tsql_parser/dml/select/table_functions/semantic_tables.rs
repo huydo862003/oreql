@@ -16,9 +16,8 @@ fn tsql__select__semantickeyphrasetable__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (CallExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "SEMANTICKEYPHRASETABLE"))
+        (Whitespace " ")
+        (Identifier "SEMANTICKEYPHRASETABLE")
         (LParen "(")
         (DotExpression
           (Identifier "dbo")
@@ -47,9 +46,8 @@ fn tsql__select__semanticsimilaritytable__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (CallExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "SEMANTICSIMILARITYTABLE"))
+        (Whitespace " ")
+        (Identifier "SEMANTICSIMILARITYTABLE")
         (LParen "(")
         (DotExpression
           (Identifier "dbo")

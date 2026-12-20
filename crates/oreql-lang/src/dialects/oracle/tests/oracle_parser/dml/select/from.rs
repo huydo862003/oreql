@@ -15,9 +15,8 @@ fn oracle__select__from_alias__should_parse() {
     (KeywordFrom "FROM")
     (TableExpression
       (TableAliasExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "t"))
+        (Whitespace " ")
+        (Identifier "t")
         (Whitespace " ")
         (Identifier "alias")))))"#
   );
@@ -39,8 +38,7 @@ fn oracle__select__from_dual__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "DUAL")))))"#
+      (Whitespace " ")
+      (Identifier "DUAL"))))"#
   );
 }

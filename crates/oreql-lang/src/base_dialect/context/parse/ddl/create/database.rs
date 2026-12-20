@@ -32,7 +32,7 @@ impl ParserContext<'_> {
     D::parse_create_database_postfix_modifier(self);
 
     // Database name
-    D::parse_database_reference(self);
+    D::parse_name_reference(self);
 
     // [3] post-name properties via dispatch
     D::parse_create_database_properties(self);
@@ -97,7 +97,7 @@ impl ParserContext<'_> {
   pub(crate) fn parse_ddl_clone_target<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordClone));
     self.eat_next_significant_token::<D>(); // CLONE
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
   }
 }
 
@@ -113,9 +113,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordDatabase "DATABASE")
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
     );
   }
 
@@ -134,9 +133,8 @@ mod tests {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "mydb")))"#
+  (Whitespace " ")
+  (Identifier "mydb"))"#
     );
   }
 
@@ -157,9 +155,8 @@ mod tests {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (DatabaseReference
-    (Whitespace " ")
-    (Identifier "db"))
+  (Whitespace " ")
+  (Identifier "db")
   (Whitespace " ")
   (KeywordComment "COMMENT")
   (Whitespace " ")

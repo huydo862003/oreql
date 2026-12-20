@@ -21,7 +21,7 @@ fn tsql__commands__create_event_session__should_parse() {
   (KeywordAdd "ADD")
   (Whitespace " ")
   (KeywordEvent "EVENT")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "sqlserver")
     (Dot ".")

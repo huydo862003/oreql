@@ -13,12 +13,10 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
       (Identifier "cte")
       (Whitespace " ")
       (LParen "(")
-      (ColumnReference
-        (Identifier "id"))
+      (Identifier "id")
       (Comma ",")
-      (ColumnReference
-        (Whitespace " ")
-        (Identifier "parent_id"))
+      (Whitespace " ")
+      (Identifier "parent_id")
       (RParen ")")
       (Whitespace " ")
       (KeywordAs "AS")
@@ -28,20 +26,17 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "id"))
+            (Whitespace " ")
+            (Identifier "id")
             (Comma ",")
-            (ColumnReference
-              (Whitespace " ")
-              (Identifier "parent_id")))
+            (Whitespace " ")
+            (Identifier "parent_id"))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
             (TableExpression
-              (TableReference
-                (Whitespace " ")
-                (Identifier "tree"))))
+              (Whitespace " ")
+              (Identifier "tree")))
           (WhereClause
             (Whitespace " ")
             (KeywordWhere "WHERE")
@@ -62,13 +57,13 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (ColumnReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "t")
               (Dot ".")
               (Identifier "id"))
             (Comma ",")
-            (ColumnReference
+            (DotExpression
               (Whitespace " ")
               (Identifier "t")
               (Dot ".")
@@ -79,18 +74,16 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
             (JoinExpression
               (TableExpression
                 (TableAliasExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "tree"))
+                  (Whitespace " ")
+                  (Identifier "tree")
                   (Whitespace " ")
                   (Identifier "t")))
               (Whitespace " ")
               (KeywordJoin "JOIN")
               (TableExpression
                 (TableAliasExpression
-                  (TableReference
-                    (Whitespace " ")
-                    (Identifier "cte"))
+                  (Whitespace " ")
+                  (Identifier "cte")
                   (Whitespace " ")
                   (Identifier "c")))
               (JoinOnClause
@@ -120,25 +113,21 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
         (KeywordFirst "FIRST")
         (Whitespace " ")
         (KeywordBy "BY")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "id"))
+        (Whitespace " ")
+        (Identifier "id")
         (Whitespace " ")
         (KeywordSet "SET")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "ord")))
+        (Whitespace " ")
+        (Identifier "ord"))
       (CteCycleClause
         (Whitespace " ")
         (KeywordCycle "CYCLE")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "id"))
+        (Whitespace " ")
+        (Identifier "id")
         (Whitespace " ")
         (KeywordSet "SET")
-        (ColumnReference
-          (Whitespace " ")
-          (Identifier "is_cyc"))
+        (Whitespace " ")
+        (Identifier "is_cyc")
         (Whitespace " ")
         (KeywordTo "TO")
         (StringLiteral
@@ -152,15 +141,13 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "id")))
+    (Whitespace " ")
+    (Identifier "id"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "cte")))))"#
+      (Whitespace " ")
+      (Identifier "cte"))))"#
   );
 }

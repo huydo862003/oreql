@@ -25,7 +25,7 @@ impl ParserContext<'_> {
         }
       }
     } else {
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
     }
   }
 
@@ -36,13 +36,13 @@ impl ParserContext<'_> {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // LIKE
     if self.eat_if::<D>(OreqlSyntaxKind::LParen) {
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
       self.expect::<D>(
         OreqlSyntaxKind::RParen,
         OreqlDiagnosticKind::ExpectedToken { expected: ")" },
       );
     } else {
-      D::parse_table_reference(self);
+      D::parse_name_reference(self);
     }
     while matches!(
       self.next_significant_kind::<D>(),
@@ -92,7 +92,7 @@ impl ParserContext<'_> {
     }
     self.eat_if::<D>(OreqlSyntaxKind::KeywordClone);
     self.eat_if::<D>(OreqlSyntaxKind::KeywordOf);
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     if matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordAt | OreqlSyntaxKind::KeywordBefore
@@ -109,7 +109,7 @@ impl ParserContext<'_> {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCopy));
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // COPY
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::TableCopyClause);
   }
 
@@ -122,7 +122,7 @@ impl ParserContext<'_> {
     ));
     self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
     self.eat_if::<D>(OreqlSyntaxKind::KeywordTable);
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
   }
 
   /// [Dispatch handler] Parse `OF type_name` typed table clause wired via `create_table_post_name_properties`
@@ -131,7 +131,7 @@ impl ParserContext<'_> {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOf));
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // OF
-    D::parse_type_reference(self);
+    D::parse_name_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::TableOfClause);
   }
 
@@ -143,7 +143,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // PARTITION
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOf));
     self.eat_if::<D>(OreqlSyntaxKind::KeywordOf);
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     self
       .builder
       .finish_node(OreqlSyntaxKind::TablePartitionOfClause);

@@ -10,9 +10,8 @@ fn oracle__insert__from_select__should_parse() {
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")
-    (TableReference
-      (Whitespace " ")
-      (Identifier "t")))
+    (Whitespace " ")
+    (Identifier "t"))
   (SelectStatement
     (SelectClause
       (Whitespace " ")
@@ -23,8 +22,7 @@ fn oracle__insert__from_select__should_parse() {
       (Whitespace " ")
       (KeywordFrom "FROM")
       (TableExpression
-        (TableReference
-          (Whitespace " ")
-          (Identifier "u"))))))"#
+        (Whitespace " ")
+        (Identifier "u")))))"#
   );
 }

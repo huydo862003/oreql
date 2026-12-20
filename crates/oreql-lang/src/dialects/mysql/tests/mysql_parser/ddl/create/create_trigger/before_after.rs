@@ -20,9 +20,8 @@ fn mysql__create_trigger__after_update() {
     (KeywordUpdate "UPDATE"))
   (Whitespace " ")
   (KeywordOn "ON")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (GranularityClause
     (Whitespace " ")
     (KeywordFor "FOR")

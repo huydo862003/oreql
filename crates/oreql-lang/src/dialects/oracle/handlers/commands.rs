@@ -26,7 +26,7 @@ pub fn parse_oracle_analyze(context: &mut ParserContext<'_>) {
   context.builder.start_node();
   context.eat_next_significant_token::<OracleDialect>(); // ANALYZE
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordTable);
-  OracleDialect::parse_table_reference(context);
+  OracleDialect::parse_name_reference(context);
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordCompute);
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordStatistics);
   context
@@ -40,7 +40,7 @@ pub fn parse_oracle_flashback(context: &mut ParserContext<'_>) {
   context.builder.start_node();
   context.eat_next_significant_token::<OracleDialect>(); // FLASHBACK
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordTable);
-  OracleDialect::parse_table_reference(context);
+  OracleDialect::parse_name_reference(context);
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordTo);
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordBefore);
   context.eat_if::<OracleDialect>(OreqlSyntaxKind::KeywordDrop);

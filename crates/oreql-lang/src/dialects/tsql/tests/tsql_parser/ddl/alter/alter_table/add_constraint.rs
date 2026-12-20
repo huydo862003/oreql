@@ -9,9 +9,8 @@ fn tsql__alter_table__add_pk_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "emp"))
+  (Whitespace " ")
+  (Identifier "emp")
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
@@ -24,8 +23,7 @@ fn tsql__alter_table__add_pk_constraint__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (OrderedExpression
-      (ColumnReference
-        (Identifier "id")))
+      (Identifier "id"))
     (RParen ")")))"#
   );
 }

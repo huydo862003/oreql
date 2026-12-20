@@ -65,9 +65,8 @@ mod tests {
   (KeywordTruncate "TRUNCATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
     );
   }
 
@@ -77,13 +76,11 @@ mod tests {
       "TRUNCATE t, u",
       r#"(TruncateTableStatement
   (KeywordTruncate "TRUNCATE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t"))
+  (Whitespace " ")
+  (Identifier "t")
   (Comma ",")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "u")))"#
+  (Whitespace " ")
+  (Identifier "u"))"#
     );
   }
 
@@ -95,9 +92,8 @@ mod tests {
   (KeywordTruncate "TRUNCATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (KeywordAccess "access")))"#
+  (Whitespace " ")
+  (KeywordAccess "access"))"#
     );
   }
 
@@ -107,13 +103,11 @@ mod tests {
       "TRUNCATE forward, backward",
       r#"(TruncateTableStatement
   (KeywordTruncate "TRUNCATE")
-  (TableReference
-    (Whitespace " ")
-    (KeywordForward "forward"))
+  (Whitespace " ")
+  (KeywordForward "forward")
   (Comma ",")
-  (TableReference
-    (Whitespace " ")
-    (KeywordBackward "backward")))"#
+  (Whitespace " ")
+  (KeywordBackward "backward"))"#
     );
   }
 }

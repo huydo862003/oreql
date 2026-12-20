@@ -17,9 +17,8 @@ fn tsql__select__outer_apply__should_parse() {
     (JoinExpression
       (TableExpression
         (TableAliasExpression
-          (TableReference
-            (Whitespace " ")
-            (Identifier "dept"))
+          (Whitespace " ")
+          (Identifier "dept")
           (Whitespace " ")
           (Identifier "d")))
       (Whitespace " ")
@@ -42,9 +41,8 @@ fn tsql__select__outer_apply__should_parse() {
                 (KeywordFrom "FROM")
                 (TableExpression
                   (TableAliasExpression
-                    (TableReference
-                      (Whitespace " ")
-                      (Identifier "emp"))
+                    (Whitespace " ")
+                    (Identifier "emp")
                     (Whitespace " ")
                     (Identifier "e"))))
               (WhereClause

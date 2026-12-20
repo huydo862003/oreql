@@ -9,9 +9,8 @@ fn mysql__create_table__partition_values_less_than__should_parse() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "logs"))
+  (Whitespace " ")
+  (Identifier "logs")
   (Whitespace " ")
   (LParen "(")
   (ColumnDefinition

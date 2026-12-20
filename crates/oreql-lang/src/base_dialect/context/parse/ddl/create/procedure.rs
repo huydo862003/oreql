@@ -36,7 +36,7 @@ impl ParserContext<'_> {
     D::parse_create_procedure_postfix_modifier(self);
 
     // Procedure name (can be schema-qualified)
-    D::parse_function_reference(self);
+    D::parse_name_reference(self);
 
     // Parameter list in parentheses
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
@@ -108,9 +108,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordProcedure "PROCEDURE")
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "p"))
+  (Whitespace " ")
+  (Identifier "p")
   (LParen "(")
   (RParen ")")
   (Whitespace " ")

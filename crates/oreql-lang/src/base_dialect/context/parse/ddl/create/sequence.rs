@@ -30,7 +30,7 @@ impl ParserContext<'_> {
     D::parse_create_sequence_postfix_modifier(self);
 
     // Parse sequence name and properties via dispatch table
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
     D::parse_create_sequence_properties(self);
 
     self
@@ -158,7 +158,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordBy,
       OreqlDiagnosticKind::ExpectedToken { expected: "BY" },
     );
-    D::parse_table_reference(self);
+    D::parse_name_reference(self);
   }
 }
 
@@ -174,9 +174,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq"))
+  (Whitespace " ")
+  (Identifier "seq")
   (Whitespace " ")
   (KeywordStartWith "START WITH")
   (NumberLiteral
@@ -193,9 +192,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq"))
+  (Whitespace " ")
+  (Identifier "seq")
   (Whitespace " ")
   (KeywordIncrement "INCREMENT")
   (Whitespace " ")
@@ -231,9 +229,8 @@ mod tests {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSequence "SEQUENCE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq"))
+  (Whitespace " ")
+  (Identifier "seq")
   (Whitespace " ")
   (KeywordCache "CACHE")
   (NumberLiteral
@@ -257,9 +254,8 @@ mod tests {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "seq")))"#
+  (Whitespace " ")
+  (Identifier "seq"))"#
     );
   }
 
@@ -280,9 +276,8 @@ mod tests {
     (KeywordNot "NOT")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (TableReference
-    (Whitespace " ")
-    (Identifier "s"))
+  (Whitespace " ")
+  (Identifier "s")
   (Whitespace " ")
   (KeywordAs "AS")
   (DataType

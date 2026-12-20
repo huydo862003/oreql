@@ -35,8 +35,7 @@ fn postgres__select__window_function_partition_order__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "employees")))))"#
+      (Whitespace " ")
+      (Identifier "employees"))))"#
   );
 }

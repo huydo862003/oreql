@@ -225,7 +225,7 @@ group TokenGroup {
   // Names and references
   group IdentifierGroup {
     // my_table, "quoted_name", `backtick`
-    #[group(CanBeIdentifierGroup, GeneratedEventBoundaryKeywordGroup)]
+    #[group(CanBeIdentifierGroup, GeneratedEventBoundaryKeywordGroup, NameReferenceGroup)]
     Identifier,
     // @param
     Parameter,
@@ -2005,7 +2005,7 @@ group NodeGroup {
     // DELETE FROM ...
     DeleteStatement {
       with_clause: Option<WithClause>,
-      tables: Vec<TableReference>,
+      tables: Vec<NameReferenceGroup>,
       from_clause: Option<FromClause>,
       output_clause: Option<OutputClause>,
       using_clause: Option<UsingClause>,
@@ -2037,13 +2037,13 @@ group NodeGroup {
       persistence: Option<TablePersistenceActionModifierKeywordGroup>,
       // Postfix modifiers (after TABLE)
       if_not_exists: Option<IfNotExistsClause>,
-      table: Option<TableReference>,
+      table: Option<NameReferenceGroup>,
       // Schema path
       columns: Vec<ColumnDefinition>,
       constraints: Vec<ColumnConstraintGroup>,
       // CTAS path
       as_query: Option<QueryGroup>,
-      as_table: Option<TableReference>,
+      as_table: Option<NameReferenceGroup>,
       // LIKE/CLONE/COPY path
       table_copy: Option<TableCopyClause>,
       // OF / PARTITION OF path
@@ -2058,7 +2058,7 @@ group NodeGroup {
       alternative_action: Option<CreateAlternativeActionModifierGroup>,
       if_not_exists: Option<IfNotExistsClause>,
       with_clause: Option<WithClause>,
-      view: Option<TableReference>,
+      view: Option<NameReferenceGroup>,
       columns: Vec<CanBeIdentifierGroup>,
       as_query: Option<QueryGroup>,
       properties: Vec<TablePropertyGroup>,
@@ -2070,26 +2070,26 @@ group NodeGroup {
       concurrently: Option<KeywordConcurrently>,
       if_not_exists: Option<IfNotExistsClause>,
       index: Option<CanBeIdentifierGroup>,
-      table: Option<TableReference>,
+      table: Option<NameReferenceGroup>,
       columns: Vec<OrderedExpression>,
       where_clause: Option<WhereClause>,
       properties: Vec<TablePropertyGroup>,
     },
     CreateSchemaStatement {
       if_not_exists: Option<IfNotExistsClause>,
-      name: Option<SchemaReference>,
+      name: Option<NameReferenceGroup>,
       authorization: Option<CanBeIdentifierGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     CreateDatabaseStatement {
       if_not_exists: Option<IfNotExistsClause>,
-      name: Option<DatabaseReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     CreateFunctionStatement {
       alternative_action: Option<CreateAlternativeActionModifierGroup>,
       if_not_exists: Option<IfNotExistsClause>,
-      name: Option<FunctionReference>,
+      name: Option<NameReferenceGroup>,
       parameters: Vec<ColumnDefinition>,
       return_type: Option<DataType>,
       language: Option<CanBeIdentifierGroup>,
@@ -2098,7 +2098,7 @@ group NodeGroup {
     CreateProcedureStatement {
       alternative_action: Option<CreateAlternativeActionModifierGroup>,
       if_not_exists: Option<IfNotExistsClause>,
-      name: Option<FunctionReference>,
+      name: Option<NameReferenceGroup>,
       parameters: Vec<ColumnDefinition>,
       language: Option<CanBeIdentifierGroup>,
       body: Option<StatementGroup>,
@@ -2108,15 +2108,15 @@ group NodeGroup {
       name: Option<CanBeIdentifierGroup>,
       timing: Option<TriggerTiming>,
       events: Vec<TriggerEvent>,
-      table: Option<TableReference>,
+      table: Option<NameReferenceGroup>,
       granularity: Option<GranularityClause>,
       when_condition: Option<WhenClause>,
-      execute_function: Option<FunctionReference>,
+      execute_function: Option<NameReferenceGroup>,
       body: Option<TriggerBody>,
     },
     CreateSequenceStatement {
       if_not_exists: Option<IfNotExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       data_type: Option<DataType>,
       properties: Vec<TablePropertyGroup>,
     },
@@ -2125,68 +2125,68 @@ group NodeGroup {
     CreateSynonymStatement {},
     CreateTypeStatement {
       if_not_exists: Option<IfNotExistsClause>,
-      name: Option<TypeReference>,
+      name: Option<NameReferenceGroup>,
       data_type: Option<DataType>,
       columns: Vec<ColumnDefinition>,
     },
     // CREATE DICTIONARY ...
     CreateDictionaryStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     // CREATE FILE FORMAT ...
     CreateFileFormatStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     // CREATE MODEL ...
     CreateModelStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
       select_statement: Option<SelectStatement>,
     },
     // CREATE NAMESPACE ...
     CreateNamespaceStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     // CREATE SEMANTIC VIEW ...
     CreateSemanticViewStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     // CREATE SINK ...
     CreateSinkStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       select_statement: Option<SelectStatement>,
     },
     // CREATE SOURCE ...
     CreateSourceStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       columns: Vec<ColumnDefinition>,
     },
     // CREATE STAGE ...
     CreateStageStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     // CREATE STORAGE INTEGRATION ...
     CreateStorageIntegrationStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     // CREATE STREAMLIT ...
     CreateStreamlitStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     // CREATE TAG ...
     CreateTagStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
     },
     // CREATE WAREHOUSE ...
     CreateWarehouseStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
   }
@@ -2194,91 +2194,91 @@ group NodeGroup {
   group StatementGroup, DdlStatementGroup, AlterStatementGroup {
     AlterTableStatement {
       with_clause: Option<WithClause>,
-      table: Option<TableReference>,
+      table: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterViewStatement {
       with_clause: Option<WithClause>,
-      view: Option<TableReference>,
+      view: Option<NameReferenceGroup>,
       as_query: Option<QueryGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterIndexStatement {
-      index: Option<TableReference>,
+      index: Option<NameReferenceGroup>,
     },
     AlterSchemaStatement {
-      name: Option<SchemaReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterDatabaseStatement {
-      name: Option<DatabaseReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterFunctionStatement {
-      name: Option<FunctionReference>,
+      name: Option<NameReferenceGroup>,
     },
     AlterProcedureStatement {
-      name: Option<FunctionReference>,
+      name: Option<NameReferenceGroup>,
     },
     RenameTableStatement {},
     AlterSessionStatement {},
     AlterTriggerStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
     },
     AlterSequenceStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterTypeStatement {
-      name: Option<TypeReference>,
+      name: Option<NameReferenceGroup>,
       data_type: Option<DataType>,
       columns: Vec<ColumnDefinition>,
     },
     AlterDictionaryStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterFileFormatStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterModelStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterNamespaceStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterSemanticViewStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
     },
     AlterSinkStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterSourceStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterStageStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterStorageIntegrationStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterStreamlitStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterTagStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterWarehouseStatement {
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
   }
@@ -2286,119 +2286,119 @@ group NodeGroup {
   group StatementGroup, DdlStatementGroup, DropStatementGroup {
     DropTableStatement {
       if_exists: Option<IfExistsClause>,
-      tables: Vec<TableReference>,
+      tables: Vec<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropViewStatement {
       if_exists: Option<IfExistsClause>,
-      views: Vec<TableReference>,
+      views: Vec<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropIndexStatement {
       if_exists: Option<IfExistsClause>,
-      index: Option<TableReference>,
+      index: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropSchemaStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<SchemaReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropDatabaseStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<DatabaseReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropFunctionStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<FunctionReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropProcedureStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<FunctionReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropTriggerStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropSequenceStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropTypeStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TypeReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropDictionaryStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropFileFormatStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropModelStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropNamespaceStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropSemanticViewStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropSinkStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropSourceStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropStageStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropStorageIntegrationStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropStreamlitStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropTagStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropWarehouseStatement {
       if_exists: Option<IfExistsClause>,
-      name: Option<TableReference>,
+      name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
   }
   // TRUNCATE [TABLE] [ONLY] ...
   #[group(StatementGroup, DdlStatementGroup)]
   TruncateTableStatement {
-    tables: Vec<TableReference>,
+    tables: Vec<NameReferenceGroup>,
     behavior: Option<DropBehaviorClause>,
   },
 
@@ -2407,13 +2407,13 @@ group NodeGroup {
     // GRANT ... TO ...
     GrantStatement {
       privileges: Option<PrivilegeList>,
-      on_target: Option<ReferenceGroup>,
+      on_target: Option<NameReferenceGroup>,
       to_grantees: Option<GranteeList>,
     },
     // REVOKE ... FROM ...
     RevokeStatement {
       privileges: Option<PrivilegeList>,
-      on_target: Option<ReferenceGroup>,
+      on_target: Option<NameReferenceGroup>,
       from_grantees: Option<GranteeList>,
       behavior: Option<DropBehaviorClause>,
     },
@@ -2448,7 +2448,7 @@ group NodeGroup {
   #[group(NodeGroup)]
   GrantTargetClause {
     object_kind: Option<DdlKeywordGroup>,
-    target: Option<ReferenceGroup>,
+    target: Option<NameReferenceGroup>,
   },
 
   // Drop behavior clause, e.g CASCADE, RESTRICT, RESTART IDENTITY, CONTINUE IDENTITY
@@ -2491,7 +2491,7 @@ group NodeGroup {
   // FLASHBACK TABLE ... TO BEFORE DROP
   #[group(StatementGroup)]
   FlashbackStatement {
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
   },
   // EXPLAIN SELECT ...
   #[group(StatementGroup)]
@@ -2515,7 +2515,7 @@ group NodeGroup {
   #[group(StatementGroup)]
   ShowStatement {
     command_node: Option<CommandNode>,
-    target: Option<TableReference>,
+    target: Option<NameReferenceGroup>,
     from_clause: Option<FromClause>,
     where_clause: Option<WhereClause>,
     limit_clause: Option<LimitClause>,
@@ -2524,24 +2524,24 @@ group NodeGroup {
   // USE database
   #[group(StatementGroup)]
   UseStatement {
-    database: Option<DatabaseReference>,
+    database: Option<NameReferenceGroup>,
   },
   // EXECUTE/EXEC proc
   #[group(StatementGroup)]
   ExecuteStatement {
-    name: Option<FunctionReference>,
+    name: Option<NameReferenceGroup>,
     arguments: Vec<ExpressionGroup>,
   },
   // CALL procedure(args)
   #[group(StatementGroup)]
   CallStatement {
-    name: Option<FunctionReference>,
+    name: Option<NameReferenceGroup>,
     arguments: Vec<ExpressionGroup>,
   },
   // COPY ... INTO ...
   #[group(StatementGroup)]
   CopyStatement {
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
     query: Option<SubqueryExpression>,
     from_clause: Option<FromClause>,
     into_clause: Option<IntoClause>,
@@ -2549,14 +2549,14 @@ group NodeGroup {
   // LOAD DATA ...
   #[group(StatementGroup)]
   LoadStatement {
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
     into_clause: Option<IntoClause>,
   },
   // DESCRIBE/DESC table
   #[group(StatementGroup)]
   DescribeStatement {
     command_node: Option<CommandNode>,
-    target: Option<TableReference>,
+    target: Option<NameReferenceGroup>,
   },
   // PRAGMA ...
   #[group(StatementGroup)]
@@ -2566,48 +2566,48 @@ group NodeGroup {
   // ANALYZE [TABLE] t
   #[group(StatementGroup)]
   AnalyzeStatement {
-    tables: Vec<TableReference>,
+    tables: Vec<NameReferenceGroup>,
     partition_by_clause: Option<PartitionByClause>,
   },
   // MSCK REPAIR TABLE t [ADD PARTITIONS]
   #[group(StatementGroup)]
   MsckRepairStatement {
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
   },
   // LATERAL VIEW expr alias AS col [, col] (Hive)
   LateralViewClause {
     function: Option<ExpressionGroup>,
     alias: Option<CanBeIdentifierGroup>,
-    columns: Vec<ColumnReference>,
+    columns: Vec<NameReferenceGroup>,
   },
   // COMMENT ON TABLE/COLUMN/VIEW/... IS 'text'
   group StatementGroup, CommentStatementGroup {
     CommentTableStatement {
-      target: Option<TableReference>,
+      target: Option<NameReferenceGroup>,
       value: Option<ExpressionGroup>,
     },
     CommentColumnStatement {
-      target: Option<ColumnReference>,
+      target: Option<NameReferenceGroup>,
       value: Option<ExpressionGroup>,
     },
     CommentViewStatement {
-      target: Option<TableReference>,
+      target: Option<NameReferenceGroup>,
       value: Option<ExpressionGroup>,
     },
     CommentIndexStatement {
-      target: Option<TableReference>,
+      target: Option<NameReferenceGroup>,
       value: Option<ExpressionGroup>,
     },
     CommentSchemaStatement {
-      target: Option<SchemaReference>,
+      target: Option<NameReferenceGroup>,
       value: Option<ExpressionGroup>,
     },
     CommentDatabaseStatement {
-      target: Option<DatabaseReference>,
+      target: Option<NameReferenceGroup>,
       value: Option<ExpressionGroup>,
     },
     CommentFunctionStatement {
-      target: Option<FunctionReference>,
+      target: Option<NameReferenceGroup>,
       value: Option<ExpressionGroup>,
     },
   }
@@ -2631,12 +2631,12 @@ group NodeGroup {
   // REFRESH MATERIALIZED VIEW
   #[group(StatementGroup)]
   RefreshStatement {
-    view: Option<TableReference>,
+    view: Option<NameReferenceGroup>,
   },
   // LOCK TABLE t
   #[group(StatementGroup)]
   LockStatement {
-    tables: Vec<TableReference>,
+    tables: Vec<NameReferenceGroup>,
     mode: Option<LockModeClause>,
   },
 
@@ -2646,7 +2646,7 @@ group NodeGroup {
   // VACUUM
   #[group(StatementGroup)]
   VacuumStatement {
-    tables: Vec<TableReference>,
+    tables: Vec<NameReferenceGroup>,
   },
   // REINDEX [name] (SQLite)
   #[group(StatementGroup)]
@@ -2662,13 +2662,13 @@ group NodeGroup {
   // CACHE TABLE t
   #[group(StatementGroup)]
   CacheStatement {
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
     as_query: Option<QueryGroup>,
   },
   // UNCACHE TABLE t
   #[group(StatementGroup)]
   UncacheStatement {
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
   },
   // SAVEPOINT name
   #[group(StatementGroup)]
@@ -2699,7 +2699,7 @@ group NodeGroup {
   // TABLE table_name [ORDER BY ...] [LIMIT ...] (Postgres/MySQL)
   #[group(StatementGroup)]
   TableStatement {
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
     order_by: Option<OrderByClause>,
     limit: Option<LimitClause>,
     offset: Option<OffsetClause>,
@@ -2709,13 +2709,13 @@ group NodeGroup {
   #[group(StatementGroup)]
   CreatePolicyStatement {
     name: Option<CanBeIdentifierGroup>,
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
   },
   // CREATE [OR REPLACE] RULE name AS ON event TO table DO ... (Postgres)
   #[group(StatementGroup)]
   CreateRuleStatement {
     name: Option<CanBeIdentifierGroup>,
-    table: Option<TableReference>,
+    table: Option<NameReferenceGroup>,
   },
   // ALTER DEFAULT PRIVILEGES ... (Postgres)
   #[group(StatementGroup)]
@@ -2804,12 +2804,12 @@ group NodeGroup {
     },
     // PERIOD FOR SYSTEM_TIME (...)
     PeriodForSystemTimeClause {
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
     },
     // Inline INDEX definition
     InlineIndexDefinition {
       name: Option<Identifier>,
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
     },
     // T-SQL ALTER TABLE action
     TsqlAlterTableAction {},
@@ -2886,7 +2886,7 @@ group NodeGroup {
     // INTO target [(col1, col2)]
     IntoClause {
       table: Option<TableExpressionGroup>,
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
     },
     // USING table1, table2 (PostgreSQL DELETE ... USING)
     UsingClause {
@@ -2915,18 +2915,18 @@ group NodeGroup {
     },
     // SEARCH { BREADTH | DEPTH } FIRST BY col [, ...] SET seq_col
     CteSearchClause {
-      columns: Vec<ColumnReference>,
-      set_column: Option<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
+      set_column: Option<NameReferenceGroup>,
     },
     // CYCLE col [, ...] SET mark_col [TO val DEFAULT val] USING path_col
     CteCycleClause {
-      columns: Vec<ColumnReference>,
-      set_column: Option<ColumnReference>,
-      using_column: Option<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
+      set_column: Option<NameReferenceGroup>,
+      using_column: Option<NameReferenceGroup>,
     },
     // ATTACH PARTITION p_1 {DEFAULT | FOR VALUES ...}
     AttachPartitionClause {
-      partition: Option<TableReference>,
+      partition: Option<NameReferenceGroup>,
     },
     // ADD PARTITION (col=val) [LOCATION '...'] (Hive)
     AddPartitionClause {
@@ -2953,17 +2953,17 @@ group NodeGroup {
     /// - Snowflake: `CLONE other_table COPY GRANTS`
     /// - Databricks: `SHALLOW CLONE other_table`, `DEEP CLONE other_table`
     TableCopyClause {
-      table: Option<TableReference>,
+      table: Option<NameReferenceGroup>,
       // PostgreSQL: INCLUDING INDEXES, EXCLUDING DEFAULTS, etc
       options: Vec<TableCopyTargetKeywordGroup>,
     },
     // OF type_name
     TableOfClause {
-      type_name: Option<TypeReference>,
+      type_name: Option<NameReferenceGroup>,
     },
     // PARTITION OF parent_table
     TablePartitionOfClause {
-      parent: Option<TableReference>,
+      parent: Option<NameReferenceGroup>,
     },
     // WHEN cond THEN result
     WhenClause {
@@ -2978,7 +2978,7 @@ group NodeGroup {
     // USING (col)
     #[group(JoinClauseGroup)]
     JoinUsingClause {
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
     },
     // WHEN [NOT] MATCHED [BY TARGET|SOURCE] [AND cond] THEN { UPDATE SET ... | DELETE | INSERT ... | DO NOTHING }
     MergeWhenClause {
@@ -2986,19 +2986,19 @@ group NodeGroup {
       match_target: Option<MergeMatchTargetKeywordGroup>,
       condition: Option<ExpressionGroup>,
       action: Option<MergeActionKeywordGroup>,
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
       set_clause: Option<SetClause>,
       values_clause: Option<ValuesClause>,
     },
     // name AS (SELECT ...) inside WITH
     CommonTableExpressionClause {
       name: Option<CanBeIdentifierGroup>,
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
       query: Option<QueryGroup>,
     },
     // FOR UPDATE / FOR SHARE / FOR NO KEY UPDATE
     ForUpdateClause {
-      of_tables: Vec<TableReference>,
+      of_tables: Vec<NameReferenceGroup>,
       nowait: Option<KeywordNowait>,
       wait: Option<ExpressionGroup>,
     },
@@ -3013,7 +3013,7 @@ group NodeGroup {
     // INSERT | UPDATE [OF col, ...] | DELETE (single trigger event)
     TriggerEvent {
       event: Option<TriggerEventKeywordGroup>,
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
     },
     // BEGIN ... END (trigger body block)
     TriggerBody {
@@ -3029,7 +3029,7 @@ group NodeGroup {
     },
     // ON CONFLICT [(col)] [ON CONSTRAINT name] DO UPDATE SET ...
     OnConflictClause {
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
       constraint_name: Option<ConstraintName>,
       action: Option<OnConflictActionKeywordGroup>,
       set_clause: Option<SetClause>,
@@ -3043,7 +3043,7 @@ group NodeGroup {
     #[group(ExpressionGroup)]
     SelectExceptClause {
       expression: Option<ExpressionGroup>,
-      columns: Vec<ColumnReference>,
+      columns: Vec<NameReferenceGroup>,
     },
     // SELECT * REPLACE(expr AS col) (BigQuery / DuckDB / Snowflake)
     #[group(ExpressionGroup)]
@@ -3129,7 +3129,7 @@ group NodeGroup {
   // NEXT VALUE FOR seq [OVER (...)] (T-SQL)
   #[group(ExpressionGroup)]
   NextValueForExpression {
-    sequence: Option<TableReference>,
+    sequence: Option<NameReferenceGroup>,
     window: Option<WindowSpecification>,
   },
   // col IN (1, 2, 3)
@@ -3234,7 +3234,7 @@ group NodeGroup {
       index: Option<ExpressionGroup>,
     },
     // db.schema.table
-    #[group(ExpressionGroup)]
+    #[group(ExpressionGroup, NameReferenceGroup)]
     DotExpression {
       left: Option<ExpressionGroup>,
       right: Option<ExpressionGroup>,
@@ -3246,7 +3246,7 @@ group NodeGroup {
     // table.*
     #[group(ExpressionGroup)]
     QualifiedStarExpression {
-      qualifier: Option<TableReference>,
+      qualifier: Option<NameReferenceGroup>,
     },
     // :: type cast
     #[group(ExpressionGroup)]
@@ -3398,12 +3398,12 @@ group NodeGroup {
     group ExpressionGroup, CallExpressionGroup {
       // fn(args) or EXTRACT(field FROM expr)
       CallExpression {
-        function_reference: Option<TableReference>,
+        function_reference: Option<NameReferenceGroup>,
         arguments: Vec<ExpressionGroup>,
       },
       // ROW_NUMBER() OVER (...)
       WindowCallExpression {
-        function_reference: Option<TableReference>,
+        function_reference: Option<NameReferenceGroup>,
         arguments: Vec<ExpressionGroup>,
         window_specification: Option<WindowSpecification>,
       },
@@ -3491,38 +3491,6 @@ group NodeGroup {
       },
     }
 
-    // Named object references
-    group ExpressionGroup, ReferenceGroup {
-      // my_col or t.my_col
-      ColumnReference {
-        parts: Vec<CanBeIdentifierGroup>,
-      },
-      // my_table or db.schema.my_table
-      #[group(TableExpressionGroup)]
-      TableReference {
-        parts: Vec<CanBeIdentifierGroup>,
-      },
-      // my_schema or db.my_schema
-      SchemaReference {
-        parts: Vec<CanBeIdentifierGroup>,
-      },
-      // my_db
-      DatabaseReference {
-        parts: Vec<CanBeIdentifierGroup>,
-      },
-      // my_func or schema.my_func
-      FunctionReference {
-        parts: Vec<CanBeIdentifierGroup>,
-      },
-      // my_type or schema.my_type
-      TypeReference {
-        parts: Vec<CanBeIdentifierGroup>,
-      },
-      // utf8, utf8mb4, latin1
-      CharsetName {
-        parts: Vec<CanBeIdentifierGroup>,
-      },
-    }
 
     // Table expressions: produce a table, not a scalar value
     group ExpressionGroup, TableExpressionGroup {
@@ -3611,7 +3579,7 @@ group NodeGroup {
       TableAliasExpression {
         table: Option<TableExpressionGroup>,
         alias: Option<CanBeIdentifierGroup>,
-        columns: Vec<ColumnReference>,
+        columns: Vec<NameReferenceGroup>,
       },
       // [table expression] INDEXED BY ...
       IndexedByExpression {
@@ -3770,7 +3738,7 @@ group NodeGroup {
       // REFERENCES table(col) ON DELETE CASCADE
       ReferencesConstraint {
         constraint_name: Option<ConstraintName>,
-        table: Option<TableReference>,
+        table: Option<NameReferenceGroup>,
         columns: Vec<OrderedExpression>,
         on_delete: Option<OnDeleteAction>,
         on_update: Option<OnUpdateAction>,
@@ -3859,7 +3827,7 @@ group NodeGroup {
       },
       // SKEWED BY (cols) ON (values) [STORED AS DIRECTORIES]
       SkewedByProperty {
-        columns: Vec<ColumnReference>,
+        columns: Vec<NameReferenceGroup>,
       },
       // INPUTFORMAT 'class' OUTPUTFORMAT 'class'
       InputformatProperty {
@@ -3889,7 +3857,7 @@ group NodeGroup {
       },
       // INHERITS (parent1, parent2)
       InheritsProperty {
-        tables: Vec<TableReference>,
+        tables: Vec<NameReferenceGroup>,
       },
       // USING method
       UsingProperty {

@@ -9,16 +9,14 @@ fn oracle__select__sysdate__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "SYSDATE")))
+    (Whitespace " ")
+    (Identifier "SYSDATE"))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "DUAL")))))"#
+      (Whitespace " ")
+      (Identifier "DUAL"))))"#
   );
 }
 
@@ -31,9 +29,8 @@ fn oracle__select__rownum__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
-      (Whitespace " ")
-      (Identifier "ROWNUM"))
+    (Whitespace " ")
+    (Identifier "ROWNUM")
     (Comma ",")
     (Whitespace " ")
     (KeywordA "a"))
@@ -41,9 +38,8 @@ fn oracle__select__rownum__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
@@ -68,7 +64,7 @@ fn oracle__select__sequence_nextval__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ColumnReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "seq1")
       (Dot ".")
@@ -77,8 +73,7 @@ fn oracle__select__sequence_nextval__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "DUAL")))))"#
+      (Whitespace " ")
+      (Identifier "DUAL"))))"#
   );
 }

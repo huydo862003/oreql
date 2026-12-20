@@ -18,7 +18,7 @@ pub fn parse_create_event(context: &mut ParserContext<'_>) {
   if context.is_at_significant_kind::<MysqlDialect>(OreqlSyntaxKind::KeywordIf) {
     context.parse_if_not_exists_clause::<MysqlDialect>();
   }
-  MysqlDialect::parse_table_reference(context);
+  MysqlDialect::parse_name_reference(context);
   context.expect::<MysqlDialect>(
     OreqlSyntaxKind::KeywordOn,
     crate::OreqlDiagnosticKind::ExpectedToken { expected: "ON" },

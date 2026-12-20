@@ -12,9 +12,8 @@ fn mysql__delete__returning() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t"))))
+      (Whitespace " ")
+      (Identifier "t")))
   (ReturningClause
     (Whitespace " ")
     (KeywordReturning "RETURNING")

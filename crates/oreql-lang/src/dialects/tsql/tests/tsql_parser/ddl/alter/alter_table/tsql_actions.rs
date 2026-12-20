@@ -9,7 +9,7 @@ fn tsql__alter_table__nocheck_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -33,7 +33,7 @@ fn tsql__alter_table__with_check_check_constraint__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -61,7 +61,7 @@ fn tsql__alter_table__switch_partition__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")
@@ -76,7 +76,7 @@ fn tsql__alter_table__switch_partition__should_parse() {
       (Number "1"))
     (Whitespace " ")
     (KeywordTo "TO")
-    (TableReference
+    (DotExpression
       (Whitespace " ")
       (Identifier "dbo")
       (Dot ".")
@@ -98,7 +98,7 @@ fn tsql__alter_table__set_system_versioning__should_parse() {
   (KeywordAlter "ALTER")
   (Whitespace " ")
   (KeywordTable "TABLE")
-  (TableReference
+  (DotExpression
     (Whitespace " ")
     (Identifier "dbo")
     (Dot ".")

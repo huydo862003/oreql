@@ -12,9 +12,8 @@ fn postgres__explain__update__should_parse() {
     (Whitespace " ")
     (KeywordUpdate "UPDATE")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (Identifier "t")))
+      (Whitespace " ")
+      (Identifier "t"))
     (SetClause
       (Whitespace " ")
       (KeywordSet "SET")

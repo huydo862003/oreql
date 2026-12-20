@@ -8,8 +8,7 @@ fn postgres__analyze__basic__should_parse() {
     "ANALYZE t",
     r#"(AnalyzeStatement
   (KeywordAnalyze "ANALYZE")
-  (TableReference
-    (Whitespace " ")
-    (Identifier "t")))"#
+  (Whitespace " ")
+  (Identifier "t"))"#
   );
 }

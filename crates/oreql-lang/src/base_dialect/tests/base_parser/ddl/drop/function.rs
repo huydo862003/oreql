@@ -13,8 +13,7 @@ fn base__drop_function__with_if_exists__should_parse() {
     (KeywordIf "IF")
     (Whitespace " ")
     (KeywordExists "EXISTS"))
-  (FunctionReference
-    (Whitespace " ")
-    (Identifier "f")))"#
+  (Whitespace " ")
+  (Identifier "f"))"#
   );
 }

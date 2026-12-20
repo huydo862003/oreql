@@ -11,9 +11,8 @@ fn sqlite__delete__keywords_as_identifiers() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (TableReference
-        (Whitespace " ")
-        (KeywordWait "wait"))))
+      (Whitespace " ")
+      (KeywordWait "wait")))
   (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
