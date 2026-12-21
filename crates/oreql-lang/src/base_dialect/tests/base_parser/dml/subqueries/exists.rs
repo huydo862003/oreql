@@ -8,19 +8,21 @@ fn base__subquery__exists__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (ExistsExpression
-      (Whitespace " ")
-      (KeywordExists "EXISTS")
-      (SubqueryExpression
+    (SelectExpressionList
+      (ExistsExpression
         (Whitespace " ")
-        (LParen "(")
-        (SelectStatement
-          (SelectClause
-            (KeywordSelect "SELECT")
-            (NumberLiteral
-              (Whitespace " ")
-              (Number "1"))))
-        (RParen ")")))))"#
+        (KeywordExists "EXISTS")
+        (SubqueryExpression
+          (Whitespace " ")
+          (LParen "(")
+          (SelectStatement
+            (SelectClause
+              (KeywordSelect "SELECT")
+              (SelectExpressionList
+                (NumberLiteral
+                  (Whitespace " ")
+                  (Number "1")))))
+          (RParen ")"))))))"#
   );
 }
 
@@ -32,8 +34,9 @@ fn base__subquery__exists_in_where__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -52,9 +55,10 @@ fn base__subquery__exists_in_where__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (NumberLiteral
-              (Whitespace " ")
-              (Number "1")))
+            (SelectExpressionList
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")

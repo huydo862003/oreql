@@ -9,8 +9,9 @@ fn sqlite__select_group_by_having() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

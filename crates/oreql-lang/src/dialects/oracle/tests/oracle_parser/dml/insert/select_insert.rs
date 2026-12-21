@@ -16,8 +16,9 @@ fn oracle__insert__from_select__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

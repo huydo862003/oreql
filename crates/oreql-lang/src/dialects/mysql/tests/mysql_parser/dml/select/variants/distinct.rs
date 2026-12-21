@@ -12,8 +12,9 @@ fn mysql__select__distinct() {
     (SetQuantifier
       (Whitespace " ")
       (KeywordDistinct "DISTINCT"))
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

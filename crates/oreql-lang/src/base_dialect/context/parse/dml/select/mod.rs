@@ -177,11 +177,15 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // SELECT
     // Optional modifiers (DISTINCT [ON (...)], ALL, TOP n [PERCENT] [WITH TIES])
     self.parse_dispatch::<D>(clause_modifiers);
-    // Comma-separated select items
+    // Comma-separated select items wrapped in SelectList
+    self.builder.start_node();
     D::parse_select_item(self);
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
       D::parse_select_item(self);
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::SelectExpressionList);
     self.builder.finish_node(OreqlSyntaxKind::SelectClause);
   }
 

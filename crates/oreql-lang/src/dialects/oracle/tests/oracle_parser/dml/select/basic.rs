@@ -8,9 +8,10 @@ fn oracle__select__star__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -28,11 +29,12 @@ fn oracle__select__columns__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordA "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordA "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -50,13 +52,14 @@ fn oracle__select__alias__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (AliasExpression
-      (Whitespace " ")
-      (KeywordA "a")
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (Whitespace " ")
-      (Identifier "col1")))
+    (SelectExpressionList
+      (AliasExpression
+        (Whitespace " ")
+        (KeywordA "a")
+        (Whitespace " ")
+        (KeywordAs "AS")
+        (Whitespace " ")
+        (Identifier "col1"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

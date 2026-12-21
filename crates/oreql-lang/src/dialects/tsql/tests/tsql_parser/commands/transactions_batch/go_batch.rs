@@ -8,8 +8,9 @@ fn tsql__commands__go_batch_separator__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (NumberLiteral
-      (Whitespace " ")
-      (Number "1"))))"#
+    (SelectExpressionList
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
   );
 }

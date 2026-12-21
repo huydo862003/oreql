@@ -8,8 +8,9 @@ fn tsql__select__string_split__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordValue "value"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordValue "value")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -10,8 +10,9 @@ fn postgres__select__union__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -24,8 +25,9 @@ fn postgres__select__union__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -45,8 +47,9 @@ fn postgres__select__union_all__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -62,8 +65,9 @@ fn postgres__select__union_all__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -83,8 +87,9 @@ fn postgres__select__intersect__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -97,8 +102,9 @@ fn postgres__select__intersect__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -118,8 +124,9 @@ fn postgres__select__except__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -132,8 +139,9 @@ fn postgres__select__except__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

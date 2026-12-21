@@ -8,14 +8,15 @@ fn postgres__select__keyword_access_share_as_columns() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordAccess "access")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordShare "share")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordMode "mode"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordAccess "access")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordShare "share")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordMode "mode")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -33,8 +34,9 @@ fn postgres__select__keyword_transaction_as_table_name() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordWork "work"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordWork "work")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -52,13 +54,14 @@ fn postgres__select__keyword_nowait_as_alias() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (AliasExpression
-      (NumberLiteral
+    (SelectExpressionList
+      (AliasExpression
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))
         (Whitespace " ")
-        (Number "1"))
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (Whitespace " ")
-      (KeywordNowait "nowait"))))"#
+        (KeywordAs "AS")
+        (Whitespace " ")
+        (KeywordNowait "nowait")))))"#
   );
 }

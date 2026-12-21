@@ -8,11 +8,12 @@ fn tsql__select__graph_match__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (DotExpression
-      (Whitespace " ")
-      (Identifier "p")
-      (Dot ".")
-      (Identifier "name")))
+    (SelectExpressionList
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "p")
+        (Dot ".")
+        (Identifier "name"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

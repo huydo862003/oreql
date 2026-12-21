@@ -8,11 +8,12 @@ fn oracle__select__json_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (DotExpression
-      (Whitespace " ")
-      (Identifier "jt")
-      (Dot ".")
-      (Identifier "name")))
+    (SelectExpressionList
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "jt")
+        (Dot ".")
+        (Identifier "name"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -8,18 +8,19 @@ fn tsql__select__group_by_rollup__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "SUM")
-      (LParen "(")
-      (Identifier "c")
-      (RParen ")")))
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "SUM")
+        (LParen "(")
+        (Identifier "c")
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -50,18 +51,19 @@ fn tsql__select__group_by_cube__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "SUM")
-      (LParen "(")
-      (Identifier "c")
-      (RParen ")")))
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "SUM")
+        (LParen "(")
+        (Identifier "c")
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

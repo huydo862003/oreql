@@ -12,8 +12,9 @@ fn postgres__select__distinct__should_parse() {
     (SetQuantifier
       (Whitespace " ")
       (KeywordDistinct "DISTINCT"))
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -35,11 +36,12 @@ fn postgres__select__distinct_multi_col__should_parse() {
     (SetQuantifier
       (Whitespace " ")
       (KeywordDistinct "DISTINCT"))
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -67,11 +69,12 @@ fn postgres__select__distinct_on__should_parse() {
       (LParen "(")
       (Identifier "dept")
       (RParen ")"))
-    (Whitespace " ")
-    (Identifier "name")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "dept"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "name")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "dept")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

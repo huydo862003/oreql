@@ -9,16 +9,17 @@ fn postgres__select__having__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "COUNT")
-      (LParen "(")
-      (StarExpression
-        (Star "*"))
-      (RParen ")")))
+      (Identifier "a")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "COUNT")
+        (LParen "(")
+        (StarExpression
+          (Star "*"))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

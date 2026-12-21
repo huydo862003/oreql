@@ -20,16 +20,18 @@ fn sqlite__select__with_materialized__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "1"))))
+          (SelectExpressionList
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "1")))))
       (RParen ")")))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

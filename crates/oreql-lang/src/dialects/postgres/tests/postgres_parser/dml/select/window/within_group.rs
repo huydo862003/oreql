@@ -9,24 +9,25 @@ fn postgres__select__within_group__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WithinGroupExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "PERCENTILE_CONT")
-        (LParen "(")
-        (NumberLiteral
-          (Number "0.5"))
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordWithinGroup "WITHIN GROUP")
-      (Whitespace " ")
-      (LParen "(")
-      (OrderByClause
-        (KeywordOrderBy "ORDER BY")
-        (OrderedExpression
+    (SelectExpressionList
+      (WithinGroupExpression
+        (CallExpression
           (Whitespace " ")
-          (Identifier "salary")))
-      (RParen ")")))
+          (Identifier "PERCENTILE_CONT")
+          (LParen "(")
+          (NumberLiteral
+            (Number "0.5"))
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordWithinGroup "WITHIN GROUP")
+        (Whitespace " ")
+        (LParen "(")
+        (OrderByClause
+          (KeywordOrderBy "ORDER BY")
+          (OrderedExpression
+            (Whitespace " ")
+            (Identifier "salary")))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

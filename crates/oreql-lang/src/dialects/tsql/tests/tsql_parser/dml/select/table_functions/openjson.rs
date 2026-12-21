@@ -8,9 +8,10 @@ fn tsql__select__openjson_with__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

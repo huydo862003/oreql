@@ -18,8 +18,9 @@ fn postgres__create_view__basic__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

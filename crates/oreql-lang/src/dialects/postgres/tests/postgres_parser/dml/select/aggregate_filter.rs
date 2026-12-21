@@ -8,29 +8,30 @@ fn postgres__select__aggregate_filter_without_over__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (FilterExpression
-      (CallExpression
+    (SelectExpressionList
+      (FilterExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "COUNT")
+          (LParen "(")
+          (StarExpression
+            (Star "*"))
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "COUNT")
+        (KeywordFilter "FILTER")
+        (Whitespace " ")
         (LParen "(")
-        (StarExpression
-          (Star "*"))
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordFilter "FILTER")
-      (Whitespace " ")
-      (LParen "(")
-      (KeywordWhere "WHERE")
-      (BinaryExpression
-        (Whitespace " ")
-        (Identifier "active")
-        (Operator
+        (KeywordWhere "WHERE")
+        (BinaryExpression
           (Whitespace " ")
-          (Eq "="))
-        (BooleanLiteral
-          (Whitespace " ")
-          (KeywordTrue "true")))
-      (RParen ")")))
+          (Identifier "active")
+          (Operator
+            (Whitespace " ")
+            (Eq "="))
+          (BooleanLiteral
+            (Whitespace " ")
+            (KeywordTrue "true")))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

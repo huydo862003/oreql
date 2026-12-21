@@ -12,8 +12,9 @@ fn sqlite__select_distinct() {
     (SetQuantifier
       (Whitespace " ")
       (KeywordDistinct "DISTINCT"))
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -35,8 +36,9 @@ fn sqlite__select_all() {
     (SetQuantifier
       (Whitespace " ")
       (KeywordAll "ALL"))
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

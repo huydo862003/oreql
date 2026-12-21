@@ -9,9 +9,10 @@ fn sqlite__exists_subquery() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -30,9 +31,10 @@ fn sqlite__exists_subquery() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (NumberLiteral
-              (Whitespace " ")
-              (Number "1"))))
+            (SelectExpressionList
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1")))))
         (RParen ")")))))"#
   );
 }
@@ -46,9 +48,10 @@ fn sqlite__not_exists_subquery() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -71,9 +74,10 @@ fn sqlite__not_exists_subquery() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (NumberLiteral
-                (Whitespace " ")
-                (Number "1")))
+              (SelectExpressionList
+                (NumberLiteral
+                  (Whitespace " ")
+                  (Number "1"))))
             (FromClause
               (Whitespace " ")
               (KeywordFrom "FROM")

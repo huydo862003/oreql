@@ -19,20 +19,22 @@ fn postgres__select__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (AliasExpression
-            (NumberLiteral
+          (SelectExpressionList
+            (AliasExpression
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
               (Whitespace " ")
-              (Number "1"))
-            (Whitespace " ")
-            (KeywordAs "AS")
-            (Whitespace " ")
-            (Identifier "a"))))
+              (KeywordAs "AS")
+              (Whitespace " ")
+              (Identifier "a")))))
       (RParen ")")))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -64,14 +66,15 @@ fn postgres__select__with_recursive_cte__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (AliasExpression
-              (NumberLiteral
+            (SelectExpressionList
+              (AliasExpression
+                (NumberLiteral
+                  (Whitespace " ")
+                  (Number "1"))
                 (Whitespace " ")
-                (Number "1"))
-              (Whitespace " ")
-              (KeywordAs "AS")
-              (Whitespace " ")
-              (Identifier "n"))))
+                (KeywordAs "AS")
+                (Whitespace " ")
+                (Identifier "n")))))
         (Whitespace " ")
         (KeywordUnion "UNION")
         (SetQuantifier
@@ -81,15 +84,16 @@ fn postgres__select__with_recursive_cte__should_parse() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (BinaryExpression
-              (Whitespace " ")
-              (Identifier "n")
-              (Operator
+            (SelectExpressionList
+              (BinaryExpression
                 (Whitespace " ")
-                (Plus "+"))
-              (NumberLiteral
-                (Whitespace " ")
-                (Number "1"))))
+                (Identifier "n")
+                (Operator
+                  (Whitespace " ")
+                  (Plus "+"))
+                (NumberLiteral
+                  (Whitespace " ")
+                  (Number "1")))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -112,8 +116,9 @@ fn postgres__select__with_recursive_cte__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "n"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "n")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -142,9 +147,10 @@ fn postgres__select__with_multiple_ctes__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "1"))))
+          (SelectExpressionList
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "1")))))
       (RParen ")"))
     (Comma ",")
     (CommonTableExpressionClause
@@ -157,16 +163,18 @@ fn postgres__select__with_multiple_ctes__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "2"))))
+          (SelectExpressionList
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "2")))))
       (RParen ")")))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

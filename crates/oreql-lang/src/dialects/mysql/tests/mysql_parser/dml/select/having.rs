@@ -9,16 +9,17 @@ fn mysql__select__with_having__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "name")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "count")
-      (LParen "(")
-      (StarExpression
-        (Star "*"))
-      (RParen ")")))
+      (Identifier "name")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "count")
+        (LParen "(")
+        (StarExpression
+          (Star "*"))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

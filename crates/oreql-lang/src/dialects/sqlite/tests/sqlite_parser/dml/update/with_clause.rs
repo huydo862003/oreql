@@ -19,14 +19,15 @@ fn sqlite__update_statement__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (AliasExpression
-            (NumberLiteral
+          (SelectExpressionList
+            (AliasExpression
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
               (Whitespace " ")
-              (Number "1"))
-            (Whitespace " ")
-            (KeywordAs "AS")
-            (Whitespace " ")
-            (Identifier "val"))))
+              (KeywordAs "AS")
+              (Whitespace " ")
+              (Identifier "val")))))
       (RParen ")")))
   (Whitespace " ")
   (KeywordUpdate "UPDATE")

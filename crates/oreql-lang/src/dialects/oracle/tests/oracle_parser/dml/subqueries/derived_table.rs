@@ -8,11 +8,12 @@ fn oracle__subquery__derived_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (DotExpression
-      (Whitespace " ")
-      (Identifier "d")
-      (Dot ".")
-      (Identifier "x")))
+    (SelectExpressionList
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "d")
+        (Dot ".")
+        (Identifier "x"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -24,13 +25,14 @@ fn oracle__subquery__derived_table__should_parse() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (AliasExpression
-                (Whitespace " ")
-                (KeywordA "a")
-                (Whitespace " ")
-                (KeywordAs "AS")
-                (Whitespace " ")
-                (Identifier "x")))
+              (SelectExpressionList
+                (AliasExpression
+                  (Whitespace " ")
+                  (KeywordA "a")
+                  (Whitespace " ")
+                  (KeywordAs "AS")
+                  (Whitespace " ")
+                  (Identifier "x"))))
             (FromClause
               (Whitespace " ")
               (KeywordFrom "FROM")

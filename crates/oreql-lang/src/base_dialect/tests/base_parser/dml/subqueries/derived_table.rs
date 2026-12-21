@@ -8,9 +8,10 @@ fn base__subquery__derived_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -22,14 +23,15 @@ fn base__subquery__derived_table__should_parse() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (AliasExpression
-                (NumberLiteral
+              (SelectExpressionList
+                (AliasExpression
+                  (NumberLiteral
+                    (Whitespace " ")
+                    (Number "1"))
                   (Whitespace " ")
-                  (Number "1"))
-                (Whitespace " ")
-                (KeywordAs "AS")
-                (Whitespace " ")
-                (Identifier "a"))))
+                  (KeywordAs "AS")
+                  (Whitespace " ")
+                  (Identifier "a")))))
           (RParen ")"))
         (Whitespace " ")
         (KeywordAs "AS")

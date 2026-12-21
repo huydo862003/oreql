@@ -12,9 +12,10 @@ fn postgres__explain__select_literal__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
   );
 }
 
@@ -30,8 +31,9 @@ fn postgres__explain__select_with_where__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

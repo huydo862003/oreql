@@ -20,9 +20,10 @@ fn base__create_view__redundant_before_as__should_recover_as() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1")))))"#,
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#,
     vec![OreqlDiagnosticKind::UnexpectedToken]
   );
 }

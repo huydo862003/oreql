@@ -18,8 +18,9 @@ fn tsql__delete__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (Whitespace " ")
-          (Identifier "id"))
+          (SelectExpressionList
+            (Whitespace " ")
+            (Identifier "id")))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")

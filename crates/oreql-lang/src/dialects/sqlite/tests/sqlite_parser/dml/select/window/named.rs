@@ -9,20 +9,21 @@ fn sqlite__select__window_function_named_window__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")
+      (Comma ",")
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "b")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "b")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (Whitespace " ")
-      (Identifier "w")))
+        (KeywordOver "OVER")
+        (Whitespace " ")
+        (Identifier "w"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -58,18 +59,19 @@ fn sqlite__named_window() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "count")
+          (LParen "(")
+          (StarExpression
+            (Star "*"))
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "count")
-        (LParen "(")
-        (StarExpression
-          (Star "*"))
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (Whitespace " ")
-      (Identifier "w")))
+        (KeywordOver "OVER")
+        (Whitespace " ")
+        (Identifier "w"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -104,16 +106,17 @@ fn sqlite__window_function_named_window_reference() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "ROW_NUMBER")
+          (LParen "(")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "ROW_NUMBER")
-        (LParen "(")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (Whitespace " ")
-      (Identifier "w")))
+        (KeywordOver "OVER")
+        (Whitespace " ")
+        (Identifier "w"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

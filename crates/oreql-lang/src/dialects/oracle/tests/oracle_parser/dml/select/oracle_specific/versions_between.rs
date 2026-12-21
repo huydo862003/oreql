@@ -8,11 +8,12 @@ fn oracle__select__versions_between_scn__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "name"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "name")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -8,60 +8,61 @@ fn tsql__select__first_last_value__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "FIRST_VALUE")
-        (LParen "(")
-        (Identifier "val")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "id")))
-        (RParen ")")))
-    (Comma ",")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "LAST_VALUE")
-        (LParen "(")
-        (Identifier "val")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "id")))
-        (WindowFrame
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (KeywordRows "ROWS")
+          (Identifier "FIRST_VALUE")
+          (LParen "(")
+          (Identifier "val")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordBetween "BETWEEN")
-          (WindowFrameBound
-            (Whitespace " ")
-            (KeywordUnbounded "UNBOUNDED")
-            (Whitespace " ")
-            (KeywordPreceding "PRECEDING"))
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "id")))
+          (RParen ")")))
+      (Comma ",")
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (KeywordAnd "AND")
-          (WindowFrameBound
+          (Identifier "LAST_VALUE")
+          (LParen "(")
+          (Identifier "val")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
+          (Whitespace " ")
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "id")))
+          (WindowFrame
             (Whitespace " ")
-            (KeywordUnbounded "UNBOUNDED")
+            (KeywordRows "ROWS")
             (Whitespace " ")
-            (KeywordFollowing "FOLLOWING")))
-        (RParen ")"))))
+            (KeywordBetween "BETWEEN")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordUnbounded "UNBOUNDED")
+              (Whitespace " ")
+              (KeywordPreceding "PRECEDING"))
+            (Whitespace " ")
+            (KeywordAnd "AND")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordUnbounded "UNBOUNDED")
+              (Whitespace " ")
+              (KeywordFollowing "FOLLOWING")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

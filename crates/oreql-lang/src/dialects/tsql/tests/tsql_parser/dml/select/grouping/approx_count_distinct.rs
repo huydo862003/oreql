@@ -8,12 +8,13 @@ fn tsql__select__approx_count_distinct__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (CallExpression
-      (Whitespace " ")
-      (Identifier "APPROX_COUNT_DISTINCT")
-      (LParen "(")
-      (Identifier "user_id")
-      (RParen ")")))
+    (SelectExpressionList
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "APPROX_COUNT_DISTINCT")
+        (LParen "(")
+        (Identifier "user_id")
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

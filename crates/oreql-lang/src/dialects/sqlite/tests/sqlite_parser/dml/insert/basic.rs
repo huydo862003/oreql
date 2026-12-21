@@ -86,8 +86,9 @@ fn sqlite__insert_from_select() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

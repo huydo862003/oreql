@@ -18,9 +18,10 @@ fn postgres__create_table__as_select__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
   );
 }
 
@@ -42,11 +43,12 @@ fn postgres__create_table__as_select_with_columns__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a")
-      (Comma ",")
-      (Whitespace " ")
-      (Identifier "b"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")
+        (Comma ",")
+        (Whitespace " ")
+        (Identifier "b")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

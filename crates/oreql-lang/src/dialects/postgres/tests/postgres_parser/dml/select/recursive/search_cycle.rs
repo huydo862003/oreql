@@ -21,11 +21,12 @@ fn postgres__select__cte_search_depth_first__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (Whitespace " ")
-            (Identifier "id")
-            (Comma ",")
-            (Whitespace " ")
-            (Identifier "parent_id"))
+            (SelectExpressionList
+              (Whitespace " ")
+              (Identifier "id")
+              (Comma ",")
+              (Whitespace " ")
+              (Identifier "parent_id")))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -52,17 +53,18 @@ fn postgres__select__cte_search_depth_first__should_parse() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (DotExpression
-              (Whitespace " ")
-              (Identifier "n")
-              (Dot ".")
-              (Identifier "id"))
-            (Comma ",")
-            (DotExpression
-              (Whitespace " ")
-              (Identifier "n")
-              (Dot ".")
-              (Identifier "parent_id")))
+            (SelectExpressionList
+              (DotExpression
+                (Whitespace " ")
+                (Identifier "n")
+                (Dot ".")
+                (Identifier "id"))
+              (Comma ",")
+              (DotExpression
+                (Whitespace " ")
+                (Identifier "n")
+                (Dot ".")
+                (Identifier "parent_id"))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -117,9 +119,10 @@ fn postgres__select__cte_search_depth_first__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

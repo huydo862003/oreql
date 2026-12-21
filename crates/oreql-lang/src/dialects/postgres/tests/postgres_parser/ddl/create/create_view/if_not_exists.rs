@@ -25,8 +25,9 @@ fn postgres__create_view__if_not_exists__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
   );
 }

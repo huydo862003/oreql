@@ -14,8 +14,9 @@ fn base__select__top_n__should_parse() {
       (NumberLiteral
         (Whitespace " ")
         (Number "10")))
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -41,8 +42,9 @@ fn base__select__top_percent__should_parse() {
         (Number "10"))
       (Whitespace " ")
       (KeywordPercent "PERCENT"))
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

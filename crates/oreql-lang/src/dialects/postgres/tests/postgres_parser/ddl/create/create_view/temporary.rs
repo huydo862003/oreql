@@ -20,8 +20,9 @@ fn postgres__create_view__temporary__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
   );
 }

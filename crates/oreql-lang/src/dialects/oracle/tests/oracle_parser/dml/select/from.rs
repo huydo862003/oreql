@@ -8,8 +8,9 @@ fn oracle__select__from_alias__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordA "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordA "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -31,9 +32,10 @@ fn oracle__select__from_dual__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (NumberLiteral
-      (Whitespace " ")
-      (Number "1")))
+    (SelectExpressionList
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -8,31 +8,32 @@ fn tsql__window__partition_and_order_by__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "ROW_NUMBER")
-        (LParen "(")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (PartitionByClause
-          (KeywordPartitionBy "PARTITION BY")
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (Identifier "dept"))
-        (OrderByClause
+          (Identifier "ROW_NUMBER")
+          (LParen "(")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
+          (LParen "(")
+          (PartitionByClause
+            (KeywordPartitionBy "PARTITION BY")
             (Whitespace " ")
-            (Identifier "sal")
-            (OrderByQualifier
+            (Identifier "dept"))
+          (OrderByClause
+            (Whitespace " ")
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
               (Whitespace " ")
-              (KeywordDesc "DESC"))))
-        (RParen ")"))))
+              (Identifier "sal")
+              (OrderByQualifier
+                (Whitespace " ")
+                (KeywordDesc "DESC"))))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

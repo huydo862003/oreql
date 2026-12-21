@@ -9,11 +9,12 @@ fn sqlite__select_qualified_star() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (QualifiedStarExpression
-      (Whitespace " ")
-      (Identifier "t")
-      (Dot ".")
-      (Star "*")))
+    (SelectExpressionList
+      (QualifiedStarExpression
+        (Whitespace " ")
+        (Identifier "t")
+        (Dot ".")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -32,13 +33,14 @@ fn sqlite__select_column_alias() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (AliasExpression
-      (Whitespace " ")
-      (Identifier "a")
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (Whitespace " ")
-      (Identifier "alias")))
+    (SelectExpressionList
+      (AliasExpression
+        (Whitespace " ")
+        (Identifier "a")
+        (Whitespace " ")
+        (KeywordAs "AS")
+        (Whitespace " ")
+        (Identifier "alias"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -8,19 +8,20 @@ fn tsql__select__grouping_sets__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "COUNT")
-      (LParen "(")
-      (StarExpression
-        (Star "*"))
-      (RParen ")")))
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "COUNT")
+        (LParen "(")
+        (StarExpression
+          (Star "*"))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

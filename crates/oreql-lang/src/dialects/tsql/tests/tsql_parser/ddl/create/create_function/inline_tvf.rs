@@ -38,11 +38,12 @@ fn tsql__create_function__inline_table_valued__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (Whitespace " ")
-          (Identifier "id")
-          (Comma ",")
-          (Whitespace " ")
-          (Identifier "name"))
+          (SelectExpressionList
+            (Whitespace " ")
+            (Identifier "id")
+            (Comma ",")
+            (Whitespace " ")
+            (Identifier "name")))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")

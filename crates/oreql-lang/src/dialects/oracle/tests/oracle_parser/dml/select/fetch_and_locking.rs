@@ -8,8 +8,9 @@ fn oracle__select__fetch_first_percent_with_ties__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -43,8 +44,9 @@ fn oracle__select__for_update_of_wait__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

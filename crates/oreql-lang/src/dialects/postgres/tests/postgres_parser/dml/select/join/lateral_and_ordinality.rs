@@ -8,9 +8,10 @@ fn postgres__select__lateral_subquery__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -29,9 +30,10 @@ fn postgres__select__lateral_subquery__should_parse() {
             (SelectStatement
               (SelectClause
                 (KeywordSelect "SELECT")
-                (StarExpression
-                  (Whitespace " ")
-                  (Star "*")))
+                (SelectExpressionList
+                  (StarExpression
+                    (Whitespace " ")
+                    (Star "*"))))
               (FromClause
                 (Whitespace " ")
                 (KeywordFrom "FROM")
@@ -72,9 +74,10 @@ fn postgres__select__with_ordinality__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

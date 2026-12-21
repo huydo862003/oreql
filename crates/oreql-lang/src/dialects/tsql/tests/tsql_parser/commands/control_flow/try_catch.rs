@@ -13,9 +13,10 @@ fn tsql__begin_try_catch__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Whitespace " ")
   (KeywordEnd "END")
   (Whitespace " ")
@@ -28,9 +29,10 @@ fn tsql__begin_try_catch__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "0"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "0")))))
   (Whitespace " ")
   (KeywordEnd "END")
   (Whitespace " ")

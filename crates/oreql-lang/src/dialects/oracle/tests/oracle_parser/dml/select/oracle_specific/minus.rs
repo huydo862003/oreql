@@ -10,8 +10,9 @@ fn oracle__select__minus__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -24,8 +25,9 @@ fn oracle__select__minus__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

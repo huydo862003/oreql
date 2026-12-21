@@ -27,8 +27,9 @@ fn mysql__create_view__definer_and_cascaded_check_option__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "id"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "id")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

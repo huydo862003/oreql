@@ -9,9 +9,10 @@ fn mysql__select__literal() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (NumberLiteral
-      (Whitespace " ")
-      (Number "1"))))"#
+    (SelectExpressionList
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
   );
 }
 
@@ -24,11 +25,12 @@ fn mysql__select__columns_from_table() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -47,8 +49,9 @@ fn mysql__select__where_clause() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

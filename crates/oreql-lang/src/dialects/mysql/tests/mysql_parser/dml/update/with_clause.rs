@@ -26,12 +26,13 @@ fn mysql__update__with_subquery_in_set() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (CallExpression
-              (Whitespace " ")
-              (Identifier "MAX")
-              (LParen "(")
-              (Identifier "a")
-              (RParen ")")))
+            (SelectExpressionList
+              (CallExpression
+                (Whitespace " ")
+                (Identifier "MAX")
+                (LParen "(")
+                (Identifier "a")
+                (RParen ")"))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")

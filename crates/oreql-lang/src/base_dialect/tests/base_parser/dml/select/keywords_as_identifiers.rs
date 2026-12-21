@@ -7,8 +7,9 @@ fn base__select__keyword_plan_as_column() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordPlan "plan"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordPlan "plan")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -25,14 +26,15 @@ fn base__select__keyword_query_as_alias() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (AliasExpression
-      (NumberLiteral
+    (SelectExpressionList
+      (AliasExpression
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))
         (Whitespace " ")
-        (Number "1"))
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (Whitespace " ")
-      (KeywordQuery "query"))))"#
+        (KeywordAs "AS")
+        (Whitespace " ")
+        (KeywordQuery "query")))))"#
   );
 }
 
@@ -43,11 +45,12 @@ fn base__select__keyword_each_as_table_alias() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (DotExpression
-      (Whitespace " ")
-      (KeywordEach "each")
-      (Dot ".")
-      (Identifier "id")))
+    (SelectExpressionList
+      (DotExpression
+        (Whitespace " ")
+        (KeywordEach "each")
+        (Dot ".")
+        (Identifier "id"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -67,17 +70,18 @@ fn base__select__keyword_wait_others_placing_program_as_columns() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordWait "wait")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordOthers "others")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordPlacing "placing")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordProgram "program"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordWait "wait")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordOthers "others")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordPlacing "placing")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordProgram "program")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -25,12 +25,13 @@ fn sqlite__create_view_statement__with_explicit_column_name_list__should_parse()
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))
-      (Comma ",")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))
+        (Comma ",")
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
   );
 }

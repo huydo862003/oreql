@@ -40,9 +40,10 @@ fn base__in_list__in_expression_subquery__should_parse() {
     (SelectStatement
       (SelectClause
         (KeywordSelect "SELECT")
-        (NumberLiteral
-          (Whitespace " ")
-          (Number "1")))))
+        (SelectExpressionList
+          (NumberLiteral
+            (Whitespace " ")
+            (Number "1"))))))
   (RParen ")"))"#
   );
 }

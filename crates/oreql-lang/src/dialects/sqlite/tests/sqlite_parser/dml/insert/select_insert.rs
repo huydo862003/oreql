@@ -17,8 +17,9 @@ fn sqlite__insert_statement__with_select_as_source__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -52,11 +53,12 @@ fn sqlite__insert_statement__with_select_as_source_and_column_list__should_parse
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a")
-      (Comma ",")
-      (Whitespace " ")
-      (Identifier "b"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")
+        (Comma ",")
+        (Whitespace " ")
+        (Identifier "b")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

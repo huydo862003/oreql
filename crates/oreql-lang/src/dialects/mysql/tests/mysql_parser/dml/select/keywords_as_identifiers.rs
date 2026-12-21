@@ -9,11 +9,12 @@ fn mysql__select__keyword_plan_query_as_columns() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordPlan "plan")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordQuery "query"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordPlan "plan")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordQuery "query")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -32,11 +33,12 @@ fn mysql__select__keyword_wait_program_as_columns() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordWait "wait")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordProgram "program"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordWait "wait")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordProgram "program")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

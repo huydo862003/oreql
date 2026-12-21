@@ -24,9 +24,10 @@ fn tsql__if_else_begin_end__should_parse() {
       (SelectClause
         (Whitespace " ")
         (KeywordSelect "SELECT")
-        (NumberLiteral
-          (Whitespace " ")
-          (Number "1"))))
+        (SelectExpressionList
+          (NumberLiteral
+            (Whitespace " ")
+            (Number "1")))))
     (Whitespace " ")
     (KeywordEnd "END"))
   (Whitespace " ")
@@ -38,9 +39,10 @@ fn tsql__if_else_begin_end__should_parse() {
       (SelectClause
         (Whitespace " ")
         (KeywordSelect "SELECT")
-        (NumberLiteral
-          (Whitespace " ")
-          (Number "0"))))
+        (SelectExpressionList
+          (NumberLiteral
+            (Whitespace " ")
+            (Number "0")))))
     (Whitespace " ")
     (KeywordEnd "END")))"#
   );

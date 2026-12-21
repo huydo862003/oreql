@@ -19,8 +19,9 @@ fn oracle__create_view__temporary__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

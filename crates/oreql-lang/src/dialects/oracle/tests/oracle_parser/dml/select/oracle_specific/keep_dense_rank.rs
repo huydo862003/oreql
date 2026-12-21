@@ -8,30 +8,31 @@ fn oracle__select__keep_dense_rank_first__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "dept_id")
-    (Comma ",")
-    (KeepExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "MAX")
-        (LParen "(")
-        (Identifier "sal")
-        (RParen ")"))
+    (SelectExpressionList
       (Whitespace " ")
-      (KeywordKeep "KEEP")
-      (Whitespace " ")
-      (LParen "(")
-      (KeywordDenseRank "DENSE_RANK")
-      (Whitespace " ")
-      (KeywordFirst "FIRST")
-      (OrderByClause
-        (Whitespace " ")
-        (KeywordOrderBy "ORDER BY")
-        (OrderedExpression
+      (Identifier "dept_id")
+      (Comma ",")
+      (KeepExpression
+        (CallExpression
           (Whitespace " ")
-          (Identifier "hire_date")))
-      (RParen ")")))
+          (Identifier "MAX")
+          (LParen "(")
+          (Identifier "sal")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordKeep "KEEP")
+        (Whitespace " ")
+        (LParen "(")
+        (KeywordDenseRank "DENSE_RANK")
+        (Whitespace " ")
+        (KeywordFirst "FIRST")
+        (OrderByClause
+          (Whitespace " ")
+          (KeywordOrderBy "ORDER BY")
+          (OrderedExpression
+            (Whitespace " ")
+            (Identifier "hire_date")))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

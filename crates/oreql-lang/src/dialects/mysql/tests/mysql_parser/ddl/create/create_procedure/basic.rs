@@ -90,8 +90,9 @@ fn mysql__create_procedure__delimiter_and_multiple_statements__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a")))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a"))))
   (Semicolon ";")
   (SetStatement
     (Whitespace " ")

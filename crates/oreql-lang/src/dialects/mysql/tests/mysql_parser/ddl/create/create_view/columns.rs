@@ -25,12 +25,13 @@ fn mysql__create_view_with_columns() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))
-      (Comma ",")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))
+        (Comma ",")
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
   );
 }

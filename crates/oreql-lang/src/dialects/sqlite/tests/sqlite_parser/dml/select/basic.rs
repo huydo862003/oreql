@@ -9,9 +9,10 @@ fn sqlite__select_literal() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (NumberLiteral
-      (Whitespace " ")
-      (Number "1"))))"#
+    (SelectExpressionList
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
   );
 }
 
@@ -24,11 +25,12 @@ fn sqlite__select_columns_from_table() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -47,9 +49,10 @@ fn sqlite__select_star() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

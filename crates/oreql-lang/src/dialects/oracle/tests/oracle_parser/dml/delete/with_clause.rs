@@ -18,8 +18,9 @@ fn oracle__delete__with_clause__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (Whitespace " ")
-          (Identifier "id"))
+          (SelectExpressionList
+            (Whitespace " ")
+            (Identifier "id")))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")

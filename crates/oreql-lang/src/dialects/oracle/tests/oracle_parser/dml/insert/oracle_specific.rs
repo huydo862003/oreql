@@ -50,9 +50,10 @@ fn oracle__insert_all__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (StarExpression
-        (Whitespace " ")
-        (Star "*")))
+      (SelectExpressionList
+        (StarExpression
+          (Whitespace " ")
+          (Star "*"))))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

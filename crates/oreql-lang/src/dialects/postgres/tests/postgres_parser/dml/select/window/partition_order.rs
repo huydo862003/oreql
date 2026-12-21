@@ -9,28 +9,29 @@ fn postgres__select__window_function_partition_order__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "ROW_NUMBER")
-        (LParen "(")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (PartitionByClause
-          (KeywordPartitionBy "PARTITION BY")
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (Identifier "dept"))
-        (OrderByClause
+          (Identifier "ROW_NUMBER")
+          (LParen "(")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
+          (LParen "(")
+          (PartitionByClause
+            (KeywordPartitionBy "PARTITION BY")
             (Whitespace " ")
-            (Identifier "salary")))
-        (RParen ")"))))
+            (Identifier "dept"))
+          (OrderByClause
+            (Whitespace " ")
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "salary")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

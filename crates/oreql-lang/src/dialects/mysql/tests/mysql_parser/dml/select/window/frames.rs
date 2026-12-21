@@ -8,43 +8,44 @@ fn mysql__window__rows_between__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "sal")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "sal")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "id")))
-        (WindowFrame
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordRows "ROWS")
-          (Whitespace " ")
-          (KeywordBetween "BETWEEN")
-          (WindowFrameBound
-            (NumberLiteral
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
               (Whitespace " ")
-              (Number "1"))
+              (Identifier "id")))
+          (WindowFrame
             (Whitespace " ")
-            (KeywordPreceding "PRECEDING"))
-          (Whitespace " ")
-          (KeywordAnd "AND")
-          (WindowFrameBound
-            (NumberLiteral
+            (KeywordRows "ROWS")
+            (Whitespace " ")
+            (KeywordBetween "BETWEEN")
+            (WindowFrameBound
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
               (Whitespace " ")
-              (Number "1"))
+              (KeywordPreceding "PRECEDING"))
             (Whitespace " ")
-            (KeywordFollowing "FOLLOWING")))
-        (RParen ")"))))
+            (KeywordAnd "AND")
+            (WindowFrameBound
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
+              (Whitespace " ")
+              (KeywordFollowing "FOLLOWING")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

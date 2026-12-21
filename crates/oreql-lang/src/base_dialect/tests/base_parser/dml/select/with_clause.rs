@@ -18,16 +18,18 @@ fn base__select_with_cte() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "1"))))
+          (SelectExpressionList
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "1")))))
       (RParen ")")))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -62,20 +64,22 @@ fn base__select_with_cte_columns() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "1"))
-          (Comma ",")
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "2"))))
+          (SelectExpressionList
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "1"))
+            (Comma ",")
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "2")))))
       (RParen ")")))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -18,9 +18,10 @@ fn sqlite__explain_query_plan_select() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
   );
 }
 
@@ -40,9 +41,10 @@ fn sqlite__explain_query_plan_select_from() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (StarExpression
-        (Whitespace " ")
-        (Star "*")))
+      (SelectExpressionList
+        (StarExpression
+          (Whitespace " ")
+          (Star "*"))))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

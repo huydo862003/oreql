@@ -8,14 +8,15 @@ fn base__select_columns() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "c"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "c")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -33,19 +34,20 @@ fn base__select_with_alias() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (AliasExpression
-      (BinaryExpression
-        (Whitespace " ")
-        (Identifier "a")
-        (Operator
+    (SelectExpressionList
+      (AliasExpression
+        (BinaryExpression
           (Whitespace " ")
-          (Plus "+"))
+          (Identifier "a")
+          (Operator
+            (Whitespace " ")
+            (Plus "+"))
+          (Whitespace " ")
+          (Identifier "b"))
         (Whitespace " ")
-        (Identifier "b"))
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (Whitespace " ")
-      (Identifier "total")))
+        (KeywordAs "AS")
+        (Whitespace " ")
+        (Identifier "total"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -63,16 +65,17 @@ fn base__select_without_from() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (BinaryExpression
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))
-      (Operator
-        (Whitespace " ")
-        (Plus "+"))
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+    (SelectExpressionList
+      (BinaryExpression
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))
+        (Operator
+          (Whitespace " ")
+          (Plus "+"))
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
   );
 }
 
@@ -84,11 +87,12 @@ fn base__select_bare_item_alias() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (AliasExpression
-      (Whitespace " ")
-      (Identifier "a")
-      (Whitespace " ")
-      (Identifier "total")))
+    (SelectExpressionList
+      (AliasExpression
+        (Whitespace " ")
+        (Identifier "a")
+        (Whitespace " ")
+        (Identifier "total"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -106,8 +110,9 @@ fn base__select_clause_keyword_not_parsed_as_bare_alias() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -137,8 +142,9 @@ fn base__select_for_update() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

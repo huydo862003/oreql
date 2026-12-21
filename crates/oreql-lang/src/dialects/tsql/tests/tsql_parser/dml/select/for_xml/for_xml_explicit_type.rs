@@ -8,31 +8,32 @@ fn tsql__select__for_xml_explicit_type__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (AliasExpression
-      (NumberLiteral
+    (SelectExpressionList
+      (AliasExpression
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))
         (Whitespace " ")
-        (Number "1"))
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (Whitespace " ")
-      (Identifier "Tag"))
-    (Comma ",")
-    (AliasExpression
-      (NullLiteral
+        (KeywordAs "AS")
         (Whitespace " ")
-        (KeywordNull "NULL"))
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (Whitespace " ")
-      (Identifier "Parent"))
-    (Comma ",")
-    (AliasExpression
-      (Whitespace " ")
-      (Identifier "id")
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (Whitespace " ")
-      (Identifier "[Row!1!Id]")))
+        (Identifier "Tag"))
+      (Comma ",")
+      (AliasExpression
+        (NullLiteral
+          (Whitespace " ")
+          (KeywordNull "NULL"))
+        (Whitespace " ")
+        (KeywordAs "AS")
+        (Whitespace " ")
+        (Identifier "Parent"))
+      (Comma ",")
+      (AliasExpression
+        (Whitespace " ")
+        (Identifier "id")
+        (Whitespace " ")
+        (KeywordAs "AS")
+        (Whitespace " ")
+        (Identifier "[Row!1!Id]"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

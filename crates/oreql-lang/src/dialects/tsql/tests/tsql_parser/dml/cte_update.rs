@@ -18,11 +18,12 @@ fn tsql__update__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (Whitespace " ")
-          (Identifier "id")
-          (Comma ",")
-          (Whitespace " ")
-          (Identifier "val"))
+          (SelectExpressionList
+            (Whitespace " ")
+            (Identifier "id")
+            (Comma ",")
+            (Whitespace " ")
+            (Identifier "val")))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")

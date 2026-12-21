@@ -23,9 +23,10 @@ fn postgres__recursive_cte__basic__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (NumberLiteral
-              (Whitespace " ")
-              (Number "1"))))
+            (SelectExpressionList
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1")))))
         (Whitespace " ")
         (KeywordUnion "UNION")
         (SetQuantifier
@@ -35,15 +36,16 @@ fn postgres__recursive_cte__basic__should_parse() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (BinaryExpression
-              (Whitespace " ")
-              (Identifier "n")
-              (Operator
+            (SelectExpressionList
+              (BinaryExpression
                 (Whitespace " ")
-                (Plus "+"))
-              (NumberLiteral
-                (Whitespace " ")
-                (Number "1"))))
+                (Identifier "n")
+                (Operator
+                  (Whitespace " ")
+                  (Plus "+"))
+                (NumberLiteral
+                  (Whitespace " ")
+                  (Number "1")))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -66,8 +68,9 @@ fn postgres__recursive_cte__basic__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "n"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "n")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

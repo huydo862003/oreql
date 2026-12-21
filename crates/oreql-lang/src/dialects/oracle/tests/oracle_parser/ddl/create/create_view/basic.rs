@@ -17,8 +17,9 @@ fn oracle__create_view__basic__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -49,8 +50,9 @@ fn oracle__create_or_replace_view__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

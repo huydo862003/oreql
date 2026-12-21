@@ -17,8 +17,9 @@ fn oracle__create_table__as_select__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

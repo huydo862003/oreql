@@ -28,9 +28,10 @@ fn tsql__create_procedure__basic__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (PositionalParameter
-        (Whitespace " ")
-        (Parameter "@id"))))
+      (SelectExpressionList
+        (PositionalParameter
+          (Whitespace " ")
+          (Parameter "@id")))))
   (Whitespace " ")
   (KeywordEnd "END"))"#
   );

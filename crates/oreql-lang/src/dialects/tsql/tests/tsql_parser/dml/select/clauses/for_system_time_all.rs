@@ -8,11 +8,12 @@ fn tsql__select__for_system_time_all__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "name"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "name")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -40,11 +41,12 @@ fn tsql__select__for_system_time_contained_in__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "name"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "name")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

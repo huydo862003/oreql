@@ -24,8 +24,9 @@ fn tsql__create_view__schemabinding_and_check_option__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "id"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "id")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

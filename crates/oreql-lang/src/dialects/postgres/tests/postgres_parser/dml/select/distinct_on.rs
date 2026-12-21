@@ -17,11 +17,12 @@ fn postgres__select__distinct_on__should_parse() {
       (LParen "(")
       (Identifier "dept")
       (RParen ")"))
-    (Whitespace " ")
-    (Identifier "dept")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "name"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "dept")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "name")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

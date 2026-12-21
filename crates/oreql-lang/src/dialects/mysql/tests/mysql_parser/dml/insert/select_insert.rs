@@ -17,8 +17,9 @@ fn mysql__insert__select() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -52,11 +53,12 @@ fn mysql__insert__select_with_columns() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a")
-      (Comma ",")
-      (Whitespace " ")
-      (Identifier "b"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")
+        (Comma ",")
+        (Whitespace " ")
+        (Identifier "b")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

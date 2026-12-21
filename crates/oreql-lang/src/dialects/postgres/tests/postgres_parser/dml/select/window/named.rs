@@ -9,16 +9,17 @@ fn postgres__select__window_function_named_window__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "ROW_NUMBER")
+          (LParen "(")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "ROW_NUMBER")
-        (LParen "(")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (Whitespace " ")
-      (Identifier "w")))
+        (KeywordOver "OVER")
+        (Whitespace " ")
+        (Identifier "w"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

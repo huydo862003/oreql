@@ -287,6 +287,7 @@ group TokenGroup {
     // VARBINARY, BYTEA, BLOB
     KeywordVarbinary,
     // JSON
+    #[group(CanBeIdentifierGroup)]
     KeywordJson,
     // JSONB
     KeywordJsonb,
@@ -332,6 +333,7 @@ group TokenGroup {
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordDynamic,
     // ENUM
+    #[group(CanBeIdentifierGroup)]
     KeywordEnum,
     // ENUM8
     KeywordEnum8,
@@ -475,6 +477,7 @@ group TokenGroup {
     // LOWCARDINALITY
     KeywordLowcardinality,
     // NESTED
+    #[group(CanBeIdentifierGroup)]
     KeywordNested,
     // VARIANT
     KeywordVariant,
@@ -487,6 +490,7 @@ group TokenGroup {
     // STRUCT
     KeywordStruct,
     // NULLABLE
+    #[group(CanBeIdentifierGroup)]
     KeywordNullable,
     // VECTOR
     KeywordVector,
@@ -495,6 +499,7 @@ group TokenGroup {
     // VOID
     KeywordVoid,
     // UNKNOWN
+    #[group(CanBeIdentifierGroup)]
     KeywordUnknown,
   }
 
@@ -662,6 +667,7 @@ group TokenGroup {
     // DATA
     KeywordData,
     // DATABASE
+    #[group(CanBeIdentifierGroup)]
     KeywordDatabase,
     // DECLARE
     KeywordDeclare,
@@ -1026,19 +1032,19 @@ group TokenGroup {
     // GLOB
     KeywordGlob,
     // GLOBAL
-    #[group(TablePrefixActionModifierKeywordGroup, TableScopeActionModifierKeywordGroup)]
+    #[group(TablePrefixActionModifierKeywordGroup, TableScopeActionModifierKeywordGroup, CanBeIdentifierGroup)]
     KeywordGlobal,
     // GRANT
     #[group(DclKeywordGroup)]
     KeywordGrant,
     // GENERATED
-    #[group(TableCopyTargetKeywordGroup)]
+    #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
     KeywordGenerated,
     // STORED
-    #[group(GeneratedStorageKeywordGroup)]
+    #[group(GeneratedStorageKeywordGroup, CanBeIdentifierGroup)]
     KeywordStored,
     // VIRTUAL
-    #[group(GeneratedStorageKeywordGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    #[group(GeneratedStorageKeywordGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup, CanBeIdentifierGroup)]
     KeywordVirtual,
     // GROUP BY
     KeywordGroupBy,
@@ -1062,7 +1068,7 @@ group TokenGroup {
     #[group(PartitionBoundKindKeywordGroup)]
     KeywordIn,
     // INDEX
-    #[group(TableCopyTargetKeywordGroup)]
+    #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
     KeywordIndex,
     // INDEXED BY
     KeywordIndexedBy,
@@ -1102,6 +1108,7 @@ group TokenGroup {
     #[group(NullsOrderKeywordGroup, CanBeIdentifierGroup)]
     KeywordLast,
     // KEY
+    #[group(CanBeIdentifierGroup)]
     KeywordKey,
     // KEYS
     #[group(CanBeIdentifierGroup)]
@@ -1130,7 +1137,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordLoad,
     // LOCAL
-    #[group(TablePrefixActionModifierKeywordGroup, TableScopeActionModifierKeywordGroup)]
+    #[group(TablePrefixActionModifierKeywordGroup, TableScopeActionModifierKeywordGroup, CanBeIdentifierGroup)]
     KeywordLocal,
     // LISTEN
     #[group(CanBeIdentifierGroup)]
@@ -1172,6 +1179,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordNotify,
     // NO
+    #[group(CanBeIdentifierGroup)]
     KeywordNo,
     #[group(BooleanOptionKeywordGroup, ForceKeywordGroup)]
     KeywordNoForce,
@@ -1197,6 +1205,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordOn,
     // ONLY
+    #[group(CanBeIdentifierGroup)]
     KeywordOnly,
     // OPERATOR
     #[group(CanBeIdentifierGroup)]
@@ -1263,6 +1272,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordPrior,
     // PROCEDURE
+    #[group(CanBeIdentifierGroup)]
     KeywordProcedure,
     // PROGRAM
     #[group(CanBeIdentifierGroup)]
@@ -1328,6 +1338,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordRowFormat,
     // SCHEMA
+    #[group(CanBeIdentifierGroup)]
     KeywordSchema,
     // SELECT
     #[group(DmlKeywordGroup, PrivilegeKeywordGroup)]
@@ -1341,6 +1352,7 @@ group TokenGroup {
     // SEQUENCE
     KeywordSequence,
     // SESSION
+    #[group(CanBeIdentifierGroup)]
     KeywordSession,
     // SESSION_USER
     KeywordSessionUser,
@@ -1526,6 +1538,7 @@ group TokenGroup {
     #[group(DdlKeywordGroup, CanBeIdentifierGroup, PrivilegeKeywordGroup, TriggerEventKeywordGroup)]
     KeywordTruncate,
     // TYPE
+    #[group(CanBeIdentifierGroup)]
     KeywordType,
     // UNCACHE
     KeywordUncache,
@@ -1592,10 +1605,12 @@ group TokenGroup {
     // WHERE
     KeywordWhere,
     // DICTIONARY
+    #[group(CanBeIdentifierGroup)]
     KeywordDictionary,
     // FILE FORMAT
     KeywordFileFormat,
     // MODEL
+    #[group(CanBeIdentifierGroup)]
     KeywordModel,
     // NAMESPACE
     KeywordNamespace,
@@ -1609,11 +1624,11 @@ group TokenGroup {
     // STAGE
     KeywordStage,
     // STORAGE INTEGRATION
-    #[group(TableCopyTargetKeywordGroup)]
+    #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
     KeywordCompression,
-    #[group(TableCopyTargetKeywordGroup)]
+    #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
     KeywordStatistics,
-    #[group(TableCopyTargetKeywordGroup)]
+    #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
     KeywordStorage,
     KeywordStorageIntegration,
     // STREAMLIT
@@ -1933,6 +1948,36 @@ group TokenGroup {
     // LINES
     #[group(CanBeIdentifierGroup)]
     KeywordLines,
+    // FILEFORMAT
+    #[group(CanBeIdentifierGroup)]
+    KeywordFileformat,
+    // TOUCH
+    #[group(CanBeIdentifierGroup)]
+    KeywordTouch,
+    // ARCHIVE
+    #[group(CanBeIdentifierGroup)]
+    KeywordArchive,
+    // UNARCHIVE
+    #[group(CanBeIdentifierGroup)]
+    KeywordUnarchive,
+    // COMPACT
+    #[group(CanBeIdentifierGroup)]
+    KeywordCompact,
+    // DEPENDENCY
+    #[group(CanBeIdentifierGroup)]
+    KeywordDependency,
+    // DIRECTORY
+    #[group(CanBeIdentifierGroup)]
+    KeywordDirectory,
+    // IMPORT
+    #[group(CanBeIdentifierGroup)]
+    KeywordImport,
+    // EXCHANGE
+    #[group(CanBeIdentifierGroup)]
+    KeywordExchange,
+    // TRANSFORM
+    #[group(CanBeIdentifierGroup)]
+    KeywordTransform,
   }
 
   // Jinja template tokens
@@ -2546,6 +2591,34 @@ group NodeGroup {
     from_clause: Option<FromClause>,
     into_clause: Option<IntoClause>,
   },
+  // Hive multi-insert: FROM src INSERT INTO t1 SELECT ... [INSERT INTO t2 SELECT ...]
+  #[group(StatementGroup)]
+  MultiInsertStatement {
+    from_clause: Option<FromClause>,
+  },
+  // Hive INSERT OVERWRITE DIRECTORY '/path' SELECT ...
+  #[group(StatementGroup)]
+  InsertOverwriteDirectoryStatement {
+    path: Option<LiteralNodeGroup>,
+    query: Option<QueryGroup>,
+  },
+  // Hive ADD JAR|FILE|ARCHIVE 'path'
+  #[group(StatementGroup)]
+  AddResourceStatement {
+    path: Option<LiteralNodeGroup>,
+  },
+  // Hive EXPORT TABLE t [PARTITION (...)] TO 'path'
+  #[group(StatementGroup)]
+  ExportTableStatement {
+    table: Option<NameReferenceGroup>,
+    path: Option<LiteralNodeGroup>,
+  },
+  // Hive IMPORT [TABLE t] FROM 'path' [LOCATION 'loc']
+  #[group(StatementGroup)]
+  ImportTableStatement {
+    table: Option<NameReferenceGroup>,
+    path: Option<LiteralNodeGroup>,
+  },
   // LOAD DATA ...
   #[group(StatementGroup)]
   LoadStatement {
@@ -2576,7 +2649,7 @@ group NodeGroup {
   },
   // LATERAL VIEW expr alias AS col [, col] (Hive)
   LateralViewClause {
-    function: Option<ExpressionGroup>,
+    function: Option<CallExpressionGroup>,
     alias: Option<CanBeIdentifierGroup>,
     columns: Vec<NameReferenceGroup>,
   },
@@ -2614,7 +2687,7 @@ group NodeGroup {
   // ATTACH [DATABASE] expr [AS alias]
   #[group(StatementGroup)]
   AttachStatement {
-    target: Option<ExpressionGroup>,
+    target: Option<LiteralNodeGroup>,
     alias: Option<CanBeIdentifierGroup>,
   },
   // DETACH [DATABASE] [IF EXISTS] name
@@ -2651,7 +2724,7 @@ group NodeGroup {
   // REINDEX [name] (SQLite)
   #[group(StatementGroup)]
   ReindexStatement {
-    target: Option<ExpressionGroup>,
+    target: Option<NameReferenceGroup>,
   },
   // KILL query_id
   #[group(StatementGroup)]
@@ -2689,7 +2762,7 @@ group NodeGroup {
   #[group(StatementGroup)]
   NotifyStatement {
     channel: Option<CanBeIdentifierGroup>,
-    payload: Option<ExpressionGroup>,
+    payload: Option<LiteralNodeGroup>,
   },
   // DO [LANGUAGE lang] code (Postgres)
   #[group(StatementGroup)]
@@ -2722,12 +2795,24 @@ group NodeGroup {
   AlterDefaultPrivilegesStatement {},
 
   // Clauses: structural parts of statements
+  // Select list body: either regular expressions or Hive streaming
+  group SelectListGroup {
+    // Regular select item list: expr [AS alias] [, expr [AS alias] ...]
+    SelectExpressionList {
+      expressions: Vec<ExpressionGroup>,
+    },
+    // Hive TRANSFORM(cols) USING 'script' AS (output_cols)
+    HiveStreamingSelectList {
+      script: Option<LiteralNodeGroup>,
+    },
+  }
+
   group ClauseGroup {
-    // SELECT [DISTINCT|ALL] [TOP n] a, b
+    // SELECT [DISTINCT|ALL] [TOP n] <select_list>
     SelectClause {
       set_quantifier: Option<SetQuantifier>,
       top_clause: Option<TopClause>,
-      expressions: Vec<ExpressionGroup>,
+      select_list: Option<SelectListGroup>,
     },
     // TOP n [PERCENT] [WITH TIES]
     TopClause {
@@ -2868,7 +2953,7 @@ group NodeGroup {
     },
     // FORMAT 'YYYY-MM-DD' inside CAST / TRY_CAST
     FormatClause {
-      format: Option<ExpressionGroup>,
+      format: Option<LiteralNodeGroup>,
     },
     // WINDOW w AS (...) [, w2 AS (...)]
     WindowClause {
@@ -2930,7 +3015,7 @@ group NodeGroup {
     },
     // ADD PARTITION (col=val) [LOCATION '...'] (Hive)
     AddPartitionClause {
-      location: Option<ExpressionGroup>,
+      location: Option<LiteralNodeGroup>,
     },
     // DROP PARTITION (col=val) [IF EXISTS] (Hive)
     DropPartitionClause {
@@ -3060,12 +3145,12 @@ group NodeGroup {
     },
     // PIVOT (agg FOR col IN (...))
     PivotClause {
-      aggregate: Option<ExpressionGroup>,
+      aggregate: Option<CallExpressionGroup>,
       for_expression: Option<ExpressionGroup>,
     },
     // UNPIVOT (val FOR col IN (...))
     UnpivotClause {
-      value: Option<ExpressionGroup>,
+      value: Option<CanBeIdentifierGroup>,
       for_expression: Option<ExpressionGroup>,
     },
     // SETTINGS key = val (ClickHouse)
@@ -3369,18 +3454,18 @@ group NodeGroup {
       },
       // fn() FILTER (WHERE ...)
       FilterExpression {
-        operand: Option<ExpressionGroup>,
+        operand: Option<CallExpressionGroup>,
         where_clause: Option<WhereClause>,
       },
       // fn() WITHIN GROUP (ORDER BY ...)
       WithinGroupExpression {
-        operand: Option<ExpressionGroup>,
+        operand: Option<CallExpressionGroup>,
         order_by_clause: Option<OrderByClause>,
       },
       // _utf8 'hello' (charset introducer)
       IntroducerExpression {
         charset: Option<CanBeIdentifierGroup>,
-        operand: Option<ExpressionGroup>,
+        operand: Option<LiteralNodeGroup>,
       },
       // expr FORMAT JSON
       FormatExpression {
@@ -3389,8 +3474,8 @@ group NodeGroup {
       },
       // MATCH(col) AGAINST('text' IN BOOLEAN MODE)
       MatchAgainstExpression {
-        columns: Vec<ExpressionGroup>,
-        against: Option<ExpressionGroup>,
+        columns: Vec<NameReferenceGroup>,
+        against: Option<LiteralNodeGroup>,
       },
     }
 
@@ -3474,7 +3559,7 @@ group NodeGroup {
       },
       // INTERVAL '1' DAY
       IntervalLiteral {
-        value: Option<ExpressionGroup>,
+        value: Option<LiteralNodeGroup>,
         unit: Option<CanBeIdentifierGroup>,
       },
       // DATE '2024-01-01'
@@ -3641,7 +3726,7 @@ group NodeGroup {
     },
     // INT(11), DECIMAL(10, 2) - type parameters
     DataTypeParameter {
-      parameters: Vec<ExpressionGroup>,
+      parameters: Vec<LiteralNodeGroup>,
     },
     // INDEX idx_name (col1, col2)
     #[group(TableIndexGroup)]
@@ -3728,7 +3813,7 @@ group NodeGroup {
       // COMMENT 'text'
       CommentConstraint {
         constraint_name: Option<ConstraintName>,
-        value: Option<ExpressionGroup>,
+        value: Option<LiteralNodeGroup>,
       },
       // COLLATE utf8
       CollateConstraint {
@@ -3775,7 +3860,7 @@ group NodeGroup {
     group TablePropertyGroup {
       // ENGINE = InnoDB
       EngineProperty {
-        value: Option<ExpressionGroup>,
+        value: Option<CanBeIdentifierGroup>,
       },
       // CHARACTER SET = utf8mb4
       CharacterSetProperty {
@@ -3787,11 +3872,11 @@ group NodeGroup {
       },
       // AUTO_INCREMENT = 1000
       AutoIncrementProperty {
-        value: Option<ExpressionGroup>,
+        value: Option<LiteralNodeGroup>,
       },
       // COMMENT = 'text'
       CommentProperty {
-        value: Option<ExpressionGroup>,
+        value: Option<LiteralNodeGroup>,
       },
       // ROW_FORMAT = DYNAMIC
       RowFormatProperty {
@@ -3823,7 +3908,7 @@ group NodeGroup {
       },
       // CLUSTERED BY (cols) [SORTED BY (cols)] INTO N BUCKETS
       ClusteredByProperty {
-        columns: Vec<ExpressionGroup>,
+        columns: Vec<NameReferenceGroup>,
       },
       // SKEWED BY (cols) ON (values) [STORED AS DIRECTORIES]
       SkewedByProperty {
@@ -3831,12 +3916,12 @@ group NodeGroup {
       },
       // INPUTFORMAT 'class' OUTPUTFORMAT 'class'
       InputformatProperty {
-        input_format: Option<ExpressionGroup>,
-        output_format: Option<ExpressionGroup>,
+        input_format: Option<LiteralNodeGroup>,
+        output_format: Option<LiteralNodeGroup>,
       },
       // LOCATION '/path'
       LocationProperty {
-        value: Option<ExpressionGroup>,
+        value: Option<LiteralNodeGroup>,
       },
       // TBLPROPERTIES ('key'='val')
       TablePropertiesProperty {

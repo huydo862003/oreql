@@ -8,33 +8,34 @@ fn tsql__select__window_rows_preceding_short__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "val")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "id")))
-        (WindowFrame
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (KeywordRows "ROWS")
-          (WindowFrameBound
-            (NumberLiteral
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "val")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
+          (Whitespace " ")
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
               (Whitespace " ")
-              (Number "2"))
+              (Identifier "id")))
+          (WindowFrame
             (Whitespace " ")
-            (KeywordPreceding "PRECEDING")))
-        (RParen ")"))))
+            (KeywordRows "ROWS")
+            (WindowFrameBound
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "2"))
+              (Whitespace " ")
+              (KeywordPreceding "PRECEDING")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -52,32 +53,33 @@ fn tsql__select__window_range_unbounded_preceding_short__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "val")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "id")))
-        (WindowFrame
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (KeywordRange "RANGE")
-          (WindowFrameBound
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "val")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
+          (Whitespace " ")
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "id")))
+          (WindowFrame
             (Whitespace " ")
-            (KeywordUnbounded "UNBOUNDED")
-            (Whitespace " ")
-            (KeywordPreceding "PRECEDING")))
-        (RParen ")"))))
+            (KeywordRange "RANGE")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordUnbounded "UNBOUNDED")
+              (Whitespace " ")
+              (KeywordPreceding "PRECEDING")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

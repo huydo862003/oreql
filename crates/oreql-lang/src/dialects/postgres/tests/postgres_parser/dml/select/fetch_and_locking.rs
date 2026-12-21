@@ -8,8 +8,9 @@ fn postgres__select__fetch_first_with_ties__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -50,8 +51,9 @@ fn postgres__select__for_update_skip_locked__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -78,8 +80,9 @@ fn postgres__select__for_share_nowait__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

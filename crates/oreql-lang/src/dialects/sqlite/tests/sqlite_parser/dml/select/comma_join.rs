@@ -9,11 +9,12 @@ fn sqlite__select_comma_join() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

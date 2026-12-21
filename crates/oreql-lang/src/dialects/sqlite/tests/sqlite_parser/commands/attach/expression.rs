@@ -49,9 +49,10 @@ fn sqlite__attach_statement__with_not_exists_subquery_expression__should_parse()
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (NumberLiteral
-              (Whitespace " ")
-              (Number "1"))))
+            (SelectExpressionList
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1")))))
         (RParen ")"))))
   (Whitespace " ")
   (KeywordAs "AS")
@@ -85,9 +86,10 @@ fn sqlite__attach_statement__with_iif_conditional_expression__should_parse() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (NumberLiteral
-                (Whitespace " ")
-                (Number "1"))))
+              (SelectExpressionList
+                (NumberLiteral
+                  (Whitespace " ")
+                  (Number "1")))))
           (RParen ")"))))
     (Comma ",")
     (StringLiteral

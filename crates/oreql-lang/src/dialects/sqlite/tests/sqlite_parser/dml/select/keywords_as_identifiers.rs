@@ -8,14 +8,15 @@ fn sqlite__select__keyword_abort_as_column() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordAbort "abort")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordFail "fail")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordExclusive "exclusive"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordAbort "abort")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordFail "fail")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordExclusive "exclusive")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -33,9 +34,10 @@ fn sqlite__select__keyword_query_plan_as_table_names() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

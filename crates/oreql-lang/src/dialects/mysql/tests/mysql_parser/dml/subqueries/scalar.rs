@@ -9,26 +9,28 @@ fn mysql__scalar_subquery() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (SubqueryExpression
-      (Whitespace " ")
-      (LParen "(")
-      (SelectStatement
-        (SelectClause
-          (KeywordSelect "SELECT")
-          (CallExpression
+    (SelectExpressionList
+      (SubqueryExpression
+        (Whitespace " ")
+        (LParen "(")
+        (SelectStatement
+          (SelectClause
+            (KeywordSelect "SELECT")
+            (SelectExpressionList
+              (CallExpression
+                (Whitespace " ")
+                (Identifier "count")
+                (LParen "(")
+                (StarExpression
+                  (Star "*"))
+                (RParen ")"))))
+          (FromClause
             (Whitespace " ")
-            (Identifier "count")
-            (LParen "(")
-            (StarExpression
-              (Star "*"))
-            (RParen ")")))
-        (FromClause
-          (Whitespace " ")
-          (KeywordFrom "FROM")
-          (TableExpression
-            (Whitespace " ")
-            (Identifier "t"))))
-      (RParen ")"))))"#
+            (KeywordFrom "FROM")
+            (TableExpression
+              (Whitespace " ")
+              (Identifier "t"))))
+        (RParen ")")))))"#
   );
 }
 
@@ -41,28 +43,30 @@ fn mysql__scalar_subquery_with_column() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (SubqueryExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (LParen "(")
-      (SelectStatement
-        (SelectClause
-          (KeywordSelect "SELECT")
-          (CallExpression
+      (Identifier "a")
+      (Comma ",")
+      (SubqueryExpression
+        (Whitespace " ")
+        (LParen "(")
+        (SelectStatement
+          (SelectClause
+            (KeywordSelect "SELECT")
+            (SelectExpressionList
+              (CallExpression
+                (Whitespace " ")
+                (Identifier "max")
+                (LParen "(")
+                (Identifier "b")
+                (RParen ")"))))
+          (FromClause
             (Whitespace " ")
-            (Identifier "max")
-            (LParen "(")
-            (Identifier "b")
-            (RParen ")")))
-        (FromClause
-          (Whitespace " ")
-          (KeywordFrom "FROM")
-          (TableExpression
-            (Whitespace " ")
-            (Identifier "s"))))
-      (RParen ")")))
+            (KeywordFrom "FROM")
+            (TableExpression
+              (Whitespace " ")
+              (Identifier "s"))))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

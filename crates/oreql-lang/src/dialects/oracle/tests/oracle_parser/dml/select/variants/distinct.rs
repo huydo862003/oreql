@@ -11,8 +11,9 @@ fn oracle__select__distinct__should_parse() {
     (SetQuantifier
       (Whitespace " ")
       (KeywordDistinct "DISTINCT"))
-    (Whitespace " ")
-    (KeywordA "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordA "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

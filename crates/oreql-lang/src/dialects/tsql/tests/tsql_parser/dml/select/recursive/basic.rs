@@ -25,11 +25,12 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (Whitespace " ")
-            (Identifier "id")
-            (Comma ",")
-            (Whitespace " ")
-            (Identifier "parent_id"))
+            (SelectExpressionList
+              (Whitespace " ")
+              (Identifier "id")
+              (Comma ",")
+              (Whitespace " ")
+              (Identifier "parent_id")))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -59,17 +60,18 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (DotExpression
-              (Whitespace " ")
-              (Identifier "t")
-              (Dot ".")
-              (Identifier "id"))
-            (Comma ",")
-            (DotExpression
-              (Whitespace " ")
-              (Identifier "t")
-              (Dot ".")
-              (Identifier "parent_id")))
+            (SelectExpressionList
+              (DotExpression
+                (Whitespace " ")
+                (Identifier "t")
+                (Dot ".")
+                (Identifier "id"))
+              (Comma ",")
+              (DotExpression
+                (Whitespace " ")
+                (Identifier "t")
+                (Dot ".")
+                (Identifier "parent_id"))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -114,8 +116,9 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

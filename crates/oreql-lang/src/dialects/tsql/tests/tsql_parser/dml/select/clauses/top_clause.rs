@@ -20,8 +20,9 @@ fn tsql__select__top_percent_with_ties__should_parse() {
       (KeywordWith "WITH")
       (Whitespace " ")
       (KeywordTies "TIES"))
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

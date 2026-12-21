@@ -9,43 +9,44 @@ fn sqlite__select__window_function_rows_between__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "a")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "a")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "b")))
-        (WindowFrame
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordRows "ROWS")
-          (Whitespace " ")
-          (KeywordBetween "BETWEEN")
-          (WindowFrameBound
-            (NumberLiteral
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
               (Whitespace " ")
-              (Number "1"))
+              (Identifier "b")))
+          (WindowFrame
             (Whitespace " ")
-            (KeywordPreceding "PRECEDING"))
-          (Whitespace " ")
-          (KeywordAnd "AND")
-          (WindowFrameBound
-            (NumberLiteral
+            (KeywordRows "ROWS")
+            (Whitespace " ")
+            (KeywordBetween "BETWEEN")
+            (WindowFrameBound
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
               (Whitespace " ")
-              (Number "1"))
+              (KeywordPreceding "PRECEDING"))
             (Whitespace " ")
-            (KeywordFollowing "FOLLOWING")))
-        (RParen ")"))))
+            (KeywordAnd "AND")
+            (WindowFrameBound
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
+              (Whitespace " ")
+              (KeywordFollowing "FOLLOWING")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -64,31 +65,32 @@ fn sqlite__window_function_groups_frame_type() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "ROW_NUMBER")
-        (LParen "(")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "a")))
-        (WindowFrame
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (KeywordGroups "GROUPS")
-          (WindowFrameBound
+          (Identifier "ROW_NUMBER")
+          (LParen "(")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
+          (Whitespace " ")
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "a")))
+          (WindowFrame
             (Whitespace " ")
-            (KeywordUnbounded "UNBOUNDED")
-            (Whitespace " ")
-            (KeywordPreceding "PRECEDING")))
-        (RParen ")"))))
+            (KeywordGroups "GROUPS")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordUnbounded "UNBOUNDED")
+              (Whitespace " ")
+              (KeywordPreceding "PRECEDING")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -106,36 +108,37 @@ fn sqlite__window_function_frame_spec() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "sum")
-        (LParen "(")
-        (Identifier "b")
-        (RParen ")"))
+    (SelectExpressionList
       (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
+      (Identifier "a")
+      (Comma ",")
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "sum")
+          (LParen "(")
+          (Identifier "b")
+          (RParen ")"))
         (Whitespace " ")
-        (LParen "(")
-        (WindowFrame
-          (KeywordRows "ROWS")
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordBetween "BETWEEN")
-          (WindowFrameBound
+          (LParen "(")
+          (WindowFrame
+            (KeywordRows "ROWS")
             (Whitespace " ")
-            (KeywordUnbounded "UNBOUNDED")
+            (KeywordBetween "BETWEEN")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordUnbounded "UNBOUNDED")
+              (Whitespace " ")
+              (KeywordPreceding "PRECEDING"))
             (Whitespace " ")
-            (KeywordPreceding "PRECEDING"))
-          (Whitespace " ")
-          (KeywordAnd "AND")
-          (WindowFrameBound
-            (Whitespace " ")
-            (KeywordCurrentRow "CURRENT ROW")))
-        (RParen ")"))))
+            (KeywordAnd "AND")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordCurrentRow "CURRENT ROW")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

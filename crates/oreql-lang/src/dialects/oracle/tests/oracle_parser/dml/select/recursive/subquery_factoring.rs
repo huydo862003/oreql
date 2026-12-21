@@ -26,11 +26,12 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (Whitespace " ")
-            (Identifier "id")
-            (Comma ",")
-            (Whitespace " ")
-            (Identifier "parent_id"))
+            (SelectExpressionList
+              (Whitespace " ")
+              (Identifier "id")
+              (Comma ",")
+              (Whitespace " ")
+              (Identifier "parent_id")))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -57,17 +58,18 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (DotExpression
-              (Whitespace " ")
-              (Identifier "t")
-              (Dot ".")
-              (Identifier "id"))
-            (Comma ",")
-            (DotExpression
-              (Whitespace " ")
-              (Identifier "t")
-              (Dot ".")
-              (Identifier "parent_id")))
+            (SelectExpressionList
+              (DotExpression
+                (Whitespace " ")
+                (Identifier "t")
+                (Dot ".")
+                (Identifier "id"))
+              (Comma ",")
+              (DotExpression
+                (Whitespace " ")
+                (Identifier "t")
+                (Dot ".")
+                (Identifier "parent_id"))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -141,8 +143,9 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

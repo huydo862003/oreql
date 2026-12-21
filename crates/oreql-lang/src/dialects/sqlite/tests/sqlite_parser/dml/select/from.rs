@@ -9,9 +9,10 @@ fn sqlite__select_statement__with_schema_qualified_table_in_from__should_parse()
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -33,11 +34,12 @@ fn sqlite__select_statement__with_aliased_table_in_from__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (DotExpression
-      (Whitespace " ")
-      (Identifier "t")
-      (Dot ".")
-      (Identifier "a")))
+    (SelectExpressionList
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "t")
+        (Dot ".")
+        (Identifier "a"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -61,8 +63,9 @@ fn sqlite__select_statement__with_subquery_in_from__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -74,8 +77,9 @@ fn sqlite__select_statement__with_subquery_in_from__should_parse() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (Whitespace " ")
-              (Identifier "a"))
+              (SelectExpressionList
+                (Whitespace " ")
+                (Identifier "a")))
             (FromClause
               (Whitespace " ")
               (KeywordFrom "FROM")
@@ -99,9 +103,10 @@ fn sqlite__select_statement__with_table_valued_function_in_from__should_parse() 
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

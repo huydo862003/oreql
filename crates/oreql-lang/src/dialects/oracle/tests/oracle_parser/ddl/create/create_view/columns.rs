@@ -24,11 +24,12 @@ fn oracle__create_view__with_columns__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a")
-      (Comma ",")
-      (Whitespace " ")
-      (Identifier "b"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")
+        (Comma ",")
+        (Whitespace " ")
+        (Identifier "b")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

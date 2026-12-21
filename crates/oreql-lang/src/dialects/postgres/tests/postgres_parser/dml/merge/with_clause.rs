@@ -19,23 +19,24 @@ fn postgres__merge__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (AliasExpression
-            (NumberLiteral
+          (SelectExpressionList
+            (AliasExpression
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
               (Whitespace " ")
-              (Number "1"))
-            (Whitespace " ")
-            (KeywordAs "AS")
-            (Whitespace " ")
-            (Identifier "id"))
-          (Comma ",")
-          (AliasExpression
-            (NumberLiteral
+              (KeywordAs "AS")
               (Whitespace " ")
-              (Number "2"))
-            (Whitespace " ")
-            (KeywordAs "AS")
-            (Whitespace " ")
-            (Identifier "a"))))
+              (Identifier "id"))
+            (Comma ",")
+            (AliasExpression
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "2"))
+              (Whitespace " ")
+              (KeywordAs "AS")
+              (Whitespace " ")
+              (Identifier "a")))))
       (RParen ")")))
   (Whitespace " ")
   (KeywordMerge "MERGE")

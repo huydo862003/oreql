@@ -9,16 +9,17 @@ fn sqlite__select_statement__with_count_in_having__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "count")
-      (LParen "(")
-      (StarExpression
-        (Star "*"))
-      (RParen ")")))
+      (Identifier "a")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "count")
+        (LParen "(")
+        (StarExpression
+          (Star "*"))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -59,8 +60,9 @@ fn sqlite__select_statement__with_sum_in_having__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

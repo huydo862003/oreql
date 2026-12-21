@@ -21,9 +21,10 @@ fn mysql__create_procedure__delimiter_dollar_dollar__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Semicolon ";")
   (Whitespace " ")
   (KeywordEnd "END"))"#
@@ -51,9 +52,10 @@ fn mysql__create_procedure__delimiter_double_semicolon__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Semicolon ";")
   (Whitespace " ")
   (KeywordEnd "END"))"#
@@ -115,9 +117,10 @@ fn mysql__create_procedure__delimiter_tilde__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Semicolon ";")
   (Whitespace " ")
   (KeywordEnd "END"))"#

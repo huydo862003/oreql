@@ -28,8 +28,9 @@ fn mysql__delete__where_in_subquery() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (Whitespace " ")
-            (Identifier "id"))
+            (SelectExpressionList
+              (Whitespace " ")
+              (Identifier "id")))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")

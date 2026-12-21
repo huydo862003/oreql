@@ -9,31 +9,32 @@ fn sqlite__select__window_function_partition_order__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "ROW_NUMBER")
-        (LParen "(")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (PartitionByClause
-          (KeywordPartitionBy "PARTITION BY")
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (Identifier "a"))
-        (OrderByClause
+          (Identifier "ROW_NUMBER")
+          (LParen "(")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
+          (LParen "(")
+          (PartitionByClause
+            (KeywordPartitionBy "PARTITION BY")
             (Whitespace " ")
-            (Identifier "b")
-            (OrderByQualifier
+            (Identifier "a"))
+          (OrderByClause
+            (Whitespace " ")
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
               (Whitespace " ")
-              (KeywordDesc "DESC"))))
-        (RParen ")"))))
+              (Identifier "b")
+              (OrderByQualifier
+                (Whitespace " ")
+                (KeywordDesc "DESC"))))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -52,24 +53,25 @@ fn sqlite__window_function_partition_by() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "count")
-        (LParen "(")
-        (StarExpression
-          (Star "*"))
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (PartitionByClause
-          (KeywordPartitionBy "PARTITION BY")
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (Identifier "a"))
-        (RParen ")"))))
+          (Identifier "count")
+          (LParen "(")
+          (StarExpression
+            (Star "*"))
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
+          (Whitespace " ")
+          (LParen "(")
+          (PartitionByClause
+            (KeywordPartitionBy "PARTITION BY")
+            (Whitespace " ")
+            (Identifier "a"))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -88,26 +90,27 @@ fn sqlite__window_function_order_by() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "row_number")
-        (LParen "(")
-        (RParen ")"))
+    (SelectExpressionList
       (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
+      (Identifier "a")
+      (Comma ",")
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "row_number")
+          (LParen "(")
+          (RParen ")"))
         (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "a")))
-        (RParen ")"))))
+        (KeywordOver "OVER")
+        (WindowSpecification
+          (Whitespace " ")
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "a")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

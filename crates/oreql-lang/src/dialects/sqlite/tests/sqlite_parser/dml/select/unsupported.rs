@@ -11,9 +11,10 @@ fn sqlite__tablesample() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -45,9 +46,10 @@ fn sqlite__lateral_subquery() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -62,9 +64,10 @@ fn sqlite__lateral_subquery() {
             (SelectStatement
               (SelectClause
                 (KeywordSelect "SELECT")
-                (NumberLiteral
-                  (Whitespace " ")
-                  (Number "1"))))
+                (SelectExpressionList
+                  (NumberLiteral
+                    (Whitespace " ")
+                    (Number "1")))))
             (RParen ")")))
         (Whitespace " ")
         (KeywordAs "AS")
@@ -84,9 +87,10 @@ fn sqlite__for_update() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -112,8 +116,9 @@ fn sqlite__qualify_clause() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -156,8 +161,9 @@ fn sqlite__group_by_rollup() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

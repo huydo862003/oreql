@@ -54,8 +54,9 @@ fn oracle__insert__insert_first_when_else__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "x"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "x")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

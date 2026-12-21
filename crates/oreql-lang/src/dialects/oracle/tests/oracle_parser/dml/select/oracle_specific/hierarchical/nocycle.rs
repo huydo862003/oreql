@@ -9,12 +9,13 @@ fn oracle__select__connect_by_nocycle__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (UnaryExpression
-      (Operator
+    (SelectExpressionList
+      (UnaryExpression
+        (Operator
+          (Whitespace " ")
+          (KeywordConnectByRoot "CONNECT_BY_ROOT"))
         (Whitespace " ")
-        (KeywordConnectByRoot "CONNECT_BY_ROOT"))
-      (Whitespace " ")
-      (Identifier "name")))
+        (Identifier "name"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

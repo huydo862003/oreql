@@ -27,8 +27,9 @@ fn sqlite__create_view__with_cte__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (Whitespace " ")
-            (Identifier "id"))
+            (SelectExpressionList
+              (Whitespace " ")
+              (Identifier "id")))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -39,8 +40,9 @@ fn sqlite__create_view__with_cte__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "id"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "id")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

@@ -9,8 +9,9 @@ fn oracle__select__union__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -23,8 +24,9 @@ fn oracle__select__union__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "b"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "b")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -43,8 +45,9 @@ fn oracle__select__union_all__should_parse() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (KeywordA "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (KeywordA "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -60,8 +63,9 @@ fn oracle__select__union_all__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "b"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "b")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

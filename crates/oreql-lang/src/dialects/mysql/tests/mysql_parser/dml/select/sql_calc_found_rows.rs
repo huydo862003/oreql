@@ -10,8 +10,9 @@ fn mysql__select__sql_calc_found_rows__should_parse() {
     (KeywordSelect "SELECT")
     (Whitespace " ")
     (KeywordSqlCalcFoundRows "SQL_CALC_FOUND_ROWS")
-    (Whitespace " ")
-    (Identifier "id"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

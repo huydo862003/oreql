@@ -53,8 +53,9 @@ fn postgres__any_all__all_subquery__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (Whitespace " ")
-          (Identifier "val"))
+          (SelectExpressionList
+            (Whitespace " ")
+            (Identifier "val")))
         (FromClause
           (Whitespace " ")
           (KeywordFrom "FROM")

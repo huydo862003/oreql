@@ -8,8 +8,9 @@ fn oracle__inner_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordA "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordA "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -52,8 +53,9 @@ fn oracle__left_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordA "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordA "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -96,8 +98,9 @@ fn oracle__cross_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordA "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordA "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -9,9 +9,10 @@ fn sqlite__derived_table() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -23,9 +24,10 @@ fn sqlite__derived_table() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (NumberLiteral
-                (Whitespace " ")
-                (Number "1"))))
+              (SelectExpressionList
+                (NumberLiteral
+                  (Whitespace " ")
+                  (Number "1")))))
           (RParen ")"))
         (Whitespace " ")
         (KeywordAs "AS")

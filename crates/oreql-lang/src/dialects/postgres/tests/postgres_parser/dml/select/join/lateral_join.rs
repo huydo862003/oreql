@@ -9,8 +9,9 @@ fn postgres__select__lateral_join__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -29,8 +30,9 @@ fn postgres__select__lateral_join__should_parse() {
             (SelectStatement
               (SelectClause
                 (KeywordSelect "SELECT")
-                (Whitespace " ")
-                (Identifier "b"))
+                (SelectExpressionList
+                  (Whitespace " ")
+                  (Identifier "b")))
               (FromClause
                 (Whitespace " ")
                 (KeywordFrom "FROM")

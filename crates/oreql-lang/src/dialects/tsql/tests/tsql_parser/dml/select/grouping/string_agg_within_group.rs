@@ -8,33 +8,34 @@ fn tsql__select__string_agg_within_group__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "grp")
-    (Comma ",")
-    (WithinGroupExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "STRING_AGG")
-        (LParen "(")
-        (Identifier "name")
-        (Comma ",")
-        (StringLiteral
-          (Whitespace " ")
-          (String "','"))
-        (RParen ")"))
+    (SelectExpressionList
       (Whitespace " ")
-      (KeywordWithinGroup "WITHIN GROUP")
-      (Whitespace " ")
-      (LParen "(")
-      (OrderByClause
-        (KeywordOrderBy "ORDER BY")
-        (OrderedExpression
+      (Identifier "grp")
+      (Comma ",")
+      (WithinGroupExpression
+        (CallExpression
           (Whitespace " ")
+          (Identifier "STRING_AGG")
+          (LParen "(")
           (Identifier "name")
-          (OrderByQualifier
+          (Comma ",")
+          (StringLiteral
             (Whitespace " ")
-            (KeywordDesc "DESC"))))
-      (RParen ")")))
+            (String "','"))
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordWithinGroup "WITHIN GROUP")
+        (Whitespace " ")
+        (LParen "(")
+        (OrderByClause
+          (KeywordOrderBy "ORDER BY")
+          (OrderedExpression
+            (Whitespace " ")
+            (Identifier "name")
+            (OrderByQualifier
+              (Whitespace " ")
+              (KeywordDesc "DESC"))))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

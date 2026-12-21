@@ -8,8 +8,9 @@ fn tsql__select__into_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (IntoClause
     (Whitespace " ")
     (KeywordInto "INTO")

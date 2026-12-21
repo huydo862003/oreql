@@ -8,30 +8,31 @@ fn tsql__select__first_value_ignore_nulls__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (UnaryExpression
-        (CallExpression
-          (Whitespace " ")
-          (Identifier "FIRST_VALUE")
-          (LParen "(")
-          (Identifier "val")
-          (RParen ")"))
-        (Operator
-          (Whitespace " ")
-          (KeywordIgnore "IGNORE")
-          (Whitespace " ")
-          (KeywordNulls "NULLS")))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (UnaryExpression
+          (CallExpression
             (Whitespace " ")
-            (Identifier "id")))
-        (RParen ")"))))
+            (Identifier "FIRST_VALUE")
+            (LParen "(")
+            (Identifier "val")
+            (RParen ")"))
+          (Operator
+            (Whitespace " ")
+            (KeywordIgnore "IGNORE")
+            (Whitespace " ")
+            (KeywordNulls "NULLS")))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
+          (Whitespace " ")
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "id")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

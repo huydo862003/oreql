@@ -9,8 +9,9 @@ fn oracle__select__sysdate__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "SYSDATE"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "SYSDATE")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -29,11 +30,12 @@ fn oracle__select__rownum__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "ROWNUM")
-    (Comma ",")
-    (Whitespace " ")
-    (KeywordA "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "ROWNUM")
+      (Comma ",")
+      (Whitespace " ")
+      (KeywordA "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -64,11 +66,12 @@ fn oracle__select__sequence_nextval__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (DotExpression
-      (Whitespace " ")
-      (Identifier "seq1")
-      (Dot ".")
-      (Identifier "NEXTVAL")))
+    (SelectExpressionList
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "seq1")
+        (Dot ".")
+        (Identifier "NEXTVAL"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

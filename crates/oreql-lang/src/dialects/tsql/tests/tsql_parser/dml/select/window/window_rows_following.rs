@@ -8,39 +8,40 @@ fn tsql__select__window_rows_current_to_unbounded_following__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "val")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "val")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (OrderByClause
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
-            (Whitespace " ")
-            (Identifier "id")))
-        (WindowFrame
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordRows "ROWS")
-          (Whitespace " ")
-          (KeywordBetween "BETWEEN")
-          (WindowFrameBound
+          (LParen "(")
+          (OrderByClause
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "id")))
+          (WindowFrame
             (Whitespace " ")
-            (KeywordCurrentRow "CURRENT ROW"))
-          (Whitespace " ")
-          (KeywordAnd "AND")
-          (WindowFrameBound
+            (KeywordRows "ROWS")
             (Whitespace " ")
-            (KeywordUnbounded "UNBOUNDED")
+            (KeywordBetween "BETWEEN")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordCurrentRow "CURRENT ROW"))
             (Whitespace " ")
-            (KeywordFollowing "FOLLOWING")))
-        (RParen ")"))))
+            (KeywordAnd "AND")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordUnbounded "UNBOUNDED")
+              (Whitespace " ")
+              (KeywordFollowing "FOLLOWING")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

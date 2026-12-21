@@ -8,28 +8,29 @@ fn base__select_window_function() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
-        (Whitespace " ")
-        (Identifier "ROW_NUMBER")
-        (LParen "(")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (PartitionByClause
-          (KeywordPartitionBy "PARTITION BY")
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
           (Whitespace " ")
-          (Identifier "a"))
-        (OrderByClause
+          (Identifier "ROW_NUMBER")
+          (LParen "(")
+          (RParen ")"))
+        (Whitespace " ")
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
+          (LParen "(")
+          (PartitionByClause
+            (KeywordPartitionBy "PARTITION BY")
             (Whitespace " ")
-            (Identifier "b")))
-        (RParen ")"))))
+            (Identifier "a"))
+          (OrderByClause
+            (Whitespace " ")
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "b")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -47,8 +48,9 @@ fn base__select_window_multiple_definitions() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -90,16 +92,17 @@ fn base__select__window_named_clause__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "ROW_NUMBER")
+          (LParen "(")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "ROW_NUMBER")
-        (LParen "(")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (Whitespace " ")
-      (Identifier "w")))
+        (KeywordOver "OVER")
+        (Whitespace " ")
+        (Identifier "w"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -139,8 +142,9 @@ fn base__select_qualify_clause() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -17,8 +17,9 @@ fn base__select__distinct_on__should_parse() {
       (LParen "(")
       (Identifier "dept")
       (RParen ")"))
-    (Whitespace " ")
-    (Identifier "name"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "name")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -39,8 +40,9 @@ fn base__select_distinct() {
     (SetQuantifier
       (Whitespace " ")
       (KeywordDistinct "DISTINCT"))
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

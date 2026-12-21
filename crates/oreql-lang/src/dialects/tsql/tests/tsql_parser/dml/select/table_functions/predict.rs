@@ -8,17 +8,18 @@ fn tsql__select__predict__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (QualifiedStarExpression
-      (Whitespace " ")
-      (Identifier "d")
-      (Dot ".")
-      (Star "*"))
-    (Comma ",")
-    (DotExpression
-      (Whitespace " ")
-      (Identifier "p")
-      (Dot ".")
-      (Identifier "Score")))
+    (SelectExpressionList
+      (QualifiedStarExpression
+        (Whitespace " ")
+        (Identifier "d")
+        (Dot ".")
+        (Star "*"))
+      (Comma ",")
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "p")
+        (Dot ".")
+        (Identifier "Score"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

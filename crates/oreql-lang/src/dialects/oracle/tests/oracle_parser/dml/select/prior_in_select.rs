@@ -8,15 +8,16 @@ fn oracle__select__prior_in_select_list__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "id")
-    (Comma ",")
-    (UnaryExpression
-      (Operator
-        (Whitespace " ")
-        (KeywordPrior "PRIOR"))
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "parent_id")))
+      (Identifier "id")
+      (Comma ",")
+      (UnaryExpression
+        (Operator
+          (Whitespace " ")
+          (KeywordPrior "PRIOR"))
+        (Whitespace " ")
+        (Identifier "parent_id"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

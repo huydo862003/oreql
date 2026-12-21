@@ -8,25 +8,27 @@ fn oracle__subquery__scalar__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (SubqueryExpression
-      (Whitespace " ")
-      (LParen "(")
-      (SelectStatement
-        (SelectClause
-          (KeywordSelect "SELECT")
-          (CallExpression
+    (SelectExpressionList
+      (SubqueryExpression
+        (Whitespace " ")
+        (LParen "(")
+        (SelectStatement
+          (SelectClause
+            (KeywordSelect "SELECT")
+            (SelectExpressionList
+              (CallExpression
+                (Whitespace " ")
+                (Identifier "max")
+                (LParen "(")
+                (KeywordA "a")
+                (RParen ")"))))
+          (FromClause
             (Whitespace " ")
-            (Identifier "max")
-            (LParen "(")
-            (KeywordA "a")
-            (RParen ")")))
-        (FromClause
-          (Whitespace " ")
-          (KeywordFrom "FROM")
-          (TableExpression
-            (Whitespace " ")
-            (Identifier "u"))))
-      (RParen ")")))
+            (KeywordFrom "FROM")
+            (TableExpression
+              (Whitespace " ")
+              (Identifier "u"))))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

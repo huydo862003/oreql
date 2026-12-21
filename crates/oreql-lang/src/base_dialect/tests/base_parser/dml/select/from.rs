@@ -8,11 +8,12 @@ fn base__select__from_with_table_alias__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (DotExpression
-      (Whitespace " ")
-      (Identifier "t")
-      (Dot ".")
-      (Identifier "a")))
+    (SelectExpressionList
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "t")
+        (Dot ".")
+        (Identifier "a"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -35,11 +36,12 @@ fn base__select__from_with_bare_table_alias__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (DotExpression
-      (Whitespace " ")
-      (Identifier "t")
-      (Dot ".")
-      (Identifier "a")))
+    (SelectExpressionList
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "t")
+        (Dot ".")
+        (Identifier "a"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -60,8 +62,9 @@ fn base__select__from_with_schema_qualified_table__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -82,8 +85,9 @@ fn base__select__from_with_subquery__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -95,14 +99,15 @@ fn base__select__from_with_subquery__should_parse() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (AliasExpression
-                (NumberLiteral
+              (SelectExpressionList
+                (AliasExpression
+                  (NumberLiteral
+                    (Whitespace " ")
+                    (Number "1"))
                   (Whitespace " ")
-                  (Number "1"))
-                (Whitespace " ")
-                (KeywordAs "AS")
-                (Whitespace " ")
-                (Identifier "a"))))
+                  (KeywordAs "AS")
+                  (Whitespace " ")
+                  (Identifier "a")))))
           (RParen ")"))
         (Whitespace " ")
         (KeywordAs "AS")
@@ -119,9 +124,10 @@ fn base__select__from_with_subquery_star__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -133,9 +139,10 @@ fn base__select__from_with_subquery_star__should_parse() {
           (SelectStatement
             (SelectClause
               (KeywordSelect "SELECT")
-              (NumberLiteral
-                (Whitespace " ")
-                (Number "1"))))
+              (SelectExpressionList
+                (NumberLiteral
+                  (Whitespace " ")
+                  (Number "1")))))
           (RParen ")"))
         (Whitespace " ")
         (KeywordAs "AS")

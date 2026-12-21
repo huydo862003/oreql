@@ -37,9 +37,10 @@ fn tsql__create_procedure__with_recompile_and_default_null__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (PositionalParameter
-        (Whitespace " ")
-        (Parameter "@id"))))
+      (SelectExpressionList
+        (PositionalParameter
+          (Whitespace " ")
+          (Parameter "@id")))))
   (Semicolon ";")
   (Whitespace " ")
   (KeywordEnd "END"))"#

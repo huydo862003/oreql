@@ -8,17 +8,18 @@ fn mysql__window__named_window__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "sal")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "sal")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (Whitespace " ")
-      (Identifier "w")))
+        (KeywordOver "OVER")
+        (Whitespace " ")
+        (Identifier "w"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

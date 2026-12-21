@@ -9,40 +9,41 @@ fn postgres__select__window_function_filter__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (FilterExpression
-        (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (FilterExpression
+          (CallExpression
+            (Whitespace " ")
+            (Identifier "COUNT")
+            (LParen "(")
+            (StarExpression
+              (Star "*"))
+            (RParen ")"))
           (Whitespace " ")
-          (Identifier "COUNT")
+          (KeywordFilter "FILTER")
+          (Whitespace " ")
           (LParen "(")
-          (StarExpression
-            (Star "*"))
+          (KeywordWhere "WHERE")
+          (BinaryExpression
+            (Whitespace " ")
+            (Identifier "salary")
+            (Operator
+              (Whitespace " ")
+              (Gt ">"))
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "50000")))
           (RParen ")"))
         (Whitespace " ")
-        (KeywordFilter "FILTER")
-        (Whitespace " ")
-        (LParen "(")
-        (KeywordWhere "WHERE")
-        (BinaryExpression
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (Identifier "salary")
-          (Operator
+          (LParen "(")
+          (PartitionByClause
+            (KeywordPartitionBy "PARTITION BY")
             (Whitespace " ")
-            (Gt ">"))
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "50000")))
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (PartitionByClause
-          (KeywordPartitionBy "PARTITION BY")
-          (Whitespace " ")
-          (Identifier "dept"))
-        (RParen ")"))))
+            (Identifier "dept"))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -8,16 +8,17 @@ fn oracle__select__having__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordA "a")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "count")
-      (LParen "(")
-      (StarExpression
-        (Star "*"))
-      (RParen ")")))
+      (KeywordA "a")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "count")
+        (LParen "(")
+        (StarExpression
+          (Star "*"))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

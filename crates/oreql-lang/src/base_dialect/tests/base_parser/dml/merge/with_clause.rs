@@ -18,14 +18,15 @@ fn base__merge__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (AliasExpression
-            (NumberLiteral
+          (SelectExpressionList
+            (AliasExpression
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
               (Whitespace " ")
-              (Number "1"))
-            (Whitespace " ")
-            (KeywordAs "AS")
-            (Whitespace " ")
-            (Identifier "id"))))
+              (KeywordAs "AS")
+              (Whitespace " ")
+              (Identifier "id")))))
       (RParen ")")))
   (Whitespace " ")
   (KeywordMerge "MERGE")

@@ -9,16 +9,18 @@ fn postgres__subquery__scalar_in_select__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (SubqueryExpression
-      (Whitespace " ")
-      (LParen "(")
-      (SelectStatement
-        (SelectClause
-          (KeywordSelect "SELECT")
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "1"))))
-      (RParen ")")))
+    (SelectExpressionList
+      (SubqueryExpression
+        (Whitespace " ")
+        (LParen "(")
+        (SelectStatement
+          (SelectClause
+            (KeywordSelect "SELECT")
+            (SelectExpressionList
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1")))))
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

@@ -9,8 +9,9 @@ fn base__select_union() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -23,8 +24,9 @@ fn base__select_union() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "b"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "b")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -43,9 +45,10 @@ fn base__select_union_all() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Whitespace " ")
   (KeywordUnion "UNION")
   (SetQuantifier
@@ -55,9 +58,10 @@ fn base__select_union_all() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
   );
 }
 
@@ -70,8 +74,9 @@ fn base__select_intersect() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -84,8 +89,9 @@ fn base__select_intersect() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -104,8 +110,9 @@ fn base__select_except() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -118,8 +125,9 @@ fn base__select_except() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "a"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "a")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -139,26 +147,29 @@ fn base__select_union_chain() {
     (SelectStatement
       (SelectClause
         (KeywordSelect "SELECT")
-        (NumberLiteral
-          (Whitespace " ")
-          (Number "1"))))
+        (SelectExpressionList
+          (NumberLiteral
+            (Whitespace " ")
+            (Number "1")))))
     (Whitespace " ")
     (KeywordUnion "UNION")
     (SelectStatement
       (SelectClause
         (Whitespace " ")
         (KeywordSelect "SELECT")
-        (NumberLiteral
-          (Whitespace " ")
-          (Number "2")))))
+        (SelectExpressionList
+          (NumberLiteral
+            (Whitespace " ")
+            (Number "2"))))))
   (Whitespace " ")
   (KeywordUnion "UNION")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "3")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "3"))))))"#
   );
 }

@@ -9,8 +9,9 @@ fn mysql__subquery__exists__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -29,9 +30,10 @@ fn mysql__subquery__exists__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (NumberLiteral
-              (Whitespace " ")
-              (Number "1")))
+            (SelectExpressionList
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")

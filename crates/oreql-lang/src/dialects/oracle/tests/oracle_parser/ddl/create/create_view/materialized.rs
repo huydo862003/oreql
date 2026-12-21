@@ -19,9 +19,10 @@ fn oracle__create_materialized_view__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (StarExpression
-        (Whitespace " ")
-        (Star "*")))
+      (SelectExpressionList
+        (StarExpression
+          (Whitespace " ")
+          (Star "*"))))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

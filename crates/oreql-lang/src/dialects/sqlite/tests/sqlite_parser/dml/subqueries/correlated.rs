@@ -9,9 +9,10 @@ fn sqlite__correlated_subquery() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -33,12 +34,13 @@ fn sqlite__correlated_subquery() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (CallExpression
-              (Whitespace " ")
-              (Identifier "max")
-              (LParen "(")
-              (Identifier "a")
-              (RParen ")")))
+            (SelectExpressionList
+              (CallExpression
+                (Whitespace " ")
+                (Identifier "max")
+                (LParen "(")
+                (Identifier "a")
+                (RParen ")"))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")

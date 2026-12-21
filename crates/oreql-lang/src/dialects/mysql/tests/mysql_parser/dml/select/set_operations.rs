@@ -12,18 +12,20 @@ fn mysql__union_operation() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Whitespace " ")
   (KeywordUnion "UNION")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
   );
 }
 
@@ -37,9 +39,10 @@ fn mysql__union_all_operation() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Whitespace " ")
   (KeywordUnion "UNION")
   (SetQuantifier
@@ -49,9 +52,10 @@ fn mysql__union_all_operation() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
   );
 }
 
@@ -67,18 +71,20 @@ fn mysql__intersect_operation() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Whitespace " ")
   (KeywordIntersect "INTERSECT")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
   );
 }
 
@@ -94,17 +100,19 @@ fn mysql__except_operation() {
   (SelectStatement
     (SelectClause
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))))
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1")))))
   (Whitespace " ")
   (KeywordExcept "EXCEPT")
   (SelectStatement
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
   );
 }

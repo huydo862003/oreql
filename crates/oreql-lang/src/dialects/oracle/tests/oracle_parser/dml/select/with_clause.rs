@@ -18,20 +18,22 @@ fn oracle__select__with_cte__should_parse() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (AliasExpression
-            (NumberLiteral
+          (SelectExpressionList
+            (AliasExpression
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1"))
               (Whitespace " ")
-              (Number "1"))
-            (Whitespace " ")
-            (KeywordAs "AS")
-            (Whitespace " ")
-            (Identifier "x"))))
+              (KeywordAs "AS")
+              (Whitespace " ")
+              (Identifier "x")))))
       (RParen ")")))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "x"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "x")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

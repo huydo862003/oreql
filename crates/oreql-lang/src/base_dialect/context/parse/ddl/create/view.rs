@@ -177,9 +177,10 @@ mod tests {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (StarExpression
-        (Whitespace " ")
-        (Star "*")))
+      (SelectExpressionList
+        (StarExpression
+          (Whitespace " ")
+          (Star "*"))))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
@@ -209,9 +210,10 @@ mod tests {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
     );
   }
 
@@ -247,13 +249,14 @@ mod tests {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))
-      (Comma ",")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))
+        (Comma ",")
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
     );
   }
 
@@ -280,13 +283,14 @@ mod tests {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1"))
-      (Comma ",")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "2")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))
+        (Comma ",")
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "2"))))))"#
     );
   }
 
@@ -336,9 +340,10 @@ mod tests {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (NumberLiteral
-        (Whitespace " ")
-        (Number "1")))))"#
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
     );
   }
 }

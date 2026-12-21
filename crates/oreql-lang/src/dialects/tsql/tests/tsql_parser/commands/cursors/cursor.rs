@@ -17,8 +17,9 @@ fn tsql__commands__cursor_declare__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "id"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "id")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

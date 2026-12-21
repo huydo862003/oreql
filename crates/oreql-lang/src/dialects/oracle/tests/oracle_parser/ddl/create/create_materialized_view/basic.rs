@@ -27,8 +27,9 @@ fn oracle__create_materialized_view__refresh_fast_on_commit__should_parse() {
     (SelectClause
       (Whitespace " ")
       (KeywordSelect "SELECT")
-      (Whitespace " ")
-      (Identifier "id"))
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "id")))
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")

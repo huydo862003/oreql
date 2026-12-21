@@ -8,15 +8,16 @@ fn base__select_group_by_having() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "count")
-      (LParen "(")
-      (Identifier "b")
-      (RParen ")")))
+      (Identifier "a")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "count")
+        (LParen "(")
+        (Identifier "b")
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -55,11 +56,12 @@ fn base__select_group_by_rollup() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "b"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "b")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -92,15 +94,16 @@ fn base__select__group_by_grouping_sets__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a")
-    (Comma ",")
-    (CallExpression
+    (SelectExpressionList
       (Whitespace " ")
-      (Identifier "SUM")
-      (LParen "(")
-      (Identifier "b")
-      (RParen ")")))
+      (Identifier "a")
+      (Comma ",")
+      (CallExpression
+        (Whitespace " ")
+        (Identifier "SUM")
+        (LParen "(")
+        (Identifier "b")
+        (RParen ")"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -136,8 +139,9 @@ fn base__select_group_by_cube() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

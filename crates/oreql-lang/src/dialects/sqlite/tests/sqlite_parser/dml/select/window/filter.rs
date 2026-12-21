@@ -9,36 +9,37 @@ fn sqlite__select__window_function_filter__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (FilterExpression
-        (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (FilterExpression
+          (CallExpression
+            (Whitespace " ")
+            (Identifier "COUNT")
+            (LParen "(")
+            (StarExpression
+              (Star "*"))
+            (RParen ")"))
           (Whitespace " ")
-          (Identifier "COUNT")
+          (KeywordFilter "FILTER")
+          (Whitespace " ")
           (LParen "(")
-          (StarExpression
-            (Star "*"))
+          (KeywordWhere "WHERE")
+          (BinaryExpression
+            (Whitespace " ")
+            (Identifier "a")
+            (Operator
+              (Whitespace " ")
+              (Gt ">"))
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "0")))
           (RParen ")"))
         (Whitespace " ")
-        (KeywordFilter "FILTER")
-        (Whitespace " ")
-        (LParen "(")
-        (KeywordWhere "WHERE")
-        (BinaryExpression
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (Identifier "a")
-          (Operator
-            (Whitespace " ")
-            (Gt ">"))
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "0")))
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (RParen ")"))))
+          (LParen "(")
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -57,40 +58,41 @@ fn sqlite__window_function_filter_clause() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (FilterExpression
-        (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (FilterExpression
+          (CallExpression
+            (Whitespace " ")
+            (Identifier "COUNT")
+            (LParen "(")
+            (StarExpression
+              (Star "*"))
+            (RParen ")"))
           (Whitespace " ")
-          (Identifier "COUNT")
+          (KeywordFilter "FILTER")
+          (Whitespace " ")
           (LParen "(")
-          (StarExpression
-            (Star "*"))
+          (KeywordWhere "WHERE")
+          (BinaryExpression
+            (Whitespace " ")
+            (Identifier "a")
+            (Operator
+              (Whitespace " ")
+              (Gt ">"))
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "0")))
           (RParen ")"))
         (Whitespace " ")
-        (KeywordFilter "FILTER")
-        (Whitespace " ")
-        (LParen "(")
-        (KeywordWhere "WHERE")
-        (BinaryExpression
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (Identifier "a")
-          (Operator
+          (LParen "(")
+          (PartitionByClause
+            (KeywordPartitionBy "PARTITION BY")
             (Whitespace " ")
-            (Gt ">"))
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "0")))
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (PartitionByClause
-          (KeywordPartitionBy "PARTITION BY")
-          (Whitespace " ")
-          (Identifier "b"))
-        (RParen ")"))))
+            (Identifier "b"))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

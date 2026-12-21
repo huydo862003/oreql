@@ -9,8 +9,9 @@ fn postgres__subquery__in_subquery__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (Identifier "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -31,8 +32,9 @@ fn postgres__subquery__in_subquery__should_parse() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (Whitespace " ")
-            (Identifier "id"))
+            (SelectExpressionList
+              (Whitespace " ")
+              (Identifier "id")))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")

@@ -21,11 +21,12 @@ fn tsql__select__top_with_ties__should_parse() {
       (KeywordWith "WITH")
       (Whitespace " ")
       (KeywordTies "TIES"))
-    (Whitespace " ")
-    (Identifier "id")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "score"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "id")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "score")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

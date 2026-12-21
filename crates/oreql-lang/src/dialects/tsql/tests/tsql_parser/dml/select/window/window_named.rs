@@ -8,17 +8,18 @@ fn tsql__select__named_window_clause__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "val")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "val")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (Whitespace " ")
-      (Identifier "w")))
+        (KeywordOver "OVER")
+        (Whitespace " ")
+        (Identifier "w"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

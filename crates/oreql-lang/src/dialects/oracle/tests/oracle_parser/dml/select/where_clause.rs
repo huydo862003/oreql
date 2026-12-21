@@ -8,8 +8,9 @@ fn oracle__select__where__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (Whitespace " ")
-    (KeywordA "a"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (KeywordA "a")))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

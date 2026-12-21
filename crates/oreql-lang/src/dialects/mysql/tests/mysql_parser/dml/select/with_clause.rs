@@ -19,16 +19,18 @@ fn mysql__with_cte() {
       (SelectStatement
         (SelectClause
           (KeywordSelect "SELECT")
-          (NumberLiteral
-            (Whitespace " ")
-            (Number "1"))))
+          (SelectExpressionList
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "1")))))
       (RParen ")")))
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -63,9 +65,10 @@ fn mysql__with_recursive_cte() {
         (SelectStatement
           (SelectClause
             (KeywordSelect "SELECT")
-            (NumberLiteral
-              (Whitespace " ")
-              (Number "1"))))
+            (SelectExpressionList
+              (NumberLiteral
+                (Whitespace " ")
+                (Number "1")))))
         (Whitespace " ")
         (KeywordUnion "UNION")
         (SetQuantifier
@@ -75,13 +78,14 @@ fn mysql__with_recursive_cte() {
           (SelectClause
             (Whitespace " ")
             (KeywordSelect "SELECT")
-            (BinaryExpression
-              (Whitespace " ")
-              (Identifier "n")
-              (Operator
-                (Plus "+"))
-              (NumberLiteral
-                (Number "1"))))
+            (SelectExpressionList
+              (BinaryExpression
+                (Whitespace " ")
+                (Identifier "n")
+                (Operator
+                  (Plus "+"))
+                (NumberLiteral
+                  (Number "1")))))
           (FromClause
             (Whitespace " ")
             (KeywordFrom "FROM")
@@ -104,9 +108,10 @@ fn mysql__with_recursive_cte() {
   (SelectClause
     (Whitespace " ")
     (KeywordSelect "SELECT")
-    (StarExpression
-      (Whitespace " ")
-      (Star "*")))
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")

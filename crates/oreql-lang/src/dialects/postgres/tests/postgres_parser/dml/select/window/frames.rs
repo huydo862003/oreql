@@ -9,44 +9,45 @@ fn postgres__select__window_function_rows_between__should_parse() {
     r#"(SelectStatement
   (SelectClause
     (KeywordSelect "SELECT")
-    (WindowCallExpression
-      (CallExpression
+    (SelectExpressionList
+      (WindowCallExpression
+        (CallExpression
+          (Whitespace " ")
+          (Identifier "SUM")
+          (LParen "(")
+          (Identifier "salary")
+          (RParen ")"))
         (Whitespace " ")
-        (Identifier "SUM")
-        (LParen "(")
-        (Identifier "salary")
-        (RParen ")"))
-      (Whitespace " ")
-      (KeywordOver "OVER")
-      (WindowSpecification
-        (Whitespace " ")
-        (LParen "(")
-        (PartitionByClause
-          (KeywordPartitionBy "PARTITION BY")
+        (KeywordOver "OVER")
+        (WindowSpecification
           (Whitespace " ")
-          (Identifier "dept"))
-        (OrderByClause
-          (Whitespace " ")
-          (KeywordOrderBy "ORDER BY")
-          (OrderedExpression
+          (LParen "(")
+          (PartitionByClause
+            (KeywordPartitionBy "PARTITION BY")
             (Whitespace " ")
-            (Identifier "salary")))
-        (WindowFrame
-          (Whitespace " ")
-          (KeywordRows "ROWS")
-          (Whitespace " ")
-          (KeywordBetween "BETWEEN")
-          (WindowFrameBound
+            (Identifier "dept"))
+          (OrderByClause
             (Whitespace " ")
-            (KeywordUnbounded "UNBOUNDED")
+            (KeywordOrderBy "ORDER BY")
+            (OrderedExpression
+              (Whitespace " ")
+              (Identifier "salary")))
+          (WindowFrame
             (Whitespace " ")
-            (KeywordPreceding "PRECEDING"))
-          (Whitespace " ")
-          (KeywordAnd "AND")
-          (WindowFrameBound
+            (KeywordRows "ROWS")
             (Whitespace " ")
-            (KeywordCurrentRow "CURRENT ROW")))
-        (RParen ")"))))
+            (KeywordBetween "BETWEEN")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordUnbounded "UNBOUNDED")
+              (Whitespace " ")
+              (KeywordPreceding "PRECEDING"))
+            (Whitespace " ")
+            (KeywordAnd "AND")
+            (WindowFrameBound
+              (Whitespace " ")
+              (KeywordCurrentRow "CURRENT ROW")))
+          (RParen ")")))))
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
