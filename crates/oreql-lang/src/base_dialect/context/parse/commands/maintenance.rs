@@ -23,7 +23,7 @@ impl ParserContext<'_> {
   /// [Backbone] Parse post-name clauses for LOCK
   #[inline]
   pub fn parse_lock_post_name<D: DialectParser>(&mut self, clauses: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(clauses);
+    self.parse_dispatch::<D>(clauses);
   }
 
   /// [Dispatch handler] Parse `IN {ACCESS SHARE|ROW SHARE|...} MODE` lock mode clause
@@ -59,7 +59,7 @@ impl ParserContext<'_> {
     // Consume `ANALYZE` and dispatch leading options
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAnalyze));
     self.eat_next_significant_token::<D>();
-    self.parse_repeatable_dispatch::<D>(config.prefix_modifiers);
+    self.parse_dispatch::<D>(config.prefix_modifiers);
     // Parse optional target table list and post-table properties
     if !Self::is_at_command_end(self.next_significant_kind::<D>()) {
       self.parse_comma_separated_table_references::<D>();
@@ -71,7 +71,7 @@ impl ParserContext<'_> {
   /// [Backbone] Parse post-table properties for `ANALYZE`, e.g `COMPUTE STATISTICS`
   #[inline]
   pub fn parse_analyze_post_table<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse `VACUUM [prefix_modifiers] [table [, ...]] [post_table]`
@@ -81,7 +81,7 @@ impl ParserContext<'_> {
     // Consume `VACUUM` and dispatch leading options
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordVacuum));
     self.eat_next_significant_token::<D>();
-    self.parse_repeatable_dispatch::<D>(config.prefix_modifiers);
+    self.parse_dispatch::<D>(config.prefix_modifiers);
     // Parse optional target table list and post-table properties
     if !Self::is_at_command_end(self.next_significant_kind::<D>()) {
       self.parse_comma_separated_table_references::<D>();
@@ -93,7 +93,7 @@ impl ParserContext<'_> {
   /// [Backbone] Parse post-table properties for `VACUUM`, e.g `INTO 'file'`, `RETAIN ...`
   #[inline]
   pub fn parse_vacuum_post_table<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse `PRAGMA [prefix_modifiers] [name [= value | (value)]]`
@@ -102,7 +102,7 @@ impl ParserContext<'_> {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPragma));
     self.eat_next_significant_token::<D>(); // PRAGMA
-    self.parse_repeatable_dispatch::<D>(config.prefix_modifiers);
+    self.parse_dispatch::<D>(config.prefix_modifiers);
     if !Self::is_at_command_end(self.next_significant_kind::<D>()) {
       D::parse_expression(self);
     }
@@ -139,13 +139,13 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties for `REFRESH`, e.g `WITH DATA`, `WITH NO DATA`
   #[inline]
   pub fn parse_refresh_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse `CACHE [1] [TABLE] name [2] [AS query]`
@@ -172,13 +172,13 @@ impl ParserContext<'_> {
   /// [Backbone] Parse prefix modifiers for `CACHE`, e.g `LAZY`
   #[inline]
   pub fn parse_cache_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties for `CACHE`, e.g `OPTIONS (...)`
   #[inline]
   pub fn parse_cache_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse `UNCACHE [TABLE] [IF EXISTS] name`
@@ -207,7 +207,7 @@ impl ParserContext<'_> {
     // Consume `KILL` and dispatch leading options
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordKill));
     self.eat_next_significant_token::<D>();
-    self.parse_repeatable_dispatch::<D>(config.prefix_modifiers);
+    self.parse_dispatch::<D>(config.prefix_modifiers);
     // Parse `WHERE` filter or target expression
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWhere) {
       D::parse_where_clause(self);

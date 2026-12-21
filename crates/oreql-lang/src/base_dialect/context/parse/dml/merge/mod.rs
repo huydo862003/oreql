@@ -45,9 +45,9 @@ impl ParserContext<'_> {
     self.builder.start_node_at(checkpoint);
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordMerge));
     self.eat_next_significant_token::<D>(); // MERGE
-    self.parse_repeatable_dispatch::<D>(config.modifiers);
+    self.parse_dispatch::<D>(config.modifiers);
     self.eat_if::<D>(OreqlSyntaxKind::KeywordInto);
-    self.parse_repeatable_dispatch::<D>(config.into_modifiers);
+    self.parse_dispatch::<D>(config.into_modifiers);
 
     // Target table expression
     self.parse_table_target::<D>();
@@ -94,7 +94,7 @@ impl ParserContext<'_> {
     }
 
     // Post-WHEN clauses: RETURNING
-    self.parse_unique_dispatch::<D>(config.post_when_clauses);
+    self.parse_dispatch::<D>(config.post_when_clauses);
     self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::MergeStatement);
   }

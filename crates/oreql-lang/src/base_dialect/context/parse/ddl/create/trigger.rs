@@ -115,7 +115,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse postfix modifiers after `TRIGGER`, e.g `IF NOT EXISTS`
@@ -124,7 +124,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-`ON table` properties for `CREATE TRIGGER`, e.g `REFERENCING`, `DEFERRABLE`
@@ -133,7 +133,7 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse post-name properties for CREATE TRIGGER via dispatch
@@ -142,7 +142,7 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Dispatch handler] Parse trigger timing, wraps in `TriggerTiming`

@@ -61,21 +61,21 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
     .with_select_post_from_clauses(base.select_post_from_clauses.extend(&[
       (
         &[KeywordFor, KeywordJson],
-        SyntaxDispatchEntry::handler(
+        SyntaxDispatchEntry::unique_handler(
           85,
           super::handlers::parse_tsql_for_json_clause,
         ),
       ),
       (
         &[KeywordFor, KeywordXml],
-        SyntaxDispatchEntry::handler(
+        SyntaxDispatchEntry::unique_handler(
           85,
           super::handlers::parse_tsql_for_xml_clause,
         ),
       ),
       (
         &[KeywordOption],
-        SyntaxDispatchEntry::handler(
+        SyntaxDispatchEntry::unique_handler(
           90,
           super::handlers::parse_tsql_option_clause,
         ),

@@ -84,7 +84,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse postfix modifiers after `PACKAGE`, e.g `BODY`, `IF NOT EXISTS`
@@ -93,7 +93,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties before `IS | AS`
@@ -102,7 +102,7 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse `CREATE PACKAGE` body items using dispatch table until `END`

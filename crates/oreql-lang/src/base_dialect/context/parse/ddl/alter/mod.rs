@@ -94,7 +94,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse ALTER TABLE actions using the dispatch table (supports `,`-separated actions)
@@ -141,12 +141,12 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse actions for non-TABLE `ALTER <object>` statements
   #[inline]
   pub fn parse_alter_object_actions<D: DialectParser>(&mut self, actions: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(actions);
+    self.parse_dispatch::<D>(actions);
   }
 }

@@ -5,22 +5,45 @@ use oreql_utils::TrieMap;
 #[derive(Debug, Clone, Copy)]
 pub struct SyntaxDispatchEntry {
   pub rank: u8,
+  /// When true, this entry can only match once (requires strictly increasing rank)
+  /// When false, same-rank entries can repeat (allows `>=` rank matching)
+  pub unique: bool,
   pub parse_fn: Option<fn(&mut ParserContext<'_>)>,
 }
 
 impl SyntaxDispatchEntry {
-  /// Keyword-only dispatch entry that consumes matched tokens without a custom handler
+  /// Repeatable keyword-only entry that consumes matched tokens without a custom handler
   pub const fn keyword(rank: u8) -> Self {
     Self {
       rank,
+      unique: false,
       parse_fn: None,
     }
   }
 
-  /// Dispatch entry that delegates to `parse_fn`
+  /// Repeatable entry that delegates to `parse_fn`
   pub const fn handler(rank: u8, parse_fn: fn(&mut ParserContext<'_>)) -> Self {
     Self {
       rank,
+      unique: false,
+      parse_fn: Some(parse_fn),
+    }
+  }
+
+  /// Unique keyword-only entry (can only match once at this rank)
+  pub const fn unique_keyword(rank: u8) -> Self {
+    Self {
+      rank,
+      unique: true,
+      parse_fn: None,
+    }
+  }
+
+  /// Unique entry that delegates to `parse_fn` (can only match once at this rank)
+  pub const fn unique_handler(rank: u8, parse_fn: fn(&mut ParserContext<'_>)) -> Self {
+    Self {
+      rank,
+      unique: true,
       parse_fn: Some(parse_fn),
     }
   }

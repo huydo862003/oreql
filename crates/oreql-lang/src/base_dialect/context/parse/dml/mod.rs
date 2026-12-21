@@ -106,7 +106,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordValues => {
         self.builder.start_node();
         D::parse_values_clause(self);
-        self.parse_unique_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
+        self.parse_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
         self.builder.finish_node(OreqlSyntaxKind::SelectStatement);
       }
       OreqlSyntaxKind::LParen => {
@@ -153,10 +153,10 @@ impl ParserContext<'_> {
         self.eat_next_significant_token::<D>();
         self.builder.finish_node(OreqlSyntaxKind::SetQuantifier);
       }
-      self.parse_repeatable_dispatch::<D>(config.set_operation_modifiers);
+      self.parse_dispatch::<D>(config.set_operation_modifiers);
       self.parse_query_primary::<D>();
       // Trailing ORDER BY / LIMIT / OFFSET / FETCH / FOR UPDATE applying to the combined set operation
-      self.parse_unique_dispatch::<D>(config.set_operation_post_clauses);
+      self.parse_dispatch::<D>(config.set_operation_post_clauses);
       self.builder.finish_node(node_kind);
     }
   }

@@ -12,19 +12,19 @@ pub static ORACLE_PARSER_CONFIG: LazyLock<DialectParserConfig<OracleDialect>> =
       .with_select_post_from_clauses(base.select_post_from_clauses.extend(&[
         (
           &[KeywordStartWith],
-          SyntaxDispatchEntry::handler(15, |context| {
+          SyntaxDispatchEntry::unique_handler(15, |context| {
             super::handlers::parse_oracle_start_with_clause(context)
           }),
         ),
         (
           &[KeywordConnectBy],
-          SyntaxDispatchEntry::handler(16, |context| {
+          SyntaxDispatchEntry::unique_handler(16, |context| {
             super::handlers::parse_oracle_connect_by_clause(context)
           }),
         ),
         (
           &[KeywordModel],
-          SyntaxDispatchEntry::handler(20, |context| {
+          SyntaxDispatchEntry::unique_handler(20, |context| {
             super::handlers::parse_oracle_model_clause(context)
           }),
         ),

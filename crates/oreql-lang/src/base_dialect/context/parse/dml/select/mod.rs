@@ -68,21 +68,21 @@ impl ParserContext<'_> {
       D::parse_from_clause(self);
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSelect) {
         D::parse_select_clause(self);
-        self.parse_unique_dispatch::<D>(config.post_select_clauses);
-        self.parse_unique_dispatch::<D>(config.post_from_clauses);
+        self.parse_dispatch::<D>(config.post_select_clauses);
+        self.parse_dispatch::<D>(config.post_from_clauses);
       } else {
-        self.parse_unique_dispatch::<D>(config.post_from_clauses);
+        self.parse_dispatch::<D>(config.post_from_clauses);
         if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSelect) {
           D::parse_select_clause(self);
-          self.parse_unique_dispatch::<D>(config.post_select_clauses);
-          self.parse_unique_dispatch::<D>(config.post_from_clauses);
+          self.parse_dispatch::<D>(config.post_select_clauses);
+          self.parse_dispatch::<D>(config.post_from_clauses);
         }
       }
     } else if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSelect) {
       D::parse_select_clause(self);
-      self.parse_unique_dispatch::<D>(config.post_select_clauses);
+      self.parse_dispatch::<D>(config.post_select_clauses);
       D::parse_from_clause(self);
-      self.parse_unique_dispatch::<D>(config.post_from_clauses);
+      self.parse_dispatch::<D>(config.post_from_clauses);
     } else {
       let range = self.peek_next_significant_token::<D>().string;
       self.emit_error(
@@ -102,7 +102,7 @@ impl ParserContext<'_> {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // TABLE
     D::parse_name_reference(self);
-    self.parse_unique_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
+    self.parse_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
     self.builder.finish_node(OreqlSyntaxKind::TableStatement);
   }
 
@@ -176,7 +176,7 @@ impl ParserContext<'_> {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSelect));
     self.eat_next_significant_token::<D>(); // SELECT
     // Optional modifiers (DISTINCT [ON (...)], ALL, TOP n [PERCENT] [WITH TIES])
-    self.parse_unique_dispatch::<D>(clause_modifiers);
+    self.parse_dispatch::<D>(clause_modifiers);
     // Comma-separated select items
     D::parse_select_item(self);
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {

@@ -60,7 +60,7 @@ impl ParserContext<'_> {
   /// [Backbone] Parse prefix modifiers after `SET`, e.g `SESSION`, `LOCAL`, `GLOBAL`
   #[inline]
   pub fn parse_set_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse `USE [1] target`
@@ -84,7 +84,7 @@ impl ParserContext<'_> {
     &mut self,
     object_kinds: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(object_kinds);
+    self.parse_dispatch::<D>(object_kinds);
   }
 
   /// [Backbone] Parse `DESCRIBE [1] target` or `DESC [1] target`
@@ -111,7 +111,7 @@ impl ParserContext<'_> {
     &mut self,
     options: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(options);
+    self.parse_dispatch::<D>(options);
   }
 
   /// [Backbone] Parse `CALL procedure(args)`

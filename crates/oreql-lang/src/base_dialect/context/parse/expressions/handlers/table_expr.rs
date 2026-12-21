@@ -102,7 +102,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
-    self.parse_repeatable_dispatch::<D>(&D::parser_config().table_sample_post_clauses);
+    self.parse_dispatch::<D>(&D::parser_config().table_sample_post_clauses);
     self.builder.finish_node(OreqlSyntaxKind::TableSampleClause);
     self
       .builder

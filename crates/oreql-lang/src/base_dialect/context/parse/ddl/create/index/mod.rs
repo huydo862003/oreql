@@ -65,7 +65,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordOn,
       OreqlDiagnosticKind::ExpectedToken { expected: "ON" },
     );
-    self.parse_repeatable_dispatch::<D>(&D::parser_config().create_index_post_on_modifiers);
+    self.parse_dispatch::<D>(&D::parser_config().create_index_post_on_modifiers);
     D::parse_name_reference(self);
 
     // Post-ON / pre-column-list properties via dispatch table, e.g PostgreSQL `USING method`
@@ -150,7 +150,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Dispatch handler] Wrap `token_count` index type modifier tokens in [`OreqlSyntaxKind::IndexTypeModifier`]
@@ -169,7 +169,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name / pre-`ON` properties for `CREATE INDEX`, e.g MySQL `USING method`
@@ -178,13 +178,13 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse post-`ON table` / pre-column-list properties for `CREATE INDEX`, e.g PostgreSQL `USING method`
   #[inline]
   pub fn parse_create_index_post_on<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse post-body properties after `(cols)`, e.g `WHERE`, `INCLUDE`, `USING`
@@ -193,7 +193,7 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// Synchronize past unexpected tokens inside `CREATE INDEX (...)` column list until `,` or `)`

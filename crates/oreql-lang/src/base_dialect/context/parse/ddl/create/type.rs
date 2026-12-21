@@ -78,7 +78,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse postfix modifiers after `TYPE`, e.g `IF NOT EXISTS`
@@ -87,7 +87,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-body properties for `CREATE TYPE`
@@ -96,7 +96,7 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// Parse `(key = expr, ...)` option list used by base type and RANGE definitions

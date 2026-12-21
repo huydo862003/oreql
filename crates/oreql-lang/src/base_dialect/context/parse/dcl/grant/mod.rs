@@ -89,7 +89,7 @@ impl ParserContext<'_> {
   /// [Backbone] Parse prefix modifiers after `GRANT`
   #[inline]
   pub fn parse_grant_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse prefix modifiers after `REVOKE`, e.g `GRANT OPTION FOR`
@@ -98,7 +98,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse `ON` target for `GRANT`/`REVOKE` using dispatch table
@@ -121,13 +121,13 @@ impl ParserContext<'_> {
   /// [Backbone] Parse post-grantee properties for GRANT, e.g `WITH GRANT OPTION`
   #[inline]
   pub fn parse_grant_post_grantee<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse post-grantee properties for REVOKE, e.g `CASCADE`, `RESTRICT`
   #[inline]
   pub fn parse_revoke_post_grantee<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /* Dispatch handlers for GRANT/REVOKE targets */

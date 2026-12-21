@@ -78,7 +78,7 @@ impl ParserContext<'_> {
   /// [Backbone] Parse post-target clauses for COPY
   #[inline]
   pub fn parse_copy_post_target<D: DialectParser>(&mut self, clauses: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(clauses);
+    self.parse_dispatch::<D>(clauses);
   }
 
   /// [Backbone] Parse `ATTACH [DATABASE] expr [AS alias]`
@@ -123,7 +123,7 @@ impl ParserContext<'_> {
     // Consume `LOAD` and dispatch leading options
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLoad));
     self.eat_next_significant_token::<D>();
-    self.parse_repeatable_dispatch::<D>(config.prefix_modifiers);
+    self.parse_dispatch::<D>(config.prefix_modifiers);
     // Parse source path/expression and optional `INTO [TABLE] target`
     if !Self::is_at_command_end(self.next_significant_kind::<D>()) {
       D::parse_expression(self);

@@ -52,7 +52,7 @@ impl DialectParser for SqliteDialect {
       return;
     }
     loop {
-      context.parse_repeatable_dispatch::<Self>(properties);
+      context.parse_dispatch::<Self>(properties);
       if context.is_at_significant_kind::<Self>(OreqlSyntaxKind::Comma) {
         let after_comma = context.get_token_index_of_nth_significant::<Self>(1);
         if properties

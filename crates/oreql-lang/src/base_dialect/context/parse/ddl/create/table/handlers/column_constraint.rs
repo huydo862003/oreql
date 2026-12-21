@@ -116,7 +116,7 @@ impl ParserContext<'_> {
       {
         self.builder.start_node();
         self.eat_next_significant_token::<D>(); // (
-        self.parse_repeatable_dispatch::<D>(sequence_props);
+        self.parse_dispatch::<D>(sequence_props);
         self.expect::<D>(
           OreqlSyntaxKind::RParen,
           crate::OreqlDiagnosticKind::ExpectedToken { expected: ")" },

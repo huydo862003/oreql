@@ -48,7 +48,7 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordInsert | OreqlSyntaxKind::KeywordReplace
     ));
     self.eat_next_significant_token::<D>(); // INSERT / REPLACE
-    self.parse_repeatable_dispatch::<D>(config.modifiers);
+    self.parse_dispatch::<D>(config.modifiers);
 
     // Target table and optional column list
     self.builder.start_node();
@@ -76,7 +76,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::IntoClause);
 
     // Optional pre-body clauses (`OVERRIDING SYSTEM|USER VALUE`, SQL Server `OUTPUT ...`)
-    self.parse_unique_dispatch::<D>(config.pre_body_clauses);
+    self.parse_dispatch::<D>(config.pre_body_clauses);
 
     // Source body dispatched via `insert_body_clauses` (VALUES / DEFAULT VALUES / SET / query / subquery)
     if let Some((entry, matched_count)) = config.body_clauses.match_prefix::<D>(self) {
@@ -101,7 +101,7 @@ impl ParserContext<'_> {
     }
 
     // Post-body clauses: ON CONFLICT, ON DUPLICATE KEY UPDATE, RETURNING
-    self.parse_unique_dispatch::<D>(config.post_body_clauses);
+    self.parse_dispatch::<D>(config.post_body_clauses);
     self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::InsertStatement);
   }

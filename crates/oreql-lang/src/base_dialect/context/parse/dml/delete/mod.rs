@@ -41,7 +41,7 @@ impl ParserContext<'_> {
     self.builder.start_node_at(checkpoint);
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDelete));
     self.eat_next_significant_token::<D>(); // DELETE
-    self.parse_repeatable_dispatch::<D>(config.modifiers);
+    self.parse_dispatch::<D>(config.modifiers);
 
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFrom) {
       self.parse_delete_from_clause::<D>(config);
@@ -54,7 +54,7 @@ impl ParserContext<'_> {
     }
 
     // Post-FROM clauses: USING, WHERE, ORDER BY, LIMIT, RETURNING
-    self.parse_unique_dispatch::<D>(config.post_from_clauses);
+    self.parse_dispatch::<D>(config.post_from_clauses);
     self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::DeleteStatement);
   }
@@ -65,7 +65,7 @@ impl ParserContext<'_> {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFrom));
     self.eat_next_significant_token::<D>(); // FROM
-    self.parse_repeatable_dispatch::<D>(config.from_modifiers);
+    self.parse_dispatch::<D>(config.from_modifiers);
     D::parse_from_tables(self);
     self.builder.finish_node(OreqlSyntaxKind::FromClause);
   }

@@ -48,7 +48,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse postfix modifiers after `DATABASE`, e.g `IF NOT EXISTS`
@@ -57,7 +57,7 @@ impl ParserContext<'_> {
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties for `CREATE DATABASE`
@@ -66,7 +66,7 @@ impl ParserContext<'_> {
     &mut self,
     properties: &SyntaxDispatchTable,
   ) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Dispatch handler] Parse `<keyword> [=] expr` property (e.g `ENCODING [=] 'UTF8'`, `COMMENT [=] '...'`, `LOCATION '...'`)
@@ -75,14 +75,6 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>();
     self.eat_if::<D>(OreqlSyntaxKind::Eq);
     D::parse_expression(self);
-  }
-
-  /// [Dispatch handler] Parse `<keyword> [=] ident` property (e.g `COLLATE [=] utf8mb4_bin`)
-  #[inline]
-  pub(crate) fn parse_ddl_keyword_eq_identifier<D: DialectParser>(&mut self) {
-    self.eat_next_significant_token::<D>();
-    self.eat_if::<D>(OreqlSyntaxKind::Eq);
-    D::parse_identifier(self);
   }
 
   /// [Dispatch handler] Parse `OPTIONS (key = val, ...)` or `WITH (key = val, ...)` or `TBLPROPERTIES (...)`
@@ -157,18 +149,20 @@ mod tests {
     (KeywordExists "EXISTS"))
   (Whitespace " ")
   (Identifier "db")
-  (Whitespace " ")
-  (KeywordComment "COMMENT")
-  (Whitespace " ")
-  (Eq "=")
-  (StringLiteral
+  (CommentProperty
     (Whitespace " ")
-    (String "'test'"))
-  (Whitespace " ")
-  (KeywordLocation "LOCATION")
-  (StringLiteral
+    (KeywordComment "COMMENT")
     (Whitespace " ")
-    (String "'/data'")))"#
+    (Eq "=")
+    (StringLiteral
+      (Whitespace " ")
+      (String "'test'")))
+  (LocationProperty
+    (Whitespace " ")
+    (KeywordLocation "LOCATION")
+    (StringLiteral
+      (Whitespace " ")
+      (String "'/data'"))))"#
     );
   }
 }

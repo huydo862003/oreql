@@ -31,7 +31,7 @@ impl ParserContext<'_> {
   /// [Backbone] Parse EXPLAIN options using dispatch table, e.g `ANALYZE`, `FORMAT JSON`
   #[inline]
   pub fn parse_explain_prefix_modifier<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(options);
+    self.parse_dispatch::<D>(options);
   }
 
   /// [Dispatch handler] `FORMAT identifier`

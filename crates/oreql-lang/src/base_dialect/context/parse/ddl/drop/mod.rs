@@ -75,13 +75,13 @@ impl ParserContext<'_> {
   /// [Backbone] Parse postfix modifiers after the DROP object keyword, e.g `IF EXISTS`
   #[inline]
   pub fn parse_drop_postfix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties for DROP, e.g `ON table`, `CASCADE`, `RESTRICT`
   #[inline]
   pub fn parse_drop_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(properties);
+    self.parse_dispatch::<D>(properties);
   }
 
   /// [Dispatch handler] Parse `CASCADE` or `RESTRICT` wrapped in a DropBehaviorClause node

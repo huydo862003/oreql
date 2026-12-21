@@ -41,18 +41,6 @@ impl PeekCache {
     }
     &mut self.tokens
   }
-
-  #[cfg(test)]
-  #[inline]
-  pub fn len(&self) -> usize {
-    self.tokens.len()
-  }
-
-  #[cfg(test)]
-  #[inline]
-  pub fn is_empty(&self) -> bool {
-    self.tokens.is_empty()
-  }
 }
 
 struct SequenceMismatch {

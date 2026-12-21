@@ -123,35 +123,19 @@ impl ParserContext<'_> {
     self.emit_error(diagnostic, start, end);
   }
 
-  /// Parse ranked dispatch table entries allowing same-rank repeats (for properties/modifiers)
+  /// Parse ranked dispatch table entries, respecting per-entry uniqueness
+  /// Unique entries require strictly increasing rank, repeatable entries allow same-rank repeats
   #[inline]
-  pub fn parse_repeatable_dispatch<D: DialectParser>(&mut self, table: &SyntaxDispatchTable) {
+  pub fn parse_dispatch<D: DialectParser>(&mut self, table: &SyntaxDispatchTable) {
     let mut last_rank = 0u8;
 
-    while let Some((entry, matched_count)) = table
-      .match_prefix::<D>(self)
-      .filter(|(entry, _)| entry.rank >= last_rank)
-    {
-      last_rank = entry.rank;
-      if let Some(parse_fn) = entry.parse_fn {
-        parse_fn(self);
+    while let Some((entry, matched_count)) = table.match_prefix::<D>(self).filter(|(entry, _)| {
+      if entry.unique {
+        entry.rank > last_rank
       } else {
-        for _ in 0..matched_count {
-          self.eat_next_significant_token::<D>();
-        }
+        entry.rank >= last_rank
       }
-    }
-  }
-
-  /// Parse ranked dispatch table entries requiring strictly increasing ranks (for unique clauses)
-  #[inline]
-  pub fn parse_unique_dispatch<D: DialectParser>(&mut self, table: &SyntaxDispatchTable) {
-    let mut last_rank = 0u8;
-
-    while let Some((entry, matched_count)) = table
-      .match_prefix::<D>(self)
-      .filter(|(entry, _)| entry.rank > last_rank)
-    {
+    }) {
       last_rank = entry.rank;
       if let Some(parse_fn) = entry.parse_fn {
         parse_fn(self);

@@ -53,13 +53,13 @@ impl ParserContext<'_> {
   /// [Backbone] Parse prefix modifiers after `SHOW`, e.g `FULL`, `TERSE`
   #[inline]
   pub fn parse_show_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(modifiers);
+    self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse trailing clauses for `SHOW`, e.g `FROM`, `IN`, `LIKE`, `WHERE`, `LIMIT`, `OFFSET`
   #[inline]
   pub fn parse_show_post_subject<D: DialectParser>(&mut self, clauses: &SyntaxDispatchTable) {
-    self.parse_repeatable_dispatch::<D>(clauses);
+    self.parse_dispatch::<D>(clauses);
   }
 
   /// [Dispatch handler] Parse `CREATE [MATERIALIZED] <object> target` subject for `SHOW CREATE`

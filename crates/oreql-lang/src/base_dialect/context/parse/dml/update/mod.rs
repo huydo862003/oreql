@@ -39,7 +39,7 @@ impl ParserContext<'_> {
     self.builder.start_node_at(checkpoint);
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUpdate));
     self.eat_next_significant_token::<D>(); // UPDATE
-    self.parse_repeatable_dispatch::<D>(config.modifiers);
+    self.parse_dispatch::<D>(config.modifiers);
 
     // Target table expression (supports aliases and MySQL multi-table JOINs)
     D::parse_from_tables(self);
@@ -71,7 +71,7 @@ impl ParserContext<'_> {
     }
 
     // Post-SET clauses: FROM, WHERE, ORDER BY, LIMIT, RETURNING
-    self.parse_unique_dispatch::<D>(config.post_set_clauses);
+    self.parse_dispatch::<D>(config.post_set_clauses);
     self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::UpdateStatement);
   }

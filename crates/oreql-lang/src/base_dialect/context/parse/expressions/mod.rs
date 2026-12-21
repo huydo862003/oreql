@@ -276,7 +276,7 @@ impl ParserContext<'_> {
       }
 
       // Optional postfix type modifiers, e.g `UNSIGNED`
-      self.parse_repeatable_dispatch::<D>(config.postfix_modifiers);
+      self.parse_dispatch::<D>(config.postfix_modifiers);
     } else {
       self.emit_error(
         OreqlDiagnosticKind::ExpectedIdentifier,

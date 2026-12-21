@@ -254,9 +254,9 @@ oreql_macros::define_dialect_config! {
 
     // Modifiers immediately after SELECT: DISTINCT [ON (...)], ALL, TOP n [PERCENT] [WITH TIES]
     pub select_clause_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordDistinct], SyntaxDispatchEntry::handler(10, |context| context.parse_select_distinct_modifier::<D>())),
-      (&[KeywordAll],      SyntaxDispatchEntry::handler(10, |context| context.parse_select_all_modifier::<D>())),
-      (&[KeywordTop],      SyntaxDispatchEntry::handler(20, |context| context.parse_select_top_modifier::<D>())),
+      (&[KeywordDistinct], SyntaxDispatchEntry::unique_handler(10, |context| context.parse_select_distinct_modifier::<D>())),
+      (&[KeywordAll],      SyntaxDispatchEntry::unique_handler(10, |context| context.parse_select_all_modifier::<D>())),
+      (&[KeywordTop],      SyntaxDispatchEntry::unique_handler(20, |context| context.parse_select_top_modifier::<D>())),
     ]),
 
     // Star-item modifiers: `* EXCEPT (cols)`, `* EXCLUDE (cols)`, `* REPLACE (expr AS col)`
@@ -268,18 +268,18 @@ oreql_macros::define_dialect_config! {
 
     // Trailing clauses after set operations (`UNION` / `INTERSECT` / `EXCEPT`)
     pub set_operation_post_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordOrderBy], SyntaxDispatchEntry::handler(60, D::parse_order_by_clause)),
-      (&[KeywordLimit],   SyntaxDispatchEntry::handler(70, D::parse_limit_clause)),
-      (&[KeywordOffset],  SyntaxDispatchEntry::handler(75, D::parse_offset_clause)),
-      (&[KeywordFetch],   SyntaxDispatchEntry::handler(80, D::parse_fetch_clause)),
-      (&[KeywordFor],     SyntaxDispatchEntry::handler(85, |context| context.parse_for_update_clause::<D>(&IdentifierConfig {
+      (&[KeywordOrderBy], SyntaxDispatchEntry::unique_handler(60, D::parse_order_by_clause)),
+      (&[KeywordLimit],   SyntaxDispatchEntry::unique_handler(70, D::parse_limit_clause)),
+      (&[KeywordOffset],  SyntaxDispatchEntry::unique_handler(75, D::parse_offset_clause)),
+      (&[KeywordFetch],   SyntaxDispatchEntry::unique_handler(80, D::parse_fetch_clause)),
+      (&[KeywordFor],     SyntaxDispatchEntry::unique_handler(85, |context| context.parse_for_update_clause::<D>(&IdentifierConfig {
         allowed_unquoted: &D::parser_config().allowed_unquoted_identifier_tokens,
       }))),
     ]),
 
     // Clauses between the SELECT list and FROM, e.g `INTO new_table`
     pub select_post_select_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordInto], SyntaxDispatchEntry::handler(10, |context| context.parse_select_into_clause::<D>())),
+      (&[KeywordInto], SyntaxDispatchEntry::unique_handler(10, |context| context.parse_select_into_clause::<D>())),
     ]),
 
     // Modifiers after UNION / INTERSECT / EXCEPT [ALL|DISTINCT], e.g DuckDB `BY NAME`
@@ -332,16 +332,16 @@ oreql_macros::define_dialect_config! {
     // Post-FROM clauses dispatched by position (rank enforces clause ordering)
     // Gaps between ranks leave room for dialect-specific clauses (e.g QUALIFY, WINDOW, PREWHERE)
     pub select_post_from_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordWhere],   SyntaxDispatchEntry::handler(10, D::parse_where_clause)),
-      (&[KeywordGroupBy], SyntaxDispatchEntry::handler(20, D::parse_group_by_clause)),
-      (&[KeywordHaving],  SyntaxDispatchEntry::handler(30, D::parse_having_clause)),
-      (&[KeywordWindow],  SyntaxDispatchEntry::handler(40, D::parse_window_clause)),
-      (&[KeywordQualify], SyntaxDispatchEntry::handler(50, D::parse_qualify_clause)),
-      (&[KeywordOrderBy], SyntaxDispatchEntry::handler(60, D::parse_order_by_clause)),
-      (&[KeywordLimit],   SyntaxDispatchEntry::handler(70, D::parse_limit_clause)),
-      (&[KeywordOffset],  SyntaxDispatchEntry::handler(75, D::parse_offset_clause)),
-      (&[KeywordFetch],   SyntaxDispatchEntry::handler(80, D::parse_fetch_clause)),
-      (&[KeywordFor],     SyntaxDispatchEntry::handler(85, |context| context.parse_for_update_clause::<D>(&IdentifierConfig {
+      (&[KeywordWhere],   SyntaxDispatchEntry::unique_handler(10, D::parse_where_clause)),
+      (&[KeywordGroupBy], SyntaxDispatchEntry::unique_handler(20, D::parse_group_by_clause)),
+      (&[KeywordHaving],  SyntaxDispatchEntry::unique_handler(30, D::parse_having_clause)),
+      (&[KeywordWindow],  SyntaxDispatchEntry::unique_handler(40, D::parse_window_clause)),
+      (&[KeywordQualify], SyntaxDispatchEntry::unique_handler(50, D::parse_qualify_clause)),
+      (&[KeywordOrderBy], SyntaxDispatchEntry::unique_handler(60, D::parse_order_by_clause)),
+      (&[KeywordLimit],   SyntaxDispatchEntry::unique_handler(70, D::parse_limit_clause)),
+      (&[KeywordOffset],  SyntaxDispatchEntry::unique_handler(75, D::parse_offset_clause)),
+      (&[KeywordFetch],   SyntaxDispatchEntry::unique_handler(80, D::parse_fetch_clause)),
+      (&[KeywordFor],     SyntaxDispatchEntry::unique_handler(85, |context| context.parse_for_update_clause::<D>(&IdentifierConfig {
         allowed_unquoted: &D::parser_config().allowed_unquoted_identifier_tokens,
       }))),
     ]),
@@ -405,8 +405,8 @@ oreql_macros::define_dialect_config! {
     ]),
 
     pub insert_pre_body_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordOverriding], SyntaxDispatchEntry::handler(10, |context| context.parse_insert_overriding_clause::<D>())),
-      (&[KeywordOutput],     SyntaxDispatchEntry::handler(20, |context| context.parse_output_clause::<D>())),
+      (&[KeywordOverriding], SyntaxDispatchEntry::unique_handler(10, |context| context.parse_insert_overriding_clause::<D>())),
+      (&[KeywordOutput],     SyntaxDispatchEntry::unique_handler(20, |context| context.parse_output_clause::<D>())),
     ]),
 
     pub insert_body_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
@@ -419,9 +419,9 @@ oreql_macros::define_dialect_config! {
     ]),
 
     pub insert_post_body_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordOn, KeywordConflict],                             SyntaxDispatchEntry::handler(10, |context| context.parse_on_conflict_clause::<D>())),
-      (&[KeywordOn, KeywordDuplicate, KeywordKey, KeywordUpdate], SyntaxDispatchEntry::handler(10, |context| context.parse_on_duplicate_key_clause::<D>())),
-      (&[KeywordReturning],                                       SyntaxDispatchEntry::handler(20, D::parse_returning_clause)),
+      (&[KeywordOn, KeywordConflict],                             SyntaxDispatchEntry::unique_handler(10, |context| context.parse_on_conflict_clause::<D>())),
+      (&[KeywordOn, KeywordDuplicate, KeywordKey, KeywordUpdate], SyntaxDispatchEntry::unique_handler(10, |context| context.parse_on_duplicate_key_clause::<D>())),
+      (&[KeywordReturning],                                       SyntaxDispatchEntry::unique_handler(20, D::parse_returning_clause)),
     ]),
 
     pub update_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
@@ -431,12 +431,12 @@ oreql_macros::define_dialect_config! {
     ]),
 
     pub update_post_set_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordOutput],    SyntaxDispatchEntry::handler(5,  |context| context.parse_output_clause::<D>())),
-      (&[KeywordFrom],      SyntaxDispatchEntry::handler(10, D::parse_from_clause)),
-      (&[KeywordWhere],     SyntaxDispatchEntry::handler(20, D::parse_where_clause)),
-      (&[KeywordOrderBy],   SyntaxDispatchEntry::handler(30, D::parse_order_by_clause)),
-      (&[KeywordLimit],     SyntaxDispatchEntry::handler(40, D::parse_limit_clause)),
-      (&[KeywordReturning], SyntaxDispatchEntry::handler(50, D::parse_returning_clause)),
+      (&[KeywordOutput],    SyntaxDispatchEntry::unique_handler(5,  |context| context.parse_output_clause::<D>())),
+      (&[KeywordFrom],      SyntaxDispatchEntry::unique_handler(10, D::parse_from_clause)),
+      (&[KeywordWhere],     SyntaxDispatchEntry::unique_handler(20, D::parse_where_clause)),
+      (&[KeywordOrderBy],   SyntaxDispatchEntry::unique_handler(30, D::parse_order_by_clause)),
+      (&[KeywordLimit],     SyntaxDispatchEntry::unique_handler(40, D::parse_limit_clause)),
+      (&[KeywordReturning], SyntaxDispatchEntry::unique_handler(50, D::parse_returning_clause)),
     ]),
 
     pub delete_modifiers: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
@@ -448,12 +448,12 @@ oreql_macros::define_dialect_config! {
     ]),
 
     pub delete_post_from_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordOutput],    SyntaxDispatchEntry::handler(5,  |context| context.parse_output_clause::<D>())),
-      (&[KeywordUsing],     SyntaxDispatchEntry::handler(10, |context| context.parse_using_clause::<D>())),
-      (&[KeywordWhere],     SyntaxDispatchEntry::handler(20, D::parse_where_clause)),
-      (&[KeywordOrderBy],   SyntaxDispatchEntry::handler(30, D::parse_order_by_clause)),
-      (&[KeywordLimit],     SyntaxDispatchEntry::handler(40, D::parse_limit_clause)),
-      (&[KeywordReturning], SyntaxDispatchEntry::handler(50, D::parse_returning_clause)),
+      (&[KeywordOutput],    SyntaxDispatchEntry::unique_handler(5,  |context| context.parse_output_clause::<D>())),
+      (&[KeywordUsing],     SyntaxDispatchEntry::unique_handler(10, |context| context.parse_using_clause::<D>())),
+      (&[KeywordWhere],     SyntaxDispatchEntry::unique_handler(20, D::parse_where_clause)),
+      (&[KeywordOrderBy],   SyntaxDispatchEntry::unique_handler(30, D::parse_order_by_clause)),
+      (&[KeywordLimit],     SyntaxDispatchEntry::unique_handler(40, D::parse_limit_clause)),
+      (&[KeywordReturning], SyntaxDispatchEntry::unique_handler(50, D::parse_returning_clause)),
     ]),
 
     pub merge_when_actions: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
@@ -466,8 +466,8 @@ oreql_macros::define_dialect_config! {
     ]),
 
     pub merge_post_when_clauses: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
-      (&[KeywordOutput],    SyntaxDispatchEntry::handler(10, |context| context.parse_output_clause::<D>())),
-      (&[KeywordReturning], SyntaxDispatchEntry::handler(10, D::parse_returning_clause)),
+      (&[KeywordOutput],    SyntaxDispatchEntry::unique_handler(10, |context| context.parse_output_clause::<D>())),
+      (&[KeywordReturning], SyntaxDispatchEntry::unique_handler(10, D::parse_returning_clause)),
     ]),
 
     pub cte_as_required: bool = true,
@@ -1331,7 +1331,7 @@ oreql_macros::define_dialect_config! {
       (&[KeywordWith],          SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_parenthesized_options::<D>())),
       (&[KeywordOptions],       SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_parenthesized_options::<D>())),
       (&[KeywordTblproperties], SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_parenthesized_options::<D>())),
-      (&[KeywordComment],       SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_keyword_eq_expression::<D>())),
+      (&[KeywordComment],       SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig { node_kind: CommentProperty, prefix: &[KeywordComment], eq: PropertyEqMode::Optional, value: PropertyValueKind::Expression }))),
     ]),
 
     // Post-body properties after the query, e.g `WITH CHECK OPTION`, `WITH CASCADED CHECK OPTION`
@@ -1393,9 +1393,9 @@ oreql_macros::define_dialect_config! {
     pub create_schema_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       (&[KeywordOptions],  SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_parenthesized_options::<D>())),
       (&[KeywordWith],     SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_parenthesized_options::<D>())),
-      (&[KeywordComment],  SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_keyword_eq_expression::<D>())),
-      (&[KeywordLocation], SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_keyword_eq_expression::<D>())),
-      (&[KeywordCollate],  SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_keyword_eq_identifier::<D>())),
+      (&[KeywordComment],  SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig { node_kind: CommentProperty, prefix: &[KeywordComment], eq: PropertyEqMode::Optional, value: PropertyValueKind::Expression }))),
+      (&[KeywordLocation], SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig { node_kind: LocationProperty, prefix: &[KeywordLocation], eq: PropertyEqMode::None, value: PropertyValueKind::Expression }))),
+      (&[KeywordCollate],  SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig { node_kind: CollateProperty, prefix: &[KeywordCollate], eq: PropertyEqMode::Optional, value: PropertyValueKind::Identifier }))),
       (&[KeywordClone],    SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_clone_target::<D>())),
     ]),
 
@@ -1416,9 +1416,9 @@ oreql_macros::define_dialect_config! {
     pub create_database_properties: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       (&[KeywordWith],     SyntaxDispatchEntry::keyword(1)),
       (&[KeywordEncoding], SyntaxDispatchEntry::handler(2, |context| context.parse_ddl_keyword_eq_expression::<D>())),
-      (&[KeywordCollate],  SyntaxDispatchEntry::handler(2, |context| context.parse_ddl_keyword_eq_identifier::<D>())),
-      (&[KeywordComment],  SyntaxDispatchEntry::handler(2, |context| context.parse_ddl_keyword_eq_expression::<D>())),
-      (&[KeywordLocation], SyntaxDispatchEntry::handler(2, |context| context.parse_ddl_keyword_eq_expression::<D>())),
+      (&[KeywordCollate],  SyntaxDispatchEntry::handler(2, |context| context.parse_table_property::<D>(&TablePropertyConfig { node_kind: CollateProperty, prefix: &[KeywordCollate], eq: PropertyEqMode::Optional, value: PropertyValueKind::Identifier }))),
+      (&[KeywordComment],  SyntaxDispatchEntry::handler(2, |context| context.parse_table_property::<D>(&TablePropertyConfig { node_kind: CommentProperty, prefix: &[KeywordComment], eq: PropertyEqMode::Optional, value: PropertyValueKind::Expression }))),
+      (&[KeywordLocation], SyntaxDispatchEntry::handler(2, |context| context.parse_table_property::<D>(&TablePropertyConfig { node_kind: LocationProperty, prefix: &[KeywordLocation], eq: PropertyEqMode::None, value: PropertyValueKind::Expression }))),
       (&[KeywordOptions],  SyntaxDispatchEntry::handler(2, |context| context.parse_ddl_parenthesized_options::<D>())),
       (&[KeywordClone],    SyntaxDispatchEntry::handler(2, |context| context.parse_ddl_clone_target::<D>())),
     ]),
@@ -1451,7 +1451,7 @@ oreql_macros::define_dialect_config! {
       (&[KeywordOwned],      SyntaxDispatchEntry::handler(1, |context| context.parse_sequence_owned_by::<D>())),
       (&[KeywordCache],      SyntaxDispatchEntry::handler(1, |context| context.parse_sequence_cache::<D>())),
       (&[KeywordNo],         SyntaxDispatchEntry::handler(1, |context| context.parse_sequence_no_option::<D>())),
-      (&[KeywordComment],    SyntaxDispatchEntry::handler(1, |context| context.parse_ddl_keyword_eq_expression::<D>())),
+      (&[KeywordComment],    SyntaxDispatchEntry::handler(1, |context| context.parse_table_property::<D>(&TablePropertyConfig { node_kind: CommentProperty, prefix: &[KeywordComment], eq: PropertyEqMode::Optional, value: PropertyValueKind::Expression }))),
     ]),
 
     /* CREATE TYPE */

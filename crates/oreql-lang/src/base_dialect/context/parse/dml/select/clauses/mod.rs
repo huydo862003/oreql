@@ -58,7 +58,7 @@ impl ParserContext<'_> {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWith));
     self.eat_next_significant_token::<D>(); // WITH
     // Optional WITH modifiers (e.g RECURSIVE)
-    self.parse_repeatable_dispatch::<D>(config.with_clause_modifiers);
+    self.parse_dispatch::<D>(config.with_clause_modifiers);
     // Comma-separated CTE definitions
     self.parse_cte::<D>(config);
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
@@ -101,7 +101,7 @@ impl ParserContext<'_> {
       self.eat_if::<D>(OreqlSyntaxKind::KeywordAs);
     }
     // Optional per-CTE modifiers (e.g MATERIALIZED, NOT MATERIALIZED)
-    self.parse_repeatable_dispatch::<D>(config.cte_modifiers);
+    self.parse_dispatch::<D>(config.cte_modifiers);
     // Parenthesized CTE query body
     self.expect::<D>(
       OreqlSyntaxKind::LParen,
@@ -113,7 +113,7 @@ impl ParserContext<'_> {
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
     // Optional post-query CTE clauses (e.g SQL:2011 SEARCH / CYCLE)
-    self.parse_repeatable_dispatch::<D>(config.cte_post_query_clauses);
+    self.parse_dispatch::<D>(config.cte_post_query_clauses);
     self
       .builder
       .finish_node(OreqlSyntaxKind::CommonTableExpressionClause);
@@ -217,7 +217,7 @@ impl ParserContext<'_> {
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
       self.parse_group_by_item::<D>();
     }
-    self.parse_repeatable_dispatch::<D>(post_items);
+    self.parse_dispatch::<D>(post_items);
     self.builder.finish_node(OreqlSyntaxKind::GroupByClause);
   }
 
@@ -269,7 +269,7 @@ impl ParserContext<'_> {
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
       self.parse_order_by_item::<D>();
     }
-    self.parse_repeatable_dispatch::<D>(post_items);
+    self.parse_dispatch::<D>(post_items);
     self.builder.finish_node(OreqlSyntaxKind::OrderByClause);
   }
 
@@ -330,7 +330,7 @@ impl ParserContext<'_> {
     if self.eat_if::<D>(OreqlSyntaxKind::Comma) {
       D::parse_expression(self);
     }
-    self.parse_repeatable_dispatch::<D>(post_modifiers);
+    self.parse_dispatch::<D>(post_modifiers);
     self.builder.finish_node(OreqlSyntaxKind::LimitClause);
   }
 
@@ -470,7 +470,7 @@ impl ParserContext<'_> {
       D::parse_select_item(self);
     }
     self.builder.finish_node(OreqlSyntaxKind::ReturningClause);
-    self.parse_repeatable_dispatch::<D>(post_clauses);
+    self.parse_dispatch::<D>(post_clauses);
   }
 
   /// Parse a parenthesized comma-separated list of column references `(col1, col2, ...)`
