@@ -13,7 +13,6 @@ impl ParserContext<'_> {
     self.parse_parenthesized_identifier_list::<D>();
   }
 
-
   /// [Dispatch handler] `USING method`
   #[inline]
   pub(crate) fn parse_index_using_method<D: DialectParser>(&mut self) {

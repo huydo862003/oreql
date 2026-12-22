@@ -112,3 +112,56 @@ fn tsql__create_table__on_filegroup__should_parse() {
     (Identifier "[PRIMARY]")))"#
   );
 }
+
+#[test]
+fn tsql__create_table_if_not_exists__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "CREATE TABLE IF NOT EXISTS t (id INT)",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (IfNotExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordNot "NOT")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
+  (RParen ")"))"#
+  );
+}
+
+#[test]
+fn tsql__create_temp_table__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "CREATE TEMP TABLE t (id INT)",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTemporary "TEMP")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
+  (RParen ")"))"#
+  );
+}

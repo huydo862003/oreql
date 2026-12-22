@@ -43,7 +43,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
   }
 
-
   /// [Dispatch handler] Parse a `DROP <object_tokens> [IF EXISTS] target [CASCADE|RESTRICT]` body (wired via `drop_objects`)
   #[inline]
   pub fn parse_drop_object<D: DialectParser>(&mut self, config: &ObjectHandlerConfig) {
@@ -71,7 +70,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(config.node_kind);
   }
 
-
   /* Config-driven positions */
 
   /// [Backbone] Parse postfix modifiers after the DROP object keyword, e.g `IF EXISTS`
@@ -80,13 +78,11 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse post-name properties for DROP, e.g `ON table`, `CASCADE`, `RESTRICT`
   #[inline]
   pub fn parse_drop_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
-
 
   /// [Dispatch handler] Parse `CASCADE` or `RESTRICT` wrapped in a DropBehaviorClause node
   #[inline]
@@ -101,7 +97,6 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::DropBehaviorClause);
   }
-
 
   /// [Dispatch handler] Parse `ON table` in `DROP INDEX idx ON table` or `DROP TRIGGER trg ON table`
   #[inline]

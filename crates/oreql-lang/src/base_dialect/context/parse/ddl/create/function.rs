@@ -52,8 +52,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateFunctionStatement);
   }
 
-
-
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `FUNCTION` or `PROCEDURE`, e.g `OR REPLACE`
@@ -65,7 +63,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse postfix modifiers after `FUNCTION` or `PROCEDURE`, e.g `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_routine_postfix_modifier<D: DialectParser>(
@@ -75,7 +72,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse post-params properties for a routine, e.g `RETURNS type`, `LANGUAGE lang`
   #[inline]
   pub fn parse_create_routine_properties<D: DialectParser>(
@@ -84,8 +80,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
-
-
 
   /* Helpers and dispatch handlers */
 
@@ -133,7 +127,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] `RETURNS type`
   #[inline]
   pub(crate) fn parse_routine_returns<D: DialectParser>(&mut self) {
@@ -142,7 +135,6 @@ impl ParserContext<'_> {
     D::parse_data_type(self);
   }
 
-
   /// [Dispatch handler] `LANGUAGE identifier`
   #[inline]
   pub(crate) fn parse_routine_language<D: DialectParser>(&mut self) {
@@ -150,7 +142,6 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // LANGUAGE
     D::parse_identifier(self);
   }
-
 
   /// [Dispatch handler] `AS body` - parses string literal, heredoc string, or BEGIN...END block
   #[inline]
@@ -185,7 +176,6 @@ impl ParserContext<'_> {
       }
     }
   }
-
 
   /// Parse a `BEGIN ... END` block, tracking nested `BEGIN` and `CASE` blocks
   #[inline]

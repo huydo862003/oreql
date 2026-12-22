@@ -37,3 +37,47 @@ fn sqlite__ifnull__with_nullif_function__should_parse() {
   (RParen ")"))"#
   );
 }
+
+#[test]
+fn sqlite__ifnull__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "IFNULL(a, 0)",
+    r#"(CallExpression
+  (Identifier "IFNULL")
+  (LParen "(")
+  (Identifier "a")
+  (Comma ",")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "0"))
+  (RParen ")"))"#
+  );
+}
+#[test]
+fn sqlite__iif__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "IIF(a > 0, 1, 0)",
+    r#"(CallExpression
+  (Identifier "IIF")
+  (LParen "(")
+  (BinaryExpression
+    (Identifier "a")
+    (Operator
+      (Whitespace " ")
+      (Gt ">"))
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "0")))
+  (Comma ",")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "1"))
+  (Comma ",")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "0"))
+  (RParen ")"))"#
+  );
+}

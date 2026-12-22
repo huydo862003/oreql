@@ -328,3 +328,66 @@ fn hive__select__anti_join__should_parse() {
             (Identifier "id")))))))"#
   );
 }
+
+#[test]
+fn hive__join_using__should_parse() {
+  assert_tree!(
+    HiveDialect,
+    "SELECT * FROM t1 JOIN t2 USING (id)",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (JoinExpression
+      (TableExpression
+        (Whitespace " ")
+        (Identifier "t1"))
+      (Whitespace " ")
+      (KeywordJoin "JOIN")
+      (TableExpression
+        (Whitespace " ")
+        (Identifier "t2"))
+      (JoinUsingClause
+        (Whitespace " ")
+        (KeywordUsing "USING")
+        (Whitespace " ")
+        (LParen "(")
+        (Identifier "id")
+        (RParen ")")))))"#
+  );
+}
+
+#[test]
+fn hive__natural_join__should_parse() {
+  assert_tree!(
+    HiveDialect,
+    "SELECT * FROM t1 NATURAL JOIN t2",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (SelectExpressionList
+      (StarExpression
+        (Whitespace " ")
+        (Star "*"))))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (JoinExpression
+      (TableExpression
+        (Whitespace " ")
+        (Identifier "t1"))
+      (Whitespace " ")
+      (KeywordNatural "NATURAL")
+      (Whitespace " ")
+      (KeywordJoin "JOIN")
+      (TableExpression
+        (Whitespace " ")
+        (Identifier "t2")))))"#
+  );
+}

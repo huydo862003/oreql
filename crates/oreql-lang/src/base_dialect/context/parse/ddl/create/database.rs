@@ -42,7 +42,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateDatabaseStatement);
   }
 
-
   /// [Backbone] Parse prefix modifiers before `DATABASE`, e.g `OR REPLACE`, `TRANSIENT`
   #[inline]
   pub fn parse_create_database_prefix_modifier<D: DialectParser>(
@@ -51,7 +50,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
-
 
   /// [Backbone] Parse postfix modifiers after `DATABASE`, e.g `IF NOT EXISTS`
   #[inline]
@@ -62,7 +60,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse post-name properties for `CREATE DATABASE`
   #[inline]
   pub fn parse_create_database_properties<D: DialectParser>(
@@ -72,7 +69,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
-
   /// [Dispatch handler] Parse `<keyword> [=] expr` property (e.g `ENCODING [=] 'UTF8'`, `COMMENT [=] '...'`, `LOCATION '...'`)
   #[inline]
   pub(crate) fn parse_ddl_keyword_eq_expression<D: DialectParser>(&mut self) {
@@ -81,14 +77,12 @@ impl ParserContext<'_> {
     D::parse_expression(self);
   }
 
-
   /// [Dispatch handler] Parse `OPTIONS (key = val, ...)` or `WITH (key = val, ...)` or `TBLPROPERTIES (...)`
   #[inline]
   pub(crate) fn parse_ddl_parenthesized_options<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>();
     self.parse_parenthesized_key_value_options::<D>();
   }
-
 
   /// [Dispatch handler] Parse `CLONE <table_ref>`
   #[inline]

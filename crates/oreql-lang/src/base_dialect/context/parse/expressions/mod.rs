@@ -56,7 +56,6 @@ impl ParserContext<'_> {
     kind == OreqlSyntaxKind::Identifier || allowed.contains(kind)
   }
 
-
   /// [Backbone] Parse a single identifier (or allowed unquoted identifier keyword), emitting `ExpectedIdentifier` on failure
   #[inline]
   pub fn parse_identifier<D: DialectParser>(&mut self, config: &IdentifierConfig) {
@@ -74,7 +73,6 @@ impl ParserContext<'_> {
       );
     }
   }
-
 
   /// [Backbone] Parse a dotted name reference, emitting bare `Identifier` for single-part names
   /// or `DotExpression` for multi-part names (e.g. `db.schema.table`)
@@ -133,7 +131,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// Parse a DML target table (`INSERT INTO`, `MERGE INTO`): `table_ref [[AS] alias]` without table-valued function calls
   #[inline]
   pub fn parse_table_target<D: DialectParser>(&mut self) {
@@ -152,7 +149,6 @@ impl ParserContext<'_> {
         .finish_node(OreqlSyntaxKind::TableAliasExpression);
     }
   }
-
 
   /// [Backbone] Parse a table expression: `[LATERAL|UNNEST] table_ref|(subquery) [TABLESAMPLE|PIVOT|UNPIVOT] [AS alias [(cols)]]`
   #[inline]
@@ -233,7 +229,6 @@ impl ParserContext<'_> {
     self.builder.start_node_at(table_checkpoint);
     self.builder.finish_node(OreqlSyntaxKind::TableExpression);
   }
-
 
   /// [Backbone] Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `DECIMAL(10, 2)`, `ARRAY<INT>`, `INT[]`
   #[inline]
@@ -318,7 +313,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::DataType);
   }
 
-
   /// Parse a struct field in `STRUCT<field_name:TYPE, ...>` syntax
   /// Handles both `field_name:TYPE` (Hive/Spark) and plain `TYPE` (standard)
   #[inline]
@@ -335,13 +329,11 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Backbone] Parse a SQL expression using Pratt parsing
   #[inline]
   pub fn parse_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_expression_binding_power::<D>(config, 0);
   }
-
 
   /// Check whether a token kind is at an expression boundary (cannot continue the expression)
   #[inline]
@@ -357,7 +349,6 @@ impl ParserContext<'_> {
         | OreqlSyntaxKind::Comma
     )
   }
-
 
   /// Parse an expression with a minimum binding power (Pratt core)
   #[inline]
@@ -485,7 +476,6 @@ impl ParserContext<'_> {
       break;
     }
   }
-
 
   /// [Backbone] Parse an atom expression (literal, identifier, paren, star, placeholder)
   /// Parse a hex literal token: `x'...'` and `X'...'` produce `BlobLiteral`, `0x...` produces `NumberLiteral`
@@ -638,7 +628,6 @@ impl ParserContext<'_> {
       }
     }
   }
-
 
   /// Parse function call arguments `(arg1, arg2, ...)`
   #[inline]

@@ -16,6 +16,22 @@ fn sqlite__glob_expression() {
   );
 }
 
+/// REGEXP pattern matching
+#[test]
+fn sqlite__regexp_expression() {
+  assert_expression!(
+    SqliteDialect,
+    "col REGEXP '^abc'",
+    r#"(RlikeExpression
+  (Identifier "col")
+  (Whitespace " ")
+  (KeywordRlike "REGEXP")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'^abc'")))"#
+  );
+}
+
 /// NOT GLOB negation
 #[test]
 fn sqlite__not_glob_expression() {

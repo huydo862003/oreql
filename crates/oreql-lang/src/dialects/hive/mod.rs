@@ -75,7 +75,10 @@ impl DialectParser for HiveDialect {
     Self::parse_describe_prefix_modifier(context);
     Self::parse_name_reference(context); // table name
     // Hive allows optional column name after table: DESCRIBE t col_name
-    if context.next_significant_kind::<Self>().is_can_be_identifier_group() {
+    if context
+      .next_significant_kind::<Self>()
+      .is_can_be_identifier_group()
+    {
       Self::parse_name_reference(context);
     }
     context

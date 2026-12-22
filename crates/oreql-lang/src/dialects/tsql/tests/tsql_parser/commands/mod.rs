@@ -3,6 +3,7 @@ mod backup_restore;
 mod control_flow;
 mod cursors;
 mod dbcc;
+mod explain_describe;
 mod grant_revoke;
 mod objects_ddl;
 mod partitioning;

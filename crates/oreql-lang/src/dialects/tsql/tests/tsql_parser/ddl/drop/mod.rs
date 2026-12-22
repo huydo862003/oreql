@@ -1,5 +1,10 @@
 use super::*;
+mod database;
+mod function;
 mod index_and_if_exists;
 mod procedure;
+mod schema;
+mod sequence;
 mod table;
+mod trigger;
 mod view;

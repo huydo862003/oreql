@@ -77,8 +77,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateTypeStatement);
   }
 
-
-
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `TYPE`, e.g `OR REPLACE`
@@ -90,7 +88,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse postfix modifiers after `TYPE`, e.g `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_type_postfix_modifier<D: DialectParser>(
@@ -100,7 +97,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse post-body properties for `CREATE TYPE`
   #[inline]
   pub fn parse_create_type_post_body<D: DialectParser>(
@@ -109,8 +105,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
-
-
 
   /* Helpers and dispatch handlers */
 
@@ -141,7 +135,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] Parse `ENUM ('val1', 'val2', ...)`
   #[inline]
   pub fn parse_type_enum<D: DialectParser>(&mut self) {
@@ -171,7 +164,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] Parse `RANGE (SUBTYPE = type, ...)`
   #[inline]
   pub fn parse_type_range<D: DialectParser>(&mut self) {
@@ -179,7 +171,6 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // RANGE
     self.parse_parenthesized_key_value_options::<D>();
   }
-
 
   /// [Dispatch handler] Parse composite type `(field_name type, ...)`
   #[inline]

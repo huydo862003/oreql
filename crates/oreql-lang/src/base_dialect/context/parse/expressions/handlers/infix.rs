@@ -23,7 +23,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] Parse `operand [NOT] BETWEEN low AND high`
   #[inline]
   pub fn parse_between_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
@@ -40,7 +39,6 @@ impl ParserContext<'_> {
     self.parse_expression_binding_power::<D>(config, 51);
     self.builder.finish_node(OreqlSyntaxKind::BetweenExpression);
   }
-
 
   /// [Dispatch handler] Parse `operand [NOT] IN (expr1, expr2, ...)` or `operand [NOT] IN (SELECT ...)`
   #[inline]
@@ -77,13 +75,11 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::InExpression);
   }
 
-
   /// [Dispatch handler] Parse `operand [NOT] LIKE pattern [ESCAPE char]`
   #[inline]
   pub fn parse_like_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_pattern_with_escape::<D>(config, OreqlSyntaxKind::LikeExpression);
   }
-
 
   /// [Dispatch handler] Parse `operand [NOT] ILIKE pattern [ESCAPE char]`
   #[inline]
@@ -91,13 +87,11 @@ impl ParserContext<'_> {
     self.parse_pattern_with_escape::<D>(config, OreqlSyntaxKind::IlikeExpression);
   }
 
-
   /// [Dispatch handler] Parse `operand [NOT] RLIKE pattern`
   #[inline]
   pub fn parse_rlike_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_pattern_no_escape::<D>(config, OreqlSyntaxKind::RlikeExpression);
   }
-
 
   /// [Dispatch handler] Parse `operand [NOT] SIMILAR TO pattern [ESCAPE char]`
   #[inline]
@@ -108,13 +102,11 @@ impl ParserContext<'_> {
     );
   }
 
-
   /// [Dispatch handler] Parse `operand [NOT] GLOB pattern`
   #[inline]
   pub fn parse_glob_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_pattern_no_escape::<D>(config, OreqlSyntaxKind::GlobExpression);
   }
-
 
   /// Parse LIKE-family pattern with optional ESCAPE
   #[inline]
@@ -130,7 +122,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(node_kind);
   }
 
-
   /// Parse LIKE-family pattern without ESCAPE
   #[inline]
   fn parse_pattern_no_escape<D: DialectParser>(
@@ -141,7 +132,6 @@ impl ParserContext<'_> {
     self.parse_pattern_core::<D>(config);
     self.builder.finish_node(node_kind);
   }
-
 
   /// Core pattern parsing: eat [NOT] keyword pattern
   #[inline]
@@ -159,7 +149,6 @@ impl ParserContext<'_> {
     self.eat_if::<D>(OreqlSyntaxKind::KeywordTo); // SIMILAR TO
     self.parse_expression_binding_power::<D>(config, 51);
   }
-
 
   /// [Dispatch handler] Parse `operand IS [NOT] NULL | TRUE | FALSE | DISTINCT FROM expr`
   #[inline]
@@ -181,7 +170,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::IsExpression);
   }
 
-
   /// [Dispatch handler] Parse `operand :: type` or `operand .: type`
   #[inline]
   pub fn parse_type_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
@@ -195,7 +183,6 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::TypeCastExpression);
   }
-
 
   /// [Dispatch handler] Parse `operand OVERLAPS operand`
   #[inline]

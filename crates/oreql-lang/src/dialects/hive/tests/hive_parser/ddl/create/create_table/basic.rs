@@ -154,3 +154,30 @@ fn hive__create_table__like_external__should_parse() {
       (String "'/data/t'"))))"#
   );
 }
+
+#[test]
+fn hive__create_table__not_null_constraint__should_parse() {
+  assert_tree!(
+    HiveDialect,
+    "CREATE TABLE t (id INT NOT NULL)",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT"))
+    (NotNullConstraint
+      (Whitespace " ")
+      (KeywordNot "NOT")
+      (Whitespace " ")
+      (KeywordNull "NULL")))
+  (RParen ")"))"#
+  );
+}

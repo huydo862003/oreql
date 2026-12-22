@@ -10,5 +10,6 @@ mod greatest_least;
 mod rand_pi;
 mod round_truncate;
 mod sign_sqrt;
+mod statistical;
 mod tan_atan_atn2;
 mod trig_functions;

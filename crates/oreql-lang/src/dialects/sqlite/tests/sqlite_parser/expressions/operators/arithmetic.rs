@@ -89,3 +89,36 @@ fn sqlite__arithmetic__with_modulo__should_parse() {
   (Identifier "y"))"#
   );
 }
+
+#[test]
+fn sqlite__arithmetic_precedence__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "a + b * c - d / e",
+    r#"(BinaryExpression
+  (BinaryExpression
+    (Identifier "a")
+    (Operator
+      (Whitespace " ")
+      (Plus "+"))
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "b")
+      (Operator
+        (Whitespace " ")
+        (Star "*"))
+      (Whitespace " ")
+      (Identifier "c")))
+  (Operator
+    (Whitespace " ")
+    (Minus "-"))
+  (BinaryExpression
+    (Whitespace " ")
+    (Identifier "d")
+    (Operator
+      (Whitespace " ")
+      (Slash "/"))
+    (Whitespace " ")
+    (Identifier "e")))"#
+  );
+}

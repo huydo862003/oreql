@@ -33,3 +33,22 @@ fn mysql__set__names() {
   (Identifier "utf8"))"#
   );
 }
+
+#[test]
+fn mysql__set__session_variable__should_parse() {
+  assert_tree!(
+    MysqlDialect,
+    "SET SESSION sql_mode = 'STRICT_ALL_TABLES'",
+    r#"(SetStatement
+  (KeywordSet "SET")
+  (Whitespace " ")
+  (KeywordSession "SESSION")
+  (Whitespace " ")
+  (Identifier "sql_mode")
+  (Whitespace " ")
+  (Eq "=")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'STRICT_ALL_TABLES'")))"#
+  );
+}

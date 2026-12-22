@@ -82,34 +82,46 @@ fn hive__describe__function__should_parse() {
 
 #[test]
 fn hive__describe__function_extended__should_parse() {
-  assert_tree!(HiveDialect, "DESCRIBE FUNCTION EXTENDED myudf", r#"(DescribeStatement
+  assert_tree!(
+    HiveDialect,
+    "DESCRIBE FUNCTION EXTENDED myudf",
+    r#"(DescribeStatement
   (KeywordDescribe "DESCRIBE")
   (Whitespace " ")
   (KeywordFunction "FUNCTION")
   (Whitespace " ")
   (KeywordExtended "EXTENDED")
   (Whitespace " ")
-  (Identifier "myudf"))"#);
+  (Identifier "myudf"))"#
+  );
 }
 
 #[test]
 fn hive__describe__table_column__should_parse() {
-  assert_tree!(HiveDialect, "DESCRIBE t col_name", r#"(DescribeStatement
+  assert_tree!(
+    HiveDialect,
+    "DESCRIBE t col_name",
+    r#"(DescribeStatement
   (KeywordDescribe "DESCRIBE")
   (Whitespace " ")
   (Identifier "t")
   (Whitespace " ")
-  (Identifier "col_name"))"#);
+  (Identifier "col_name"))"#
+  );
 }
 
 #[test]
 fn hive__describe__formatted_table_column__should_parse() {
-  assert_tree!(HiveDialect, "DESCRIBE FORMATTED t col_name", r#"(DescribeStatement
+  assert_tree!(
+    HiveDialect,
+    "DESCRIBE FORMATTED t col_name",
+    r#"(DescribeStatement
   (KeywordDescribe "DESCRIBE")
   (Whitespace " ")
   (KeywordFormatted "FORMATTED")
   (Whitespace " ")
   (Identifier "t")
   (Whitespace " ")
-  (Identifier "col_name"))"#);
+  (Identifier "col_name"))"#
+  );
 }

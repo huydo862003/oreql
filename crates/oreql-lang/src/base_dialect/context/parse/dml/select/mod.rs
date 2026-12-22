@@ -55,7 +55,6 @@ impl ParserContext<'_> {
     self.parse_select_body_at::<D>(checkpoint, config);
   }
 
-
   /// Parse the `SELECT ... [INTO ...] [FROM ...] [clauses...]` or `FROM`-first body starting at `checkpoint`
   #[inline]
   pub(super) fn parse_select_body_at<D: DialectParser>(
@@ -100,7 +99,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::SelectStatement);
   }
 
-
   /// [Backbone] Parse `TABLE table_name [ORDER BY ...] [LIMIT ...] [OFFSET ...] [FETCH ...]`
   #[inline]
   pub fn parse_table_statement<D: DialectParser>(&mut self) {
@@ -111,7 +109,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
     self.builder.finish_node(OreqlSyntaxKind::TableStatement);
   }
-
 
   /// Wrap unexpected trailing tokens inside a `SELECT` statement, stopping at set-operation / subquery / newline-statement boundaries
   #[inline]
@@ -176,7 +173,6 @@ impl ParserContext<'_> {
     );
   }
 
-
   /// [Backbone] Parse `SELECT [DISTINCT|ALL] [TOP n] expr [AS alias], ...`
   #[inline]
   pub fn parse_select_clause<D: DialectParser>(&mut self, clause_modifiers: &SyntaxDispatchTable) {
@@ -196,7 +192,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::SelectExpressionList);
     self.builder.finish_node(OreqlSyntaxKind::SelectClause);
   }
-
 
   /// [Backbone] Parse a single select item: `expr [EXCEPT|EXCLUDE|REPLACE (...)] [AS alias]`
   #[inline]

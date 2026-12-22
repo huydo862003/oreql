@@ -6,4 +6,5 @@ mod filetable_and_columns;
 mod graph_node_edge;
 mod identity;
 mod memory_optimized;
+mod schema_qualified;
 mod temporal_system_versioned;

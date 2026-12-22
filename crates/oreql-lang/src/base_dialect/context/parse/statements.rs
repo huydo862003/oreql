@@ -80,9 +80,12 @@ impl ParserContext<'_> {
     }
 
     self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
-    self.emit_error(OreqlDiagnosticKind::UnexpectedToken, start, end);
+    self.emit_error(
+      OreqlDiagnosticKind::UnexpectedToken,
+      start,
+      end,
+    );
   }
-
 
   /// Return `true` if the next significant token is in `statement_end_tokens`,
   /// or if `Newline` is in `statement_end_tokens` and a new statement begins on a new line
@@ -101,7 +104,6 @@ impl ParserContext<'_> {
       && self.has_newline_before_next_significant::<D>()
       && config.statements.match_prefix::<D>(self).is_some()
   }
-
 
   /// Synchronize any trailing tokens inside a statement until `statement_end_tokens` or a new statement on a new line
   #[inline]
@@ -124,7 +126,6 @@ impl ParserContext<'_> {
     );
   }
 
-
   /// Return whether a `Newline` trivia token appears before the next significant token
   #[inline]
   pub(crate) fn has_newline_before_next_significant<D: DialectParser>(&mut self) -> bool {
@@ -141,7 +142,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// Parse an expression or utility/command statement (SHOW, EXECUTE, FETCH, COMMAND, etc)
   ///
   /// Parses a single bare expression as the statement body
@@ -149,7 +149,6 @@ impl ParserContext<'_> {
   pub fn parse_expression_or_command_statement<D: DialectParser>(&mut self) {
     D::parse_expression(self);
   }
-
 
   /// Synchronize past an unexpected statement by consuming tokens into an [`OreqlSyntaxKind::ErrorNode`] until a statement delimiter, `;`, newline, or EOF (respecting balanced `()`, `[]`, and `{}`), and emit an [`OreqlDiagnosticKind::ExpectedStatement`] error
   #[inline]

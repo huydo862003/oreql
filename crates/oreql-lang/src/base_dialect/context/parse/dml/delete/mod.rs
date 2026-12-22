@@ -31,7 +31,6 @@ impl ParserContext<'_> {
     self.parse_delete_body_at::<D>(checkpoint, config);
   }
 
-
   /// Parse the `DELETE ...` body starting at `checkpoint` (supporting leading `WITH` CTEs)
   #[inline]
   pub(super) fn parse_delete_body_at<D: DialectParser>(
@@ -59,7 +58,6 @@ impl ParserContext<'_> {
     self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::DeleteStatement);
   }
-
 
   /// Parse `FROM [modifiers] table_expr [, ...]` inside a `DELETE` statement
   #[inline]

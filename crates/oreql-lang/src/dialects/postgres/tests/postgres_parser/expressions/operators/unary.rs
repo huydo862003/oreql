@@ -32,3 +32,36 @@ fn postgres__unary__not_prefix__should_parse() {
   (Identifier "b"))"#
   );
 }
+
+#[test]
+fn postgres__unary_plus__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "+x",
+    r#"(UnaryExpression
+  (Operator
+    (Plus "+"))
+  (Identifier "x"))"#
+  );
+}
+
+#[test]
+fn postgres__or_and_precedence__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "a OR b AND c",
+    r#"(BinaryExpression
+  (Identifier "a")
+  (Operator
+    (Whitespace " ")
+    (KeywordOr "OR"))
+  (BinaryExpression
+    (Whitespace " ")
+    (Identifier "b")
+    (Operator
+      (Whitespace " ")
+      (KeywordAnd "AND"))
+    (Whitespace " ")
+    (Identifier "c")))"#
+  );
+}

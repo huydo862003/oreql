@@ -58,7 +58,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateProcedureStatement);
   }
 
-
   /// Parse a `BEGIN ... END` block inside `CREATE PROCEDURE`, parsing statements until `END`
   #[inline]
   pub fn parse_procedure_begin_end_block<D: DialectParser>(&mut self) {

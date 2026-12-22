@@ -27,7 +27,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::FilterExpression);
   }
 
-
   /// [Dispatch handler] Parse `expr OVER (window_spec)` or `expr OVER window_name`
   #[inline]
   pub fn parse_over_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
@@ -43,7 +42,6 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::WindowCallExpression);
   }
-
 
   /// [Dispatch handler] Parse `expr WITHIN GROUP (ORDER BY ...)`
   #[inline]
@@ -74,7 +72,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::WithinGroupExpression);
   }
 
-
   /// [Dispatch handler] Parse `expr FORMAT JSON`
   #[inline]
   pub fn parse_format_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
@@ -83,7 +80,6 @@ impl ParserContext<'_> {
     D::parse_identifier(self); // JSON or other format name
     self.builder.finish_node(OreqlSyntaxKind::FormatExpression);
   }
-
 
   /// [Dispatch handler] Parse a postfix keyword-only expression (e.g `IGNORE NULLS`, `RESPECT NULLS`)
   #[inline]

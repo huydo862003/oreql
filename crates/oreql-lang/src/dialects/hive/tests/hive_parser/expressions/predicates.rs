@@ -214,3 +214,124 @@ fn hive__expression__regexp__should_parse() {
     (String "'^[a-z]+'")))"#
   );
 }
+
+#[test]
+fn hive__expression__is_distinct_from__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "a IS DISTINCT FROM b",
+    r#"(IsExpression
+  (Identifier "a")
+  (Whitespace " ")
+  (KeywordIs "IS")
+  (Whitespace " ")
+  (KeywordDistinct "DISTINCT")
+  (Whitespace " ")
+  (KeywordFrom "FROM")
+  (Whitespace " ")
+  (Identifier "b"))"#
+  );
+}
+
+#[test]
+fn hive__expression__exists__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "EXISTS (SELECT 1 FROM t)",
+    r#"(ExistsExpression
+  (KeywordExists "EXISTS")
+  (SubqueryExpression
+    (Whitespace " ")
+    (LParen "(")
+    (SelectStatement
+      (SelectClause
+        (KeywordSelect "SELECT")
+        (SelectExpressionList
+          (NumberLiteral
+            (Whitespace " ")
+            (Number "1"))))
+      (FromClause
+        (Whitespace " ")
+        (KeywordFrom "FROM")
+        (TableExpression
+          (Whitespace " ")
+          (Identifier "t"))))
+    (RParen ")")))"#
+  );
+}
+
+#[test]
+fn hive__between_and_compound__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "x BETWEEN 1 AND 10 AND y > 0",
+    r#"(BinaryExpression
+  (BetweenExpression
+    (Identifier "x")
+    (Whitespace " ")
+    (KeywordBetween "BETWEEN")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "1"))
+    (Whitespace " ")
+    (KeywordAnd "AND")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "10")))
+  (Operator
+    (Whitespace " ")
+    (KeywordAnd "AND"))
+  (BinaryExpression
+    (Whitespace " ")
+    (Identifier "y")
+    (Operator
+      (Whitespace " ")
+      (Gt ">"))
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "0"))))"#
+  );
+}
+
+#[test]
+fn hive__expression__not_exists__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "NOT EXISTS (SELECT 1 FROM t WHERE id = 1)",
+    r#"(UnaryExpression
+  (Operator
+    (KeywordNot "NOT"))
+  (ExistsExpression
+    (Whitespace " ")
+    (KeywordExists "EXISTS")
+    (SubqueryExpression
+      (Whitespace " ")
+      (LParen "(")
+      (SelectStatement
+        (SelectClause
+          (KeywordSelect "SELECT")
+          (SelectExpressionList
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "1"))))
+        (FromClause
+          (Whitespace " ")
+          (KeywordFrom "FROM")
+          (TableExpression
+            (Whitespace " ")
+            (Identifier "t")))
+        (WhereClause
+          (Whitespace " ")
+          (KeywordWhere "WHERE")
+          (BinaryExpression
+            (Whitespace " ")
+            (Identifier "id")
+            (Operator
+              (Whitespace " ")
+              (Eq "="))
+            (NumberLiteral
+              (Whitespace " ")
+              (Number "1")))))
+      (RParen ")"))))"#
+  );
+}

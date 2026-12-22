@@ -6,4 +6,5 @@ mod literals;
 mod operators;
 mod pattern_matching;
 mod predicates;
+mod temporal;
 mod type_operations;

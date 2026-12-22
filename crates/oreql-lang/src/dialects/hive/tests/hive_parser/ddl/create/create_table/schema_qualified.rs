@@ -1,0 +1,26 @@
+use super::*;
+
+#[test]
+fn hive__create_table__schema_qualified__should_parse() {
+  assert_tree!(
+    HiveDialect,
+    "CREATE TABLE mydb.t (id INT)",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (DotExpression
+    (Whitespace " ")
+    (Identifier "mydb")
+    (Dot ".")
+    (Identifier "t"))
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT")))
+  (RParen ")"))"#
+  );
+}

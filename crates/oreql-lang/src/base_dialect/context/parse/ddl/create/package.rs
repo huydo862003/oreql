@@ -80,8 +80,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreatePackageStatement);
   }
 
-
-
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `PACKAGE`, e.g `OR REPLACE`
@@ -93,7 +91,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse postfix modifiers after `PACKAGE`, e.g `BODY`, `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_package_postfix_modifier<D: DialectParser>(
@@ -103,7 +100,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse post-name properties before `IS | AS`
   #[inline]
   pub fn parse_create_package_post_name<D: DialectParser>(
@@ -112,7 +108,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
-
 
   /// [Backbone] Parse `CREATE PACKAGE` body items using dispatch table until `END`
   #[inline]
@@ -166,8 +161,6 @@ impl ParserContext<'_> {
     }
   }
 
-
-
   /* Dispatch handlers */
 
   /// [Dispatch handler] Parse `PROCEDURE name [(params)] [IS|AS [BEGIN ... END [name]]] [;]` inside a package
@@ -179,7 +172,6 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::CreateProcedureStatement,
     );
   }
-
 
   /// [Dispatch handler] Parse `FUNCTION name [(params)] [RETURN[S] type] [IS|AS [BEGIN ... END [name]]] [;]` inside a package
   #[inline]

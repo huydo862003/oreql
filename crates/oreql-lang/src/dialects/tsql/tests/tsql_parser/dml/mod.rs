@@ -6,6 +6,7 @@ mod delete_top_output;
 mod insert;
 mod merge;
 mod select;
+mod subqueries;
 mod update_compound_assign;
 mod update_from_output;
 mod update_top;

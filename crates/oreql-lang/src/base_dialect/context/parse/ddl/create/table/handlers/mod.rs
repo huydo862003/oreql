@@ -10,4 +10,4 @@ pub use column_constraint::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
 };
 pub use property::{PropertyEqMode, PropertyValueKind, TablePropertyConfig};
-pub use table_constraint::{KeyConstraintConfig};
+pub use table_constraint::KeyConstraintConfig;

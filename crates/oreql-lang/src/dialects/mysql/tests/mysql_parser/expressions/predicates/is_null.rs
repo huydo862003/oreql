@@ -37,3 +37,21 @@ fn mysql__is_null__with_is_not_null__should_parse() {
     (KeywordNull "NULL")))"#
   );
 }
+
+#[test]
+fn mysql__expression__is_distinct_from__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "a IS DISTINCT FROM b",
+    r#"(IsExpression
+  (Identifier "a")
+  (Whitespace " ")
+  (KeywordIs "IS")
+  (Whitespace " ")
+  (KeywordDistinct "DISTINCT")
+  (Whitespace " ")
+  (KeywordFrom "FROM")
+  (Whitespace " ")
+  (Identifier "b"))"#
+  );
+}

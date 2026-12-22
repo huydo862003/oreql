@@ -81,3 +81,77 @@ fn sqlite__function_calls__with_changes__should_parse() {
 }
 
 /* DATETIME */
+
+#[test]
+fn sqlite__greatest__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "GREATEST(a, b, c)",
+    r#"(CallExpression
+  (Identifier "GREATEST")
+  (LParen "(")
+  (Identifier "a")
+  (Comma ",")
+  (Whitespace " ")
+  (Identifier "b")
+  (Comma ",")
+  (Whitespace " ")
+  (Identifier "c")
+  (RParen ")"))"#
+  );
+}
+
+#[test]
+fn sqlite__least__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "LEAST(a, b, c)",
+    r#"(CallExpression
+  (Identifier "LEAST")
+  (LParen "(")
+  (Identifier "a")
+  (Comma ",")
+  (Whitespace " ")
+  (Identifier "b")
+  (Comma ",")
+  (Whitespace " ")
+  (Identifier "c")
+  (RParen ")"))"#
+  );
+}
+
+#[test]
+fn sqlite__count_distinct__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "COUNT(DISTINCT col)",
+    r#"(CallExpression
+  (Identifier "COUNT")
+  (LParen "(")
+  (SetQuantifier
+    (KeywordDistinct "DISTINCT"))
+  (Whitespace " ")
+  (Identifier "col")
+  (RParen ")"))"#
+  );
+}
+
+#[test]
+fn sqlite__coalesce_null_first__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "COALESCE(NULL, a, b)",
+    r#"(CallExpression
+  (Identifier "COALESCE")
+  (LParen "(")
+  (NullLiteral
+    (KeywordNull "NULL"))
+  (Comma ",")
+  (Whitespace " ")
+  (Identifier "a")
+  (Comma ",")
+  (Whitespace " ")
+  (Identifier "b")
+  (RParen ")"))"#
+  );
+}

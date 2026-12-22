@@ -27,3 +27,21 @@ fn sqlite__function_calls__with_datetime__should_parse() {
   (RParen ")"))"#
   );
 }
+
+#[test]
+fn sqlite__extract__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "EXTRACT(YEAR FROM d)",
+    r#"(CallExpression
+  (KeywordExtract "EXTRACT")
+  (LParen "(")
+  (ExtractArgumentSpecialForm
+    (Identifier "YEAR")
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (Whitespace " ")
+    (Identifier "d"))
+  (RParen ")"))"#
+  );
+}

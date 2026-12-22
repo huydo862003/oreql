@@ -54,6 +54,42 @@ fn sqlite__comparison__with_not_equal_alt__should_parse() {
   );
 }
 
+/* logical and */
+
+/// Logical AND operator
+#[test]
+fn sqlite__comparison__with_logical_and__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "a AND b",
+    r#"(BinaryExpression
+  (Identifier "a")
+  (Operator
+    (Whitespace " ")
+    (KeywordAnd "AND"))
+  (Whitespace " ")
+  (Identifier "b"))"#
+  );
+}
+
+/* logical or */
+
+/// Logical OR operator
+#[test]
+fn sqlite__comparison__with_logical_or__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "a OR b",
+    r#"(BinaryExpression
+  (Identifier "a")
+  (Operator
+    (Whitespace " ")
+    (KeywordOr "OR"))
+  (Whitespace " ")
+  (Identifier "b"))"#
+  );
+}
+
 /* less than */
 
 /// Less than operator

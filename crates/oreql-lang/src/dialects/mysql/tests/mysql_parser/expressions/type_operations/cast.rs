@@ -44,3 +44,21 @@ fn mysql__cast__varchar_with_length__should_parse() {
   (RParen ")"))"#
   );
 }
+
+#[test]
+fn mysql__expression__convert_using__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "CONVERT(x USING utf8)",
+    r#"(CallExpression
+  (KeywordConvert "CONVERT")
+  (LParen "(")
+  (ConvertArgumentSpecialForm
+    (Identifier "x")
+    (Whitespace " ")
+    (KeywordUsing "USING")
+    (Whitespace " ")
+    (Identifier "utf8"))
+  (RParen ")"))"#
+  );
+}

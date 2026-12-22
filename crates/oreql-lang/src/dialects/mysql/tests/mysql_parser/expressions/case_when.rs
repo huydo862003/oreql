@@ -72,3 +72,34 @@ fn mysql__case_when__simple_with_multiple_when_clauses__should_parse() {
   (KeywordEnd "END"))"#
   );
 }
+
+#[test]
+fn mysql__expression__simple_case__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "CASE x WHEN 1 THEN 'a' ELSE 'b' END",
+    r#"(CaseExpression
+  (KeywordCase "CASE")
+  (Whitespace " ")
+  (Identifier "x")
+  (WhenClause
+    (Whitespace " ")
+    (KeywordWhen "WHEN")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "1"))
+    (Whitespace " ")
+    (KeywordThen "THEN")
+    (StringLiteral
+      (Whitespace " ")
+      (String "'a'")))
+  (ElseClause
+    (Whitespace " ")
+    (KeywordElse "ELSE")
+    (StringLiteral
+      (Whitespace " ")
+      (String "'b'")))
+  (Whitespace " ")
+  (KeywordEnd "END"))"#
+  );
+}

@@ -1,6 +1,41 @@
 use super::*;
 
 #[test]
+fn oracle__alter_table__add_virtual_column__should_parse() {
+  assert_tree!(
+    OracleDialect,
+    "ALTER TABLE t ADD (total_price AS (qty * price))",
+    r#"(AlterTableStatement
+  (KeywordAlter "ALTER")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (KeywordAdd "ADD")
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "total_price")
+    (GeneratedExpressionConstraint
+      (Whitespace " ")
+      (KeywordAs "AS")
+      (ParenExpression
+        (Whitespace " ")
+        (LParen "(")
+        (BinaryExpression
+          (Identifier "qty")
+          (Operator
+            (Whitespace " ")
+            (Star "*"))
+          (Whitespace " ")
+          (Identifier "price"))
+        (RParen ")"))))
+  (RParen ")"))"#
+  );
+}
+
+#[test]
 fn oracle__alter_table__add_column__should_parse() {
   assert_tree!(
     OracleDialect,

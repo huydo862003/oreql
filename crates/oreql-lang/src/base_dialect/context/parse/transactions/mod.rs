@@ -32,13 +32,11 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::BeginStatement);
   }
 
-
   /// [Backbone] Parse BEGIN options using dispatch table
   #[inline]
   pub fn parse_begin_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
-
 
   /// [Backbone] Parse `COMMIT [TRANSACTION|WORK] [1]`
   ///
@@ -58,13 +56,11 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CommitStatement);
   }
 
-
   /// [Backbone] Parse COMMIT options using dispatch table
   #[inline]
   pub fn parse_commit_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
-
 
   /// [Backbone] Parse `ROLLBACK [TRANSACTION|WORK] [TO [SAVEPOINT] name] [1]`
   ///
@@ -90,13 +86,11 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::RollbackStatement);
   }
 
-
   /// [Backbone] Parse ROLLBACK options using dispatch table
   #[inline]
   pub fn parse_rollback_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
-
 
   /// Consume an optional `TRANSACTION` or `WORK` filler keyword
   #[inline]

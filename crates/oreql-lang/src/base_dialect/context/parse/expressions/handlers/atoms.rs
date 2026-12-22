@@ -58,8 +58,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CaseExpression);
   }
 
-
-
   /* Cast expressions */
 
   /// [Dispatch handler] Parse `TRY_CAST(expr AS type [FORMAT fmt])` or `SAFE_CAST(expr AS type [FORMAT fmt])`
@@ -98,7 +96,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
-
   /// [Dispatch handler] Parse `CAST(expr AS type [FORMAT fmt])`
   #[inline]
   pub fn parse_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
@@ -132,8 +129,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
-
-
   /* Subquery expressions */
 
   /// [Dispatch handler] Parse `EXISTS (SELECT ...)`
@@ -145,7 +140,6 @@ impl ParserContext<'_> {
     self.parse_parenthesized_subquery_or_expression::<D>();
     self.builder.finish_node(OreqlSyntaxKind::ExistsExpression);
   }
-
 
   /// [Dispatch handler] Parse `ANY|SOME|ALL (SELECT ...)`
   #[inline]
@@ -163,7 +157,6 @@ impl ParserContext<'_> {
     self.parse_parenthesized_subquery_or_expression::<D>();
     self.builder.finish_node(node_kind);
   }
-
 
   /// Parse `(SELECT ...)` as a SubqueryExpression or fall back to a regular expression
   #[inline]
@@ -191,8 +184,6 @@ impl ParserContext<'_> {
     D::parse_expression(self);
   }
 
-
-
   /* Literal expressions */
 
   /// [Dispatch handler] Parse `INTERVAL 'value' unit` or `INTERVAL value unit`
@@ -212,7 +203,6 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::IntervalLiteral);
   }
-
 
   /// [Dispatch handler] Parse `DATE|TIME|TIMESTAMP 'string'` or `DATE|TIME|TIMESTAMP(args)` as function call
   #[inline]
@@ -253,8 +243,6 @@ impl ParserContext<'_> {
     }
   }
 
-
-
   /* Collection and composite expressions */
 
   /// [Dispatch handler] Parse `ROW(expr1, expr2, ...)`
@@ -266,7 +254,6 @@ impl ParserContext<'_> {
     self.parse_parenthesized_expression_list::<D>();
     self.builder.finish_node(OreqlSyntaxKind::RowExpression);
   }
-
 
   /// [Dispatch handler] Parse `ARRAY[expr1, expr2, ...]` or `ARRAY(subquery)`
   #[inline]
@@ -300,7 +287,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::ArrayExpression);
   }
 
-
   /// [Dispatch handler] Parse `MAP { k: v, ... }` or `MAP(k, v, ...)`
   #[inline]
   pub fn parse_map_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
@@ -329,7 +315,6 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::MapExpression);
   }
-
 
   /// [Dispatch handler] Parse `STRUCT(expr1 AS name1, ...)` or `STRUCT<type>(values)`
   #[inline]

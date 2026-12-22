@@ -46,7 +46,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::GrantStatement);
   }
 
-
   /// [Backbone] Parse `REVOKE [1] privileges [ON [2]] FROM grantees [3]`
   ///
   /// - [1] prefix modifiers before privileges, e.g `GRANT OPTION FOR`
@@ -85,7 +84,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::RevokeStatement);
   }
 
-
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers after `GRANT`
@@ -93,7 +91,6 @@ impl ParserContext<'_> {
   pub fn parse_grant_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
-
 
   /// [Backbone] Parse prefix modifiers after `REVOKE`, e.g `GRANT OPTION FOR`
   #[inline]
@@ -103,7 +100,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
-
 
   /// [Backbone] Parse `ON` target for `GRANT`/`REVOKE` using dispatch table
   #[inline]
@@ -122,20 +118,17 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Backbone] Parse post-grantee properties for GRANT, e.g `WITH GRANT OPTION`
   #[inline]
   pub fn parse_grant_post_grantee<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
 
-
   /// [Backbone] Parse post-grantee properties for REVOKE, e.g `CASCADE`, `RESTRICT`
   #[inline]
   pub fn parse_revoke_post_grantee<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
-
 
   /* Dispatch handlers for GRANT/REVOKE targets */
 
@@ -147,7 +140,6 @@ impl ParserContext<'_> {
     D::parse_name_reference(self);
   }
 
-
   /// [Dispatch handler] Parse `<keyword> <schema_ref>` target
   #[inline]
   pub(crate) fn parse_grant_schema_target<D: DialectParser>(&mut self) {
@@ -155,7 +147,6 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // SCHEMA
     D::parse_name_reference(self);
   }
-
 
   /// [Dispatch handler] Parse `<keyword> <function_ref> [(args)]` target
   #[inline]
@@ -171,7 +162,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] Parse `<keyword> <type_ref>` target
   #[inline]
   pub(crate) fn parse_grant_type_target<D: DialectParser>(&mut self) {
@@ -179,7 +169,6 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // TYPE
     D::parse_name_reference(self);
   }
-
 
   /* Private helpers */
 
@@ -227,7 +216,6 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::PrivilegeList);
   }
-
 
   /// Parse comma-separated grantees: `[USER] ident | 'user'@'host' [, ...]`
   #[inline]

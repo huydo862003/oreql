@@ -55,3 +55,27 @@ fn mysql__alter_table__add_unique_index() {
   (RParen ")"))"#
   );
 }
+
+#[test]
+fn mysql__alter_table__add_index__should_parse() {
+  assert_tree!(
+    MysqlDialect,
+    "ALTER TABLE t ADD INDEX idx_name (name)",
+    r#"(AlterTableStatement
+  (KeywordAlter "ALTER")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (KeywordAdd "ADD")
+  (Whitespace " ")
+  (KeywordIndex "INDEX")
+  (Whitespace " ")
+  (Identifier "idx_name")
+  (Whitespace " ")
+  (LParen "(")
+  (Identifier "name")
+  (RParen ")"))"#
+  );
+}

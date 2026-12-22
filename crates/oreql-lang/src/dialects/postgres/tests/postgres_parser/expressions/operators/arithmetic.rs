@@ -92,3 +92,36 @@ fn postgres__arithmetic__unary_negation__should_parse() {
   (Identifier "x"))"#
   );
 }
+
+#[test]
+fn postgres__arithmetic_precedence__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "a + b * c - d / e",
+    r#"(BinaryExpression
+  (BinaryExpression
+    (Identifier "a")
+    (Operator
+      (Whitespace " ")
+      (Plus "+"))
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "b")
+      (Operator
+        (Whitespace " ")
+        (Star "*"))
+      (Whitespace " ")
+      (Identifier "c")))
+  (Operator
+    (Whitespace " ")
+    (Minus "-"))
+  (BinaryExpression
+    (Whitespace " ")
+    (Identifier "d")
+    (Operator
+      (Whitespace " ")
+      (Slash "/"))
+    (Whitespace " ")
+    (Identifier "e")))"#
+  );
+}

@@ -33,7 +33,6 @@ impl ParserContext<'_> {
     );
   }
 
-
   /// [Dispatch handler] Parse a parenthesized query `(SELECT ...)` as an `INSERT` source (wired via `insert_body_clauses`)
   #[inline]
   pub fn parse_insert_subquery<D: DialectParser>(&mut self) {
@@ -121,7 +120,6 @@ impl ParserContext<'_> {
 
     self.builder.finish_node(OreqlSyntaxKind::OnConflictClause);
   }
-
 
   /// [Dispatch handler] Parse MySQL `ON DUPLICATE KEY UPDATE col = expr [, ...]`
   #[inline]

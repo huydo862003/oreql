@@ -11,8 +11,8 @@ mod r#type;
 mod view;
 pub use table::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
-  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig,
-  PropertyEqMode, PropertyValueKind, TablePropertyConfig,
+  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, PropertyEqMode,
+  PropertyValueKind, TablePropertyConfig,
 };
 
 use crate::OreqlSyntaxKind;

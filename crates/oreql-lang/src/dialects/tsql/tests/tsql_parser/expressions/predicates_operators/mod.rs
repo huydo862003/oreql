@@ -1,11 +1,15 @@
 use super::*;
+mod arithmetic;
 mod bitwise_shift;
+mod case_when;
 mod choose_parse;
 mod coalesce_iif;
 mod coalesce_nullif;
 mod collate_expr;
+mod comparison;
 mod freetext_contains;
 mod is_distinct_from;
 mod is_numeric_null;
 mod like_escape;
+mod logical;
 mod nullif_iif;

@@ -33,3 +33,23 @@ fn mysql__like__not_like__should_parse() {
     (String "'bar%'")))"#
   );
 }
+
+#[test]
+fn mysql__like_escape__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "name LIKE '%!_%' ESCAPE '!'",
+    r#"(LikeExpression
+  (Identifier "name")
+  (Whitespace " ")
+  (KeywordLike "LIKE")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'%!_%'"))
+  (Whitespace " ")
+  (KeywordEscape "ESCAPE")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'!'")))"#
+  );
+}

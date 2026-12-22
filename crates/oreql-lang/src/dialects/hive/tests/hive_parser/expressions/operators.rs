@@ -1,6 +1,21 @@
 use super::*;
 
 #[test]
+fn hive__expression__addition__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "x + y",
+    r#"(BinaryExpression
+  (Identifier "x")
+  (Operator
+    (Whitespace " ")
+    (Plus "+"))
+  (Whitespace " ")
+  (Identifier "y"))"#
+  );
+}
+
+#[test]
 fn hive__expression__subtraction__should_parse() {
   assert_expression!(
     HiveDialect,
@@ -298,5 +313,116 @@ fn hive__expression__struct_field__should_parse() {
     (Whitespace " ")
     (Number "2"))
   (RParen ")"))"#
+  );
+}
+
+#[test]
+fn hive__arithmetic_precedence__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "a + b * c - d / e",
+    r#"(BinaryExpression
+  (BinaryExpression
+    (Identifier "a")
+    (Operator
+      (Whitespace " ")
+      (Plus "+"))
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "b")
+      (Operator
+        (Whitespace " ")
+        (Star "*"))
+      (Whitespace " ")
+      (Identifier "c")))
+  (Operator
+    (Whitespace " ")
+    (Minus "-"))
+  (BinaryExpression
+    (Whitespace " ")
+    (Identifier "d")
+    (Operator
+      (Whitespace " ")
+      (Slash "/"))
+    (Whitespace " ")
+    (Identifier "e")))"#
+  );
+}
+
+#[test]
+fn hive__unary_plus__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "+x",
+    r#"(UnaryExpression
+  (Operator
+    (Plus "+"))
+  (Identifier "x"))"#
+  );
+}
+
+#[test]
+fn hive__or_and_precedence__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "a OR b AND c",
+    r#"(BinaryExpression
+  (Identifier "a")
+  (Operator
+    (Whitespace " ")
+    (KeywordOr "OR"))
+  (BinaryExpression
+    (Whitespace " ")
+    (Identifier "b")
+    (Operator
+      (Whitespace " ")
+      (KeywordAnd "AND"))
+    (Whitespace " ")
+    (Identifier "c")))"#
+  );
+}
+
+#[test]
+fn hive__expression__equality__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "x = y",
+    r#"(BinaryExpression
+  (Identifier "x")
+  (Operator
+    (Whitespace " ")
+    (Eq "="))
+  (Whitespace " ")
+  (Identifier "y"))"#
+  );
+}
+
+#[test]
+fn hive__expression__less_than__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "x < y",
+    r#"(BinaryExpression
+  (Identifier "x")
+  (Operator
+    (Whitespace " ")
+    (Lt "<"))
+  (Whitespace " ")
+  (Identifier "y"))"#
+  );
+}
+
+#[test]
+fn hive__expression__greater_than__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "x > y",
+    r#"(BinaryExpression
+  (Identifier "x")
+  (Operator
+    (Whitespace " ")
+    (Gt ">"))
+  (Whitespace " ")
+  (Identifier "y"))"#
   );
 }

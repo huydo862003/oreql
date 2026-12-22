@@ -1,0 +1,29 @@
+use super::*;
+
+#[test]
+fn mysql__create_or_replace_view__should_parse() {
+  assert_tree!(
+    MysqlDialect,
+    "CREATE OR REPLACE VIEW v AS SELECT 1",
+    r#"(CreateViewStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordOr "OR")
+  (Whitespace " ")
+  (KeywordReplace "REPLACE")
+  (Whitespace " ")
+  (KeywordView "VIEW")
+  (Whitespace " ")
+  (Identifier "v")
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (SelectExpressionList
+        (NumberLiteral
+          (Whitespace " ")
+          (Number "1"))))))"#
+  );
+}

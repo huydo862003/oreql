@@ -56,3 +56,28 @@ fn tsql__create_index__composite_asc_desc__should_parse() {
   (RParen ")"))"#
   );
 }
+
+#[test]
+fn tsql__create_index__unique__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "CREATE UNIQUE INDEX idx ON t (id)",
+    r#"(CreateIndexStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordUnique "UNIQUE")
+  (Whitespace " ")
+  (KeywordIndex "INDEX")
+  (Whitespace " ")
+  (Identifier "idx")
+  (Whitespace " ")
+  (KeywordOn "ON")
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (LParen "(")
+  (OrderedExpression
+    (Identifier "id"))
+  (RParen ")"))"#
+  );
+}

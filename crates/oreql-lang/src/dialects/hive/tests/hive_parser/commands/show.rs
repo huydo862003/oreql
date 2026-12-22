@@ -214,7 +214,10 @@ fn hive__show__conf__should_parse() {
 
 #[test]
 fn hive__show__partitions_where__should_parse() {
-  assert_tree!(HiveDialect, "SHOW PARTITIONS t WHERE dt > '2024-01-01'", r#"(ShowStatement
+  assert_tree!(
+    HiveDialect,
+    "SHOW PARTITIONS t WHERE dt > '2024-01-01'",
+    r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
   (KeywordPartition "PARTITIONS")
@@ -231,12 +234,16 @@ fn hive__show__partitions_where__should_parse() {
         (Gt ">"))
       (StringLiteral
         (Whitespace " ")
-        (String "'2024-01-01'")))))"#);
+        (String "'2024-01-01'")))))"#
+  );
 }
 
 #[test]
 fn hive__show__table_extended__should_parse() {
-  assert_tree!(HiveDialect, "SHOW TABLE EXTENDED LIKE 'sales_*'", r#"(ShowStatement
+  assert_tree!(
+    HiveDialect,
+    "SHOW TABLE EXTENDED LIKE 'sales_*'",
+    r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
   (KeywordTable "TABLE")
@@ -246,5 +253,6 @@ fn hive__show__table_extended__should_parse() {
   (KeywordLike "LIKE")
   (StringLiteral
     (Whitespace " ")
-    (String "'sales_*'")))"#);
+    (String "'sales_*'")))"#
+  );
 }

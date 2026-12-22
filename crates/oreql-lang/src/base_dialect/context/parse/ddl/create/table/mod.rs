@@ -6,8 +6,7 @@
 mod handlers;
 pub use handlers::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
-  KeyConstraintConfig, PropertyEqMode, PropertyValueKind,
-  TablePropertyConfig,
+  KeyConstraintConfig, PropertyEqMode, PropertyValueKind, TablePropertyConfig,
 };
 
 use crate::base_dialect::DialectParser;
@@ -139,7 +138,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateTableStatement);
   }
 
-
   /// Synchronize past unexpected prefix tokens until `TABLE` (or statement boundary)
   #[inline]
   fn synchronize_to_table_keyword<D: DialectParser>(&mut self) {
@@ -149,7 +147,6 @@ impl ParserContext<'_> {
     );
   }
 
-
   /// Synchronize past trailing unexpected tokens after a `CREATE TABLE` body until statement boundary
   #[inline]
   fn synchronize_create_table_tail<D: DialectParser>(&mut self) {
@@ -158,7 +155,6 @@ impl ParserContext<'_> {
       |_| false,
     );
   }
-
 
   /// [Backbone] Parse the parenthesized schema path `(column_or_constraint, ...)`
   #[inline]
@@ -219,7 +215,6 @@ impl ParserContext<'_> {
     );
   }
 
-
   /// Synchronize past unexpected tokens inside `CREATE TABLE (...)` until `,` or `)`
   #[inline]
   fn synchronize_schema_item<D: DialectParser>(&mut self) {
@@ -234,7 +229,6 @@ impl ParserContext<'_> {
     );
   }
 
-
   /// [Backbone] Parse a column definition in a non-CTAS `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`
   #[inline]
   pub fn parse_non_cta_column_definition<D: DialectParser>(&mut self) {
@@ -244,7 +238,6 @@ impl ParserContext<'_> {
     D::parse_column_constraints(self);
     self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
   }
-
 
   /// [Backbone] Parse a column definition in a CTAS `CREATE TABLE (...) AS ...`, where the data type is optional
   #[inline]
@@ -269,7 +262,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
   }
 
-
   /// [Backbone] Parse all column-level constraints using the dialect's column constraint dispatch table
   #[inline]
   pub fn parse_column_constraints<D: DialectParser>(
@@ -278,7 +270,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(column_constraints);
   }
-
 
   /// [Backbone] Parse CTAS / copy clause by dispatching against `create_table_as_clauses`
   #[inline]
@@ -296,7 +287,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `TABLE`, e.g `OR REPLACE MULTISET GLOBAL TEMPORARY`
@@ -308,7 +298,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Backbone] Parse postfix modifiers after `TABLE`, e.g `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_table_postfix_modifier<D: DialectParser>(
@@ -317,7 +306,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
-
 
   /// [Backbone] Parse post-name properties before body dispatch
   #[inline]
@@ -328,7 +316,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
-
   /// [Backbone] Parse post-schema properties after `(columns)`
   #[inline]
   pub fn parse_create_table_post_schema<D: DialectParser>(
@@ -338,13 +325,11 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
-
   /// [Backbone] Parse post-AS properties between `AS` and the CTAS query
   #[inline]
   pub fn parse_create_table_post_as<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
-
 
   /// [Backbone] Parse post-body properties after schema, CTAS, or copy clause
   #[inline]
@@ -354,7 +339,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
-
 
   /* Private helpers */
 
@@ -439,7 +423,6 @@ impl ParserContext<'_> {
       index += 1;
     }
   }
-
 
   /// Match a `create_table_as_clauses` entry at `start_index`, rejecting table-property `WITH` forms
   #[inline]

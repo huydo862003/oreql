@@ -1,6 +1,24 @@
 use super::*;
 
 #[test]
+fn sqlite__expression__is_distinct_from__should_parse() {
+  assert_expression!(
+    SqliteDialect,
+    "a IS DISTINCT FROM b",
+    r#"(IsExpression
+  (Identifier "a")
+  (Whitespace " ")
+  (KeywordIs "IS")
+  (Whitespace " ")
+  (KeywordDistinct "DISTINCT")
+  (Whitespace " ")
+  (KeywordFrom "FROM")
+  (Whitespace " ")
+  (Identifier "b"))"#
+  );
+}
+
+#[test]
 fn sqlite__expression__is_not_expr__should_parse() {
   assert_expression!(
     SqliteDialect,

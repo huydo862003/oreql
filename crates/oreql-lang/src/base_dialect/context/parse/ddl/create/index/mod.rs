@@ -154,7 +154,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateIndexStatement);
   }
 
-
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `INDEX`, e.g `UNIQUE`, `FULLTEXT`
@@ -166,7 +165,6 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
-
   /// [Dispatch handler] Wrap `token_count` index type modifier tokens in [`OreqlSyntaxKind::IndexTypeModifier`]
   #[inline]
   pub fn parse_index_type_modifier<D: DialectParser>(&mut self, token_count: usize) {
@@ -177,7 +175,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::IndexTypeModifier);
   }
 
-
   /// [Backbone] Parse postfix modifiers after `INDEX`, e.g `CONCURRENTLY`, `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_index_postfix_modifier<D: DialectParser>(
@@ -186,7 +183,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
-
 
   /// [Backbone] Parse post-name / pre-`ON` properties for `CREATE INDEX`, e.g MySQL `USING method`
   #[inline]
@@ -197,13 +193,11 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
-
   /// [Backbone] Parse post-`ON table` / pre-column-list properties for `CREATE INDEX`, e.g PostgreSQL `USING method`
   #[inline]
   pub fn parse_create_index_post_on<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
-
 
   /// [Backbone] Parse post-body properties after `(cols)`, e.g `WHERE`, `INCLUDE`, `USING`
   #[inline]
@@ -213,7 +207,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
-
 
   /// Synchronize past unexpected tokens inside `CREATE INDEX (...)` column list until `,` or `)`
   #[inline]

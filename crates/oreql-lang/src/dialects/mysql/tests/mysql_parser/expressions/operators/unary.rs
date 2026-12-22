@@ -52,3 +52,36 @@ fn mysql__unary__with_plus_expression__should_parse() {
   (Identifier "x"))"#
   );
 }
+
+#[test]
+fn mysql__unary_plus__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "+x",
+    r#"(UnaryExpression
+  (Operator
+    (Plus "+"))
+  (Identifier "x"))"#
+  );
+}
+
+#[test]
+fn mysql__or_and_precedence__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "a OR b AND c",
+    r#"(BinaryExpression
+  (Identifier "a")
+  (Operator
+    (Whitespace " ")
+    (KeywordOr "OR"))
+  (BinaryExpression
+    (Whitespace " ")
+    (Identifier "b")
+    (Operator
+      (Whitespace " ")
+      (KeywordAnd "AND"))
+    (Whitespace " ")
+    (Identifier "c")))"#
+  );
+}

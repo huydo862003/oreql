@@ -1,9 +1,12 @@
 use super::*;
+mod basic;
 mod clauses;
 mod for_json;
 mod for_xml;
+mod from;
 mod grouping;
 mod pivot_unpivot;
 mod recursive;
+mod set_operations;
 mod table_functions;
 mod window;

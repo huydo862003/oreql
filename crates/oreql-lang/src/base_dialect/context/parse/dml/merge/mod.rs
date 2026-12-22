@@ -35,7 +35,6 @@ impl ParserContext<'_> {
     self.parse_merge_body_at::<D>(checkpoint, config);
   }
 
-
   /// Parse the `MERGE ...` body starting at `checkpoint` (supporting leading `WITH` CTEs)
   #[inline]
   pub(super) fn parse_merge_body_at<D: DialectParser>(
@@ -99,7 +98,6 @@ impl ParserContext<'_> {
     self.synchronize_statement_trailing_tokens::<D>();
     self.builder.finish_node(OreqlSyntaxKind::MergeStatement);
   }
-
 
   /// Parse `WHEN [NOT] MATCHED [BY TARGET|SOURCE] [AND cond] THEN <action>`
   #[inline]

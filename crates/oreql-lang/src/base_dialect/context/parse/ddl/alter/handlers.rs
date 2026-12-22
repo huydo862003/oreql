@@ -20,7 +20,6 @@ impl ParserContext<'_> {
     self.synchronize_alter_to_next_action::<D>();
   }
 
-
   /// [Dispatch handler] `ADD CONSTRAINT name <constraint_body>`
   #[inline]
   pub(crate) fn parse_alter_table_add_constraint<D: DialectParser>(
@@ -66,7 +65,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] `DROP [COLUMN] [IF EXISTS] name [CASCADE|RESTRICT]`
   #[inline]
   pub(crate) fn parse_alter_table_drop_column<D: DialectParser>(&mut self) {
@@ -85,7 +83,6 @@ impl ParserContext<'_> {
       self.parse_drop_behavior_clause::<D>();
     }
   }
-
 
   /// [Dispatch handler] `DROP CONSTRAINT [IF EXISTS] name [CASCADE|RESTRICT]`
   #[inline]
@@ -107,7 +104,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] `ALTER [COLUMN] name <action>`
   #[inline]
   pub(crate) fn parse_alter_table_alter_column<D: DialectParser>(&mut self) {
@@ -121,7 +117,6 @@ impl ParserContext<'_> {
     // Dispatch column action via backbone hook
     D::parse_alter_column_action(self);
   }
-
 
   /// [Backbone] Parse ALTER COLUMN actions using dispatch table
   #[inline]
@@ -149,7 +144,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// Parse bare `ALTER COLUMN col data_type [COLLATE ...] [NULL | NOT NULL]` (T-SQL)
   #[inline]
   pub fn parse_alter_column_bare_type<D: DialectParser>(&mut self) {
@@ -167,7 +161,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] `SET DEFAULT expr`
   #[inline]
   pub(crate) fn parse_alter_column_set_default<D: DialectParser>(&mut self) {
@@ -177,7 +170,6 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // DEFAULT
     D::parse_expression(self);
   }
-
 
   /// [Dispatch handler] `[SET DATA] TYPE type [USING expr]`
   #[inline]
@@ -202,7 +194,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] `RENAME [TO|AS] name`
   #[inline]
   pub(crate) fn parse_alter_table_rename<D: DialectParser>(&mut self) {
@@ -214,7 +205,6 @@ impl ParserContext<'_> {
     }
     D::parse_name_reference(self);
   }
-
 
   /// [Dispatch handler] `RENAME COLUMN old TO new`
   #[inline]
@@ -230,7 +220,6 @@ impl ParserContext<'_> {
     );
     D::parse_identifier(self);
   }
-
 
   /// [Dispatch handler] `SET (property = value, ...)` or `SET SCHEMA name` / `SET TABLESPACE name` etc
   #[inline]
@@ -280,7 +269,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] `SET SCHEMA name` / `SET TABLESPACE name`
   #[inline]
   pub(crate) fn parse_alter_table_set_ident<D: DialectParser>(&mut self) {
@@ -291,7 +279,6 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // SCHEMA / TABLESPACE
     D::parse_identifier(self);
   }
-
 
   /// Consume bad tokens within an `ALTER TABLE` action until `,` or the next action keyword without emitting a duplicate diagnostic
   #[inline]
@@ -308,7 +295,6 @@ impl ParserContext<'_> {
       )
     });
   }
-
 
   /// Synchronize past unexpected tokens to the next ALTER TABLE action separator/keyword or statement end
   #[inline]

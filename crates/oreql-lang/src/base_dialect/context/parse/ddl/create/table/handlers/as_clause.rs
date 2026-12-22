@@ -29,7 +29,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] Parse `LIKE other_table [INCLUDING|EXCLUDING opt]...` or `LIKE (other_table)` wired via `create_table_as_clauses` / `table_constraints`
   #[inline]
   pub fn parse_create_table_like<D: DialectParser>(&mut self) {
@@ -73,7 +72,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::TableCopyClause);
   }
 
-
   /// [Dispatch handler] Parse `[AS] [SHALLOW | DEEP] CLONE [OF] other_table [AT (...) | BEFORE (...)]` wired via `create_table_as_clauses`
   #[inline]
   pub fn parse_create_table_clone<D: DialectParser>(&mut self) {
@@ -105,7 +103,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::TableCopyClause);
   }
 
-
   /// [Dispatch handler] Parse `COPY other_table` wired via `create_table_as_clauses`
   #[inline]
   pub fn parse_create_table_copy<D: DialectParser>(&mut self) {
@@ -115,7 +112,6 @@ impl ParserContext<'_> {
     D::parse_name_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::TableCopyClause);
   }
-
 
   /// [Dispatch handler] Parse `[AS] TABLE other_table` wired via `create_table_as_clauses`
   #[inline]
@@ -129,7 +125,6 @@ impl ParserContext<'_> {
     D::parse_name_reference(self);
   }
 
-
   /// [Dispatch handler] Parse `OF type_name` typed table clause wired via `create_table_post_name_properties`
   #[inline]
   pub fn parse_create_table_of<D: DialectParser>(&mut self) {
@@ -139,7 +134,6 @@ impl ParserContext<'_> {
     D::parse_name_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::TableOfClause);
   }
-
 
   /// [Dispatch handler] Parse `PARTITION OF parent_table` declarative partition clause wired via `create_table_post_name_properties`
   #[inline]

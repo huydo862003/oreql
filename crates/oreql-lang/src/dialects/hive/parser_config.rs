@@ -851,7 +851,10 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
       ),
       (
         &[KeywordValues],
-        SyntaxDispatchEntry::handler(1, HiveDialect::parse_dml_query_statement),
+        SyntaxDispatchEntry::handler(
+          1,
+          HiveDialect::parse_dml_query_statement,
+        ),
       ),
       (
         &[KeywordLoad],

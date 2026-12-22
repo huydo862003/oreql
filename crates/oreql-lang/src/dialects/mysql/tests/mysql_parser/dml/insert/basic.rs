@@ -112,3 +112,33 @@ fn mysql__insert__on_duplicate_key_update() {
           (Number "2"))))))"#
   );
 }
+
+#[test]
+fn mysql__insert__ignore__should_parse() {
+  assert_tree!(
+    MysqlDialect,
+    "INSERT IGNORE INTO t (a) VALUES (1)",
+    r#"(InsertStatement
+  (KeywordInsert "INSERT")
+  (Whitespace " ")
+  (KeywordIgnore "IGNORE")
+  (IntoClause
+    (Whitespace " ")
+    (KeywordInto "INTO")
+    (Whitespace " ")
+    (Identifier "t")
+    (Whitespace " ")
+    (LParen "(")
+    (Identifier "a")
+    (RParen ")"))
+  (ValuesClause
+    (Whitespace " ")
+    (KeywordValues "VALUES")
+    (ParenExpression
+      (Whitespace " ")
+      (LParen "(")
+      (NumberLiteral
+        (Number "1"))
+      (RParen ")"))))"#
+  );
+}

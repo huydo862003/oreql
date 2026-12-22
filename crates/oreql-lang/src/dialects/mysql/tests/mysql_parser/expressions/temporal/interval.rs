@@ -37,3 +37,23 @@ fn mysql__interval__add__should_parse() {
     (Identifier "DAY")))"#
   );
 }
+
+#[test]
+fn mysql__current_date__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "CURRENT_DATE",
+    r#"(CallExpression
+  (KeywordCurrentDate "CURRENT_DATE"))"#
+  );
+}
+
+#[test]
+fn mysql__current_time__should_parse() {
+  assert_expression!(
+    MysqlDialect,
+    "CURRENT_TIME",
+    r#"(CallExpression
+  (KeywordCurrentTime "CURRENT_TIME"))"#
+  );
+}

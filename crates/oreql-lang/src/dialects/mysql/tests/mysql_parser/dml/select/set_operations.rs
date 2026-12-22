@@ -116,3 +116,42 @@ fn mysql__except_operation() {
           (Number "2"))))))"#
   );
 }
+
+#[test]
+fn mysql__union_distinct__should_parse() {
+  assert_tree!(
+    MysqlDialect,
+    "SELECT x FROM a UNION DISTINCT SELECT x FROM b",
+    r#"(UnionExpression
+  (SelectStatement
+    (SelectClause
+      (KeywordSelect "SELECT")
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "x")))
+    (FromClause
+      (Whitespace " ")
+      (KeywordFrom "FROM")
+      (TableExpression
+        (Whitespace " ")
+        (Identifier "a"))))
+  (Whitespace " ")
+  (KeywordUnion "UNION")
+  (SetQuantifier
+    (Whitespace " ")
+    (KeywordDistinct "DISTINCT"))
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (SelectExpressionList
+        (Whitespace " ")
+        (Identifier "x")))
+    (FromClause
+      (Whitespace " ")
+      (KeywordFrom "FROM")
+      (TableExpression
+        (Whitespace " ")
+        (Identifier "b")))))"#
+  );
+}

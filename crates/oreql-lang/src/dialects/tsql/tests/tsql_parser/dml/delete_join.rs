@@ -54,3 +54,31 @@ fn tsql__delete__alias_from_join__should_parse() {
             (Identifier "id")))))))"#
   );
 }
+
+#[test]
+fn tsql__delete__basic__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "DELETE FROM t WHERE id = 1",
+    r#"(DeleteStatement
+  (KeywordDelete "DELETE")
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (Whitespace " ")
+      (Identifier "t")))
+  (WhereClause
+    (Whitespace " ")
+    (KeywordWhere "WHERE")
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "id")
+      (Operator
+        (Whitespace " ")
+        (Eq "="))
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
+  );
+}

@@ -41,3 +41,45 @@ fn postgres__interval__compound_string__should_parse() {
     (String "'2 hours 30 minutes'")))"#
   );
 }
+
+#[test]
+fn postgres__expression__current_timestamp__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "CURRENT_TIMESTAMP",
+    r#"(CallExpression
+  (KeywordCurrentTimestamp "CURRENT_TIMESTAMP"))"#
+  );
+}
+
+#[test]
+fn postgres__expression__now__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "NOW()",
+    r#"(CallExpression
+  (Identifier "NOW")
+  (LParen "(")
+  (RParen ")"))"#
+  );
+}
+
+#[test]
+fn postgres__current_date__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "CURRENT_DATE",
+    r#"(CallExpression
+  (KeywordCurrentDate "CURRENT_DATE"))"#
+  );
+}
+
+#[test]
+fn postgres__current_time__should_parse() {
+  assert_expression!(
+    PostgresDialect,
+    "CURRENT_TIME",
+    r#"(CallExpression
+  (KeywordCurrentTime "CURRENT_TIME"))"#
+  );
+}

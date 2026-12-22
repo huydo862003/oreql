@@ -41,3 +41,21 @@ fn tsql__expressions__datediff__should_parse() {
   (RParen ")"))"#
   );
 }
+
+#[test]
+fn tsql__extract__should_parse() {
+  assert_expression!(
+    TsqlDialect,
+    "EXTRACT(YEAR FROM d)",
+    r#"(CallExpression
+  (KeywordExtract "EXTRACT")
+  (LParen "(")
+  (ExtractArgumentSpecialForm
+    (Identifier "YEAR")
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (Whitespace " ")
+    (Identifier "d"))
+  (RParen ")"))"#
+  );
+}

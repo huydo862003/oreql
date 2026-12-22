@@ -89,6 +89,8 @@ group TokenGroup {
     Percent,
     // **
     DStar,
+    // //
+    DSlash,
     // =
     #[group(ComparatorSingleOperatorGroup)]
     Eq,
@@ -511,7 +513,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordA,
     // ABORT
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, InsertOrConflictActionGroup)]
     KeywordAbort,
     // ABSOLUTE
     #[group(CanBeIdentifierGroup)]
@@ -571,6 +573,7 @@ group TokenGroup {
     #[group(TclKeywordGroup, CanBeIdentifierGroup)]
     KeywordBegin,
     // BETWEEN
+    KeywordBernoulli,
     KeywordBetween,
     // BOTH
     #[group(TrimPositionKeywordGroup)]
@@ -789,6 +792,7 @@ group TokenGroup {
     KeywordCheckpoint,
     // SAVE
     #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordSample,
     KeywordSave,
     // RECEIVE
     #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
@@ -956,7 +960,7 @@ group TokenGroup {
     // EXPLAIN
     KeywordExplain,
     // FAIL
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, InsertOrConflictActionGroup)]
     KeywordFail,
     // FALSE
     #[group(CanBeIdentifierGroup)]
@@ -1061,6 +1065,7 @@ group TokenGroup {
     // IF
     KeywordIf,
     // IGNORE
+    #[group(InsertOrConflictActionGroup)]
     KeywordIgnore,
     // ILIKE
     KeywordIlike,
@@ -1088,6 +1093,7 @@ group TokenGroup {
     // INPATH
     #[group(CanBeIdentifierGroup)]
     KeywordInpath,
+    KeywordInstall,
     // INPUTFORMAT
     #[group(CanBeIdentifierGroup)]
     KeywordInputformat,
@@ -1150,6 +1156,7 @@ group TokenGroup {
     KeywordLock,
     // MATCH
     #[group(CanBeIdentifierGroup)]
+    KeywordMacro,
     KeywordMatch,
     // MATCHED
     KeywordMatched,
@@ -1303,8 +1310,10 @@ group TokenGroup {
     // RENAME
     #[group(DdlKeywordGroup, CanBeIdentifierGroup)]
     KeywordRename,
+    KeywordReset,
+    KeywordReservoir,
     // REPLACE
-    #[group(CreateAlternativeActionModifierGroup, CanBeIdentifierGroup)]
+    #[group(CreateAlternativeActionModifierGroup, CanBeIdentifierGroup, InsertOrConflictActionGroup)]
     KeywordReplace,
     // RESPECT
     #[group(CanBeIdentifierGroup)]
@@ -1323,7 +1332,7 @@ group TokenGroup {
     // RLIKE
     KeywordRlike,
     // ROLLBACK
-    #[group(TclKeywordGroup)]
+    #[group(TclKeywordGroup, InsertOrConflictActionGroup)]
     KeywordRollback,
     // ROLLUP
     #[group(CanBeIdentifierGroup)]
@@ -1346,6 +1355,7 @@ group TokenGroup {
     // SEMI
     #[group(CanBeIdentifierGroup, JoinKindGroup)]
     KeywordSemi,
+    KeywordSimilar,
     // SEPARATOR
     #[group(CanBeIdentifierGroup)]
     KeywordSeparator,
@@ -1492,6 +1502,7 @@ group TokenGroup {
     KeywordStraightJoin,
     // TABLE
     KeywordTable,
+    KeywordTablesample,
     // TABLESAMPLE
     KeywordTableSample,
     // TABLESPACE
@@ -1797,6 +1808,7 @@ group TokenGroup {
     KeywordNonclustered,
     // PRIMARY
     #[group(CanBeIdentifierGroup)]
+    KeywordPositional,
     KeywordPrimary,
     // FOREIGN
     #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
@@ -2031,6 +2043,7 @@ group NodeGroup {
     // INSERT INTO ... VALUES ...
     InsertStatement {
       with_clause: Option<WithClause>,
+      or_action: Option<InsertOrConflictActionGroup>,
       into_clause: Option<IntoClause>,
       output_clause: Option<OutputClause>,
       query: Option<QueryGroup>,
@@ -2044,6 +2057,7 @@ group NodeGroup {
     // UPDATE ... SET ...
     UpdateStatement {
       with_clause: Option<WithClause>,
+      or_action: Option<InsertOrConflictActionGroup>,
       table: Option<TableExpressionGroup>,
       set_clause: Option<SetClause>,
       output_clause: Option<OutputClause>,
@@ -2170,6 +2184,11 @@ group NodeGroup {
       name: Option<NameReferenceGroup>,
       data_type: Option<DataType>,
       properties: Vec<TablePropertyGroup>,
+    },
+    // CREATE [OR REPLACE] MACRO name(params) AS [TABLE] expr
+    CreateMacroStatement {
+      alternative_action: Option<CreateAlternativeActionModifierGroup>,
+      name: Option<NameReferenceGroup>,
     },
     CreateEventStatement {},
     CreateDatabaseLinkStatement {},
@@ -2562,6 +2581,11 @@ group NodeGroup {
     name: Option<CanBeIdentifierGroup>,
     value: Option<ExpressionGroup>,
   },
+  // RESET setting_name
+  #[group(StatementGroup)]
+  ResetStatement {
+    name: Option<CanBeIdentifierGroup>,
+  },
   // SHOW TABLES
   #[group(StatementGroup)]
   ShowStatement {
@@ -2611,6 +2635,16 @@ group NodeGroup {
   // Hive ADD JAR|FILE|ARCHIVE 'path'
   #[group(StatementGroup)]
   AddResourceStatement {
+    path: Option<LiteralNodeGroup>,
+  },
+  // DuckDB EXPORT DATABASE 'path' [WITH (options)]
+  #[group(StatementGroup)]
+  ExportDatabaseStatement {
+    path: Option<LiteralNodeGroup>,
+  },
+  // DuckDB IMPORT DATABASE 'path'
+  #[group(StatementGroup)]
+  ImportDatabaseStatement {
     path: Option<LiteralNodeGroup>,
   },
   // Hive EXPORT TABLE t [PARTITION (...)] TO 'path'
@@ -2692,6 +2726,11 @@ group NodeGroup {
   }
   // ATTACH [DATABASE] expr [AS alias]
   #[group(StatementGroup)]
+  // INSTALL extension_name
+  #[group(StatementGroup)]
+  InstallStatement {
+    name: Option<LiteralNodeGroup>,
+  },
   AttachStatement {
     target: Option<LiteralNodeGroup>,
     alias: Option<CanBeIdentifierGroup>,
@@ -3133,7 +3172,11 @@ group NodeGroup {
     // SELECT * EXCEPT(col) (BigQuery / DuckDB / Snowflake)
     #[group(ExpressionGroup)]
     SelectExceptClause {
-      expression: Option<ExpressionGroup>,
+      star: Option<StarExpressionGroup>,
+      column_list: Option<SelectExceptColumnList>,
+    },
+    // Parenthesized column list inside `* EXCEPT(...)` / `* EXCLUDE(...)`
+    SelectExceptColumnList {
       columns: Vec<NameReferenceGroup>,
     },
     // SELECT * REPLACE(expr AS col) (BigQuery / DuckDB / Snowflake)
@@ -3331,11 +3374,11 @@ group NodeGroup {
       right: Option<ExpressionGroup>,
     },
     // *
-    #[group(ExpressionGroup)]
+    #[group(ExpressionGroup, StarExpressionGroup)]
     StarExpression {
     },
     // table.*
-    #[group(ExpressionGroup)]
+    #[group(ExpressionGroup, StarExpressionGroup)]
     QualifiedStarExpression {
       qualifier: Option<NameReferenceGroup>,
     },
@@ -3360,6 +3403,11 @@ group NodeGroup {
     #[group(ExpressionGroup)]
     LambdaExpression {
       parameters: Vec<CanBeIdentifierGroup>,
+      body: Option<ExpressionGroup>,
+    },
+    // [expr FOR x IN list IF cond]
+    #[group(ExpressionGroup)]
+    ListComprehensionExpression {
       body: Option<ExpressionGroup>,
     },
     // doc -> 'key'

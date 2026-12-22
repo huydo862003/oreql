@@ -85,7 +85,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Backbone] Parse a query statement (`SELECT`, `WITH ...`, `VALUES`, `FROM ...`, `(...)`) followed by optional set operations
   #[inline]
   pub fn parse_dml_query_statement<D: DialectParser>(&mut self, config: &DmlQueryConfig) {
@@ -98,7 +97,6 @@ impl ParserContext<'_> {
     self.parse_query_primary::<D>();
     self.parse_trailing_set_operations::<D>(set_operation_checkpoint, config);
   }
-
 
   /// Parse a single query arm (`SELECT ...`, `FROM ...`, `VALUES ...`, or `(query)`) without consuming trailing set operations
   #[inline]
@@ -126,7 +124,6 @@ impl ParserContext<'_> {
       _ => D::parse_select(self),
     }
   }
-
 
   /// Wrap trailing `UNION`, `INTERSECT`, or `EXCEPT` chains (plus trailing `ORDER BY`/`LIMIT`/`OFFSET`/`FETCH`) starting at `checkpoint`
   #[inline]

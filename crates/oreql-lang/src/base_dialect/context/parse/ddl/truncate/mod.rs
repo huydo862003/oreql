@@ -35,7 +35,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::TruncateTableStatement);
   }
 
-
   /* Config-driven positions */
 
   /// [Backbone] Parse postfix modifiers after `TRUNCATE [TABLE]`, e.g `IF EXISTS`, `ONLY`
@@ -46,7 +45,6 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
-
 
   /// [Backbone] Parse post-name properties for TRUNCATE, e.g `CASCADE`, `RESTRICT`
   #[inline]

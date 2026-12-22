@@ -240,3 +240,36 @@ fn hive__select__limit_offset__should_parse() {
       (Number "20"))))"#
   );
 }
+
+#[test]
+fn hive__select__nulls_first__should_parse() {
+  assert_tree!(
+    HiveDialect,
+    "SELECT x FROM t ORDER BY x DESC NULLS FIRST",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "x")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (Whitespace " ")
+      (Identifier "t")))
+  (OrderByClause
+    (Whitespace " ")
+    (KeywordOrderBy "ORDER BY")
+    (OrderedExpression
+      (Whitespace " ")
+      (Identifier "x")
+      (OrderByQualifier
+        (Whitespace " ")
+        (KeywordDesc "DESC")
+        (Whitespace " ")
+        (KeywordNulls "NULLS")
+        (Whitespace " ")
+        (KeywordFirst "FIRST")))))"#
+  );
+}

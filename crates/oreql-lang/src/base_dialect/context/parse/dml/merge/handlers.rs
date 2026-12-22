@@ -24,7 +24,6 @@ impl ParserContext<'_> {
     }
   }
 
-
   /// [Dispatch handler] Parse `INSERT [(cols)] VALUES (...) | DEFAULT VALUES` (wired via `merge_when_actions`)
   #[inline]
   pub fn parse_merge_insert_action<D: DialectParser>(&mut self) {

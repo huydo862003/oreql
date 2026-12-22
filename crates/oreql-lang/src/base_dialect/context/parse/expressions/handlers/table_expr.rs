@@ -58,7 +58,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::LateralExpression);
   }
 
-
   /// [Dispatch handler] Parse `UNNEST(expr)` (wired via `table_expression_prefixes`)
   #[inline]
   pub fn parse_unnest_table_expression<D: DialectParser>(&mut self) {
@@ -76,8 +75,6 @@ impl ParserContext<'_> {
     );
     self.builder.finish_node(OreqlSyntaxKind::UnnestExpression);
   }
-
-
 
   /* Table expression postfixes */
 
@@ -114,7 +111,6 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::TableSampleExpression);
   }
 
-
   /// [Dispatch handler] Parse `REPEATABLE (seed)` after `TABLESAMPLE (...)` (wired via `table_sample_post_clauses`)
   #[inline]
   pub fn parse_table_sample_repeatable_clause<D: DialectParser>(&mut self) {
@@ -131,8 +127,6 @@ impl ParserContext<'_> {
     );
   }
 
-
-
   /* Pivot and unpivot */
 
   /// [Dispatch handler] Parse `PIVOT (agg FOR col IN (...))` (wired via `table_expression_postfixes`)
@@ -145,7 +139,6 @@ impl ParserContext<'_> {
     );
   }
 
-
   /// [Dispatch handler] Parse `UNPIVOT (val FOR col IN (...))` (wired via `table_expression_postfixes`)
   #[inline]
   pub fn parse_unpivot_postfix<D: DialectParser>(&mut self) {
@@ -155,7 +148,6 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::UnpivotExpression,
     );
   }
-
 
   /// Shared body parser for `PIVOT (...)` and `UNPIVOT (...)`
   #[inline]
@@ -183,8 +175,6 @@ impl ParserContext<'_> {
     self.builder.finish_node(clause_kind);
     self.builder.finish_node(expression_kind);
   }
-
-
 
   /* JSON table */
 
