@@ -1,0 +1,23 @@
+use super::*;
+
+mod assertion;
+mod collation;
+mod database;
+mod domain;
+mod extension;
+mod function;
+mod index;
+mod materialized_view;
+mod ordering;
+mod policy;
+mod procedure;
+mod property_graph;
+mod role;
+mod rule;
+mod schema;
+mod sequence;
+mod table;
+mod trigger;
+mod types;
+mod user;
+mod view;

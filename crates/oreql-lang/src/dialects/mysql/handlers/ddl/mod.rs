@@ -1,14 +1,10 @@
-mod alter_table;
-mod create_event;
-mod create_index;
-mod create_view;
+mod alter;
+mod create;
 mod properties;
 mod rename;
 
-pub use alter_table::*;
-pub use create_event::*;
-pub use create_index::*;
-pub use create_view::*;
+pub use alter::*;
+pub use create::*;
 pub use properties::*;
 pub use rename::*;
 
@@ -17,7 +13,7 @@ use crate::dialects::MysqlDialect;
 use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 /// Consume balanced parenthesized tokens starting at `LParen`
-pub(super) fn eat_balanced_parens(context: &mut ParserContext<'_>) {
+pub(crate) fn eat_balanced_parens(context: &mut ParserContext<'_>) {
   debug_assert!(context.is_at_significant_kind::<MysqlDialect>(OreqlSyntaxKind::LParen));
   context.eat_next_significant_token::<MysqlDialect>();
   let mut depth: usize = 1;
@@ -46,7 +42,7 @@ pub(super) fn eat_balanced_parens(context: &mut ParserContext<'_>) {
 }
 
 /// Parse a `CREATE TABLE` property whose value expression must stop before `KeywordCollate` (prec 95)
-pub(super) fn parse_bounded_expr_table_property(
+pub(crate) fn parse_bounded_expr_table_property(
   context: &mut ParserContext<'_>,
   node_kind: OreqlSyntaxKind,
 ) {

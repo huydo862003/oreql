@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `COPY [INTO] { table [(cols)] | (query) } FROM|TO [PROGRAM] target [options]`
-  #[inline]
   pub fn parse_copy_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `COPY` and optional `INTO`
@@ -36,10 +35,11 @@ impl ParserContext<'_> {
       }
     }
 
-    // Expect mandatory `FROM` or `TO` direction keyword
-    if !self.eat_if::<D>(OreqlSyntaxKind::KeywordFrom)
-      && !self.eat_if::<D>(OreqlSyntaxKind::KeywordTo)
-    {
+    // Wrap direction keyword + destination in CopyDirectionClause
+    self.builder.start_node();
+    let has_direction = self.eat_if::<D>(OreqlSyntaxKind::KeywordFrom)
+      || self.eat_if::<D>(OreqlSyntaxKind::KeywordTo);
+    if !has_direction {
       let range = self.peek_next_significant_token::<D>().string;
       self.emit_error(
         OreqlDiagnosticKind::ExpectedOneOf {
@@ -49,7 +49,6 @@ impl ParserContext<'_> {
         range.end_byte_offset,
       );
     }
-
     // Parse optional `PROGRAM` and target path/identifier/subquery
     self.eat_if::<D>(OreqlSyntaxKind::KeywordProgram);
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
@@ -69,6 +68,9 @@ impl ParserContext<'_> {
     ) {
       self.eat_next_significant_token::<D>();
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::CopyDirectionClause);
 
     // Parse post-target clauses via dispatch table
     D::parse_copy_post_target(self);
@@ -76,13 +78,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-target clauses for COPY
-  #[inline]
   pub fn parse_copy_post_target<D: DialectParser>(&mut self, clauses: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(clauses);
   }
 
   /// [Backbone] Parse `ATTACH [DATABASE] expr [AS alias]`
-  #[inline]
   pub fn parse_attach_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `ATTACH` and optional `DATABASE`
@@ -98,18 +98,14 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `DETACH [DATABASE] [IF EXISTS] name`
-  #[inline]
   pub fn parse_detach_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `DETACH`, optional `DATABASE`, and optional `IF EXISTS`
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDetach));
     self.eat_next_significant_token::<D>();
     self.eat_if::<D>(OreqlSyntaxKind::KeywordDatabase);
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordIf) {
-      self.expect::<D>(
-        OreqlSyntaxKind::KeywordExists,
-        OreqlDiagnosticKind::ExpectedToken { expected: "EXISTS" },
-      );
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIf) {
+      self.parse_if_exists_clause::<D>();
     }
     // Parse database alias identifier
     D::parse_identifier(self);
@@ -117,7 +113,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `LOAD [options] expr [INTO [TABLE] target]`
-  #[inline]
   pub fn parse_load_statement<D: DialectParser>(&mut self, config: &LoadConfig<'_>) {
     self.builder.start_node();
     // Consume `LOAD` and dispatch leading options
@@ -136,7 +131,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `INTO expr` (e.g SQLite `VACUUM main INTO 'file'`)
-  #[inline]
   pub(crate) fn parse_into_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInto));
     self.eat_next_significant_token::<D>(); // INTO
@@ -151,7 +145,6 @@ pub struct LoadConfig<'a> {
 
 impl LoadConfig<'static> {
   /// Construct a `LoadConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {

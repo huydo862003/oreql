@@ -7,6 +7,7 @@
 mod introspection;
 mod io;
 mod maintenance;
+mod psm;
 mod session;
 
 pub use introspection::{CommentConfig, ShowConfig};
@@ -19,7 +20,6 @@ use crate::base_dialect::context::ParserContext;
 
 impl ParserContext<'_> {
   /// Check whether a token kind terminates a command statement
-  #[inline]
   pub(super) fn is_at_command_end(kind: OreqlSyntaxKind) -> bool {
     matches!(
       kind,

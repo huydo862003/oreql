@@ -30,15 +30,6 @@ impl SyntaxDispatchEntry {
     }
   }
 
-  /// Unique keyword-only entry (can only match once at this rank)
-  pub const fn unique_keyword(rank: u8) -> Self {
-    Self {
-      rank,
-      unique: true,
-      parse_fn: None,
-    }
-  }
-
   /// Unique entry that delegates to `parse_fn` (can only match once at this rank)
   pub const fn unique_handler(rank: u8, parse_fn: fn(&mut ParserContext<'_>)) -> Self {
     Self {

@@ -1,19 +1,23 @@
-use std::sync::LazyLock;
-
 use crate::base_dialect::{DialectParser, DialectParserConfig, DialectTokenizerConfig};
+
+mod handlers;
+mod parser_config;
+mod tokenizer_config;
+
+#[cfg(test)]
+mod tests;
+
+use parser_config::CLICKHOUSE_PARSER_CONFIG;
+use tokenizer_config::CLICKHOUSE_TOKENIZER_CONFIG;
 
 /// Clickhouse dialect
 pub struct ClickhouseDialect;
 
 impl DialectParser for ClickhouseDialect {
   fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
-    static CONFIG: LazyLock<DialectTokenizerConfig<ClickhouseDialect>> =
-      LazyLock::new(DialectTokenizerConfig::default);
-    &CONFIG
+    &CLICKHOUSE_TOKENIZER_CONFIG
   }
   fn parser_config() -> &'static DialectParserConfig<Self> {
-    static CONFIG: LazyLock<DialectParserConfig<ClickhouseDialect>> =
-      LazyLock::new(DialectParserConfig::default);
-    &CONFIG
+    &CLICKHOUSE_PARSER_CONFIG
   }
 }

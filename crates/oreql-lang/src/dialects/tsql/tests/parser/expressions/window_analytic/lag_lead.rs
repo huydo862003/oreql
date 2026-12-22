@@ -1,0 +1,34 @@
+use super::*;
+
+#[test]
+fn tsql__lag_over__basic__should_parse() {
+  assert_expression!(
+    TsqlDialect,
+    "LAG(val, 1, 0) OVER (ORDER BY id)",
+    r#"(WindowCallExpression
+  (CallExpression
+    (Identifier "LAG")
+    (LParen "(")
+    (Identifier "val")
+    (Comma ",")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "1"))
+    (Comma ",")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "0"))
+    (RParen ")"))
+  (Whitespace " ")
+  (KeywordOver "OVER")
+  (WindowSpecification
+    (Whitespace " ")
+    (LParen "(")
+    (OrderByClause
+      (KeywordOrderBy "ORDER BY")
+      (OrderedExpression
+        (Whitespace " ")
+        (Identifier "id")))
+    (RParen ")")))"#
+  );
+}

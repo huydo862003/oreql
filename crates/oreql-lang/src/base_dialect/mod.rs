@@ -18,8 +18,8 @@ pub use context::{
   AnalyzeConfig, ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
   CommentConfig, CreateTableConfig, CreateTableSchemaConfig, DataTypeConfig, DeleteConfig,
   DmlQueryConfig, ExpressionConfig, FromTablesConfig, IdentifierConfig, InsertConfig,
-  JsonPathTokenizeConfig, KeyConstraintConfig, KeyConstraintFeatures, KillConfig, LoadConfig,
-  MergeConfig, ObjectHandlerConfig, ObjectTargetKind, ParserContext, PragmaConfig, PropertyEqMode,
+  JsonPathTokenizeConfig, KeyConstraintConfig, KillConfig, LoadConfig, MergeConfig,
+  ObjectHandlerConfig, ObjectTargetKind, ParserContext, PragmaConfig, PropertyEqMode,
   PropertyValueKind, SelectConfig, SelectItemConfig, SetConfig, ShowConfig, TableExpressionConfig,
   TablePropertyConfig, UpdateConfig, VacuumConfig, WithClauseConfig, WithStatementConfig,
 };
@@ -43,7 +43,7 @@ impl DialectParser for BaseDialect {
 
 /// Dialect customization trait exposing backbone parsing hooks and tokenizers
 ///
-/// Backbone hooks are overridable structural parse points; leaf handlers are wired through [`DialectParserConfig`]
+/// Backbone hooks are overridable structural parse points: leaf handlers are wired through [`DialectParserConfig`]
 pub trait DialectParser: Sized + 'static {
   /* Config */
 
@@ -59,7 +59,7 @@ pub trait DialectParser: Sized + 'static {
     ParserContext::new(string_pool).parse::<Self>()
   }
 
-  /* Parser methods - override to customize dialect behavior */
+  /* Statement dispatch */
 
   /// Parse a single SQL statement, e.g `SELECT ...`, `CREATE TABLE ...`, `INSERT INTO ...`
   #[inline]
@@ -67,11 +67,15 @@ pub trait DialectParser: Sized + 'static {
     context.parse_statement::<Self>(&Self::parser_config().statements);
   }
 
+  /* CREATE */
+
   /// Parse a `CREATE ...` DDL statement, e.g `CREATE TABLE t (...)`, `CREATE VIEW v AS ...`
   #[inline]
   fn parse_create(context: &mut ParserContext<'_>) {
     context.parse_create::<Self>(&Self::parser_config().creatable_objects);
   }
+
+  /* CREATE TABLE */
 
   /// Parse `CREATE [1] TABLE [2] name [3] { schema | [AS] query | LIKE | CLONE | COPY } [4]`
   #[inline]
@@ -145,9 +149,13 @@ pub trait DialectParser: Sized + 'static {
   /// Post-schema properties, e.g `WITH(...)`, `ENGINE=InnoDB`, `INDEX(...)`
   #[inline]
   fn parse_create_table_post_schema(context: &mut ParserContext<'_>) {
-    context.parse_create_table_post_schema::<Self>(
-      &Self::parser_config().create_table_post_schema_properties,
-    );
+    if let Some(handler) = Self::parser_config().create_table_post_schema_handler {
+      handler(context);
+    } else {
+      context.parse_create_table_post_schema::<Self>(
+        &Self::parser_config().create_table_post_schema_properties,
+      );
+    }
   }
 
   /// Post-AS properties (between `AS` and the query)
@@ -164,6 +172,8 @@ pub trait DialectParser: Sized + 'static {
       &Self::parser_config().create_table_post_body_properties,
     );
   }
+
+  /* CREATE VIEW */
 
   /// Parse a `CREATE VIEW ...` DDL statement, e.g `CREATE VIEW v AS SELECT 1`
   #[inline]
@@ -200,6 +210,8 @@ pub trait DialectParser: Sized + 'static {
     context
       .parse_create_view_post_body::<Self>(&Self::parser_config().create_view_post_body_properties);
   }
+
+  /* CREATE INDEX */
 
   /// Parse a `CREATE INDEX ...` DDL statement, e.g `CREATE INDEX idx ON t (col)`
   #[inline]
@@ -248,7 +260,13 @@ pub trait DialectParser: Sized + 'static {
 
   /// Parse dialect-specific post-column modifier in `CREATE INDEX` after `COLLATE` and before `ASC`/`DESC` (e.g PostgreSQL operator class)
   #[inline]
-  fn parse_create_index_post_column(_context: &mut ParserContext<'_>) {}
+  fn parse_create_index_post_column(context: &mut ParserContext<'_>) {
+    if let Some(handler) = Self::parser_config().create_index_post_column_handler {
+      handler(context);
+    }
+  }
+
+  /* CREATE DATABASE */
 
   /// Parse a `CREATE DATABASE ...` DDL statement, e.g `CREATE DATABASE db`
   #[inline]
@@ -279,6 +297,16 @@ pub trait DialectParser: Sized + 'static {
       .parse_create_database_properties::<Self>(&Self::parser_config().create_database_properties);
   }
 
+  /* CREATE DOMAIN */
+
+  /// Parse a `CREATE DOMAIN name AS type [constraints]` DDL statement (SQL standard T191)
+  #[inline]
+  fn parse_create_domain(context: &mut ParserContext<'_>) {
+    context.parse_create_domain::<Self>();
+  }
+
+  /* CREATE SCHEMA */
+
   /// Parse a `CREATE SCHEMA ...` DDL statement, e.g `CREATE SCHEMA s`
   #[inline]
   fn parse_create_schema(context: &mut ParserContext<'_>) {
@@ -306,6 +334,120 @@ pub trait DialectParser: Sized + 'static {
   fn parse_create_schema_properties(context: &mut ParserContext<'_>) {
     context.parse_create_schema_properties::<Self>(&Self::parser_config().create_schema_properties);
   }
+
+  /* CREATE USER */
+
+  /// Parse a `CREATE USER name [properties...]` DCL statement
+  #[inline]
+  fn parse_create_user(context: &mut ParserContext<'_>) {
+    context.parse_create_user::<Self>();
+  }
+
+  /// Parse prefix modifiers before `USER`
+  #[inline]
+  fn parse_create_user_prefix_modifier(context: &mut ParserContext<'_>) {
+    context.parse_create_user_prefix_modifier::<Self>(
+      &Self::parser_config().create_user_prefix_modifiers,
+    );
+  }
+
+  /// Parse postfix modifiers after `USER`, e.g `IF NOT EXISTS`
+  #[inline]
+  fn parse_create_user_postfix_modifier(context: &mut ParserContext<'_>) {
+    context.parse_create_user_postfix_modifier::<Self>(
+      &Self::parser_config().create_user_postfix_modifiers,
+    );
+  }
+
+  /// Parse post-name properties for `CREATE USER`
+  #[inline]
+  fn parse_create_user_properties(context: &mut ParserContext<'_>) {
+    context.parse_create_user_properties::<Self>(&Self::parser_config().create_user_properties);
+  }
+
+  /* CREATE ROLE */
+
+  /// Parse a `CREATE ROLE name [properties...]` DCL statement
+  #[inline]
+  fn parse_create_role(context: &mut ParserContext<'_>) {
+    context.parse_create_role::<Self>();
+  }
+
+  /// Parse prefix modifiers before `ROLE`
+  #[inline]
+  fn parse_create_role_prefix_modifier(context: &mut ParserContext<'_>) {
+    context.parse_create_role_prefix_modifier::<Self>(
+      &Self::parser_config().create_role_prefix_modifiers,
+    );
+  }
+
+  /// Parse postfix modifiers after `ROLE`, e.g `IF NOT EXISTS`
+  #[inline]
+  fn parse_create_role_postfix_modifier(context: &mut ParserContext<'_>) {
+    context.parse_create_role_postfix_modifier::<Self>(
+      &Self::parser_config().create_role_postfix_modifiers,
+    );
+  }
+
+  /// Parse post-name properties for `CREATE ROLE`
+  #[inline]
+  fn parse_create_role_properties(context: &mut ParserContext<'_>) {
+    context.parse_create_role_properties::<Self>(&Self::parser_config().create_role_properties);
+  }
+
+  /* ALTER DOMAIN */
+
+  /// Parse an `ALTER DOMAIN ...` DDL statement (ISO SQL standard); cursor is at `DOMAIN`
+  #[inline]
+  fn parse_alter_domain(context: &mut ParserContext<'_>) {
+    context.parse_alter_domain::<Self>(&Self::parser_config().alter_domain_actions);
+  }
+
+  /* ALTER USER */
+
+  /// Parse an `ALTER USER ...` DDL statement; cursor is at `USER`
+  #[inline]
+  fn parse_alter_user(context: &mut ParserContext<'_>) {
+    context.parse_alter_user::<Self>();
+  }
+
+  /// Parse postfix modifiers after `ALTER USER`, e.g `IF EXISTS`
+  #[inline]
+  fn parse_alter_user_postfix_modifier(context: &mut ParserContext<'_>) {
+    context.parse_alter_user_postfix_modifier::<Self>(
+      &Self::parser_config().alter_user_postfix_modifiers,
+    );
+  }
+
+  /// Parse post-name properties for `ALTER USER`
+  #[inline]
+  fn parse_alter_user_properties(context: &mut ParserContext<'_>) {
+    context.parse_alter_user_properties::<Self>(&Self::parser_config().alter_user_properties);
+  }
+
+  /* ALTER ROLE */
+
+  /// Parse an `ALTER ROLE ...` DDL statement; cursor is at `ROLE`
+  #[inline]
+  fn parse_alter_role(context: &mut ParserContext<'_>) {
+    context.parse_alter_role::<Self>();
+  }
+
+  /// Parse postfix modifiers after `ALTER ROLE`, e.g `IF EXISTS`
+  #[inline]
+  fn parse_alter_role_postfix_modifier(context: &mut ParserContext<'_>) {
+    context.parse_alter_role_postfix_modifier::<Self>(
+      &Self::parser_config().alter_role_postfix_modifiers,
+    );
+  }
+
+  /// Parse post-name properties for `ALTER ROLE`
+  #[inline]
+  fn parse_alter_role_properties(context: &mut ParserContext<'_>) {
+    context.parse_alter_role_properties::<Self>(&Self::parser_config().alter_role_properties);
+  }
+
+  /* CREATE SEQUENCE */
 
   /// Parse a `CREATE SEQUENCE ...` DDL statement, e.g `CREATE SEQUENCE seq START WITH 1`
   #[inline]
@@ -336,6 +478,8 @@ pub trait DialectParser: Sized + 'static {
       .parse_create_sequence_properties::<Self>(&Self::parser_config().create_sequence_properties);
   }
 
+  /* CREATE FUNCTION */
+
   /// Parse a `CREATE FUNCTION ...` DDL statement, e.g `CREATE FUNCTION f() RETURNS INT`
   #[inline]
   fn parse_create_function(context: &mut ParserContext<'_>) {
@@ -364,6 +508,8 @@ pub trait DialectParser: Sized + 'static {
     context
       .parse_create_routine_properties::<Self>(&Self::parser_config().create_function_properties);
   }
+
+  /* CREATE PROCEDURE */
 
   /// Parse a `CREATE PROCEDURE ...` DDL statement, e.g `CREATE PROCEDURE p() BEGIN ... END`
   #[inline]
@@ -400,6 +546,8 @@ pub trait DialectParser: Sized + 'static {
     context.parse_procedure_begin_end_block::<Self>();
   }
 
+  /* CREATE PACKAGE */
+
   /// Parse a `CREATE PACKAGE ...` DDL statement, e.g `CREATE OR REPLACE PACKAGE pkg AS ... END pkg;`
   #[inline]
   fn parse_create_package(context: &mut ParserContext<'_>) {
@@ -435,6 +583,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_create_package_body(context: &mut ParserContext<'_>) {
     context.parse_create_package_body::<Self>(&Self::parser_config().create_package_items);
   }
+
+  /* CREATE TRIGGER */
 
   /// Parse a `CREATE TRIGGER ...` DDL statement, e.g `CREATE TRIGGER trg AFTER INSERT ON t`
   #[inline]
@@ -480,6 +630,8 @@ pub trait DialectParser: Sized + 'static {
     context.parse_create_trigger_body::<Self>(&Self::parser_config().create_trigger_body);
   }
 
+  /* CREATE TYPE */
+
   /// Parse a `CREATE TYPE ...` DDL statement, e.g `CREATE TYPE mood AS ENUM ('sad', 'happy')`
   #[inline]
   fn parse_create_type(context: &mut ParserContext<'_>) {
@@ -508,6 +660,8 @@ pub trait DialectParser: Sized + 'static {
     context
       .parse_create_type_post_body::<Self>(&Self::parser_config().create_type_post_body_properties);
   }
+
+  /* ALTER */
 
   /// Parse an `ALTER ...` DDL statement, e.g `ALTER TABLE t ADD COLUMN c INT`
   #[inline]
@@ -546,8 +700,14 @@ pub trait DialectParser: Sized + 'static {
   /// Parse ALTER COLUMN actions, e.g `SET DEFAULT expr`, `DROP DEFAULT`, `TYPE type`
   #[inline]
   fn parse_alter_column_action(context: &mut ParserContext<'_>) {
-    context.parse_alter_column_action::<Self>(&Self::parser_config().alter_column_actions);
+    if let Some(handler) = Self::parser_config().alter_column_action_handler {
+      handler(context);
+    } else {
+      context.parse_alter_column_action::<Self>(&Self::parser_config().alter_column_actions);
+    }
   }
+
+  /* DROP */
 
   /// Parse a `DROP ...` DDL statement, e.g `DROP TABLE IF EXISTS t`
   #[inline]
@@ -567,6 +727,8 @@ pub trait DialectParser: Sized + 'static {
     context.parse_drop_post_name::<Self>(&Self::parser_config().drop_post_name_properties);
   }
 
+  /* TRUNCATE */
+
   /// Parse a `TRUNCATE ...` statement, e.g `TRUNCATE TABLE t`
   #[inline]
   fn parse_truncate(context: &mut ParserContext<'_>) {
@@ -585,6 +747,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_truncate_post_name(context: &mut ParserContext<'_>) {
     context.parse_truncate_post_name::<Self>(&Self::parser_config().truncate_post_name_properties);
   }
+
+  /* DML */
 
   /// Parse an `INSERT ...` DML statement, e.g `INSERT INTO t (a, b) VALUES (1, 2)`
   #[inline]
@@ -634,6 +798,8 @@ pub trait DialectParser: Sized + 'static {
     context.parse_with_statement::<Self>(&WithStatementConfig::from_dialect::<Self>());
   }
 
+  /* SELECT */
+
   /// Parse a `SELECT ...` query, e.g `SELECT a, b FROM t WHERE a > 0`
   #[inline]
   fn parse_select(context: &mut ParserContext<'_>) {
@@ -679,7 +845,11 @@ pub trait DialectParser: Sized + 'static {
   /// Parse comma-separated table expressions with optional `JOIN`s
   #[inline]
   fn parse_from_tables(context: &mut ParserContext<'_>) {
-    context.parse_from_tables::<Self>(&FromTablesConfig::from_dialect::<Self>());
+    if let Some(handler) = Self::parser_config().from_tables_handler {
+      handler(context);
+    } else {
+      context.parse_from_tables::<Self>(&FromTablesConfig::from_dialect::<Self>());
+    }
   }
 
   /// Parse a single select item: `expr [EXCEPT|REPLACE] [AS alias]`
@@ -754,6 +924,10 @@ pub trait DialectParser: Sized + 'static {
     context.parse_dml_query_statement::<Self>(&DmlQueryConfig::from_dialect::<Self>());
   }
 
+  /// Parse dialect-specific trailing clauses on a DML query, e.g BigQuery `|> pipe_op`
+  #[inline]
+  fn parse_dml_query_postfix(_context: &mut ParserContext<'_>, _checkpoint: usize) {}
+
   /// Parse an `EXPLAIN ...` statement, e.g `EXPLAIN ANALYZE SELECT 1`
   #[inline]
   fn parse_explain(context: &mut ParserContext<'_>) {
@@ -793,21 +967,61 @@ pub trait DialectParser: Sized + 'static {
   /// Parse a table expression: `[LATERAL|UNNEST] table_ref|(subquery) [TABLESAMPLE|PIVOT|UNPIVOT] [AS alias [(cols)]]`
   #[inline]
   fn parse_table_expression(context: &mut ParserContext<'_>) {
-    context.parse_table_expression::<Self>(&TableExpressionConfig::from_dialect::<
-      Self,
-    >());
+    if let Some(handler) = Self::parser_config().table_expression_handler {
+      handler(context);
+    } else {
+      context.parse_table_expression::<Self>(&TableExpressionConfig::from_dialect::<
+        Self,
+      >());
+    }
   }
 
   /// Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `ARRAY<INT>`
   #[inline]
   fn parse_data_type(context: &mut ParserContext<'_>) {
+    if let Some(handler) = Self::parser_config().data_type_handler {
+      handler(context);
+    } else {
+      let config = Self::parser_config();
+      context.parse_data_type::<Self>(&DataTypeConfig {
+        data_type_keywords: &config.data_type_keywords,
+        nested_type_keywords: &config.nested_type_keywords,
+        struct_type_keywords: &config.struct_type_keywords,
+        allowed_unquoted: &config.allowed_unquoted_identifier_tokens,
+        postfix_modifiers: &config.data_type_postfix_modifiers,
+        allow_space_separated_struct_fields: config.allow_space_separated_struct_fields,
+      });
+    }
+  }
+
+  /// Parse parenthesized data type parameters `(...)` for `type_kind`
+  #[inline]
+  fn parse_data_type_parameters(context: &mut ParserContext<'_>, type_kind: OreqlSyntaxKind) {
+    if let Some(handler) = Self::parser_config().data_type_parameters_handler {
+      handler(context, type_kind);
+    } else {
+      context.parse_data_type_parameters::<Self>(type_kind);
+    }
+  }
+
+  /// Parse a struct field inside `STRUCT<...>`
+  #[inline]
+  fn parse_struct_type_field(context: &mut ParserContext<'_>) {
     let config = Self::parser_config();
-    context.parse_data_type::<Self>(&DataTypeConfig {
+    context.parse_struct_type_field::<Self>(&DataTypeConfig {
       data_type_keywords: &config.data_type_keywords,
       nested_type_keywords: &config.nested_type_keywords,
+      struct_type_keywords: &config.struct_type_keywords,
       allowed_unquoted: &config.allowed_unquoted_identifier_tokens,
       postfix_modifiers: &config.data_type_postfix_modifiers,
+      allow_space_separated_struct_fields: config.allow_space_separated_struct_fields,
     });
+  }
+
+  /// Parse function call arguments `( [DISTINCT|ALL] arg1, arg2, ... [ORDER BY ...] )`
+  #[inline]
+  fn parse_function_call_args(context: &mut ParserContext<'_>) {
+    context.parse_function_call_args::<Self>();
   }
 
   /// Parse a SQL expression
@@ -821,6 +1035,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_atom(context: &mut ParserContext<'_>) {
     context.parse_atom::<Self>(&ExpressionConfig::from_dialect::<Self>());
   }
+
+  /* GRANT / REVOKE */
 
   /// Parse a `GRANT ...` DCL statement, e.g `GRANT SELECT ON t TO user`
   #[inline]
@@ -838,6 +1054,14 @@ pub trait DialectParser: Sized + 'static {
   #[inline]
   fn parse_grant_target(context: &mut ParserContext<'_>) {
     context.parse_grant_target::<Self>(&Self::parser_config().grant_target_kinds);
+  }
+
+  /// Parse optional extra tokens after the grantee name, e.g Redshift `NAMESPACE 'ns_id'`
+  #[inline]
+  fn parse_grant_grantee_suffix(context: &mut ParserContext<'_>) {
+    if let Some(handler) = Self::parser_config().grant_grantee_suffix_handler {
+      handler(context);
+    }
   }
 
   /// Parse post-grantee properties for GRANT, e.g `WITH GRANT OPTION`
@@ -864,6 +1088,8 @@ pub trait DialectParser: Sized + 'static {
     context
       .parse_revoke_post_grantee::<Self>(&Self::parser_config().revoke_post_grantee_properties);
   }
+
+  /* Transactions */
 
   /// Parse a `BEGIN ...` transaction statement, e.g `BEGIN TRANSACTION`
   #[inline]
@@ -1131,6 +1357,244 @@ pub trait DialectParser: Sized + 'static {
   #[inline]
   fn parse_declare_statement(context: &mut ParserContext<'_>) {
     context.parse_declare_statement::<Self>();
+  }
+
+  /// Parse `OPEN cursor_name` - ISO SQL cursor management
+  #[inline]
+  fn parse_open_cursor_statement(context: &mut ParserContext<'_>) {
+    context.parse_open_cursor_statement::<Self>();
+  }
+
+  /// Parse `CLOSE cursor_name` - ISO SQL cursor management
+  #[inline]
+  fn parse_close_cursor_statement(context: &mut ParserContext<'_>) {
+    context.parse_close_cursor_statement::<Self>();
+  }
+
+  /// Parse `PREPARE name AS statement` - ISO SQL dynamic SQL
+  #[inline]
+  fn parse_prepare_statement(context: &mut ParserContext<'_>) {
+    context.parse_prepare_statement::<Self>();
+  }
+
+  /// Parse `DEALLOCATE [PREPARE] name` - ISO SQL dynamic SQL
+  #[inline]
+  fn parse_deallocate_statement(context: &mut ParserContext<'_>) {
+    context.parse_deallocate_statement::<Self>();
+  }
+
+  /// Parse `CONNECT TO server [AS connection] [USER user]` - ISO SQL F731
+  #[inline]
+  fn parse_connect_statement(context: &mut ParserContext<'_>) {
+    context.parse_connect_statement::<Self>();
+  }
+
+  /// Parse `DISCONNECT [connection | ALL | CURRENT | DEFAULT]` - ISO SQL F731
+  #[inline]
+  fn parse_disconnect_statement(context: &mut ParserContext<'_>) {
+    context.parse_disconnect_statement::<Self>();
+  }
+
+  /// Parse `GET [CURRENT | STACKED] DIAGNOSTICS item [, ...]` - ISO SQL
+  #[inline]
+  fn parse_get_diagnostics_statement(context: &mut ParserContext<'_>) {
+    context.parse_get_diagnostics_statement::<Self>();
+  }
+
+  /* CREATE ASSERTION */
+
+  /// Parse `CREATE ASSERTION name CHECK (condition) [DEFERRABLE [INITIALLY DEFERRED|IMMEDIATE]]`
+  #[inline]
+  fn parse_create_assertion(context: &mut ParserContext<'_>) {
+    context.parse_create_assertion::<Self>();
+  }
+
+  /* CREATE CHARACTER SET / COLLATION */
+
+  /// Parse `CREATE CHARACTER SET name [AS] [GET existing] [COLLATE collation]` - ISO SQL E021
+  #[inline]
+  fn parse_create_character_set(context: &mut ParserContext<'_>) {
+    context.parse_create_character_set::<Self>();
+  }
+
+  /// Parse `CREATE COLLATION name FOR charset FROM base [NO PAD | PAD SPACE]` - ISO SQL
+  #[inline]
+  fn parse_create_collation(context: &mut ParserContext<'_>) {
+    context.parse_create_collation::<Self>();
+  }
+
+  /* CREATE / DROP ORDERING */
+
+  /// Parse `CREATE ORDERING FOR type_name ... BY ... WITH func` - ISO SQL user-defined type ordering
+  #[inline]
+  fn parse_create_ordering(context: &mut ParserContext<'_>) {
+    context.parse_create_ordering::<Self>();
+  }
+
+  /// Parse `ORDERING FOR type_name [CASCADE | RESTRICT]` - ISO SQL, called after DROP consumed
+  #[inline]
+  fn parse_drop_ordering(context: &mut ParserContext<'_>) {
+    context.parse_drop_ordering::<Self>();
+  }
+
+  /* CREATE / DROP TRANSLATION */
+
+  /// Parse `CREATE TRANSLATION name FOR src TO tgt FROM base` - ISO SQL character set translations
+  #[inline]
+  fn parse_create_translation(context: &mut ParserContext<'_>) {
+    context.parse_create_translation::<Self>();
+  }
+
+  /// Parse `TRANSLATION name [CASCADE | RESTRICT]` - ISO SQL, called after DROP consumed
+  #[inline]
+  fn parse_drop_translation(context: &mut ParserContext<'_>) {
+    context.parse_drop_translation::<Self>();
+  }
+
+  /* CREATE / DROP TRANSFORM */
+
+  /// Parse `CREATE [OR REPLACE] TRANSFORM FOR type_name lang (...)` - ISO SQL external type transforms
+  #[inline]
+  fn parse_create_transform(context: &mut ParserContext<'_>) {
+    context.parse_create_transform::<Self>();
+  }
+
+  /// Parse `TRANSFORM { ALL | FOR LANGUAGE lang } FOR type_name` - ISO SQL, called after DROP consumed
+  #[inline]
+  fn parse_drop_transform(context: &mut ParserContext<'_>) {
+    context.parse_drop_transform::<Self>();
+  }
+
+  /* CREATE / DROP CAST */
+
+  /// Parse `CREATE CAST (src AS target) WITH FUNCTION func | WITHOUT FUNCTION | WITH INOUT [AS ASSIGNMENT | AS IMPLICIT]` - ISO SQL
+  #[inline]
+  fn parse_create_cast(context: &mut ParserContext<'_>) {
+    context.parse_create_cast::<Self>();
+  }
+
+  /// Parse `DROP CAST (src AS target) [CASCADE | RESTRICT]` - ISO SQL
+  #[inline]
+  fn parse_drop_cast(context: &mut ParserContext<'_>) {
+    context.parse_drop_cast::<Self>();
+  }
+
+  /* PROPERTY GRAPH (SQL:2023 PGQ) */
+
+  /// Parse `CREATE PROPERTY GRAPH [IF NOT EXISTS] name [VERTEX TABLES (...)] [EDGE TABLES (...)]` - SQL:2023 PGQ Part 16
+  #[inline]
+  fn parse_create_property_graph(context: &mut ParserContext<'_>) {
+    context.parse_create_property_graph::<Self>();
+  }
+
+  /// Parse `ALTER PROPERTY GRAPH name { ADD | DROP } { VERTEX | EDGE } TABLES (...)` - SQL:2023 PGQ Part 16
+  #[inline]
+  fn parse_alter_property_graph(context: &mut ParserContext<'_>) {
+    context.parse_alter_property_graph::<Self>();
+  }
+
+  /// Parse `DROP PROPERTY GRAPH [IF EXISTS] name [CASCADE | RESTRICT]` - SQL:2023 PGQ Part 16
+  #[inline]
+  fn parse_drop_property_graph(context: &mut ParserContext<'_>) {
+    context.parse_drop_property_graph::<Self>();
+  }
+
+  /* PSM */
+
+  /// Parse `RETURN [expr]` - ISO SQL routine return
+  #[inline]
+  fn parse_return_statement(context: &mut ParserContext<'_>) {
+    context.parse_return_statement::<Self>();
+  }
+
+  /// Parse `SIGNAL condition_name [SET item = value, ...]` - ISO SQL condition handling
+  #[inline]
+  fn parse_signal_statement(context: &mut ParserContext<'_>) {
+    context.parse_signal_statement::<Self>();
+  }
+
+  /// Parse `RESIGNAL [condition_name] [SET item = value, ...]` - ISO SQL condition handling
+  #[inline]
+  fn parse_resignal_statement(context: &mut ParserContext<'_>) {
+    context.parse_resignal_statement::<Self>();
+  }
+
+  /// Parse `IF cond THEN stmts [ELSEIF cond THEN stmts]... [ELSE stmts] END IF` - ISO SQL PSM
+  #[inline]
+  fn parse_if_statement(context: &mut ParserContext<'_>) {
+    context.parse_if_statement::<Self>();
+  }
+
+  /// Parse `WHILE cond DO stmts END WHILE` - ISO SQL PSM loop
+  #[inline]
+  fn parse_while_statement(context: &mut ParserContext<'_>) {
+    context.parse_while_statement::<Self>();
+  }
+
+  /// Parse `LOOP stmts END LOOP` - ISO SQL PSM unconditional loop
+  #[inline]
+  fn parse_loop_statement(context: &mut ParserContext<'_>) {
+    context.parse_loop_statement::<Self>();
+  }
+
+  /// Parse `REPEAT stmts UNTIL cond END REPEAT` - ISO SQL PSM post-test loop
+  #[inline]
+  fn parse_repeat_statement(context: &mut ParserContext<'_>) {
+    context.parse_repeat_statement::<Self>();
+  }
+
+  /// Parse `ITERATE label` - ISO SQL PSM: restart current loop iteration
+  #[inline]
+  fn parse_iterate_statement(context: &mut ParserContext<'_>) {
+    context.parse_iterate_statement::<Self>();
+  }
+
+  /// Parse `LEAVE label` - ISO SQL PSM: exit loop or block
+  #[inline]
+  fn parse_leave_statement(context: &mut ParserContext<'_>) {
+    context.parse_leave_statement::<Self>();
+  }
+
+  /// Parse `FOR var AS [cursor CURSOR FOR] select DO stmts END FOR` - ISO SQL PSM cursor loop
+  #[inline]
+  fn parse_for_statement(context: &mut ParserContext<'_>) {
+    context.parse_for_statement::<Self>();
+  }
+
+  /// Parse `DECLARE {CONTINUE|EXIT|UNDO} HANDLER FOR condition handler_body` - ISO SQL PSM
+  #[inline]
+  fn parse_declare_handler_statement(context: &mut ParserContext<'_>) {
+    context.parse_declare_handler_statement::<Self>();
+  }
+
+  /// Parse `CASE [val] WHEN cond THEN stmts... [ELSE stmts] END CASE` - ISO SQL PSM
+  #[inline]
+  fn parse_case_statement(context: &mut ParserContext<'_>) {
+    context.parse_case_statement::<Self>();
+  }
+
+  /// Parse `CORRESPONDING [BY (col, ...)]` - ISO SQL F301 set operation column matching
+  #[inline]
+  fn parse_corresponding_clause(context: &mut ParserContext<'_>) {
+    context.parse_corresponding_clause::<Self>();
+  }
+
+  /// Parse `BEGIN [ATOMIC] stmts END` - ISO SQL T151 compound statement
+  #[inline]
+  fn parse_compound_statement(context: &mut ParserContext<'_>) {
+    context.parse_compound_statement::<Self>();
+  }
+
+  /// Parse `UNIQUE (subquery)` - ISO SQL F291 uniqueness predicate
+  #[inline]
+  fn parse_unique_predicate(context: &mut ParserContext<'_>, config: &ExpressionConfig) {
+    context.parse_unique_predicate::<Self>(config);
+  }
+
+  /// Parse `NORMALIZE(string [, form])` - ISO SQL T011 Unicode normalization
+  #[inline]
+  fn parse_normalize_expression(context: &mut ParserContext<'_>, config: &ExpressionConfig) {
+    context.parse_normalize_expression::<Self>(config);
   }
 
   /* Tokenizer methods - override to customize dialect behavior */

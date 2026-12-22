@@ -22,10 +22,6 @@ impl DialectParser for PostgresDialect {
     &parser_config::POSTGRES_PARSER_CONFIG
   }
 
-  fn parse_create_index_post_column(context: &mut ParserContext<'_>) {
-    handlers::parse_create_index_column_opclass(context);
-  }
-
   fn tokenize_heredoc_string(
     context: &mut ParserContext<'_>,
     config: &TokenizeHeredocStringConfig<'_>,

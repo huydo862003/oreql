@@ -163,6 +163,36 @@ impl ParserContext<'_> {
     self.next_significant_kind::<D>() == kind
   }
 
+  /// If the next significant token is `DGt` (`>>`), split it in the peek cache into two `Gt` tokens
+  pub(in crate::base_dialect::context) fn split_next_dgt<D: DialectParser>(&mut self) {
+    self.consume_trivia::<D>();
+    if self.peek_next_token::<D>().kind == OreqlSyntaxKind::DGt
+      && let Some(front) = self.peek_cache.for_mode(PeekMode::Sql).pop_front()
+    {
+      let start = front.string.start_byte_offset;
+      let end = front.string.end_byte_offset;
+      if end - start == 2 {
+        let second = PeekResult {
+          kind: OreqlSyntaxKind::Gt,
+          string: self.string_pool.create_string(start + 1, end),
+          diagnostic: None,
+          active_delimiter: front.active_delimiter,
+        };
+        let first = PeekResult {
+          kind: OreqlSyntaxKind::Gt,
+          string: self.string_pool.create_string(start, start + 1),
+          diagnostic: front.diagnostic,
+          active_delimiter: front.active_delimiter,
+        };
+        let queue = self.peek_cache.for_mode(PeekMode::Sql);
+        queue.push_front(second);
+        queue.push_front(first);
+      } else {
+        self.peek_cache.for_mode(PeekMode::Sql).push_front(front);
+      }
+    }
+  }
+
   /// Return whether the upcoming significant tokens match `sequence` in order
   #[inline]
   pub fn matches_significant_sequence<D: DialectParser>(

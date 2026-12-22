@@ -2,7 +2,7 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
 use crate::dialects::TsqlDialect;
 
-/// Parse T-SQL `JSON_ARRAY(expr, ... [NULL ON NULL | ABSENT ON NULL])`
+/// [Dispatch handler] Parse T-SQL `JSON_ARRAY(expr, ... [NULL ON NULL | ABSENT ON NULL])`
 #[inline]
 pub fn parse_tsql_json_array(context: &mut ParserContext<'_>) {
   context.builder.start_node();
@@ -32,7 +32,7 @@ pub fn parse_tsql_json_array(context: &mut ParserContext<'_>) {
   context.builder.finish_node(OreqlSyntaxKind::CallExpression);
 }
 
-/// Parse T-SQL `JSON_OBJECT(key : val, ... [NULL ON NULL | ABSENT ON NULL])`
+/// [Dispatch handler] Parse T-SQL `JSON_OBJECT(key : val, ... [NULL ON NULL | ABSENT ON NULL])`
 #[inline]
 pub fn parse_tsql_json_object(context: &mut ParserContext<'_>) {
   context.builder.start_node();

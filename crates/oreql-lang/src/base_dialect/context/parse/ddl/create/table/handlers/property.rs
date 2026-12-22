@@ -1,4 +1,4 @@
-//! Dispatch-table handlers for `CREATE TABLE` properties (`ENGINE`, `PARTITION BY`, `OPTIONS`, `WITH`, etc.).
+//! Dispatch-table handlers for `CREATE TABLE` properties (`ENGINE`, `PARTITION BY`, `OPTIONS`, `WITH`, etc)
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
@@ -37,7 +37,6 @@ pub struct TablePropertyConfig {
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse a table property configured by [`TablePropertyConfig`] (wired via `create_table_post_*_properties`)
-  #[inline]
   pub fn parse_table_property<D: DialectParser>(&mut self, config: &TablePropertyConfig) {
     debug_assert!(!config.prefix.is_empty());
     self.builder.start_node();
@@ -60,7 +59,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ON COMMIT { PRESERVE ROWS | DELETE ROWS | DROP }` table property (wired via `create_table_post_*_properties`)
-  #[inline]
   pub fn parse_table_on_commit_property<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
     self.builder.start_node();
@@ -81,7 +79,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `INHERITS (parent1, parent2, ...)` table property (wired via `create_table_post_*_properties`)
-  #[inline]
   pub fn parse_table_inherits_property<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInherits));
     self.builder.start_node();
@@ -110,8 +107,43 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::InheritsProperty);
   }
 
+  /// [Dispatch handler] Parse `WITH [CASCADED | LOCAL] CHECK OPTION` clause on CREATE VIEW (ISO SQL F221)
+  pub fn parse_with_check_option_clause<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWith));
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // WITH
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordCascaded); // CASCADED (optional)
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordLocal); // LOCAL (optional)
+    self.eat_next_significant_token::<D>(); // CHECK
+    self.eat_next_significant_token::<D>(); // OPTION
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::WithCheckOptionClause);
+  }
+
+  /// [Dispatch handler] Parse `WITH SYSTEM VERSIONING` clause (ISO SQL T151 system-versioned temporal tables)
+  pub fn parse_with_system_versioning_clause<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWith));
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // WITH
+    self.eat_next_significant_token::<D>(); // SYSTEM
+    self.eat_next_significant_token::<D>(); // VERSIONING
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::WithSystemVersioningClause);
+  }
+
+  /// [Dispatch handler] Parse `WITH [NO] DATA` clause on `CREATE TABLE AS` or `REFRESH`
+  pub fn parse_with_data_clause<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWith));
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // WITH
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordNo); // NO (optional)
+    self.eat_next_significant_token::<D>(); // DATA
+    self.builder.finish_node(OreqlSyntaxKind::WithDataClause);
+  }
+
   /// [Dispatch handler] Parse `FOR VALUES ...` or `DEFAULT` partition bound property (wired via `create_table_post_*_properties`)
-  #[inline]
   pub fn parse_table_partition_bound_property<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),

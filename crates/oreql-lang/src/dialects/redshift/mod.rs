@@ -1,19 +1,20 @@
-use std::sync::LazyLock;
-
 use crate::base_dialect::{DialectParser, DialectParserConfig, DialectTokenizerConfig};
 
-/// Redshift dialect
+mod handlers;
+mod parser_config;
+mod tokenizer_config;
+
+#[cfg(test)]
+mod tests;
+
 pub struct RedshiftDialect;
 
 impl DialectParser for RedshiftDialect {
   fn tokenizer_config() -> &'static DialectTokenizerConfig<Self> {
-    static CONFIG: LazyLock<DialectTokenizerConfig<RedshiftDialect>> =
-      LazyLock::new(DialectTokenizerConfig::default);
-    &CONFIG
+    &tokenizer_config::REDSHIFT_TOKENIZER_CONFIG
   }
+
   fn parser_config() -> &'static DialectParserConfig<Self> {
-    static CONFIG: LazyLock<DialectParserConfig<RedshiftDialect>> =
-      LazyLock::new(DialectParserConfig::default);
-    &CONFIG
+    &parser_config::REDSHIFT_PARSER_CONFIG
   }
 }

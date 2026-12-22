@@ -1,9 +1,12 @@
 use std::sync::LazyLock;
 
 use crate::OreqlSyntaxKind::*;
+use crate::base_dialect::ColumnGeneratedConstraintConfig;
 use crate::base_dialect::{DialectParser, DialectParserConfig, ParserContext};
 use crate::dialects::TsqlDialect;
-use crate::types::{InfixOperator, PrefixOperator, SyntaxDispatchEntry};
+use crate::types::{
+  InfixOperator, PostfixOperator, PrefixOperator, SyntaxDispatchEntry, SyntaxKindMap,
+};
 
 pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = LazyLock::new(|| {
   let base = DialectParserConfig::<TsqlDialect>::default();
@@ -19,6 +22,27 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
         ),
       ),
     ]))
+    .with_postfix_operator_precedence({
+      let map: SyntaxKindMap<PostfixOperator> = [
+        (Arrow, PostfixOperator::new(10)),
+        (FatArrow, PostfixOperator::new(10)),
+        (LParen, PostfixOperator::new(100)),
+        (LBracket, PostfixOperator::new(100)),
+        // DAYS postfix: `n DAYS` in RETENTION_PERIOD (Azure SQL Edge data retention)
+        (
+          KeywordDays,
+          PostfixOperator::handler(50, |context, _config| {
+            context.eat_next_significant_token::<TsqlDialect>(); // DAYS
+            context
+              .builder
+              .finish_node(crate::OreqlSyntaxKind::UnaryExpression);
+          }),
+        ),
+      ]
+      .into_iter()
+      .collect();
+      map
+    })
     .with_expression_prefix_atoms(base.expression_prefix_atoms.extend(&[
       (
         &[KeywordNext, KeywordValue, KeywordFor],
@@ -101,7 +125,9 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
         SyntaxDispatchEntry::handler(1, super::handlers::parse_tsql_predict),
       ),
     ]))
-    .with_allowed_unquoted_identifier_tokens(base.allowed_unquoted_identifier_tokens | Parameter)
+    .with_allowed_unquoted_identifier_tokens(
+      base.allowed_unquoted_identifier_tokens | Parameter | KeywordPrimary,
+    )
     .with_table_alias_tokens(base.table_alias_tokens - KeywordOption - KeywordEnd - Parameter)
     .with_statement_end_tokens(base.statement_end_tokens | KeywordEnd | KeywordElse | Newline)
     .with_table_expression_postfixes(
@@ -119,6 +145,17 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
             10,
             super::handlers::parse_tsql_table_with_clause,
           ),
+        ),
+        (
+          // Dot-chain after a table-valued function call, e.g OPENDATASOURCE(...).db.schema.t
+          &[Dot],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<TsqlDialect>(); // .
+            TsqlDialect::parse_identifier(context);
+            context
+              .builder
+              .finish_node(crate::OreqlSyntaxKind::DotExpression);
+          }),
         ),
       ]),
     )
@@ -151,6 +188,12 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
       }),
     )]))
     .with_merge_modifiers(base.merge_modifiers.extend(&[(
+      &[KeywordTop],
+      SyntaxDispatchEntry::handler(1, |context| {
+        ParserContext::parse_select_top_modifier::<TsqlDialect>(context)
+      }),
+    )]))
+    .with_delete_modifiers(base.delete_modifiers.extend(&[(
       &[KeywordTop],
       SyntaxDispatchEntry::handler(1, |context| {
         ParserContext::parse_select_top_modifier::<TsqlDialect>(context)
@@ -415,6 +458,14 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
           super::handlers::parse_tsql_return_statement,
         ),
       ),
+      (
+        // TSQL DECLARE @var AS type [= default] (wired via config to avoid backbone hook)
+        &[KeywordDeclare],
+        SyntaxDispatchEntry::handler(
+          2,
+          super::handlers::parse_tsql_declare_statement,
+        ),
+      ),
     ]))
     .with_alter_objects(base.alter_objects.extend(&[
       (
@@ -605,6 +656,16 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
         ),
       ),
       (
+        &[KeywordAs],
+        SyntaxDispatchEntry::handler(1, |context| {
+          context.parse_column_as_generated_constraint::<TsqlDialect>(
+            &ColumnGeneratedConstraintConfig {
+              storage_keywords: &[KeywordPersisted],
+            },
+          )
+        }),
+      ),
+      (
         &[KeywordPersisted],
         SyntaxDispatchEntry::keyword(1),
       ),
@@ -644,8 +705,22 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
             super::handlers::parse_tsql_table_on_filegroup,
           ),
         ),
+        (
+          &[KeywordFilestreamOn],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_tsql_table_on_filegroup,
+          ),
+        ),
       ]),
     )
+    .with_constraint_modifiers(base.constraint_modifiers.extend(&[(
+      &[KeywordNot, KeywordFor, KeywordReplication],
+      SyntaxDispatchEntry::handler(
+        1,
+        super::handlers::parse_tsql_not_for_replication,
+      ),
+    )]))
     .with_create_view_prefix_modifiers(
       base.create_view_prefix_modifiers.extend(&[(
         &[KeywordOr, KeywordAlter],
@@ -769,6 +844,10 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
             5,
             super::handlers::parse_tsql_routine_with,
           ),
+        ),
+        (
+          &[KeywordFor, KeywordReplication],
+          SyntaxDispatchEntry::keyword(10),
         ),
         (
           &[KeywordAs],
@@ -1044,5 +1123,9 @@ pub static TSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<TsqlDialect>> = Lazy
         ),
       ),
     ]))
+    // T-SQL ALTER COLUMN supports ADD/DROP ROWGUIDCOL, SPARSE, PERSISTED, NOT FOR REPLICATION
+    .with_alter_column_action_handler(Some(
+      super::handlers::parse_alter_column_action,
+    ))
     .build()
 });

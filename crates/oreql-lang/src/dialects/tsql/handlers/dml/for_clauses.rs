@@ -2,7 +2,8 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
 use crate::dialects::TsqlDialect;
 
-/// Parse T-SQL `FOR JSON <AUTO|PATH> [, ROOT('...')] [, INCLUDE_NULL_VALUES] [, WITHOUT_ARRAY_WRAPPER]`
+/// [Dispatch handler] Parse T-SQL `FOR JSON <AUTO|PATH> [, ROOT('...')] [, INCLUDE_NULL_VALUES] [, WITHOUT_ARRAY_WRAPPER]`
+/// (wired via `select_post_from_clauses`)
 #[inline]
 pub fn parse_tsql_for_json_clause(context: &mut ParserContext<'_>) {
   context.builder.start_node();
@@ -18,7 +19,8 @@ pub fn parse_tsql_for_json_clause(context: &mut ParserContext<'_>) {
   context.builder.finish_node(OreqlSyntaxKind::ForJsonClause);
 }
 
-/// Parse T-SQL `FOR XML <RAW|AUTO|EXPLICIT|PATH> [('el')] [, TYPE] [, ROOT [('el')]] [, ELEMENTS [XSINIL|ABSENT]] ...`
+/// [Dispatch handler] Parse T-SQL `FOR XML <RAW|AUTO|EXPLICIT|PATH> [('el')] [, TYPE] [, ROOT [('el')]] [, ELEMENTS [XSINIL|ABSENT]] ...`
+/// (wired via `select_post_from_clauses`)
 #[inline]
 pub fn parse_tsql_for_xml_clause(context: &mut ParserContext<'_>) {
   context.builder.start_node();
@@ -47,7 +49,8 @@ pub fn parse_tsql_for_xml_clause(context: &mut ParserContext<'_>) {
   context.builder.finish_node(OreqlSyntaxKind::ForXmlClause);
 }
 
-/// Parse T-SQL `FOR SYSTEM_TIME ...` table expression postfix
+/// [Dispatch handler] Parse T-SQL `FOR SYSTEM_TIME ...` table expression postfix
+/// (wired via `table_expression_postfix_clauses`)
 #[inline]
 pub fn parse_tsql_for_system_time_clause(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // FOR

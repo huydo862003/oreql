@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `expr FILTER (WHERE condition)`
-  #[inline]
   pub fn parse_filter_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFilter));
     self.eat_next_significant_token::<D>(); // FILTER
@@ -28,7 +27,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `expr OVER (window_spec)` or `expr OVER window_name`
-  #[inline]
   pub fn parse_over_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOver));
     self.eat_next_significant_token::<D>(); // OVER
@@ -44,7 +42,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `expr WITHIN GROUP (ORDER BY ...)`
-  #[inline]
   pub fn parse_within_group_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWithinGroup));
     self.eat_next_significant_token::<D>(); // WITHIN GROUP
@@ -73,7 +70,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `expr FORMAT JSON`
-  #[inline]
   pub fn parse_format_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFormat));
     self.eat_next_significant_token::<D>(); // FORMAT
@@ -81,8 +77,27 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::FormatExpression);
   }
 
+  /// [Dispatch handler] Parse `expr AT TIME ZONE 'zone'`
+  pub fn parse_at_time_zone_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAt));
+    self.eat_next_significant_token::<D>(); // AT
+    self.eat_next_significant_token::<D>(); // TIME
+    self.eat_next_significant_token::<D>(); // ZONE
+    // Wrap the timezone value in TimeZoneSpecification so it's structurally explicit
+    self.builder.start_node();
+    self.parse_expression_binding_power::<D>(
+      config,
+      crate::base_dialect::prec::POSTFIX + 1,
+    );
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::TimeZoneSpecification);
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::AtTimeZoneExpression);
+  }
+
   /// [Dispatch handler] Parse a postfix keyword-only expression (e.g `IGNORE NULLS`, `RESPECT NULLS`)
-  #[inline]
   pub fn parse_postfix_keyword_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),

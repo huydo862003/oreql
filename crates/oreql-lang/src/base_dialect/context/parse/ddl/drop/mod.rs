@@ -13,7 +13,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] postfix modifiers, e.g `IF EXISTS`, `CONCURRENTLY`
   /// - [2] post-name properties, e.g `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_drop<D: DialectParser>(&mut self, drop_objects: &SyntaxDispatchTable) {
     self.builder.start_node();
     // Consume `DROP` keyword
@@ -44,7 +43,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse a `DROP <object_tokens> [IF EXISTS] target [CASCADE|RESTRICT]` body (wired via `drop_objects`)
-  #[inline]
   pub fn parse_drop_object<D: DialectParser>(&mut self, config: &ObjectHandlerConfig) {
     debug_assert!(!config.prefix.is_empty());
     for _ in config.prefix {
@@ -73,19 +71,16 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse postfix modifiers after the DROP object keyword, e.g `IF EXISTS`
-  #[inline]
   pub fn parse_drop_postfix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties for DROP, e.g `ON table`, `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_drop_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
 
   /// [Dispatch handler] Parse `CASCADE` or `RESTRICT` wrapped in a DropBehaviorClause node
-  #[inline]
   pub(crate) fn parse_drop_behavior_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -99,7 +94,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ON table` in `DROP INDEX idx ON table` or `DROP TRIGGER trg ON table`
-  #[inline]
   pub(crate) fn parse_drop_on_table<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
     self.eat_next_significant_token::<D>(); // ON
@@ -108,6 +102,7 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::base_dialect::DialectParser;
   use crate::base_dialect::context::ParserContext;
@@ -115,7 +110,7 @@ mod tests {
   use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
 
   #[test]
-  fn drop_table() {
+  fn drop_table__should_parse() {
     assert_tree!(
       "DROP TABLE t",
       r#"(DropTableStatement
@@ -128,7 +123,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_table_if_exists_cascade() {
+  fn drop_table_if_exists_cascade__should_parse() {
     assert_tree!(
       "DROP TABLE IF EXISTS t CASCADE",
       r#"(DropTableStatement
@@ -149,7 +144,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_materialized_view() {
+  fn drop_materialized_view__should_parse() {
     assert_tree!(
       "DROP MATERIALIZED VIEW IF EXISTS mv1",
       r#"(DropViewStatement
@@ -169,7 +164,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_multiple_tables() {
+  fn drop_multiple_tables__should_parse() {
     assert_tree!(
       "DROP TABLE t1, t2",
       r#"(DropTableStatement
@@ -185,7 +180,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_database() {
+  fn drop_database__should_parse() {
     assert_tree!(
       "DROP DATABASE mydb",
       r#"(DropDatabaseStatement
@@ -198,7 +193,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_function() {
+  fn drop_function__should_parse() {
     assert_tree!(
       "DROP FUNCTION my_func",
       r#"(DropFunctionStatement
@@ -211,7 +206,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_unknown_object_emits_diagnostic() {
+  fn drop_unknown_object__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("DROP FOOBAR t");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
@@ -228,7 +223,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_index_on_table() {
+  fn drop_index_on_table__should_parse() {
     assert_tree!(
       "DROP INDEX idx ON t CASCADE",
       r#"(DropIndexStatement
@@ -248,7 +243,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_schema_uses_schema_reference() {
+  fn drop_schema_uses_schema_reference__should_parse() {
     assert_tree!(
       "DROP SCHEMA IF EXISTS s CASCADE",
       r#"(DropSchemaStatement

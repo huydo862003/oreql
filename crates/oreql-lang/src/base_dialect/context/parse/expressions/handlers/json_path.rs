@@ -17,40 +17,37 @@ impl ParserContext<'_> {
       let peek = self.peek_next_significant_json_path_token::<D>();
       match peek.kind {
         OreqlSyntaxKind::Eof => break,
-        OreqlSyntaxKind::Dot => {
-          let next = self.peek_nth_json_path_token::<D>(1);
-          if next.kind == OreqlSyntaxKind::Dot {
-            // .. recursive descent
-            self.builder.start_node();
-            self.eat_next_json_path_token::<D>(); // .
-            self.eat_next_json_path_token::<D>(); // .
-            let after = self.peek_next_significant_json_path_token::<D>().kind;
-            if after == OreqlSyntaxKind::Star {
-              self.eat_next_significant_json_path_token::<D>();
-              self.builder.finish_node(OreqlSyntaxKind::JsonPathWildcard);
-            } else if after == OreqlSyntaxKind::Identifier {
-              self.eat_next_significant_json_path_token::<D>();
-              self.builder.finish_node(OreqlSyntaxKind::JsonPathRecursive);
-            } else {
-              self.builder.finish_node(OreqlSyntaxKind::JsonPathRecursive);
-            }
+        OreqlSyntaxKind::DDot => {
+          // .. recursive descent
+          self.builder.start_node();
+          self.eat_next_significant_json_path_token::<D>(); // ..
+          let after = self.peek_next_significant_json_path_token::<D>().kind;
+          if after == OreqlSyntaxKind::Star {
+            self.eat_next_significant_json_path_token::<D>();
+            self.builder.finish_node(OreqlSyntaxKind::JsonPathWildcard);
+          } else if after == OreqlSyntaxKind::Identifier {
+            self.eat_next_significant_json_path_token::<D>();
+            self.builder.finish_node(OreqlSyntaxKind::JsonPathRecursive);
           } else {
-            // .key or .*
-            self.builder.start_node();
-            self.eat_next_significant_json_path_token::<D>(); // .
-            let after = self.peek_next_significant_json_path_token::<D>().kind;
-            if after == OreqlSyntaxKind::Star {
-              self.eat_next_significant_json_path_token::<D>();
-              self.builder.finish_node(OreqlSyntaxKind::JsonPathWildcard);
-            } else if matches!(
-              after,
-              OreqlSyntaxKind::Identifier | OreqlSyntaxKind::String
-            ) {
-              self.eat_next_significant_json_path_token::<D>();
-              self.builder.finish_node(OreqlSyntaxKind::JsonPathKey);
-            } else {
-              self.builder.finish_node(OreqlSyntaxKind::JsonPathKey);
-            }
+            self.builder.finish_node(OreqlSyntaxKind::JsonPathRecursive);
+          }
+        }
+        OreqlSyntaxKind::Dot => {
+          // .key or .*
+          self.builder.start_node();
+          self.eat_next_significant_json_path_token::<D>(); // .
+          let after = self.peek_next_significant_json_path_token::<D>().kind;
+          if after == OreqlSyntaxKind::Star {
+            self.eat_next_significant_json_path_token::<D>();
+            self.builder.finish_node(OreqlSyntaxKind::JsonPathWildcard);
+          } else if matches!(
+            after,
+            OreqlSyntaxKind::Identifier | OreqlSyntaxKind::String
+          ) {
+            self.eat_next_significant_json_path_token::<D>();
+            self.builder.finish_node(OreqlSyntaxKind::JsonPathKey);
+          } else {
+            self.builder.finish_node(OreqlSyntaxKind::JsonPathKey);
           }
         }
         OreqlSyntaxKind::LBracket => {
@@ -69,9 +66,9 @@ impl ParserContext<'_> {
             self.eat_next_significant_json_path_token::<D>(); // ?
             // Consume everything until matching ]
             loop {
-              let k = self.peek_next_significant_json_path_token::<D>().kind;
+              let next_kind = self.peek_next_significant_json_path_token::<D>().kind;
               if matches!(
-                k,
+                next_kind,
                 OreqlSyntaxKind::RBracket | OreqlSyntaxKind::Eof
               ) {
                 break;
@@ -108,11 +105,11 @@ impl ParserContext<'_> {
               self.builder.finish_node(OreqlSyntaxKind::JsonPathSubscript);
             }
           } else {
-            // Unknown bracket content - consume until ]
+            // Unknown bracket content: consume until ]
             loop {
-              let k = self.peek_next_significant_json_path_token::<D>().kind;
+              let next_kind = self.peek_next_significant_json_path_token::<D>().kind;
               if matches!(
-                k,
+                next_kind,
                 OreqlSyntaxKind::RBracket | OreqlSyntaxKind::Eof
               ) {
                 break;

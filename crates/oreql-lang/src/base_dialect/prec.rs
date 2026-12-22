@@ -1,7 +1,7 @@
-//! Operator precedence levels shared across all dialects.
+//! Operator precedence levels shared across all dialects
 //!
-//! These constants must stay in sync with the `infix_operators` table in `DialectParserConfig`.
-//! Use `PREC_<GROUP> + 1` as `min_binding_power` to stop parsing before that group.
+//! These constants must stay in sync with the `infix_operators` table in `DialectParserConfig`
+//! Use `PREC_<GROUP> + 1` as `min_binding_power` to stop parsing before that group
 
 /// Assignment (`:=`)
 pub const ASSIGN: u8 = 10;
@@ -11,13 +11,13 @@ pub const OR: u8 = 20;
 pub const AND: u8 = 30;
 /// Equality (`=`, `!=`, `<=>`)
 pub const EQ: u8 = 40;
-/// Predicates: `IN`, `NOT IN`, `BETWEEN`, `LIKE`, `IS`, `SIMILAR TO`, etc.
+/// Predicates: `IN`, `NOT IN`, `BETWEEN`, `LIKE`, `IS`, `SIMILAR TO`, etc
 pub const PREDICATE: u8 = 50;
 /// Comparison (`<`, `<=`, `>`, `>=`)
 pub const CMP: u8 = 60;
 /// Bitwise (`&`, `|`, `^`)
 pub const BITWISE: u8 = 70;
-/// Additive (`+`, `-`, `MOD`)
+/// Additive (`+`, `-`, `MOD`, `||`)
 pub const ADD: u8 = 80;
 /// Multiplicative (`*`, `/`, `DIV`)
 pub const MUL: u8 = 90;

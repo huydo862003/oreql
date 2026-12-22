@@ -1,0 +1,82 @@
+use super::*;
+
+#[test]
+fn redshift__grant__usage_on_schema__should_parse() {
+  assert_tree!(
+    RedshiftDialect,
+    "GRANT USAGE ON SCHEMA myschema TO user1",
+    r#"(GrantStatement
+  (KeywordGrant "GRANT")
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (KeywordUsage "USAGE")))
+  (GrantTargetClause
+    (Whitespace " ")
+    (KeywordOn "ON")
+    (Whitespace " ")
+    (KeywordSchema "SCHEMA")
+    (Whitespace " ")
+    (Identifier "myschema"))
+  (Whitespace " ")
+  (KeywordTo "TO")
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "user1"))))"#
+  );
+}
+
+#[test]
+fn redshift__grant__temporary_on_database__should_parse() {
+  assert_tree!(
+    RedshiftDialect,
+    "GRANT TEMPORARY ON DATABASE mydb TO user1",
+    r#"(GrantStatement
+  (KeywordGrant "GRANT")
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (KeywordTemporary "TEMPORARY")))
+  (GrantTargetClause
+    (Whitespace " ")
+    (KeywordOn "ON")
+    (Whitespace " ")
+    (KeywordDatabase "DATABASE")
+    (Whitespace " ")
+    (Identifier "mydb"))
+  (Whitespace " ")
+  (KeywordTo "TO")
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "user1"))))"#
+  );
+}
+
+#[test]
+fn redshift__grant__connect_on_database__should_parse() {
+  assert_tree!(
+    RedshiftDialect,
+    "GRANT CONNECT ON DATABASE mydb TO user1",
+    r#"(GrantStatement
+  (KeywordGrant "GRANT")
+  (PrivilegeList
+    (Privilege
+      (Whitespace " ")
+      (Identifier "CONNECT")))
+  (GrantTargetClause
+    (Whitespace " ")
+    (KeywordOn "ON")
+    (Whitespace " ")
+    (KeywordDatabase "DATABASE")
+    (Whitespace " ")
+    (Identifier "mydb"))
+  (Whitespace " ")
+  (KeywordTo "TO")
+  (GranteeList
+    (Grantee
+      (Whitespace " ")
+      (Identifier "user1"))))"#
+  );
+}

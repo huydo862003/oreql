@@ -1,18 +1,25 @@
+mod assertion;
+mod cast;
+mod character_set;
 mod database;
+mod domain;
 mod function;
 mod index;
+mod ordering;
 mod package;
 mod procedure;
+mod property_graph;
 mod schema;
 mod sequence;
 mod table;
 mod trigger;
 mod r#type;
+mod user;
 mod view;
 pub use table::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
-  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, KeyConstraintFeatures,
-  PropertyEqMode, PropertyValueKind, TablePropertyConfig,
+  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, PropertyEqMode,
+  PropertyValueKind, TablePropertyConfig,
 };
 
 use crate::OreqlSyntaxKind;
@@ -22,7 +29,6 @@ use crate::types::SyntaxDispatchTable;
 
 impl ParserContext<'_> {
   /// [Backbone] Parse a `CREATE ...` (or dialect `REPLACE ...`) statement by peeking ahead to match in `creatable_objects`
-  #[inline]
   pub fn parse_create<D: DialectParser>(&mut self, creatable_objects: &SyntaxDispatchTable) {
     debug_assert!(
       matches!(

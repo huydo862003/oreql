@@ -1,0 +1,36 @@
+use super::*;
+
+/// NEXT VALUE FOR sequence - ISO SQL F402
+#[test]
+fn base__next_value_for__simple__should_parse() {
+  assert_expression!(
+    "NEXT VALUE FOR my_seq",
+    r#"(NextValueForExpression
+  (KeywordNext "NEXT")
+  (Whitespace " ")
+  (KeywordValue "VALUE")
+  (Whitespace " ")
+  (KeywordFor "FOR")
+  (Whitespace " ")
+  (Identifier "my_seq"))"#
+  );
+}
+
+/// NEXT VALUE FOR qualified sequence - ISO SQL F402
+#[test]
+fn base__next_value_for__qualified__should_parse() {
+  assert_expression!(
+    "NEXT VALUE FOR schema.my_seq",
+    r#"(NextValueForExpression
+  (KeywordNext "NEXT")
+  (Whitespace " ")
+  (KeywordValue "VALUE")
+  (Whitespace " ")
+  (KeywordFor "FOR")
+  (DotExpression
+    (Whitespace " ")
+    (KeywordSchema "schema")
+    (Dot ".")
+    (Identifier "my_seq")))"#
+  );
+}

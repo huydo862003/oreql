@@ -2,7 +2,7 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
 use crate::dialects::MysqlDialect;
 
-/// Parse MySQL `RENAME {TABLE | TABLES} t1 TO t1_old [, t2 TO t2_new ...]`
+/// [Dispatch handler] Parse MySQL `RENAME {TABLE | TABLES} t1 TO t1_old [, t2 TO t2_new ...]`
 pub fn parse_rename_statement(context: &mut ParserContext<'_>) {
   debug_assert!(context.is_at_significant_kind::<MysqlDialect>(OreqlSyntaxKind::KeywordRename));
   context.builder.start_node();

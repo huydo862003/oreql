@@ -12,7 +12,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] prefix modifiers, e.g `OR REPLACE`
   /// - [2] post-params properties, e.g `RETURNS type`, `LANGUAGE lang`, `AS body`
-  #[inline]
   pub fn parse_create_function<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -52,8 +51,9 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateFunctionStatement);
   }
 
+  /* Config-driven positions */
+
   /// [Backbone] Parse prefix modifiers before `FUNCTION` or `PROCEDURE`, e.g `OR REPLACE`
-  #[inline]
   pub fn parse_create_routine_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -62,7 +62,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `FUNCTION` or `PROCEDURE`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_routine_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -71,7 +70,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-params properties for a routine, e.g `RETURNS type`, `LANGUAGE lang`
-  #[inline]
   pub fn parse_create_routine_properties<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -79,8 +77,9 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+  /* Helpers and dispatch handlers */
+
   /// Parse comma-separated routine parameters: `[IN|OUT|INOUT] name type, ...`
-  #[inline]
   pub(crate) fn parse_create_routine_params<D: DialectParser>(&mut self) {
     loop {
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::RParen)
@@ -110,6 +109,10 @@ impl ParserContext<'_> {
         D::parse_expression(self);
       }
 
+      // Optional VARYING modifier (T-SQL CURSOR VARYING)
+      self.eat_if::<D>(OreqlSyntaxKind::KeywordVarying);
+      // Optional READONLY modifier (T-SQL)
+      self.eat_if::<D>(OreqlSyntaxKind::KeywordReadonly);
       // Optional trailing OUT / OUTPUT modifier (T-SQL)
       if !self.eat_if::<D>(OreqlSyntaxKind::KeywordOutput) {
         self.eat_if::<D>(OreqlSyntaxKind::KeywordOut);
@@ -123,24 +126,55 @@ impl ParserContext<'_> {
     }
   }
 
-  /// [Dispatch handler] `RETURNS type`
-  #[inline]
+  /// [Dispatch handler] `RETURNS [SETOF] type | RETURNS TABLE (col_defs)`
   pub(crate) fn parse_routine_returns<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReturns));
     self.eat_next_significant_token::<D>(); // RETURNS
+    // `RETURNS TABLE (col_name type, ...)` - PostgreSQL table-returning function with explicit columns
+    // Only trigger when TABLE is immediately followed by `(`: otherwise fall through to
+    // parse_data_type so that `RETURNS TABLE` without column list (e.g T-SQL) wraps TABLE in DataType
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTable)
+      && self.peek_nth_significant_token::<D>(1).kind == OreqlSyntaxKind::LParen
+    {
+      self.eat_next_significant_token::<D>(); // TABLE
+      self.eat_next_significant_token::<D>(); // (
+      while !matches!(
+        self.next_significant_kind::<D>(),
+        OreqlSyntaxKind::RParen | OreqlSyntaxKind::Eof
+      ) {
+        self.parse_non_cta_column_definition::<D>();
+        if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+          break;
+        }
+      }
+      self.eat_if::<D>(OreqlSyntaxKind::RParen);
+      return;
+    }
+    // `RETURNS SETOF type` - PostgreSQL set-returning function
+    // SETOF is not a keyword, appears as an identifier
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::Identifier
+    ) {
+      let string = {
+        let peek = self.peek_next_significant_token::<D>();
+        peek.string
+      };
+      if string.get(self.string_pool).eq_ignore_ascii_case(b"SETOF") {
+        self.eat_next_significant_token::<D>(); // SETOF (identifier)
+      }
+    }
     D::parse_data_type(self);
   }
 
   /// [Dispatch handler] `LANGUAGE identifier`
-  #[inline]
   pub(crate) fn parse_routine_language<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLanguage));
     self.eat_next_significant_token::<D>(); // LANGUAGE
     D::parse_identifier(self);
   }
 
-  /// [Dispatch handler] `AS body` - parses string literal, heredoc string, or BEGIN...END block
-  #[inline]
+  /// [Dispatch handler] `AS body`: parses string literal, heredoc string, or BEGIN...END block
   pub(crate) fn parse_routine_as_body<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAs));
     self.eat_next_significant_token::<D>(); // AS
@@ -158,6 +192,10 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::KeywordBegin => {
         self.parse_routine_begin_end_block::<D>();
       }
+      // Parenthesized expression body, e.g BigQuery `AS (x + y)`
+      OreqlSyntaxKind::LParen => {
+        D::parse_expression(self);
+      }
       // Unknown body form: emit specific diagnostic and recover without duplicate error
       _ => {
         let range = self.peek_next_significant_token::<D>().string;
@@ -174,13 +212,16 @@ impl ParserContext<'_> {
   }
 
   /// Parse a `BEGIN ... END` block, tracking nested `BEGIN` and `CASE` blocks
-  #[inline]
   pub(crate) fn parse_routine_begin_end_block<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordBegin));
     self.eat_next_significant_token::<D>(); // BEGIN
+
+    // Track nesting depth for BEGIN/CASE blocks
     let mut depth: usize = 1;
     while depth > 0 {
       let next = self.next_significant_kind::<D>();
+
+      // Handle unexpected EOF
       if next == OreqlSyntaxKind::Eof {
         let peek = self.peek_next_significant_token::<D>();
         let start = peek.string.start_byte_offset;
@@ -192,6 +233,7 @@ impl ParserContext<'_> {
         );
         break;
       }
+      // Track nested BEGIN/CASE to match correct END
       if matches!(
         next,
         OreqlSyntaxKind::KeywordBegin | OreqlSyntaxKind::KeywordCase
@@ -210,6 +252,7 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::base_dialect::DialectParser;
   use crate::base_dialect::context::ParserContext;
@@ -217,7 +260,7 @@ mod tests {
   use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
 
   #[test]
-  fn create_function_returns_language() {
+  fn create_function_returns_language__should_parse() {
     assert_tree!(
       "CREATE FUNCTION f(x INT) RETURNS INT LANGUAGE SQL AS 'SELECT x + 1'",
       r#"(CreateFunctionStatement
@@ -250,7 +293,7 @@ mod tests {
   }
 
   #[test]
-  fn create_or_replace_function() {
+  fn create_or_replace_function__should_parse() {
     assert_tree!(
       "CREATE OR REPLACE FUNCTION f() RETURNS VOID LANGUAGE plpgsql AS 'BEGIN NULL; END;'",
       r#"(CreateFunctionStatement
@@ -282,7 +325,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function() {
+  fn create_function__should_parse() {
     assert_tree!(
       "CREATE FUNCTION f() RETURNS INT LANGUAGE SQL AS 'SELECT 1'",
       r#"(CreateFunctionStatement
@@ -310,7 +353,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function_begin_with_nested_case_end() {
+  fn create_function_begin_with_nested_case_end__should_parse() {
     assert_tree!(
       "CREATE FUNCTION f() RETURNS INT AS BEGIN SELECT CASE WHEN 1 THEN 2 END; END",
       r#"(CreateFunctionStatement
@@ -351,7 +394,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function_unclosed_begin_emits_diagnostic() {
+  fn create_function_unclosed_begin__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("CREATE FUNCTION f() RETURNS INT AS BEGIN SELECT 1");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
@@ -366,7 +409,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function_if_not_exists_default_param_direct_begin() {
+  fn create_function_if_not_exists_default_param_direct_begin__should_parse() {
     assert_tree!(
       "CREATE FUNCTION IF NOT EXISTS f(x INT DEFAULT 0) RETURNS INT BEGIN SELECT x; END",
       r#"(CreateFunctionStatement
@@ -412,7 +455,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function_invalid_as_body_emits_single_diagnostic() {
+  fn create_function_invalid_as_body_emits_single_diagnostic__should_parse() {
     let pool = OreqlStringPool::new("CREATE FUNCTION f() RETURNS INT AS 123");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);

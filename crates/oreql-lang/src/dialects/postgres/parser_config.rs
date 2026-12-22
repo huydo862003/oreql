@@ -1,8 +1,11 @@
 use std::sync::LazyLock;
 
 use crate::OreqlSyntaxKind::*;
-use crate::base_dialect::{DialectParser, DialectParserConfig};
+use crate::base_dialect::{
+  DialectParser, DialectParserConfig, ObjectHandlerConfig, ObjectTargetKind,
+};
 use crate::dialects::PostgresDialect;
+use crate::dialects::postgres::handlers::parse_create_index_column_opclass;
 use crate::types::{
   DispatchTable, InfixOperator, PostfixOperator, SyntaxDispatchEntry, SyntaxDispatchTable,
   SyntaxKindMap,
@@ -10,7 +13,9 @@ use crate::types::{
 
 pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>> =
   LazyLock::new(|| {
+    let base = DialectParserConfig::<PostgresDialect>::default();
     DialectParserConfig::builder()
+      .with_create_index_post_column_handler(Some(parse_create_index_column_opclass))
       // Infix operators: base set plus Postgres-specific
       .with_infix_operators(DispatchTable::from_entries(&[
         // Symbol operators (same as base)
@@ -18,7 +23,9 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
         (&[KeywordOr], InfixOperator::left(20)),
         (&[KeywordAnd], InfixOperator::left(30)),
         (&[Eq], InfixOperator::left(40)),
+        (&[DEq], InfixOperator::left(40)),
         (&[Neq], InfixOperator::left(40)),
+        (&[LtGt], InfixOperator::left(40)),
         (&[NullSafeEq], InfixOperator::left(40)),
         (&[Gt], InfixOperator::left(60)),
         (&[Gte], InfixOperator::left(60)),
@@ -141,27 +148,15 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
           }),
         ),
         (
-          &[KeywordRlike],
+          &[KeywordRegexp],
           InfixOperator::handler(50, |context, config| {
             context.parse_rlike_expression::<PostgresDialect>(config)
           }),
         ),
         (
-          &[KeywordNot, KeywordRlike],
+          &[KeywordNot, KeywordRegexp],
           InfixOperator::handler(50, |context, config| {
             context.parse_rlike_expression::<PostgresDialect>(config)
-          }),
-        ),
-        (
-          &[KeywordGlob],
-          InfixOperator::handler(50, |context, config| {
-            context.parse_glob_expression::<PostgresDialect>(config)
-          }),
-        ),
-        (
-          &[KeywordNot, KeywordGlob],
-          InfixOperator::handler(50, |context, config| {
-            context.parse_glob_expression::<PostgresDialect>(config)
           }),
         ),
         (
@@ -232,8 +227,10 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
           }),
         ),
         (
-          &[KeywordAtTimeZone],
-          InfixOperator::left(110),
+          &[KeywordAt, KeywordTime, KeywordZone],
+          InfixOperator::handler(110, |context, config| {
+            context.parse_at_time_zone_expression::<PostgresDialect>(config)
+          }),
         ),
       ]))
       // BEGIN post keyword: TRANSACTION, WORK
@@ -251,6 +248,10 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
       .with_vacuum_prefix_modifiers(SyntaxDispatchTable::from_entries(&[
         (
           &[KeywordFull],
+          SyntaxDispatchEntry::keyword(1),
+        ),
+        (
+          &[KeywordVerbose],
           SyntaxDispatchEntry::keyword(1),
         ),
         (
@@ -280,12 +281,18 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
           SyntaxDispatchEntry::handler(20, PostgresDialect::parse_where_clause),
         ),
       ]))
-      // CREATE TRIGGER post-ON: FOR EACH ROW/STATEMENT, WHEN clause
+      // CREATE TRIGGER post-ON: FOR EACH ROW/STATEMENT, REFERENCING, WHEN clause
       .with_create_trigger_post_on_properties(SyntaxDispatchTable::from_entries(&[
         (
           &[KeywordFor],
           SyntaxDispatchEntry::handler(1, |context| {
             context.parse_trigger_granularity::<PostgresDialect>()
+          }),
+        ),
+        (
+          &[KeywordReferencing],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.parse_trigger_referencing_clause::<PostgresDialect>()
           }),
         ),
         (
@@ -384,6 +391,10 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
         // TCL
         (
           &[KeywordBegin],
+          SyntaxDispatchEntry::handler(1, PostgresDialect::parse_begin),
+        ),
+        (
+          &[KeywordStart],
           SyntaxDispatchEntry::handler(1, PostgresDialect::parse_begin),
         ),
         (
@@ -510,13 +521,6 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
           ),
         ),
         (
-          &[KeywordPragma],
-          SyntaxDispatchEntry::handler(
-            1,
-            PostgresDialect::parse_pragma_statement,
-          ),
-        ),
-        (
           &[KeywordKill],
           SyntaxDispatchEntry::handler(1, PostgresDialect::parse_kill_statement),
         ),
@@ -557,35 +561,66 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
             PostgresDialect::parse_table_statement,
           ),
         ),
+        // Postgres-specific admin statements
+        (
+          &[KeywordCheckpoint],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_postgres_checkpoint_statement,
+          ),
+        ),
+        (
+          &[KeywordCluster],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_cluster_statement,
+          ),
+        ),
+        (
+          &[KeywordUnlisten],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_unlisten_statement,
+          ),
+        ),
+        (
+          &[KeywordDiscard],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_discard_statement,
+          ),
+        ),
+        (
+          &[KeywordSecurity, KeywordLabel],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_security_label_statement,
+          ),
+        ),
+        (
+          &[KeywordPrepare],
+          SyntaxDispatchEntry::handler(
+            1,
+            PostgresDialect::parse_prepare_statement,
+          ),
+        ),
       ]))
       // CTE modifiers: MATERIALIZED, NOT MATERIALIZED
       .with_cte_modifiers(SyntaxDispatchTable::from_entries(&[
         (
           &[KeywordMaterialized],
-          SyntaxDispatchEntry::keyword(10),
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_materialized_clause::<PostgresDialect>()
+          }),
         ),
         (
           &[KeywordNot, KeywordMaterialized],
-          SyntaxDispatchEntry::keyword(10),
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_materialized_clause::<PostgresDialect>()
+          }),
         ),
       ]))
-      // CTE post-query clauses: SEARCH ..., CYCLE ...
-      .with_cte_post_query_clauses(SyntaxDispatchTable::from_entries(&[
-        (
-          &[KeywordSearch],
-          SyntaxDispatchEntry::handler(
-            10,
-            PostgresDialect::parse_cte_search_clause,
-          ),
-        ),
-        (
-          &[KeywordCycle],
-          SyntaxDispatchEntry::handler(
-            20,
-            PostgresDialect::parse_cte_cycle_clause,
-          ),
-        ),
-      ]))
+      // CTE post-query clauses: SEARCH ..., CYCLE
       // Table expression postfixes: add WITH ORDINALITY
       .extend_table_expression_postfixes(&[(
         &[KeywordWith, KeywordOrdinality],
@@ -594,15 +629,21 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
           super::handlers::parse_with_ordinality_postfix,
         ),
       )])
-      // CREATE INDEX post-body: add NULLS [NOT] DISTINCT, WITH (...), TABLESPACE ...
+      // CREATE INDEX post-body: add NULLS [NOT] DISTINCT, WITH (...), TABLESPACE
       .extend_create_index_post_body_properties(&[
         (
           &[KeywordNulls, KeywordNot, KeywordDistinct],
-          SyntaxDispatchEntry::keyword(15),
+          SyntaxDispatchEntry::handler(
+            15,
+            super::handlers::parse_nulls_distinct_clause,
+          ),
         ),
         (
           &[KeywordNulls, KeywordDistinct],
-          SyntaxDispatchEntry::keyword(15),
+          SyntaxDispatchEntry::handler(
+            15,
+            super::handlers::parse_nulls_distinct_clause,
+          ),
         ),
         (
           &[KeywordWith],
@@ -622,15 +663,30 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
       .extend_create_view_post_body_properties(&[
         (
           &[KeywordWith, KeywordNo, KeywordData],
-          SyntaxDispatchEntry::keyword(1),
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.parse_with_data_clause::<PostgresDialect>()
+          }),
         ),
         (
           &[KeywordWith, KeywordData],
-          SyntaxDispatchEntry::keyword(1),
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.parse_with_data_clause::<PostgresDialect>()
+          }),
         ),
       ])
       // CREATE <object> dispatch: add POLICY, RULE
       .extend_creatable_objects(&[
+        (
+          &[KeywordExtension],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_create_extension,
+          ),
+        ),
+        (
+          &[KeywordDomain],
+          SyntaxDispatchEntry::handler(1, super::handlers::parse_create_domain),
+        ),
         (
           &[KeywordPolicy],
           SyntaxDispatchEntry::handler(
@@ -664,18 +720,23 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
           ),
         ),
         (
-          &[KeywordRename, KeywordConstraint],
+          &[KeywordDetach, KeywordPartition],
           SyntaxDispatchEntry::handler(
             10,
-            super::handlers::parse_alter_table_rename_constraint,
+            super::handlers::parse_alter_table_detach_partition,
           ),
         ),
         (
+          &[KeywordRename, KeywordConstraint],
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_alter_table_rename_constraint::<PostgresDialect>()
+          }),
+        ),
+        (
           &[KeywordValidate, KeywordConstraint],
-          SyntaxDispatchEntry::handler(
-            10,
-            super::handlers::parse_alter_table_validate_constraint,
-          ),
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_alter_table_validate_constraint::<PostgresDialect>()
+          }),
         ),
         (
           &[KeywordEnable, KeywordRow, KeywordLevel, KeywordSecurity],
@@ -711,13 +772,95 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
             super::handlers::parse_alter_table_row_level_security,
           ),
         ),
+        (
+          &[KeywordOwner],
+          SyntaxDispatchEntry::handler(
+            10,
+            super::handlers::parse_postgres_sequence_owner_to,
+          ),
+        ),
+        (
+          &[KeywordEnable, KeywordTrigger],
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_alter_enable_trigger::<PostgresDialect>()
+          }),
+        ),
+        (
+          &[KeywordDisable, KeywordTrigger],
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_alter_disable_trigger::<PostgresDialect>()
+          }),
+        ),
+        (
+          &[KeywordReset],
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_alter_table_reset::<PostgresDialect>()
+          }),
+        ),
+      ])
+      // ALTER SEQUENCE actions: RESTART, INCREMENT BY, OWNED BY
+      // ALTER TYPE actions: ADD VALUE, RENAME VALUE, ADD ATTRIBUTE, DROP ATTRIBUTE
+      .extend_alter_object_actions(&[
+        (
+          &[KeywordRestart],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_postgres_sequence_restart,
+          ),
+        ),
+        (
+          &[KeywordIncrement],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_postgres_sequence_increment,
+          ),
+        ),
+        (
+          &[KeywordOwned],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_postgres_sequence_owned_by,
+          ),
+        ),
+        (
+          &[KeywordOwner],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_postgres_sequence_owner_to,
+          ),
+        ),
+        (
+          &[KeywordAdd, KeywordValue],
+          SyntaxDispatchEntry::handler(
+            2,
+            super::handlers::parse_postgres_type_add_value,
+          ),
+        ),
+        (
+          &[KeywordRename, KeywordValue],
+          SyntaxDispatchEntry::handler(
+            2,
+            super::handlers::parse_postgres_type_rename_value,
+          ),
+        ),
+        (
+          &[KeywordAdd],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_postgres_type_add_attribute,
+          ),
+        ),
+        (
+          &[KeywordDrop],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_postgres_type_drop_attribute,
+          ),
+        ),
       ])
       // GRANT/REVOKE target dispatch
-      .with_grant_target_kinds(SyntaxDispatchTable::from_entries(&[
-        (
-          &[KeywordTable],
-          SyntaxDispatchEntry::keyword(1),
-        ),
+      // GRANT/REVOKE target dispatch: extend base with ALL and TABLES (batch grant)
+      .with_grant_target_kinds(base.grant_target_kinds.extend(&[
         (
           &[KeywordTables],
           SyntaxDispatchEntry::handler(1, |context| {
@@ -725,70 +868,55 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
           }),
         ),
         (
-          &[KeywordDatabase],
-          SyntaxDispatchEntry::handler(1, |context| {
-            context.parse_grant_database_target::<PostgresDialect>()
-          }),
-        ),
-        (
-          &[KeywordSchema],
-          SyntaxDispatchEntry::handler(1, |context| {
-            context.parse_grant_schema_target::<PostgresDialect>()
-          }),
-        ),
-        (
-          &[KeywordFunction],
-          SyntaxDispatchEntry::handler(1, |context| {
-            context.parse_grant_function_target::<PostgresDialect>()
-          }),
-        ),
-        (
-          &[KeywordProcedure],
-          SyntaxDispatchEntry::handler(1, |context| {
-            context.parse_grant_function_target::<PostgresDialect>()
-          }),
-        ),
-        (
-          &[KeywordSequence],
-          SyntaxDispatchEntry::keyword(1),
-        ),
-        (
-          &[KeywordType],
-          SyntaxDispatchEntry::handler(1, |context| {
-            context.parse_grant_type_target::<PostgresDialect>()
-          }),
-        ),
-        (
           &[KeywordAll],
           SyntaxDispatchEntry::keyword(1),
         ),
       ]))
-      // REVOKE prefix: GRANT OPTION FOR
-      .with_revoke_prefix_modifiers(SyntaxDispatchTable::from_entries(&[(
-        &[KeywordGrant, KeywordOption, KeywordFor],
-        SyntaxDispatchEntry::keyword(3),
-      )]))
-      // GRANT post-grantee: WITH GRANT OPTION
-      .with_grant_post_grantee_properties(SyntaxDispatchTable::from_entries(&[(
-        &[KeywordWith, KeywordGrant, KeywordOption],
-        SyntaxDispatchEntry::keyword(3),
-      )]))
-      // REVOKE post-grantee: CASCADE, RESTRICT
-      .with_revoke_post_grantee_properties(SyntaxDispatchTable::from_entries(&[
-        (
-          &[KeywordCascade],
-          SyntaxDispatchEntry::handler(1, |context| {
-            context.parse_drop_behavior_clause::<PostgresDialect>()
-          }),
-        ),
-        (
-          &[KeywordRestrict],
-          SyntaxDispatchEntry::handler(1, |context| {
-            context.parse_drop_behavior_clause::<PostgresDialect>()
-          }),
-        ),
-      ]))
       // Postfix: -> uses JsonAccessExpression instead of LambdaExpression
+      // EXPLAIN VERBOSE
+      .extend_explain_prefix_modifiers(&[(
+        &[KeywordVerbose],
+        SyntaxDispatchEntry::keyword(10),
+      )])
+      // DROP DOMAIN [IF EXISTS] name [CASCADE | RESTRICT]
+      .with_drop_objects(
+        DialectParserConfig::<PostgresDialect>::default()
+          .drop_objects
+          .extend(&[
+            (
+              &[KeywordExtension],
+              SyntaxDispatchEntry::handler(1, |context| {
+                context.parse_drop_object::<PostgresDialect>(&ObjectHandlerConfig {
+                  prefix: &[KeywordExtension],
+                  node_kind: DropExtensionStatement,
+                  target_kind: ObjectTargetKind::Table,
+                })
+              }),
+            ),
+            (
+              &[KeywordDomain],
+              SyntaxDispatchEntry::handler(1, |context| {
+                context.parse_drop_object::<PostgresDialect>(&ObjectHandlerConfig {
+                  prefix: &[KeywordDomain],
+                  node_kind: DropDomainStatement,
+                  target_kind: ObjectTargetKind::Table,
+                })
+              }),
+            ),
+          ]),
+      )
+      // DROP INDEX CONCURRENTLY
+      .extend_drop_postfix_modifiers(&[(
+        &[KeywordConcurrently],
+        SyntaxDispatchEntry::keyword(10),
+      )])
+      // DROP FUNCTION f(INTEGER, TEXT): consume parenthesized param types
+      .extend_drop_post_name_properties(&[(
+        &[LParen],
+        SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_parenthesized_expression_list::<PostgresDialect>();
+        }),
+      )])
       .with_postfix_operator_precedence({
         let map: SyntaxKindMap<PostfixOperator> = [
           (
@@ -800,11 +928,346 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
           ),
           (FatArrow, PostfixOperator::new(10)),
           (LParen, PostfixOperator::new(100)),
-          (LBracket, PostfixOperator::new(100)),
+          (
+            LBracket,
+            PostfixOperator {
+              precedence: 100,
+              parse_fn: Some(super::handlers::parse_subscript_or_slice),
+            },
+          ),
         ]
         .into_iter()
         .collect();
         map
       })
+      // CREATE FUNCTION properties: Postgres-specific modifiers
+      // CALLED ON NULL INPUT / STRICT (= RETURNS NULL ON NULL INPUT) / SECURITY DEFINER / COST / PARALLEL
+      .with_create_function_properties(
+        DialectParserConfig::<PostgresDialect>::default()
+          .create_function_properties
+          .extend(&[
+            (
+              &[KeywordCalled],
+              // CALLED ON NULL INPUT
+              SyntaxDispatchEntry::handler(
+                15,
+                super::handlers::parse_postgres_called_on_null_input,
+              ),
+            ),
+            (
+              &[KeywordReturns, KeywordNull],
+              // RETURNS NULL ON NULL INPUT
+              SyntaxDispatchEntry::handler(
+                15,
+                super::handlers::parse_postgres_returns_null_on_null_input,
+              ),
+            ),
+            (
+              &[KeywordStrict],
+              SyntaxDispatchEntry::keyword(15), // STRICT (shorthand for RETURNS NULL ON NULL INPUT)
+            ),
+            (
+              &[KeywordSecurity],
+              // SECURITY DEFINER / SECURITY INVOKER: eat SECURITY then optionally DEFINER/INVOKER identifier
+              SyntaxDispatchEntry::handler(15, |context| {
+                context.eat_next_significant_token::<PostgresDialect>(); // SECURITY
+                // DEFINER / INVOKER appear as identifiers
+                if matches!(
+                  context.next_significant_kind::<PostgresDialect>(),
+                  Identifier
+                ) {
+                  context.eat_next_significant_token::<PostgresDialect>(); // DEFINER or INVOKER
+                }
+              }),
+            ),
+            (
+              &[KeywordExternal],
+              // EXTERNAL SECURITY DEFINER / EXTERNAL SECURITY INVOKER
+              SyntaxDispatchEntry::handler(15, |context| {
+                context.eat_next_significant_token::<PostgresDialect>(); // EXTERNAL
+                if context.eat_if::<PostgresDialect>(KeywordSecurity)
+                  && matches!(
+                    context.next_significant_kind::<PostgresDialect>(),
+                    Identifier
+                  )
+                {
+                  context.eat_next_significant_token::<PostgresDialect>(); // DEFINER or INVOKER
+                }
+              }),
+            ),
+            (
+              &[KeywordCost],
+              SyntaxDispatchEntry::handler(15, |context| {
+                context.eat_next_significant_token::<PostgresDialect>(); // COST
+                PostgresDialect::parse_expression(context); // number
+              }),
+            ),
+            (
+              &[KeywordRows],
+              SyntaxDispatchEntry::handler(15, |context| {
+                context.eat_next_significant_token::<PostgresDialect>(); // ROWS
+                PostgresDialect::parse_expression(context); // number
+              }),
+            ),
+            (
+              &[KeywordParallel],
+              SyntaxDispatchEntry::keyword(15), // PARALLEL UNSAFE / SAFE / RESTRICTED
+            ),
+            (
+              &[KeywordWindow],
+              SyntaxDispatchEntry::keyword(15), // WINDOW
+            ),
+            (
+              &[KeywordImmutable],
+              SyntaxDispatchEntry::keyword(15), // IMMUTABLE
+            ),
+            (
+              &[KeywordStable],
+              SyntaxDispatchEntry::keyword(15), // STABLE
+            ),
+            (
+              &[KeywordExternal],
+              SyntaxDispatchEntry::keyword(15), // EXTERNAL
+            ),
+            (
+              &[KeywordSet],
+              SyntaxDispatchEntry::handler(15, |context| {
+                context.eat_next_significant_token::<PostgresDialect>(); // SET
+                PostgresDialect::parse_expression(context); // config param = value
+              }),
+            ),
+          ]),
+      )
+      .with_create_procedure_properties(
+        DialectParserConfig::<PostgresDialect>::default()
+          .create_procedure_properties
+          .extend(&[
+            (
+              &[KeywordSecurity],
+              SyntaxDispatchEntry::keyword(15),
+            ),
+            (
+              &[KeywordExternal],
+              SyntaxDispatchEntry::keyword(15),
+            ),
+            (
+              &[KeywordSet],
+              SyntaxDispatchEntry::handler(15, |context| {
+                context.eat_next_significant_token::<PostgresDialect>(); // SET
+                PostgresDialect::parse_expression(context);
+              }),
+            ),
+          ]),
+      )
+      // CREATE USER post-name: extends base (IDENTIFIED BY) with Postgres role options
+      .with_create_user_properties(
+        DialectParserConfig::<PostgresDialect>::default()
+          .create_user_properties
+          .extend(&[
+            (
+              &[KeywordWith],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[Identifier],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[String],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[Number],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordNull],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordTo],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (&[Eq], SyntaxDispatchEntry::keyword(1)),
+            (
+              &[KeywordSet],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordReset],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordReplication],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordInherit],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+          ]),
+      )
+      // CREATE ROLE post-name: same Postgres role options
+      .with_create_role_properties(
+        DialectParserConfig::<PostgresDialect>::default()
+          .create_role_properties
+          .extend(&[
+            (
+              &[KeywordWith],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[Identifier],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[String],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[Number],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordNull],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordTo],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (&[Eq], SyntaxDispatchEntry::keyword(1)),
+            (
+              &[KeywordSet],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordReset],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordReplication],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordInherit],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+          ]),
+      )
+      // ALTER USER post-name: extends base (RENAME TO, IDENTIFIED BY) with Postgres role options
+      .with_alter_user_properties(
+        DialectParserConfig::<PostgresDialect>::default()
+          .alter_user_properties
+          .extend(&[
+            (
+              &[KeywordWith],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[Identifier],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[String],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[Number],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordNull],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordTo],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (&[Eq], SyntaxDispatchEntry::keyword(1)),
+            (
+              &[KeywordSet],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordReset],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordReplication],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordInherit],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+          ]),
+      )
+      // ALTER ROLE post-name: extends base (RENAME TO) with Postgres role options and SET config
+      .with_alter_role_properties(
+        DialectParserConfig::<PostgresDialect>::default()
+          .alter_role_properties
+          .extend(&[
+            (
+              &[KeywordWith],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[Identifier],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[String],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[Number],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordNull],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordTo],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (&[Eq], SyntaxDispatchEntry::keyword(1)),
+            (
+              &[KeywordSet],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordReset],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordReplication],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+            (
+              &[KeywordInherit],
+              SyntaxDispatchEntry::keyword(1),
+            ),
+          ]),
+      )
+      .extend_create_table_post_schema_properties(&[(
+        &[KeywordWith, KeywordOids],
+        SyntaxDispatchEntry::unique_handler(1, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<PostgresDialect>(); // WITH
+          context.eat_next_significant_token::<PostgresDialect>(); // OIDS
+          context.builder.finish_node(WithOidsClause);
+        }),
+      )])
+      .extend_create_sequence_properties(&[(
+        // Postgres allows START n (without WITH) in addition to START WITH n
+        &[KeywordStart],
+        SyntaxDispatchEntry::handler(1, |context| {
+          context.eat_next_significant_token::<PostgresDialect>(); // START
+          context.eat_if::<PostgresDialect>(KeywordWith);
+          PostgresDialect::parse_expression(context);
+        }),
+      )])
       .build()
   });

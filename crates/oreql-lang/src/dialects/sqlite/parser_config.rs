@@ -19,7 +19,9 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
         (&[KeywordOr], InfixOperator::left(20)),
         (&[KeywordAnd], InfixOperator::left(30)),
         (&[Eq], InfixOperator::left(40)),
+        (&[DEq], InfixOperator::left(40)),
         (&[Neq], InfixOperator::left(40)),
+        (&[LtGt], InfixOperator::left(40)),
         (&[NullSafeEq], InfixOperator::left(40)),
         (&[Gt], InfixOperator::left(60)),
         (&[Gte], InfixOperator::left(60)),
@@ -117,7 +119,19 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
           }),
         ),
         (
+          &[KeywordRegexp],
+          InfixOperator::handler(50, |context, config| {
+            context.parse_rlike_expression::<SqliteDialect>(config)
+          }),
+        ),
+        (
           &[KeywordNot, KeywordRlike],
+          InfixOperator::handler(50, |context, config| {
+            context.parse_rlike_expression::<SqliteDialect>(config)
+          }),
+        ),
+        (
+          &[KeywordNot, KeywordRegexp],
           InfixOperator::handler(50, |context, config| {
             context.parse_rlike_expression::<SqliteDialect>(config)
           }),
@@ -210,8 +224,10 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
           }),
         ),
         (
-          &[KeywordAtTimeZone],
-          InfixOperator::left(110),
+          &[KeywordAt, KeywordTime, KeywordZone],
+          InfixOperator::handler(110, |context, config| {
+            context.parse_at_time_zone_expression::<SqliteDialect>(config)
+          }),
         ),
       ]))
       // Postfix operators: add ISNULL, NOTNULL
@@ -253,18 +269,6 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
           &[KeywordCast],
           crate::types::PrefixOperator::handler(0, |context, config| {
             context.parse_cast_expression::<SqliteDialect>(config)
-          }),
-        ),
-        (
-          &[KeywordTryCast],
-          crate::types::PrefixOperator::handler(0, |context, config| {
-            context.parse_try_cast_expression::<SqliteDialect>(config)
-          }),
-        ),
-        (
-          &[KeywordSafeCast],
-          crate::types::PrefixOperator::handler(0, |context, config| {
-            context.parse_try_cast_expression::<SqliteDialect>(config)
           }),
         ),
         (
@@ -338,7 +342,7 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
           }),
         ),
         (
-          &[KeywordList],
+          &[KeywordList, LBracket],
           crate::types::PrefixOperator::handler(0, |context, config| {
             context.parse_array_expression::<SqliteDialect>(config)
           }),
@@ -369,6 +373,12 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
         ),
         (
           &[KeywordSubstring],
+          crate::types::PrefixOperator::handler(0, |context, config| {
+            context.parse_substring_expression::<SqliteDialect>(config)
+          }),
+        ),
+        (
+          &[KeywordSubstr],
           crate::types::PrefixOperator::handler(0, |context, config| {
             context.parse_substring_expression::<SqliteDialect>(config)
           }),
@@ -526,12 +536,12 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
         ),
         (
           &[KeywordCommit],
-          SyntaxDispatchEntry::handler(1, SqliteDialect::parse_commit),
+          SyntaxDispatchEntry::handler(1, super::handlers::parse_sqlite_commit),
         ),
-        // SQLite: END is an alias for COMMIT
+        // SQLite END is an alias for COMMIT
         (
           &[KeywordEnd],
-          SyntaxDispatchEntry::handler(1, SqliteDialect::parse_commit),
+          SyntaxDispatchEntry::handler(1, super::handlers::parse_sqlite_commit),
         ),
         (
           &[KeywordRollback],
@@ -584,7 +594,10 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
         ),
         (
           &[KeywordPragma],
-          SyntaxDispatchEntry::handler(1, SqliteDialect::parse_pragma_statement),
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_sqlite_pragma_statement,
+          ),
         ),
         (
           &[KeywordAttach],
@@ -601,12 +614,96 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
       .with_cte_modifiers(SyntaxDispatchTable::from_entries(&[
         (
           &[KeywordMaterialized],
-          SyntaxDispatchEntry::keyword(10),
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_materialized_clause::<SqliteDialect>()
+          }),
         ),
         (
           &[KeywordNot, KeywordMaterialized],
-          SyntaxDispatchEntry::keyword(10),
+          SyntaxDispatchEntry::handler(10, |context| {
+            context.parse_materialized_clause::<SqliteDialect>()
+          }),
         ),
       ]))
+      // USING module(args): extend to consume parenthesized module arguments
+      .extend_create_table_post_body_properties(&[(
+        &[KeywordUsing],
+        SyntaxDispatchEntry::handler(1, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<SqliteDialect>(); // USING
+          SqliteDialect::parse_identifier(context); // module name
+          if context.is_at_significant_kind::<SqliteDialect>(LParen) {
+            context.parse_parenthesized_expression_list::<SqliteDialect>();
+          }
+          context.builder.finish_node(UsingProperty);
+        }),
+      )])
+      // INDEXED BY idx / NOT INDEXED: consume after FROM clause in SELECT
+      .extend_select_post_from_clauses(&[
+        (
+          &[KeywordIndexedBy],
+          SyntaxDispatchEntry::handler(5, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // INDEXED BY
+            SqliteDialect::parse_identifier(context); // index name
+          }),
+        ),
+        (
+          &[KeywordNotIndexed],
+          SyntaxDispatchEntry::handler(5, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // NOT INDEXED
+          }),
+        ),
+      ])
+      // INDEXED BY idx / NOT INDEXED: consume after table in UPDATE (before SET)
+      .extend_update_post_table_clauses(&[
+        (
+          &[KeywordIndexedBy],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // INDEXED BY
+            SqliteDialect::parse_identifier(context); // index name
+          }),
+        ),
+        (
+          &[KeywordNotIndexed],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // NOT INDEXED
+          }),
+        ),
+      ])
+      // INDEXED BY idx / NOT INDEXED: consume after FROM clause in DELETE
+      // OFFSET after LIMIT in SQLite DELETE (SQLite grammar: LIMIT expr [OFFSET|, expr])
+      .extend_delete_post_from_clauses(&[
+        (
+          &[KeywordIndexedBy],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // INDEXED BY
+            SqliteDialect::parse_identifier(context); // index name
+          }),
+        ),
+        (
+          &[KeywordNotIndexed],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // NOT INDEXED
+          }),
+        ),
+        (
+          &[KeywordOffset],
+          SyntaxDispatchEntry::unique_handler(45, SqliteDialect::parse_offset_clause),
+        ),
+      ])
+      // OFFSET after LIMIT in SQLite UPDATE (SQLite grammar: LIMIT expr [OFFSET|, expr])
+      .extend_update_post_set_clauses(&[(
+        &[KeywordOffset],
+        SyntaxDispatchEntry::unique_handler(45, SqliteDialect::parse_offset_clause),
+      )])
+      // SQLite EXPLAIN QUERY PLAN prefix
+      .extend_explain_prefix_modifiers(&[(
+        &[KeywordQuery, KeywordPlan],
+        SyntaxDispatchEntry::keyword(1),
+      )])
+      // SQLite custom post-schema handler: STRICT, WITHOUT ROWID, comma-separated list
+      .with_create_table_post_schema_handler(Some(
+        super::handlers::parse_sqlite_create_table_post_schema,
+      ))
       .build()
   });

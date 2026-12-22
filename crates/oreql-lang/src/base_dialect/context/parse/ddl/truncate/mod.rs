@@ -12,7 +12,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] postfix modifiers, e.g `IF EXISTS`, `ONLY`
   /// - [2] post-name properties, e.g `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_truncate<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTruncate));
@@ -38,7 +37,6 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse postfix modifiers after `TRUNCATE [TABLE]`, e.g `IF EXISTS`, `ONLY`
-  #[inline]
   pub fn parse_truncate_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -47,18 +45,18 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for TRUNCATE, e.g `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_truncate_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn truncate_table() {
+  fn truncate_table__should_parse() {
     assert_tree!(
       "TRUNCATE TABLE t",
       r#"(TruncateTableStatement
@@ -71,7 +69,7 @@ mod tests {
   }
 
   #[test]
-  fn truncate_multiple() {
+  fn truncate_multiple__should_parse() {
     assert_tree!(
       "TRUNCATE t, u",
       r#"(TruncateTableStatement
@@ -85,7 +83,7 @@ mod tests {
   }
 
   #[test]
-  fn truncate_keyword_as_table_name() {
+  fn truncate_keyword_as_table_name__should_parse() {
     assert_tree!(
       "TRUNCATE TABLE access",
       r#"(TruncateTableStatement
@@ -98,7 +96,7 @@ mod tests {
   }
 
   #[test]
-  fn truncate_keyword_forward_as_table_name() {
+  fn truncate_keyword_forward_as_table_name__should_parse() {
     assert_tree!(
       "TRUNCATE forward, backward",
       r#"(TruncateTableStatement

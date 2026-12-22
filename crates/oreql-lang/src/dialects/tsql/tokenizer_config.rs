@@ -8,6 +8,7 @@ pub static TSQL_TOKENIZER_CONFIG: LazyLock<DialectTokenizerConfig<TsqlDialect>> 
   LazyLock::new(|| {
     let base = DialectTokenizerConfig::<TsqlDialect>::default();
     DialectTokenizerConfig::builder()
+      .with_national_string_delimiters(&[("N'", "'"), ("n'", "'")])
       .with_identifier_quotes(&[("\"", "\""), ("[", "]")])
       .with_inline_comment_starts(&["--"])
       .with_batch_delimiters(&["GO"])
@@ -16,8 +17,6 @@ pub static TSQL_TOKENIZER_CONFIG: LazyLock<DialectTokenizerConfig<TsqlDialect>> 
         (b"ZONE", KeywordZone),
         (b"PARSE", KeywordParse),
         (b"TRY_PARSE", KeywordTryParse),
-        (b"JSON_ARRAY", KeywordJsonArray),
-        (b"JSON_OBJECT", KeywordJsonObject),
         (b"EXEC", KeywordExec),
         (b"SYSTEM_TIME", KeywordSystemTime),
         (b"REPEATABLE", KeywordRepeatable),
@@ -44,6 +43,9 @@ pub static TSQL_TOKENIZER_CONFIG: LazyLock<DialectTokenizerConfig<TsqlDialect>> 
         (b"DATEFIRST", KeywordDatefirst),
         (b"LOCK_TIMEOUT", KeywordLockTimeout),
         (b"NOCOUNT", KeywordNocount),
+        (b"NOLOCK", KeywordNolock),
+        (b"READONLY", KeywordReadonly),
+        (b"VARYING", KeywordVarying),
         (b"ANSI_NULLS", KeywordAnsiNulls),
         (b"XACT_ABORT", KeywordXactAbort),
         (
@@ -99,6 +101,7 @@ pub static TSQL_TOKENIZER_CONFIG: LazyLock<DialectTokenizerConfig<TsqlDialect>> 
         (b"SPARSE", KeywordSparse),
         (b"MASKED", KeywordMasked),
         (b"TEXTIMAGE_ON", KeywordTextimageOn),
+        (b"FILESTREAM_ON", KeywordFilestreamOn),
         (b"INSTEAD", KeywordInstead),
         (b"CLUSTERED", KeywordClustered),
         (b"NONCLUSTERED", KeywordNonclustered),
@@ -106,6 +109,37 @@ pub static TSQL_TOKENIZER_CONFIG: LazyLock<DialectTokenizerConfig<TsqlDialect>> 
         (b"TRANSFER", KeywordTransfer),
         (b"RESTART", KeywordRestart),
         (b"RETURN", KeywordReturn),
+        // T-SQL contextual keywords
+        (b"PUBLIC", KeywordPublic),
+        (b"USAGE", KeywordUsage),
+        (b"AUTO", KeywordAuto),
+        (b"MEMBER", KeywordMember),
+        (b"ONLINE", KeywordOnline),
+        (b"LEVEL", KeywordLevel),
+        (b"PRIMARY", KeywordPrimary),
+        // T-SQL data types not in the base tokenizer
+        (b"DATETIME2", KeywordDatetime2),
+        (b"SMALLDATETIME", KeywordSmalldatetime),
+        (b"DATETIMEOFFSET", KeywordDatetimeoffset),
+        (b"SMALLMONEY", KeywordSmallmoney),
+        (b"ROWVERSION", KeywordRowversion),
+        (b"IMAGE", KeywordImage),
+        (
+          b"UNIQUEIDENTIFIER",
+          KeywordUniqueidentifier,
+        ),
+        (b"HIERARCHYID", KeywordHierarchyid),
+        (b"NTEXT", KeywordNtext),
+        // DAYS (data retention period unit in Azure SQL Edge)
+        (b"DAYS", KeywordDays),
+        // Not T-SQL keywords: demote to Identifier
+        (b"GLOB", Identifier),
+        (b"ILIKE", Identifier),
+        (b"PRAGMA", Identifier),
+        (b"QUALIFY", KeywordQualify),
+        (b"RLIKE", Identifier),
+        (b"SIMILAR TO", Identifier),
+        (b"VACUUM", Identifier),
       ]))
       .build()
   });

@@ -5,63 +5,14 @@ use crate::base_dialect::context::ParserContext;
 use crate::types::SyntaxDispatchTable;
 use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
-/// Shared feature flags for key/index constraints (`PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `INDEX`)
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct KeyConstraintFeatures(u8);
-
-impl KeyConstraintFeatures {
-  pub const NONE: Self = Self(0);
-  /// Allow `ASC | DESC` on inline `PRIMARY KEY`
-  pub const SORT_ORDER: Self = Self(1 << 0);
-  /// Allow `USING <method>`
-  pub const USING_METHOD: Self = Self(1 << 1);
-  /// Allow `INCLUDE (<cols>)`
-  pub const INCLUDE_COLUMNS: Self = Self(1 << 2);
-  /// Allow `NULLS [NOT] DISTINCT` on `UNIQUE`
-  pub const NULLS_DISTINCT: Self = Self(1 << 3);
-  /// Allow `UNIQUE KEY` / `UNIQUE INDEX`
-  pub const KEY_OR_INDEX: Self = Self(1 << 4);
-  /// Allow inline MySQL constraint/index name before `(`
-  pub const INLINE_NAME: Self = Self(1 << 5);
-  pub const ALL: Self = Self(
-    Self::SORT_ORDER.0
-      | Self::USING_METHOD.0
-      | Self::INCLUDE_COLUMNS.0
-      | Self::NULLS_DISTINCT.0
-      | Self::KEY_OR_INDEX.0
-      | Self::INLINE_NAME.0,
-  );
-
-  #[inline]
-  pub const fn contains(self, other: Self) -> bool {
-    (self.0 & other.0) == other.0
-  }
-}
-
 pub struct KeyConstraintConfig<'a> {
+  pub pre_columns: &'a SyntaxDispatchTable,
+  pub post_columns: &'a SyntaxDispatchTable,
   pub constraint_modifiers: Option<&'a SyntaxDispatchTable>,
-  pub features: KeyConstraintFeatures,
-}
-
-impl<'a> KeyConstraintConfig<'a> {
-  pub const fn all(constraint_modifiers: &'a SyntaxDispatchTable) -> Self {
-    Self {
-      constraint_modifiers: Some(constraint_modifiers),
-      features: KeyConstraintFeatures::ALL,
-    }
-  }
-
-  pub const fn index_all() -> Self {
-    Self {
-      constraint_modifiers: None,
-      features: KeyConstraintFeatures::ALL,
-    }
-  }
 }
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `CONSTRAINT <name> <table_constraint>` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_named_constraint<D: DialectParser>(
     &mut self,
     table_constraints: &SyntaxDispatchTable,
@@ -69,8 +20,7 @@ impl ParserContext<'_> {
     self.dispatch_named_constraint::<D>(table_constraints);
   }
 
-  /// [Dispatch handler] Parse table-level `PRIMARY KEY [USING <method>] (<cols>) [INCLUDE (<cols>)] [modifiers]` (wired via `table_constraints`)
-  #[inline]
+  /// [Dispatch handler] Parse table-level `PRIMARY KEY [pre] (<cols>) [post] [modifiers]` (wired via `table_constraints`)
   pub fn parse_table_primary_key_constraint<D: DialectParser>(
     &mut self,
     config: &KeyConstraintConfig,
@@ -79,21 +29,9 @@ impl ParserContext<'_> {
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPrimaryKey));
     self.eat_next_significant_token::<D>(); // PRIMARY KEY
-    if config
-      .features
-      .contains(KeyConstraintFeatures::USING_METHOD)
-      && self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing)
-    {
-      D::parse_identifier(self);
-    }
+    self.parse_dispatch::<D>(config.pre_columns);
     self.parse_parenthesized_column_list::<D>();
-    if config
-      .features
-      .contains(KeyConstraintFeatures::INCLUDE_COLUMNS)
-      && self.eat_if::<D>(OreqlSyntaxKind::KeywordInclude)
-    {
-      self.parse_parenthesized_column_list::<D>();
-    }
+    self.parse_dispatch::<D>(config.post_columns);
     if let Some(modifiers) = config.constraint_modifiers {
       self.parse_constraint_modifiers::<D>(modifiers);
     }
@@ -102,65 +40,34 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::PrimaryKeyConstraint);
   }
 
-  /// [Dispatch handler] Parse table-level `UNIQUE [NULLS [NOT] DISTINCT] [KEY|INDEX] [name] [USING <method>] (<cols>) [INCLUDE (<cols>)] [modifiers]` (wired via `table_constraints`)
-  #[inline]
+  /// [Dispatch handler] Parse table-level `UNIQUE [pre] (<cols>) [post] [modifiers]` (wired via `table_constraints`)
   pub fn parse_table_unique_constraint<D: DialectParser>(&mut self, config: &KeyConstraintConfig) {
     self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUnique));
     self.eat_next_significant_token::<D>(); // UNIQUE
-    if config
-      .features
-      .contains(KeyConstraintFeatures::NULLS_DISTINCT)
-      && self.eat_if::<D>(OreqlSyntaxKind::KeywordNulls)
-    {
-      self.eat_if::<D>(OreqlSyntaxKind::KeywordNot);
-      self.eat_if::<D>(OreqlSyntaxKind::KeywordDistinct);
-    }
-    if config
-      .features
-      .contains(KeyConstraintFeatures::KEY_OR_INDEX)
-      && matches!(
-        self.next_significant_kind::<D>(),
-        OreqlSyntaxKind::KeywordKey | OreqlSyntaxKind::KeywordIndex
-      )
-    {
-      self.eat_next_significant_token::<D>();
-    }
-    // Optional index/constraint name before `(` or `USING`
-    if config.features.contains(KeyConstraintFeatures::INLINE_NAME)
-      && !matches!(
-        self.next_significant_kind::<D>(),
-        OreqlSyntaxKind::LParen | OreqlSyntaxKind::KeywordUsing
-      )
+    self.parse_dispatch::<D>(config.pre_columns);
+    // Optional inline constraint/index name before `(`
+    if !matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::LParen | OreqlSyntaxKind::KeywordUsing | OreqlSyntaxKind::Eof
+    ) && self
+      .next_significant_kind::<D>()
+      .is_can_be_identifier_group()
     {
       self.builder.start_node();
       D::parse_identifier(self);
       self.builder.finish_node(OreqlSyntaxKind::ConstraintName);
     }
-    if config
-      .features
-      .contains(KeyConstraintFeatures::USING_METHOD)
-      && self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing)
-    {
-      D::parse_identifier(self);
-    }
     self.parse_parenthesized_column_list::<D>();
-    if config
-      .features
-      .contains(KeyConstraintFeatures::INCLUDE_COLUMNS)
-      && self.eat_if::<D>(OreqlSyntaxKind::KeywordInclude)
-    {
-      self.parse_parenthesized_column_list::<D>();
-    }
+    self.parse_dispatch::<D>(config.post_columns);
     if let Some(modifiers) = config.constraint_modifiers {
       self.parse_constraint_modifiers::<D>(modifiers);
     }
     self.builder.finish_node(OreqlSyntaxKind::UniqueConstraint);
   }
 
-  /// [Dispatch handler] Parse table-level `FOREIGN KEY [name] (<cols>) REFERENCES <table> [(cols)] [MATCH ...] [ON ...] [modifiers]` (wired via `table_constraints`)
-  #[inline]
+  /// [Dispatch handler] Parse table-level `FOREIGN KEY [pre] (<cols>) REFERENCES ... [modifiers]` (wired via `table_constraints`)
   pub fn parse_table_foreign_key_constraint<D: DialectParser>(
     &mut self,
     config: &KeyConstraintConfig,
@@ -169,9 +76,12 @@ impl ParserContext<'_> {
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordForeignKey));
     self.eat_next_significant_token::<D>(); // FOREIGN KEY
-    // Optional constraint name before `(` (MySQL)
-    if config.features.contains(KeyConstraintFeatures::INLINE_NAME)
-      && !self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen)
+    self.parse_dispatch::<D>(config.pre_columns);
+    // Optional inline constraint name before `(` (MySQL)
+    if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen)
+      && self
+        .next_significant_kind::<D>()
+        .is_can_be_identifier_group()
     {
       self.builder.start_node();
       D::parse_identifier(self);
@@ -180,6 +90,9 @@ impl ParserContext<'_> {
     self.parse_parenthesized_column_list::<D>();
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReferences) {
       self.parse_references_constraint::<D>(config.constraint_modifiers);
+    } else {
+      // FK without REFERENCES: still parse ON DELETE/ON UPDATE actions
+      self.parse_fk_actions::<D>();
     }
     if let Some(modifiers) = config.constraint_modifiers {
       self.parse_constraint_modifiers::<D>(modifiers);
@@ -190,7 +103,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse table-level `CHECK (<expr>) [modifiers]` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_check_constraint<D: DialectParser>(
     &mut self,
     constraint_modifiers: &SyntaxDispatchTable,
@@ -204,8 +116,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CheckConstraint);
   }
 
-  /// [Dispatch handler] Parse inline `[FULLTEXT | SPATIAL] INDEX | KEY [name] [USING <method>] (<cols>) [USING <method>]` (wired via `table_constraints`)
-  #[inline]
+  /// [Dispatch handler] Parse inline `[FULLTEXT | SPATIAL] INDEX | KEY [name] [pre] (<cols>) [post]` (wired via `table_constraints`)
   pub fn parse_table_index_definition<D: DialectParser>(&mut self, config: &KeyConstraintConfig) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -233,26 +144,13 @@ impl ParserContext<'_> {
     ) {
       D::parse_identifier(self);
     }
-    if config
-      .features
-      .contains(KeyConstraintFeatures::USING_METHOD)
-      && self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing)
-    {
-      D::parse_identifier(self);
-    }
+    self.parse_dispatch::<D>(config.pre_columns);
     self.parse_parenthesized_column_list::<D>();
-    if config
-      .features
-      .contains(KeyConstraintFeatures::USING_METHOD)
-      && self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing)
-    {
-      D::parse_identifier(self);
-    }
+    self.parse_dispatch::<D>(config.post_columns);
     self.builder.finish_node(OreqlSyntaxKind::IndexDefinition);
   }
 
   /// [Dispatch handler] Parse table-level `EXCLUDE [USING <method>] (<expr>) [modifiers]` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_exclude_constraint<D: DialectParser>(
     &mut self,
     constraint_modifiers: &SyntaxDispatchTable,
@@ -264,13 +162,37 @@ impl ParserContext<'_> {
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing) {
       D::parse_identifier(self);
     }
-    D::parse_expression(self);
+    // Parse (elem WITH op [, elem WITH op]*) as a flat paren group
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // (
+      let mut depth: usize = 1;
+      while depth > 0 {
+        let kind = self.next_significant_kind::<D>();
+        match kind {
+          OreqlSyntaxKind::LParen => {
+            depth += 1;
+            self.eat_next_significant_token::<D>();
+          }
+          OreqlSyntaxKind::RParen => {
+            depth -= 1;
+            self.eat_next_significant_token::<D>();
+          }
+          OreqlSyntaxKind::Eof
+          | OreqlSyntaxKind::Semicolon
+          | OreqlSyntaxKind::CustomStatementDelimiter => break,
+          _ => {
+            self.eat_next_significant_token::<D>();
+          }
+        }
+      }
+      self.builder.finish_node(OreqlSyntaxKind::ParenExpression);
+    }
     self.parse_constraint_modifiers::<D>(constraint_modifiers);
     self.builder.finish_node(OreqlSyntaxKind::ExcludeConstraint);
   }
 
   /// Parse `REFERENCES table [(cols)] [MATCH ...] [ON DELETE|UPDATE action]... [modifiers]`
-  #[inline]
   pub fn parse_references_constraint<D: DialectParser>(
     &mut self,
     constraint_modifiers: Option<&SyntaxDispatchTable>,
@@ -283,14 +205,30 @@ impl ParserContext<'_> {
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.parse_parenthesized_column_list::<D>();
     }
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordMatch)
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordMatch)
       && matches!(
-        self.next_significant_kind::<D>(),
-        OreqlSyntaxKind::KeywordFull | OreqlSyntaxKind::Identifier
+        self.peek_nth_significant_token::<D>(1).kind,
+        OreqlSyntaxKind::KeywordFull
+          | OreqlSyntaxKind::KeywordPartial
+          | OreqlSyntaxKind::KeywordSimple
       )
     {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // MATCH
       self.eat_next_significant_token::<D>(); // FULL / PARTIAL / SIMPLE
+      self.builder.finish_node(OreqlSyntaxKind::FkMatchClause);
     }
+    self.parse_fk_actions::<D>();
+    if let Some(modifiers) = constraint_modifiers {
+      self.parse_constraint_modifiers::<D>(modifiers);
+    }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::ReferencesConstraint);
+  }
+
+  /// Parse `ON DELETE/UPDATE {CASCADE|RESTRICT|NO ACTION|SET NULL|SET DEFAULT}` actions
+  pub fn parse_fk_actions<D: DialectParser>(&mut self) {
     while self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn)
       && matches!(
         self.peek_nth_significant_token::<D>(1).kind,
@@ -334,16 +272,9 @@ impl ParserContext<'_> {
       }
       self.builder.finish_node(action_node);
     }
-    if let Some(modifiers) = constraint_modifiers {
-      self.parse_constraint_modifiers::<D>(modifiers);
-    }
-    self
-      .builder
-      .finish_node(OreqlSyntaxKind::ReferencesConstraint);
   }
 
   /// [Dispatch handler] Parse `ON CONFLICT <action>` constraint modifier (wired via `constraint_modifiers`)
-  #[inline]
   pub fn parse_constraint_on_conflict_modifier<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
     self.eat_next_significant_token::<D>(); // ON
@@ -362,7 +293,6 @@ impl ParserContext<'_> {
   }
 
   /// Peek past `CONSTRAINT <name>` and dispatch to the concrete constraint handler in `constraints`
-  #[inline]
   pub(super) fn dispatch_named_constraint<D: DialectParser>(
     &mut self,
     constraints: &SyntaxDispatchTable,
@@ -392,8 +322,7 @@ impl ParserContext<'_> {
   }
 
   /// Consume an optional leading `CONSTRAINT <name>` into a [`OreqlSyntaxKind::ConstraintName`] child node
-  #[inline]
-  pub(super) fn eat_optional_constraint_name<D: DialectParser>(&mut self) {
+  pub(crate) fn eat_optional_constraint_name<D: DialectParser>(&mut self) {
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConstraint) {
       self.builder.start_node();
       self.eat_next_significant_token::<D>(); // CONSTRAINT
@@ -403,17 +332,49 @@ impl ParserContext<'_> {
   }
 
   /// Parse trailing constraint modifiers using the provided dispatch table
-  #[inline]
-  pub(super) fn parse_constraint_modifiers<D: DialectParser>(
+  pub(crate) fn parse_constraint_modifiers<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
 
+  /// [Dispatch handler] Parse `[NOT] DEFERRABLE` constraint modifier (wired via `constraint_modifiers`)
+  pub fn parse_deferability_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordNot); // optional NOT
+    self.eat_next_significant_token::<D>(); // DEFERRABLE
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::DeferrabilityClause);
+  }
+
+  /// [Dispatch handler] Parse `INITIALLY { DEFERRED | IMMEDIATE }` constraint modifier (wired via `constraint_modifiers`)
+  pub fn parse_initially_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // INITIALLY
+    self.eat_next_significant_token::<D>(); // DEFERRED or IMMEDIATE
+    self.builder.finish_node(OreqlSyntaxKind::InitiallyClause);
+  }
+
+  /// [Dispatch handler] Parse `[NOT] ENFORCED` constraint modifier (wired via `constraint_modifiers`)
+  pub fn parse_enforced_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordNot); // optional NOT
+    self.eat_next_significant_token::<D>(); // ENFORCED
+    self.builder.finish_node(OreqlSyntaxKind::EnforcedClause);
+  }
+
+  /// [Dispatch handler] Parse `NO INHERIT` constraint modifier (wired via `constraint_modifiers`)
+  pub fn parse_no_inherit_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // NO
+    self.eat_next_significant_token::<D>(); // INHERIT
+    self.builder.finish_node(OreqlSyntaxKind::NoInheritClause);
+  }
+
   /// Parse a parenthesized column/expression list `(col1 [ASC|DESC], (a + b), ...)`
-  #[inline]
-  pub(super) fn parse_parenthesized_column_list<D: DialectParser>(&mut self) {
+  pub(crate) fn parse_parenthesized_column_list<D: DialectParser>(&mut self) {
     if !self.expect::<D>(
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
@@ -471,8 +432,24 @@ impl ParserContext<'_> {
     );
   }
 
+  /// [Dispatch handler] Parse `PERIOD FOR SYSTEM_TIME (begin_col, end_col)` - ISO SQL T151
+  pub fn parse_period_for_system_time<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPeriod));
+    self.eat_next_significant_token::<D>(); // PERIOD
+    self.eat_next_significant_token::<D>(); // FOR
+    // Name: SYSTEM_TIME or user-defined period name
+    D::parse_identifier(self);
+    // Optional column list: (begin_col, end_col)
+    if self.next_significant_kind::<D>() == OreqlSyntaxKind::LParen {
+      self.parse_parenthesized_identifier_list::<D>();
+    }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::PeriodForSystemTimeClause);
+  }
+
   /// Synchronize past unexpected tokens inside a parenthesized column list until `,` or `)`
-  #[inline]
   fn synchronize_column_list_item<D: DialectParser>(&mut self) {
     self.synchronize_until::<D>(
       OreqlDiagnosticKind::UnexpectedToken,

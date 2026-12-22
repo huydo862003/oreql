@@ -2,15 +2,17 @@ use std::sync::LazyLock;
 
 use crate::OreqlSyntaxKind::*;
 use crate::base_dialect::{
-  DialectParser, DialectParserConfig, PropertyEqMode, PropertyValueKind, TablePropertyConfig,
+  DialectParser, DialectParserConfig, ObjectHandlerConfig, ObjectTargetKind, PropertyEqMode,
+  PropertyValueKind, TablePropertyConfig,
 };
 use crate::dialects::MysqlDialect;
 use crate::types::{
-  DispatchTable, InfixOperator, PostfixOperator, SyntaxDispatchEntry, SyntaxDispatchTable,
-  SyntaxKindMap,
+  DispatchTable, InfixOperator, PostfixOperator, PrefixOperator, SyntaxDispatchEntry,
+  SyntaxDispatchTable, SyntaxKindMap,
 };
 
 pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = LazyLock::new(|| {
+  let base = DialectParserConfig::<MysqlDialect>::default();
   DialectParserConfig::builder()
     // Infix operators
     .with_infix_operators(DispatchTable::from_entries(&[
@@ -19,7 +21,9 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (&[KeywordOr], InfixOperator::left(20)),
       (&[KeywordAnd], InfixOperator::left(30)),
       (&[Eq], InfixOperator::left(40)),
+      (&[DEq], InfixOperator::left(40)),
       (&[Neq], InfixOperator::left(40)),
+      (&[LtGt], InfixOperator::left(40)),
       (&[NullSafeEq], InfixOperator::left(40)),
       (&[Gt], InfixOperator::left(60)),
       (&[Gte], InfixOperator::left(60)),
@@ -40,6 +44,8 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       (&[DGt], InfixOperator::left(75)),
       // MySQL: DIV for integer division
       (&[KeywordDiv], InfixOperator::left(90)),
+      // MySQL: XOR for logical exclusive OR (same precedence as OR)
+      (&[KeywordXor], InfixOperator::left(20)),
       // MySQL: JSON operators ->> and ->
       (
         &[DArrow],
@@ -118,18 +124,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         }),
       ),
       (
-        &[KeywordIlike],
-        InfixOperator::handler(50, |context, config| {
-          context.parse_ilike_expression::<MysqlDialect>(config)
-        }),
-      ),
-      (
-        &[KeywordNot, KeywordIlike],
-        InfixOperator::handler(50, |context, config| {
-          context.parse_ilike_expression::<MysqlDialect>(config)
-        }),
-      ),
-      (
         &[KeywordRlike],
         InfixOperator::handler(50, |context, config| {
           context.parse_rlike_expression::<MysqlDialect>(config)
@@ -142,15 +136,15 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         }),
       ),
       (
-        &[KeywordGlob],
+        &[KeywordRegexp],
         InfixOperator::handler(50, |context, config| {
-          context.parse_glob_expression::<MysqlDialect>(config)
+          context.parse_rlike_expression::<MysqlDialect>(config)
         }),
       ),
       (
-        &[KeywordNot, KeywordGlob],
+        &[KeywordNot, KeywordRegexp],
         InfixOperator::handler(50, |context, config| {
-          context.parse_glob_expression::<MysqlDialect>(config)
+          context.parse_rlike_expression::<MysqlDialect>(config)
         }),
       ),
       (
@@ -169,18 +163,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         &[KeywordOverlaps],
         InfixOperator::handler(50, |context, config| {
           context.parse_overlaps_expression::<MysqlDialect>(config)
-        }),
-      ),
-      (
-        &[KeywordSimilarTo],
-        InfixOperator::handler(50, |context, config| {
-          context.parse_similar_to_expression::<MysqlDialect>(config)
-        }),
-      ),
-      (
-        &[KeywordNot, KeywordSimilarTo],
-        InfixOperator::handler(50, |context, config| {
-          context.parse_similar_to_expression::<MysqlDialect>(config)
         }),
       ),
       // Post-call qualifiers
@@ -221,8 +203,22 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         }),
       ),
       (
-        &[KeywordAtTimeZone],
-        InfixOperator::left(110),
+        &[KeywordAt, KeywordTime, KeywordZone],
+        InfixOperator::handler(110, |context, config| {
+          context.parse_at_time_zone_expression::<MysqlDialect>(config)
+        }),
+      ),
+      // MySQL `expr SOUNDS LIKE expr2`: soundex comparison
+      (
+        &[KeywordSounds, KeywordLike],
+        InfixOperator::handler(50, |context, config| {
+          context.eat_next_significant_token::<MysqlDialect>(); // SOUNDS
+          context.eat_if::<MysqlDialect>(KeywordLike);
+          context.parse_expression_binding_power::<MysqlDialect>(config, 51);
+          context
+            .builder
+            .finish_node(crate::OreqlSyntaxKind::BinaryExpression);
+        }),
       ),
     ]))
     // BEGIN post keyword: TRANSACTION, WORK
@@ -427,16 +423,8 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         SyntaxDispatchEntry::handler(1, MysqlDialect::parse_analyze_statement),
       ),
       (
-        &[KeywordVacuum],
-        SyntaxDispatchEntry::handler(1, MysqlDialect::parse_vacuum_statement),
-      ),
-      (
         &[KeywordRefresh],
         SyntaxDispatchEntry::handler(1, MysqlDialect::parse_refresh_statement),
-      ),
-      (
-        &[KeywordPragma],
-        SyntaxDispatchEntry::handler(1, MysqlDialect::parse_pragma_statement),
       ),
       (
         &[KeywordKill],
@@ -444,79 +432,70 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       ),
       (
         &[KeywordLoad],
-        SyntaxDispatchEntry::handler(1, MysqlDialect::parse_load_statement),
+        SyntaxDispatchEntry::handler(1, super::handlers::parse_load_statement),
+      ),
+      (
+        &[KeywordFlush],
+        SyntaxDispatchEntry::handler(1, super::handlers::parse_mysql_flush),
+      ),
+      (
+        &[KeywordOptimize],
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_mysql_optimize_table,
+        ),
+      ),
+      (
+        &[KeywordRepair],
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_mysql_repair_table,
+        ),
+      ),
+      // MySQL-specific admin statements
+      (
+        &[KeywordSignal],
+        SyntaxDispatchEntry::handler(1, super::handlers::parse_mysql_signal),
+      ),
+      (
+        &[KeywordResignal],
+        SyntaxDispatchEntry::handler(1, super::handlers::parse_mysql_resignal),
+      ),
+      (
+        &[KeywordDo],
+        SyntaxDispatchEntry::handler(1, super::handlers::parse_mysql_do),
+      ),
+      (
+        &[KeywordLock, KeywordTables],
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_mysql_lock_tables,
+        ),
+      ),
+      (
+        &[KeywordUnlock],
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_mysql_unlock_tables,
+        ),
+      ),
+      (
+        &[KeywordChecksum],
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_mysql_checksum_table,
+        ),
+      ),
+      (
+        &[KeywordReset],
+        SyntaxDispatchEntry::handler(1, super::handlers::parse_mysql_reset),
       ),
     ]))
-    // GRANT/REVOKE target dispatch
-    .with_grant_target_kinds(SyntaxDispatchTable::from_entries(&[
-      (
-        &[KeywordTable],
-        SyntaxDispatchEntry::keyword(1),
-      ),
-      (
-        &[KeywordDatabase],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_grant_database_target::<MysqlDialect>()
-        }),
-      ),
-      (
-        &[KeywordSchema],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_grant_schema_target::<MysqlDialect>()
-        }),
-      ),
-      (
-        &[KeywordFunction],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_grant_function_target::<MysqlDialect>()
-        }),
-      ),
-      (
-        &[KeywordProcedure],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_grant_function_target::<MysqlDialect>()
-        }),
-      ),
-      (
-        &[KeywordSequence],
-        SyntaxDispatchEntry::keyword(1),
-      ),
-      (
-        &[KeywordType],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_grant_type_target::<MysqlDialect>()
-        }),
-      ),
-      (
-        &[KeywordAll],
-        SyntaxDispatchEntry::keyword(1),
-      ),
-    ]))
-    // REVOKE prefix: GRANT OPTION FOR
-    .with_revoke_prefix_modifiers(SyntaxDispatchTable::from_entries(&[(
-      &[KeywordGrant, KeywordOption, KeywordFor],
-      SyntaxDispatchEntry::keyword(3),
+    // GRANT/REVOKE target dispatch: extend base with ALL (MySQL supports `ON ALL PRIVILEGES`)
+    .with_grant_target_kinds(base.grant_target_kinds.extend(&[(
+      &[KeywordAll],
+      SyntaxDispatchEntry::keyword(1),
     )]))
-    // GRANT post-grantee: WITH GRANT OPTION
-    .with_grant_post_grantee_properties(SyntaxDispatchTable::from_entries(&[(
-      &[KeywordWith, KeywordGrant, KeywordOption],
-      SyntaxDispatchEntry::keyword(3),
-    )]))
-    // REVOKE post-grantee: CASCADE, RESTRICT
-    .with_revoke_post_grantee_properties(SyntaxDispatchTable::from_entries(&[
-      (
-        &[KeywordCascade],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_drop_behavior_clause::<MysqlDialect>()
-        }),
-      ),
-      (
-        &[KeywordRestrict],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_drop_behavior_clause::<MysqlDialect>()
-        }),
-      ),
-    ]))
     // SET NAMES special form: SET NAMES <charset>
     .with_set_special_forms(SyntaxDispatchTable::from_entries(&[
       (
@@ -546,11 +525,41 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
           }
         }),
       ),
+      (
+        &[DAt],
+        SyntaxDispatchEntry::handler(1, |context| {
+          // SET @@[scope.]var = expr  (e.g. @@global.max_connections = 100)
+          context.eat_next_significant_token::<MysqlDialect>(); // @@
+          // consume optional scope qualifier (GLOBAL, SESSION, LOCAL) + dot
+          if context
+            .next_significant_kind::<MysqlDialect>()
+            .is_can_be_identifier_group()
+          {
+            context.eat_next_significant_token::<MysqlDialect>();
+            if context.eat_if::<MysqlDialect>(Dot) {
+              MysqlDialect::parse_identifier(context);
+            }
+          }
+          if context.eat_if::<MysqlDialect>(Eq) || context.eat_if::<MysqlDialect>(ColonEq) {
+            MysqlDialect::parse_expression(context);
+          }
+        }),
+      ),
     ]))
     // GROUP BY post items: WITH ROLLUP
     .with_group_by_post_items(SyntaxDispatchTable::from_entries(&[(
       &[KeywordWith, KeywordRollup],
       SyntaxDispatchEntry::keyword(1),
+    )]))
+    // MySQL GROUP_CONCAT SEPARATOR clause: GROUP_CONCAT(col ORDER BY col SEPARATOR ',')
+    .with_function_call_post_args(base.function_call_post_args.extend(&[(
+      &[KeywordSeparator],
+      SyntaxDispatchEntry::handler(20, |context| {
+        context.builder.start_node();
+        context.eat_next_significant_token::<MysqlDialect>(); // SEPARATOR
+        MysqlDialect::parse_expression(context);
+        context.builder.finish_node(SeparatorClause);
+      }),
     )]))
     // CREATE TABLE post-schema properties
     .with_create_table_post_schema_properties(SyntaxDispatchTable::from_entries(&[
@@ -653,6 +662,17 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         }),
       ),
       (
+        &[KeywordRowFormatUnderscore],
+        SyntaxDispatchEntry::handler(1, |context| {
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: RowFormatProperty,
+            prefix: &[KeywordRowFormatUnderscore],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
+        }),
+      ),
+      (
         &[KeywordTablespace],
         SyntaxDispatchEntry::handler(1, |context| {
           context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
@@ -671,39 +691,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         ),
       ),
       (
-        &[KeywordClusterBy],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
-            node_kind: ClusterByProperty,
-            prefix: &[KeywordClusterBy],
-            eq: PropertyEqMode::None,
-            value: PropertyValueKind::ExpressionList,
-          })
-        }),
-      ),
-      (
-        &[KeywordDistributedBy],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
-            node_kind: DistributedByProperty,
-            prefix: &[KeywordDistributedBy],
-            eq: PropertyEqMode::None,
-            value: PropertyValueKind::ExpressionList,
-          })
-        }),
-      ),
-      (
-        &[KeywordSortBy],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
-            node_kind: SortByProperty,
-            prefix: &[KeywordSortBy],
-            eq: PropertyEqMode::None,
-            value: PropertyValueKind::ExpressionList,
-          })
-        }),
-      ),
-      (
         &[KeywordStored, KeywordAs],
         SyntaxDispatchEntry::handler(1, |context| {
           context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
@@ -720,17 +707,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
           context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
             node_kind: LocationProperty,
             prefix: &[KeywordLocation],
-            eq: PropertyEqMode::None,
-            value: PropertyValueKind::Expression,
-          })
-        }),
-      ),
-      (
-        &[KeywordTblproperties],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
-            node_kind: TablePropertiesProperty,
-            prefix: &[KeywordTblproperties],
             eq: PropertyEqMode::None,
             value: PropertyValueKind::Expression,
           })
@@ -762,12 +738,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         &[KeywordOn, KeywordCommit],
         SyntaxDispatchEntry::handler(1, |context| {
           context.parse_table_on_commit_property::<MysqlDialect>()
-        }),
-      ),
-      (
-        &[KeywordInherits],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_inherits_property::<MysqlDialect>()
         }),
       ),
       (
@@ -925,6 +895,17 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         }),
       ),
       (
+        &[KeywordRowFormatUnderscore],
+        SyntaxDispatchEntry::handler(1, |context| {
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: RowFormatProperty,
+            prefix: &[KeywordRowFormatUnderscore],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
+        }),
+      ),
+      (
         &[KeywordTablespace],
         SyntaxDispatchEntry::handler(1, |context| {
           context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
@@ -943,39 +924,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         ),
       ),
       (
-        &[KeywordClusterBy],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
-            node_kind: ClusterByProperty,
-            prefix: &[KeywordClusterBy],
-            eq: PropertyEqMode::None,
-            value: PropertyValueKind::ExpressionList,
-          })
-        }),
-      ),
-      (
-        &[KeywordDistributedBy],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
-            node_kind: DistributedByProperty,
-            prefix: &[KeywordDistributedBy],
-            eq: PropertyEqMode::None,
-            value: PropertyValueKind::ExpressionList,
-          })
-        }),
-      ),
-      (
-        &[KeywordSortBy],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
-            node_kind: SortByProperty,
-            prefix: &[KeywordSortBy],
-            eq: PropertyEqMode::None,
-            value: PropertyValueKind::ExpressionList,
-          })
-        }),
-      ),
-      (
         &[KeywordStored, KeywordAs],
         SyntaxDispatchEntry::handler(1, |context| {
           context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
@@ -992,17 +940,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
           context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
             node_kind: LocationProperty,
             prefix: &[KeywordLocation],
-            eq: PropertyEqMode::None,
-            value: PropertyValueKind::Expression,
-          })
-        }),
-      ),
-      (
-        &[KeywordTblproperties],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
-            node_kind: TablePropertiesProperty,
-            prefix: &[KeywordTblproperties],
             eq: PropertyEqMode::None,
             value: PropertyValueKind::Expression,
           })
@@ -1034,12 +971,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         &[KeywordOn, KeywordCommit],
         SyntaxDispatchEntry::handler(1, |context| {
           context.parse_table_on_commit_property::<MysqlDialect>()
-        }),
-      ),
-      (
-        &[KeywordInherits],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.parse_table_inherits_property::<MysqlDialect>()
         }),
       ),
       (
@@ -1096,10 +1027,6 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         }),
       ),
       (
-        &[KeywordVolatile],
-        SyntaxDispatchEntry::keyword(25),
-      ),
-      (
         &[KeywordAs],
         SyntaxDispatchEntry::handler(30, |context| {
           context.parse_routine_as_body::<MysqlDialect>()
@@ -1131,11 +1058,108 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       .collect();
       map
     })
-    .extend_select_clause_modifiers(&[(
-      &[KeywordSqlCalcFoundRows],
-      SyntaxDispatchEntry::keyword(1),
-    )])
+    .extend_select_clause_modifiers(&[
+      (
+        &[KeywordSqlCalcFoundRows],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordHighPriority],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordStraightJoin],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordSqlSmallResult],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordSqlBigResult],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordSqlBufferResult],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordSqlCache],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordSqlNoCache],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordDistinctRow],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+    ])
     .extend_alter_table_actions(&[
+      (
+        &[KeywordAdd, KeywordUnique, KeywordIndex],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // ADD
+          context.eat_next_significant_token::<MysqlDialect>(); // UNIQUE
+          context.eat_next_significant_token::<MysqlDialect>(); // INDEX
+          if !context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            MysqlDialect::parse_identifier(context); // optional index name
+          }
+          if context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            context.parse_parenthesized_expression_list::<MysqlDialect>();
+          }
+          context.builder.finish_node(MysqlAlterAddIndexClause);
+        }),
+      ),
+      (
+        &[KeywordAdd, KeywordFulltext, KeywordIndex],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // ADD
+          context.eat_next_significant_token::<MysqlDialect>(); // FULLTEXT
+          context.eat_next_significant_token::<MysqlDialect>(); // INDEX
+          if !context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            MysqlDialect::parse_identifier(context); // optional index name
+          }
+          if context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            context.parse_parenthesized_expression_list::<MysqlDialect>();
+          }
+          context.builder.finish_node(MysqlAlterAddIndexClause);
+        }),
+      ),
+      (
+        &[KeywordAdd, KeywordSpatial, KeywordIndex],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // ADD
+          context.eat_next_significant_token::<MysqlDialect>(); // SPATIAL
+          context.eat_next_significant_token::<MysqlDialect>(); // INDEX
+          if !context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            MysqlDialect::parse_identifier(context); // optional index name
+          }
+          if context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            context.parse_parenthesized_expression_list::<MysqlDialect>();
+          }
+          context.builder.finish_node(MysqlAlterAddIndexClause);
+        }),
+      ),
+      (
+        &[KeywordAdd, KeywordIndex],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // ADD
+          context.eat_next_significant_token::<MysqlDialect>(); // INDEX
+          if !context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            MysqlDialect::parse_identifier(context); // optional index name
+          }
+          if context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            context.parse_parenthesized_expression_list::<MysqlDialect>();
+          }
+          context.builder.finish_node(MysqlAlterAddIndexClause);
+        }),
+      ),
       (
         &[KeywordConvert, KeywordTo, KeywordCharacterSet],
         SyntaxDispatchEntry::handler(
@@ -1145,56 +1169,71 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
       ),
       (
         &[KeywordDrop, KeywordPrimaryKey],
-        SyntaxDispatchEntry::keyword(20),
+        SyntaxDispatchEntry::handler(
+          20,
+          super::handlers::parse_alter_table_drop_primary_key,
+        ),
       ),
       (
         &[KeywordDrop, KeywordForeignKey],
         SyntaxDispatchEntry::handler(
           20,
-          super::handlers::parse_alter_table_drop_named,
+          super::handlers::parse_alter_table_drop_foreign_key,
         ),
       ),
       (
         &[KeywordDrop, KeywordIndex],
         SyntaxDispatchEntry::handler(
           20,
-          super::handlers::parse_alter_table_drop_named,
+          super::handlers::parse_alter_table_drop_index,
         ),
       ),
       (
         &[KeywordDrop, KeywordKey],
         SyntaxDispatchEntry::handler(
           20,
-          super::handlers::parse_alter_table_drop_named,
+          super::handlers::parse_alter_table_drop_index,
         ),
       ),
       (
         &[KeywordModify, KeywordColumn],
         SyntaxDispatchEntry::handler(
           20,
-          super::handlers::parse_alter_table_modify_or_change_column,
+          super::handlers::parse_alter_table_modify_column,
         ),
       ),
       (
         &[KeywordModify],
         SyntaxDispatchEntry::handler(
           20,
-          super::handlers::parse_alter_table_modify_or_change_column,
+          super::handlers::parse_alter_table_modify_column,
         ),
       ),
       (
         &[KeywordChange, KeywordColumn],
         SyntaxDispatchEntry::handler(
           20,
-          super::handlers::parse_alter_table_modify_or_change_column,
+          super::handlers::parse_alter_table_change_column,
         ),
       ),
       (
         &[KeywordChange],
         SyntaxDispatchEntry::handler(
           20,
-          super::handlers::parse_alter_table_modify_or_change_column,
+          super::handlers::parse_alter_table_change_column,
         ),
+      ),
+      (
+        &[KeywordEnable, KeywordKeys],
+        SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_alter_enable_keys::<MysqlDialect>()
+        }),
+      ),
+      (
+        &[KeywordDisable, KeywordKeys],
+        SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_alter_disable_keys::<MysqlDialect>()
+        }),
       ),
       (
         &[KeywordEngine],
@@ -1247,11 +1286,224 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
           })
         }),
       ),
+      (
+        &[KeywordAutoIncrement],
+        SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: AutoIncrementProperty,
+            prefix: &[KeywordAutoIncrement],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Expression,
+          })
+        }),
+      ),
+      (
+        &[KeywordComment],
+        SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CommentProperty,
+            prefix: &[KeywordComment],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Expression,
+          })
+        }),
+      ),
+      (
+        &[KeywordRowFormatUnderscore],
+        SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: RowFormatProperty,
+            prefix: &[KeywordRowFormatUnderscore],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
+        }),
+      ),
+      (
+        &[KeywordDrop, KeywordCheck],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // DROP
+          context.eat_next_significant_token::<MysqlDialect>(); // CHECK
+          MysqlDialect::parse_identifier(context);
+          context.builder.finish_node(AlterTableDropCheckClause);
+        }),
+      ),
+      (
+        &[KeywordAlter, KeywordCheck],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // ALTER
+          context.eat_next_significant_token::<MysqlDialect>(); // CHECK
+          MysqlDialect::parse_identifier(context);
+          // ENFORCED or NOT ENFORCED
+          if context.eat_if::<MysqlDialect>(KeywordNot) {
+            context.eat_if::<MysqlDialect>(KeywordEnforced);
+          } else {
+            context.eat_if::<MysqlDialect>(KeywordEnforced);
+          }
+          context.builder.finish_node(AlterTableAlterCheckClause);
+        }),
+      ),
+      (
+        &[KeywordAdd, KeywordPartition],
+        SyntaxDispatchEntry::handler(
+          20,
+          super::handlers::parse_alter_table_add_partition,
+        ),
+      ),
+      (
+        &[KeywordDrop, KeywordPartition],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // DROP
+          context.eat_next_significant_token::<MysqlDialect>(); // PARTITION
+          MysqlDialect::parse_identifier(context);
+          while context.eat_if::<MysqlDialect>(Comma) {
+            MysqlDialect::parse_identifier(context);
+          }
+          context.builder.finish_node(MysqlAlterDropPartitionClause);
+        }),
+      ),
+      (
+        &[KeywordTruncate, KeywordPartition],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // TRUNCATE
+          context.eat_next_significant_token::<MysqlDialect>(); // PARTITION
+          MysqlDialect::parse_identifier(context);
+          while context.eat_if::<MysqlDialect>(Comma) {
+            MysqlDialect::parse_identifier(context);
+          }
+          context
+            .builder
+            .finish_node(MysqlAlterTruncatePartitionClause);
+        }),
+      ),
+      (
+        // ADD COLUMN (col1 type, col2 type) - MySQL parenthesized multi-column form
+        &[KeywordAdd, KeywordColumn, LParen],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // ADD
+          context.eat_next_significant_token::<MysqlDialect>(); // COLUMN
+          context.eat_next_significant_token::<MysqlDialect>(); // (
+          loop {
+            MysqlDialect::parse_non_cta_column_definition(context);
+            if !context.eat_if::<MysqlDialect>(Comma) {
+              break;
+            }
+          }
+          context.eat_if::<MysqlDialect>(RParen);
+          context
+            .builder
+            .finish_node(MysqlAlterAddMultipleColumnsClause);
+        }),
+      ),
+      (
+        &[KeywordAlgorithm],
+        SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: MysqlAlgorithmProperty,
+            prefix: &[KeywordAlgorithm],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
+        }),
+      ),
+      (
+        &[KeywordLock],
+        SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: MysqlLockProperty,
+            prefix: &[KeywordLock],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Identifier,
+          })
+        }),
+      ),
     ])
-    .extend_creatable_objects(&[(
-      &[KeywordEvent],
-      SyntaxDispatchEntry::handler(1, super::handlers::parse_create_event),
-    )])
+    .extend_creatable_objects(&[
+      (
+        &[KeywordUser],
+        SyntaxDispatchEntry::handler(1, |ctx| {
+          ctx.parse_create_user::<MysqlDialect>()
+        }),
+      ),
+      (
+        &[KeywordEvent],
+        SyntaxDispatchEntry::handler(1, super::handlers::parse_create_event),
+      ),
+    ])
+    .extend_alter_objects(&[
+      (
+        &[KeywordUser],
+        SyntaxDispatchEntry::handler(1, |context| {
+          MysqlDialect::parse_alter_user(context)
+        }),
+      ),
+      // MySQL/MariaDB: ALTER IGNORE TABLE t ... (IGNORE suppresses duplicate key errors)
+      (
+        &[KeywordIgnore, KeywordTable],
+        SyntaxDispatchEntry::handler(2, |context| {
+          context.eat_next_significant_token::<MysqlDialect>(); // IGNORE
+          context.parse_alter_table::<MysqlDialect>();
+        }),
+      ),
+    ])
+    .extend_alter_object_actions(&[
+      (
+        &[KeywordAs],
+        SyntaxDispatchEntry::handler(1, |context| {
+          context.eat_next_significant_token::<MysqlDialect>(); // AS
+          MysqlDialect::parse_dml_query_statement(context);
+        }),
+      ),
+      (
+        &[KeywordSqlSecurity],
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_mysql_sql_security,
+        ),
+      ),
+      (
+        &[KeywordComment],
+        SyntaxDispatchEntry::handler(1, |context| {
+          context.parse_table_property::<MysqlDialect>(&TablePropertyConfig {
+            node_kind: CommentProperty,
+            prefix: &[KeywordComment],
+            eq: PropertyEqMode::Optional,
+            value: PropertyValueKind::Expression,
+          })
+        }),
+      ),
+    ])
+    .with_drop_objects(
+      DialectParserConfig::<MysqlDialect>::default()
+        .drop_objects
+        .extend(&[
+          (
+            &[KeywordUser],
+            SyntaxDispatchEntry::handler(1, |context| {
+              context.parse_drop_object::<MysqlDialect>(&ObjectHandlerConfig {
+                prefix: &[KeywordUser],
+                node_kind: DropUserStatement,
+                target_kind: ObjectTargetKind::Table,
+              })
+            }),
+          ),
+          (
+            &[KeywordEvent],
+            SyntaxDispatchEntry::handler(1, |context| {
+              context.parse_drop_object::<MysqlDialect>(&ObjectHandlerConfig {
+                prefix: &[KeywordEvent],
+                node_kind: DropEventStatement,
+                target_kind: ObjectTargetKind::Table,
+              })
+            }),
+          ),
+        ]),
+    )
     .extend_create_trigger_body(&[(
       &[KeywordSet],
       SyntaxDispatchEntry::handler(10, MysqlDialect::parse_set_statement),
@@ -1300,6 +1552,33 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
         ),
       ),
     ])
+    .extend_key_constraint_post_columns(&[(
+      // MariaDB WITH SYSTEM VERSIONING / WITHOUT OVERLAPS in unique/primary key constraints
+      &[KeywordWithout, KeywordOverlaps],
+      SyntaxDispatchEntry::keyword(10),
+    )])
+    .extend_create_table_post_body_properties(&[(
+      // MariaDB PERIOD FOR APPLICATION_TIME (col_start, col_end)
+      &[KeywordPeriod],
+      SyntaxDispatchEntry::handler(10, |context| {
+        context.builder.start_node();
+        context.eat_next_significant_token::<MysqlDialect>(); // PERIOD
+        if context.is_at_significant_kind::<MysqlDialect>(KeywordFor) {
+          context.eat_next_significant_token::<MysqlDialect>(); // FOR
+        }
+        // APPLICATION_TIME or SYSTEM_TIME
+        if matches!(
+          context.next_significant_kind::<MysqlDialect>(),
+          Identifier | KeywordSystemTime
+        ) {
+          context.eat_next_significant_token::<MysqlDialect>();
+        }
+        if context.is_at_significant_kind::<MysqlDialect>(LParen) {
+          MysqlDialect::parse_atom(context); // (col_start, col_end)
+        }
+        context.builder.finish_node(PeriodForSystemTimeClause);
+      }),
+    )])
     .extend_table_expression_prefixes(&[(
       &[KeywordJsonTable],
       SyntaxDispatchEntry::handler(10, |context| {
@@ -1348,6 +1627,243 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
           10,
           super::handlers::parse_index_hint_clause,
         ),
+      ),
+    ])
+    .with_create_function_properties(
+      DialectParserConfig::<MysqlDialect>::default()
+        .create_function_properties
+        .extend(&[
+          // MySQL function characteristics (rank 15: after RETURNS at 10, before LANGUAGE at 20)
+          (
+            &[KeywordDeterministic],
+            SyntaxDispatchEntry::keyword(15),
+          ),
+          (
+            &[KeywordContainsSql],
+            SyntaxDispatchEntry::keyword(15),
+          ),
+          (
+            &[KeywordNoSql],
+            SyntaxDispatchEntry::keyword(15),
+          ),
+          (
+            &[KeywordReadsSqlData],
+            SyntaxDispatchEntry::keyword(15),
+          ),
+          (
+            &[KeywordModifiesSqlData],
+            SyntaxDispatchEntry::keyword(15),
+          ),
+          (
+            &[KeywordSqlSecurity],
+            SyntaxDispatchEntry::handler(
+              15,
+              super::handlers::parse_mysql_sql_security,
+            ),
+          ),
+          // MySQL RETURN expr body (single-expression function)
+          (
+            &[KeywordReturn],
+            SyntaxDispatchEntry::handler(
+              30,
+              super::handlers::parse_mysql_function_return,
+            ),
+          ),
+        ]),
+    )
+    // ALTER USER post-name: extends base (RENAME TO, IDENTIFIED BY) with MySQL-specific options
+    .with_alter_user_properties(
+      DialectParserConfig::<MysqlDialect>::default()
+        .alter_user_properties
+        .extend(&[
+          (
+            &[Identifier],
+            SyntaxDispatchEntry::keyword(1),
+          ),
+          (
+            &[KeywordLock],
+            SyntaxDispatchEntry::keyword(1),
+          ),
+          (
+            &[String],
+            SyntaxDispatchEntry::keyword(1),
+          ),
+          (
+            &[Number],
+            SyntaxDispatchEntry::keyword(1),
+          ),
+          (
+            &[KeywordNull],
+            SyntaxDispatchEntry::keyword(1),
+          ),
+        ]),
+    )
+    .with_insert_modifiers(base.insert_modifiers.extend(&[
+      (
+        &[KeywordLowPriority],
+        SyntaxDispatchEntry::keyword(5),
+      ),
+      (
+        &[KeywordHighPriority],
+        SyntaxDispatchEntry::keyword(5),
+      ),
+      (
+        &[KeywordDelayed],
+        SyntaxDispatchEntry::keyword(5),
+      ),
+    ]))
+    .with_update_modifiers(base.update_modifiers.extend(&[(
+      &[KeywordLowPriority],
+      SyntaxDispatchEntry::keyword(5),
+    )]))
+    .with_delete_modifiers(base.delete_modifiers.extend(&[
+      (
+        &[KeywordLowPriority],
+        SyntaxDispatchEntry::keyword(5),
+      ),
+      (
+        &[KeywordQuick],
+        SyntaxDispatchEntry::keyword(5),
+      ),
+    ]))
+    // Exclude LOCK from table alias tokens (LOCK IN SHARE MODE must not be parsed as a table alias)
+    // Exclude DIV and XOR from table alias tokens since they are infix operators in MySQL
+    .with_table_alias_tokens(base.table_alias_tokens - KeywordLock - KeywordDiv - KeywordXor)
+    // MySQL: SELECT ... INTO @var1, @var2 (user variable assignment)
+    .with_select_post_select_clauses(
+      base.select_post_select_clauses.extend(&[(
+        &[KeywordInto],
+        SyntaxDispatchEntry::unique_handler(10, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // INTO
+          // Eat @var tokens: each variable is @ Identifier pair
+          loop {
+            context.eat_next_significant_token::<MysqlDialect>(); // @ or @@
+            context.eat_next_significant_token::<MysqlDialect>(); // var name
+            if !context.eat_if::<MysqlDialect>(Comma) {
+              break;
+            }
+          }
+          context.builder.finish_node(MysqlSelectIntoVariablesClause);
+        }),
+      )]),
+    )
+    // MySQL: SELECT ... INTO OUTFILE 'path' / LOCK IN SHARE MODE
+    .with_select_post_from_clauses(base.select_post_from_clauses.extend(&[
+      (
+        &[KeywordLock],
+        SyntaxDispatchEntry::unique_handler(84, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // LOCK
+          context.eat_next_significant_token::<MysqlDialect>(); // IN
+          context.eat_next_significant_token::<MysqlDialect>(); // SHARE
+          context.eat_next_significant_token::<MysqlDialect>(); // MODE
+          context.builder.finish_node(MysqlLockInShareModeClause);
+        }),
+      ),
+      (
+        &[KeywordInto, KeywordDumpfile],
+        SyntaxDispatchEntry::unique_handler(92, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // INTO
+          context.eat_next_significant_token::<MysqlDialect>(); // DUMPFILE
+          context.eat_next_significant_token::<MysqlDialect>(); // 'path'
+          context.builder.finish_node(DumpfileClause);
+        }),
+      ),
+      (
+        &[KeywordInto, KeywordOutfile],
+        SyntaxDispatchEntry::unique_handler(93, |context| {
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // INTO
+          context.eat_next_significant_token::<MysqlDialect>(); // OUTFILE
+          context.eat_next_significant_token::<MysqlDialect>(); // 'path'
+          context.builder.finish_node(OutfileClause);
+        }),
+      ),
+    ]))
+    // MySQL UNSIGNED and ZEROFILL data type postfix modifiers
+    .with_data_type_postfix_modifiers(
+      base.data_type_postfix_modifiers.extend(&[
+        (
+          &[KeywordUnsigned],
+          SyntaxDispatchEntry::keyword(1),
+        ),
+        (
+          &[KeywordZerofill],
+          SyntaxDispatchEntry::keyword(1),
+        ),
+      ]),
+    )
+    // MySQL ANALYZE TABLE t: eat optional TABLE keyword before table list
+    .with_analyze_prefix_modifiers(base.analyze_prefix_modifiers.extend(&[(
+      &[KeywordTable],
+      SyntaxDispatchEntry::keyword(1),
+    )]))
+    // MySQL KILL QUERY id / KILL CONNECTION id: optional modifier before process id
+    .with_kill_prefix_modifiers(SyntaxDispatchTable::from_entries(&[
+      (
+        &[KeywordQuery],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+      (
+        &[KeywordConnection],
+        SyntaxDispatchEntry::keyword(1),
+      ),
+    ]))
+    // MySQL `BINARY expr` prefix cast to binary string collation
+    // MySQL `@var` / `@@var` user/system variable prefix expressions
+    .with_expression_prefix_atoms(base.expression_prefix_atoms.extend(&[
+      (
+        &[KeywordBinary],
+        PrefixOperator::handler(0, |context, _config| {
+          context.builder.start_node();
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // BINARY
+          context
+            .builder
+            .finish_node(crate::OreqlSyntaxKind::Operator);
+          MysqlDialect::parse_expression(context);
+          context
+            .builder
+            .finish_node(crate::OreqlSyntaxKind::UnaryExpression);
+        }),
+      ),
+      (
+        &[At],
+        PrefixOperator::handler(0, |context, _config| {
+          context.builder.start_node();
+          context.builder.start_node();
+          context.eat_next_significant_token::<MysqlDialect>(); // @
+          context
+            .builder
+            .finish_node(crate::OreqlSyntaxKind::Operator);
+          MysqlDialect::parse_identifier(context);
+          context
+            .builder
+            .finish_node(crate::OreqlSyntaxKind::UnaryExpression);
+        }),
+      ),
+    ]))
+    // MySQL/MariaDB CREATE TABLE t IGNORE AS SELECT / REPLACE AS SELECT conflict modifier
+    .extend_create_table_as_clauses(&[
+      (
+        &[KeywordIgnore, KeywordAs],
+        SyntaxDispatchEntry::handler(2, |context| {
+          context.eat_next_significant_token::<MysqlDialect>(); // IGNORE
+          context.parse_create_table_as_query::<MysqlDialect>(
+            &MysqlDialect::parser_config().create_table_as_clauses,
+          );
+        }),
+      ),
+      (
+        &[KeywordReplace, KeywordAs],
+        SyntaxDispatchEntry::handler(2, |context| {
+          context.eat_next_significant_token::<MysqlDialect>(); // REPLACE
+          context.parse_create_table_as_query::<MysqlDialect>(
+            &MysqlDialect::parser_config().create_table_as_clauses,
+          );
+        }),
       ),
     ])
     .build()

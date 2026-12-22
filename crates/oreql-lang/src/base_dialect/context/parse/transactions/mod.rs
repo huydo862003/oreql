@@ -11,7 +11,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `BEGIN [TRANSACTION|WORK] [1] [TRANSACTION|WORK]`
   ///
   /// - [1] options, e.g SQLite `DEFERRED`/`IMMEDIATE`/`EXCLUSIVE` or isolation level / read mode
-  #[inline]
   pub fn parse_begin<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -33,7 +32,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse BEGIN options using dispatch table
-  #[inline]
   pub fn parse_begin_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
@@ -41,7 +39,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `COMMIT [TRANSACTION|WORK] [1]`
   ///
   /// - [1] options, e.g `AND [NO] CHAIN`, `RELEASE`
-  #[inline]
   pub fn parse_commit<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCommit));
@@ -57,7 +54,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse COMMIT options using dispatch table
-  #[inline]
   pub fn parse_commit_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
@@ -65,7 +61,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `ROLLBACK [TRANSACTION|WORK] [TO [SAVEPOINT] name] [1]`
   ///
   /// - [1] options, e.g `AND [NO] CHAIN`, `RELEASE`
-  #[inline]
   pub fn parse_rollback<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRollback));
@@ -75,9 +70,12 @@ impl ParserContext<'_> {
     self.eat_optional_transaction_or_work::<D>();
 
     // Optional TO [SAVEPOINT] name
-    if self.eat_if::<D>(OreqlSyntaxKind::KeywordTo) {
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTo) {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // TO
       self.eat_if::<D>(OreqlSyntaxKind::KeywordSavepoint);
       D::parse_identifier(self);
+      self.builder.finish_node(OreqlSyntaxKind::RollbackToClause);
     }
 
     // [1] options via dispatch table
@@ -87,13 +85,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse ROLLBACK options using dispatch table
-  #[inline]
   pub fn parse_rollback_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
 
   /// Consume an optional `TRANSACTION` or `WORK` filler keyword
-  #[inline]
   fn eat_optional_transaction_or_work<D: DialectParser>(&mut self) {
     if matches!(
       self.next_significant_kind::<D>(),
@@ -105,11 +101,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn begin_work() {
+  fn begin_work__should_parse() {
     assert_tree!(
       "BEGIN WORK",
       r#"(BeginStatement
@@ -120,37 +117,39 @@ mod tests {
   }
 
   #[test]
-  fn rollback_to() {
+  fn rollback_to__should_parse() {
     assert_tree!(
       "ROLLBACK TO mysavepoint",
       r#"(RollbackStatement
   (KeywordRollback "ROLLBACK")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "mysavepoint"))"#
+  (RollbackToClause
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "mysavepoint")))"#
     );
   }
 
   #[test]
-  fn rollback_work_to_savepoint() {
+  fn rollback_work_to_savepoint__should_parse() {
     assert_tree!(
       "ROLLBACK WORK TO SAVEPOINT sp1",
       r#"(RollbackStatement
   (KeywordRollback "ROLLBACK")
   (Whitespace " ")
   (KeywordWork "WORK")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (KeywordSavepoint "SAVEPOINT")
-  (Whitespace " ")
-  (Identifier "sp1"))"#
+  (RollbackToClause
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (KeywordSavepoint "SAVEPOINT")
+    (Whitespace " ")
+    (Identifier "sp1")))"#
     );
   }
 
   #[test]
-  fn begin_transaction() {
+  fn begin_transaction__should_parse() {
     assert_tree!(
       "BEGIN TRANSACTION",
       r#"(BeginStatement
@@ -161,7 +160,7 @@ mod tests {
   }
 
   #[test]
-  fn commit_plain() {
+  fn commit_plain__should_parse() {
     assert_tree!(
       "COMMIT",
       r#"(CommitStatement
@@ -170,17 +169,18 @@ mod tests {
   }
 
   #[test]
-  fn rollback_to_savepoint() {
+  fn rollback_to_savepoint__should_parse() {
     assert_tree!(
       "ROLLBACK TO SAVEPOINT sp1",
       r#"(RollbackStatement
   (KeywordRollback "ROLLBACK")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (KeywordSavepoint "SAVEPOINT")
-  (Whitespace " ")
-  (Identifier "sp1"))"#
+  (RollbackToClause
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (KeywordSavepoint "SAVEPOINT")
+    (Whitespace " ")
+    (Identifier "sp1")))"#
     );
   }
 }

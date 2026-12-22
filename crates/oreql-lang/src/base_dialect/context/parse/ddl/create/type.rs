@@ -1,3 +1,7 @@
+//! Backbone parsing methods for `CREATE TYPE`
+//!
+//! Every public method here corresponds to an overrideable hook on [`DialectParser`](crate::base_dialect::DialectParser)
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::types::SyntaxDispatchTable;
@@ -9,7 +13,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers, e.g `OR REPLACE`
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] post-body properties
-  #[inline]
   pub fn parse_create_type<D: DialectParser>(&mut self, as_forms: &SyntaxDispatchTable) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -28,8 +31,9 @@ impl ParserContext<'_> {
     D::parse_create_type_postfix_modifier(self);
     D::parse_name_reference(self);
 
-    // Parse type definition body (`AS <form>`, `FROM base_type`, or base type options)
+    // Dispatch to type definition body form
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordAs) {
+      // AS <form>: ENUM, RANGE, or composite (paren-delimited)
       if let Some((entry, matched_count)) = as_forms.match_prefix::<D>(self) {
         if let Some(parse_fn) = entry.parse_fn {
           parse_fn(self);
@@ -38,11 +42,17 @@ impl ParserContext<'_> {
             self.eat_next_significant_token::<D>();
           }
         }
+      } else if D::parser_config()
+        .data_type_keywords
+        .contains(self.next_significant_kind::<D>())
+      {
+        // ISO SQL distinct type: CREATE TYPE name AS base_data_type (SQL:1999 UDT)
+        D::parse_data_type(self);
       } else {
         let range = self.peek_next_significant_token::<D>().string;
         self.emit_error(
           OreqlDiagnosticKind::ExpectedOneOf {
-            expected: "ENUM, RANGE, or (",
+            expected: "ENUM, RANGE, (, or data type",
           },
           range.start_byte_offset,
           range.end_byte_offset,
@@ -72,8 +82,9 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateTypeStatement);
   }
 
+  /* Config-driven positions */
+
   /// [Backbone] Parse prefix modifiers before `TYPE`, e.g `OR REPLACE`
-  #[inline]
   pub fn parse_create_type_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -82,7 +93,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `TYPE`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_type_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -91,7 +101,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-body properties for `CREATE TYPE`
-  #[inline]
   pub fn parse_create_type_post_body<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -99,8 +108,9 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+  /* Helpers and dispatch handlers */
+
   /// Parse `(key = expr, ...)` option list used by base type and RANGE definitions
-  #[inline]
   pub(crate) fn parse_parenthesized_key_value_options<D: DialectParser>(&mut self) {
     if self.expect::<D>(
       OreqlSyntaxKind::LParen,
@@ -127,7 +137,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ENUM ('val1', 'val2', ...)`
-  #[inline]
   pub fn parse_type_enum<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordEnum));
     self.eat_next_significant_token::<D>(); // ENUM
@@ -156,7 +165,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `RANGE (SUBTYPE = type, ...)`
-  #[inline]
   pub fn parse_type_range<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRange));
     self.eat_next_significant_token::<D>(); // RANGE
@@ -164,7 +172,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse composite type `(field_name type, ...)`
-  #[inline]
   pub fn parse_type_composite<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen));
     self.eat_next_significant_token::<D>(); // (
@@ -187,6 +194,7 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::base_dialect::DialectParser;
   use crate::base_dialect::context::ParserContext;
@@ -194,7 +202,7 @@ mod tests {
   use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
 
   #[test]
-  fn create_type_composite() {
+  fn create_type_composite__should_parse() {
     assert_tree!(
       "CREATE TYPE point AS (x FLOAT, y FLOAT)",
       r#"(CreateTypeStatement
@@ -224,7 +232,7 @@ mod tests {
   }
 
   #[test]
-  fn create_type_range() {
+  fn create_type_range__should_parse() {
     assert_tree!(
       "CREATE TYPE floatrange AS RANGE (SUBTYPE = FLOAT)",
       r#"(CreateTypeStatement
@@ -249,7 +257,7 @@ mod tests {
   }
 
   #[test]
-  fn create_type_enum() {
+  fn create_type_enum__should_parse() {
     assert_tree!(
       "CREATE TYPE mood AS ENUM ('sad', 'happy')",
       r#"(CreateTypeStatement
@@ -273,7 +281,7 @@ mod tests {
   }
 
   #[test]
-  fn create_type_enum_unclosed_paren_emits_diagnostic() {
+  fn create_type_enum_unclosed_paren__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("CREATE TYPE mood AS ENUM ('sad'");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
@@ -288,7 +296,7 @@ mod tests {
   }
 
   #[test]
-  fn create_type_tsql_alias() {
+  fn create_type_tsql_alias__should_parse() {
     assert_tree!(
       "CREATE TYPE ssn FROM VARCHAR(11) NOT NULL",
       r#"(CreateTypeStatement

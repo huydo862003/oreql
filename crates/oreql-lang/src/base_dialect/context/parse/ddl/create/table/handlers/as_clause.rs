@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `AS [post_as] { query | table_name }` wired via `create_table_as_clauses`
-  #[inline]
   pub fn parse_create_table_as_query<D: DialectParser>(
     &mut self,
     as_clauses: &SyntaxDispatchTable,
@@ -30,7 +29,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `LIKE other_table [INCLUDING|EXCLUDING opt]...` or `LIKE (other_table)` wired via `create_table_as_clauses` / `table_constraints`
-  #[inline]
   pub fn parse_create_table_like<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLike));
     self.builder.start_node();
@@ -73,7 +71,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `[AS] [SHALLOW | DEEP] CLONE [OF] other_table [AT (...) | BEFORE (...)]` wired via `create_table_as_clauses`
-  #[inline]
   pub fn parse_create_table_clone<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -99,12 +96,15 @@ impl ParserContext<'_> {
     ) {
       self.eat_next_significant_token::<D>();
       D::parse_expression(self);
+    } else if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFor)
+      && self.peek_nth_significant_token::<D>(1).kind == OreqlSyntaxKind::KeywordSystemTime
+    {
+      self.parse_for_system_time_clause_only::<D>();
     }
     self.builder.finish_node(OreqlSyntaxKind::TableCopyClause);
   }
 
   /// [Dispatch handler] Parse `COPY other_table` wired via `create_table_as_clauses`
-  #[inline]
   pub fn parse_create_table_copy<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCopy));
     self.builder.start_node();
@@ -114,7 +114,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `[AS] TABLE other_table` wired via `create_table_as_clauses`
-  #[inline]
   pub fn parse_create_table_as_table<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -126,7 +125,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `OF type_name` typed table clause wired via `create_table_post_name_properties`
-  #[inline]
   pub fn parse_create_table_of<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOf));
     self.builder.start_node();
@@ -136,7 +134,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `PARTITION OF parent_table` declarative partition clause wired via `create_table_post_name_properties`
-  #[inline]
   pub fn parse_create_table_partition_of<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPartition));
     self.builder.start_node();

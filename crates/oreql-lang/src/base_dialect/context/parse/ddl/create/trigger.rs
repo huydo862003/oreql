@@ -1,3 +1,7 @@
+//! Backbone parsing methods for `CREATE TRIGGER`
+//!
+//! Every public method here corresponds to an overrideable hook on [`DialectParser`](crate::base_dialect::DialectParser)
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::types::SyntaxDispatchTable;
@@ -10,7 +14,6 @@ impl ParserContext<'_> {
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] timing via dispatch, e.g `BEFORE`, `AFTER`, `INSTEAD OF`
   /// - [4] events via dispatch, e.g `INSERT`, `UPDATE`, `DELETE`
-  #[inline]
   pub fn parse_create_trigger<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -60,7 +63,7 @@ impl ParserContext<'_> {
       D::parse_name_reference(self);
     }
 
-    // [4] Post-ON properties via dispatch: FOR EACH ROW, WHEN, REFERENCING, etc.
+    // [4] Post-ON properties via dispatch: FOR EACH ROW, WHEN, REFERENCING, etc
     D::parse_create_trigger_post_on(self);
 
     // Trigger body via dispatch table (`EXECUTE ...`, `BEGIN ... END`, `AS BEGIN ... END`)
@@ -71,8 +74,9 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateTriggerStatement);
   }
 
+  /* Dispatch handlers */
+
   /// [Backbone] Parse trigger body via dispatch table, e.g `EXECUTE FUNCTION ...`, `BEGIN ... END`, `AS BEGIN ... END`
-  #[inline]
   pub fn parse_create_trigger_body<D: DialectParser>(&mut self, bodies: &SyntaxDispatchTable) {
     if let Some((entry, matched_count)) = bodies.match_prefix::<D>(self) {
       if let Some(parse_fn) = entry.parse_fn {
@@ -85,10 +89,10 @@ impl ParserContext<'_> {
     }
   }
 
-  /// [Dispatch handler] Parse `EXECUTE {FUNCTION|PROCEDURE} func_name(args)` trigger body
-  #[inline]
+  /// [Dispatch handler] Parse `EXECUTE {FUNCTION|PROCEDURE} func_name(args)` trigger body, wraps in `TriggerExecuteClause`
   pub(crate) fn parse_trigger_execute_body<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordExecute));
+    self.builder.start_node();
     self.eat_next_significant_token::<D>(); // EXECUTE
     if !self.eat_if::<D>(OreqlSyntaxKind::KeywordFunction) {
       self.eat_if::<D>(OreqlSyntaxKind::KeywordProcedure);
@@ -97,10 +101,12 @@ impl ParserContext<'_> {
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       self.parse_parenthesized_expression_list::<D>();
     }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::TriggerExecuteClause);
   }
 
   /// [Dispatch handler] Parse `AS BEGIN ... END` trigger body (T-SQL)
-  #[inline]
   pub(crate) fn parse_trigger_as_begin_body<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAs));
     self.eat_next_significant_token::<D>(); // AS
@@ -109,8 +115,9 @@ impl ParserContext<'_> {
     }
   }
 
+  /* Config-driven positions */
+
   /// [Backbone] Parse prefix modifiers before `TRIGGER`, e.g `OR REPLACE`, `CONSTRAINT`, `TEMP`
-  #[inline]
   pub fn parse_create_trigger_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -119,7 +126,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `TRIGGER`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_trigger_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -128,7 +134,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-`ON table` properties for `CREATE TRIGGER`, e.g `REFERENCING`, `DEFERRABLE`
-  #[inline]
   pub fn parse_create_trigger_post_on<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -137,7 +142,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for CREATE TRIGGER via dispatch
-  #[inline]
   pub fn parse_create_trigger_post_name<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -146,7 +150,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse trigger timing, wraps in `TriggerTiming`
-  #[inline]
   pub(crate) fn parse_trigger_timing<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // BEFORE | AFTER
@@ -160,7 +163,6 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse trigger event(s), wraps each in `TriggerEvent`
   ///
   /// Handles OR-separated events: `INSERT OR UPDATE OF col1, col2 OR DELETE`
-  #[inline]
   pub(crate) fn parse_trigger_event<D: DialectParser>(&mut self) {
     loop {
       self.builder.start_node();
@@ -185,7 +187,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse trigger granularity (`FOR EACH ROW | FOR EACH STATEMENT`), wraps in `GranularityClause`
-  #[inline]
   pub(crate) fn parse_trigger_granularity<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFor));
@@ -221,7 +222,49 @@ impl ParserContext<'_> {
   }
 
   /// Synchronize past unexpected tokens after trigger events until `ON` keyword
-  #[inline]
+  /// [Dispatch handler] Parse trigger WHEN condition - ISO SQL trigger filter predicate
+  pub(crate) fn parse_trigger_when_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWhen));
+    self.eat_next_significant_token::<D>(); // WHEN
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+      D::parse_expression(self);
+    }
+    self.builder.finish_node(OreqlSyntaxKind::WhenClause);
+  }
+
+  /// [Dispatch handler] Parse REFERENCING clause - ISO SQL F111 transition variable names
+  /// Handles: REFERENCING OLD ROW AS alias NEW ROW AS alias (and TABLE variants)
+  /// OLD and NEW are identifiers (not reserved keywords), ROW/TABLE/AS are keywords
+  pub(crate) fn parse_trigger_referencing_clause<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReferencing));
+    self.eat_next_significant_token::<D>(); // REFERENCING
+    // Consume tokens until we reach a known clause start: FOR, WHEN, BEGIN, EXECUTE, AS
+    // OLD and NEW are identifiers; ROW/TABLE/AS are keywords
+    loop {
+      match self.next_significant_kind::<D>() {
+        OreqlSyntaxKind::KeywordFor
+        | OreqlSyntaxKind::KeywordWhen
+        | OreqlSyntaxKind::KeywordBegin
+        | OreqlSyntaxKind::KeywordExecute
+        | OreqlSyntaxKind::Eof => break,
+        OreqlSyntaxKind::KeywordRow
+        | OreqlSyntaxKind::KeywordTable
+        | OreqlSyntaxKind::KeywordAs => {
+          self.eat_next_significant_token::<D>();
+        }
+        _ => {
+          // OLD, NEW, or alias identifier
+          D::parse_identifier(self);
+        }
+      }
+    }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::TriggerReferencingClause);
+  }
+
   fn synchronize_trigger_to_on<D: DialectParser>(&mut self) {
     self.synchronize_until::<D>(
       OreqlDiagnosticKind::UnexpectedToken,
@@ -231,11 +274,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn create_trigger_before_insert() {
+  fn create_trigger_before_insert__should_parse() {
     assert_tree!(
       "CREATE TRIGGER trg BEFORE INSERT ON t EXECUTE FUNCTION f()",
       r#"(CreateTriggerStatement
@@ -254,19 +298,20 @@ mod tests {
   (KeywordOn "ON")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordExecute "EXECUTE")
-  (Whitespace " ")
-  (KeywordFunction "FUNCTION")
-  (Whitespace " ")
-  (Identifier "f")
-  (LParen "(")
-  (RParen ")"))"#
+  (TriggerExecuteClause
+    (Whitespace " ")
+    (KeywordExecute "EXECUTE")
+    (Whitespace " ")
+    (KeywordFunction "FUNCTION")
+    (Whitespace " ")
+    (Identifier "f")
+    (LParen "(")
+    (RParen ")")))"#
     );
   }
 
   #[test]
-  fn create_trigger_after_update_delete() {
+  fn create_trigger_after_update_delete__should_parse() {
     assert_tree!(
       "CREATE TRIGGER trg AFTER UPDATE OR DELETE ON t FOR EACH ROW EXECUTE FUNCTION f()",
       r#"(CreateTriggerStatement
@@ -297,19 +342,20 @@ mod tests {
     (KeywordEach "EACH")
     (Whitespace " ")
     (KeywordRow "ROW"))
-  (Whitespace " ")
-  (KeywordExecute "EXECUTE")
-  (Whitespace " ")
-  (KeywordFunction "FUNCTION")
-  (Whitespace " ")
-  (Identifier "f")
-  (LParen "(")
-  (RParen ")"))"#
+  (TriggerExecuteClause
+    (Whitespace " ")
+    (KeywordExecute "EXECUTE")
+    (Whitespace " ")
+    (KeywordFunction "FUNCTION")
+    (Whitespace " ")
+    (Identifier "f")
+    (LParen "(")
+    (RParen ")")))"#
     );
   }
 
   #[test]
-  fn create_trigger() {
+  fn create_trigger__should_parse() {
     assert_tree!(
       "CREATE TRIGGER trg AFTER INSERT ON t EXECUTE FUNCTION f()",
       r#"(CreateTriggerStatement
@@ -328,25 +374,26 @@ mod tests {
   (KeywordOn "ON")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordExecute "EXECUTE")
-  (Whitespace " ")
-  (KeywordFunction "FUNCTION")
-  (Whitespace " ")
-  (Identifier "f")
-  (LParen "(")
-  (RParen ")"))"#
+  (TriggerExecuteClause
+    (Whitespace " ")
+    (KeywordExecute "EXECUTE")
+    (Whitespace " ")
+    (KeywordFunction "FUNCTION")
+    (Whitespace " ")
+    (Identifier "f")
+    (LParen "(")
+    (RParen ")")))"#
     );
   }
 
   #[test]
-  fn create_trigger_if_not_exists_begin_end() {
+  fn create_trigger_if_not_exists_begin_end__should_parse() {
     assert_tree!(
       "CREATE TEMP TRIGGER IF NOT EXISTS trg AFTER INSERT ON t BEGIN SELECT 1; END",
       r#"(CreateTriggerStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
-  (KeywordTemporary "TEMP")
+  (KeywordTemp "TEMP")
   (Whitespace " ")
   (KeywordTrigger "TRIGGER")
   (IfNotExistsClause

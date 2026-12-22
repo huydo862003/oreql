@@ -11,7 +11,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `EXPLAIN [1] statement`
   ///
   /// - [1] options, e.g `ANALYZE`, `FORMAT JSON`, `(ANALYZE, BUFFERS, FORMAT JSON)`
-  #[inline]
   pub fn parse_explain<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordExplain));
@@ -29,13 +28,11 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse EXPLAIN options using dispatch table, e.g `ANALYZE`, `FORMAT JSON`
-  #[inline]
   pub fn parse_explain_prefix_modifier<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
 
   /// [Dispatch handler] `FORMAT identifier`
-  #[inline]
   pub(crate) fn parse_explain_format<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFormat));
     self.eat_next_significant_token::<D>(); // FORMAT
@@ -43,7 +40,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] PostgreSQL parenthesized options: `(ANALYZE, BUFFERS, FORMAT JSON)`
-  #[inline]
   pub(crate) fn parse_explain_parenthesized_options<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen));
     self.eat_next_significant_token::<D>(); // (
@@ -71,11 +67,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn explain_select() {
+  fn explain_select__should_parse() {
     assert_tree!(
       "EXPLAIN SELECT 1",
       r#"(ExplainStatement
@@ -92,7 +89,7 @@ mod tests {
   }
 
   #[test]
-  fn explain_format_json() {
+  fn explain_format_json__should_parse() {
     assert_tree!(
       "EXPLAIN FORMAT JSON SELECT 1",
       r#"(ExplainStatement
@@ -113,7 +110,7 @@ mod tests {
   }
 
   #[test]
-  fn explain_analyze() {
+  fn explain_analyze__should_parse() {
     assert_tree!(
       "EXPLAIN ANALYZE SELECT * FROM t",
       r#"(ExplainStatement
@@ -138,7 +135,7 @@ mod tests {
   }
 
   #[test]
-  fn explain_parenthesized_options() {
+  fn explain_parenthesized_options__should_parse() {
     assert_tree!(
       "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT 1",
       r#"(ExplainStatement

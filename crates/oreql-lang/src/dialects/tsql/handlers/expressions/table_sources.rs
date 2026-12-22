@@ -2,7 +2,7 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
 use crate::dialects::TsqlDialect;
 
-/// Parse T-SQL `CHANGETABLE(CHANGES table_ref, version)`
+/// [Dispatch handler] Parse T-SQL `CHANGETABLE(CHANGES table_ref, version)`
 #[inline]
 pub fn parse_tsql_changetable(context: &mut ParserContext<'_>) {
   context.builder.start_node();
@@ -23,7 +23,7 @@ pub fn parse_tsql_changetable(context: &mut ParserContext<'_>) {
   context.builder.finish_node(OreqlSyntaxKind::CallExpression);
 }
 
-/// Parse T-SQL `OPENROWSET(BULK file, ...)`
+/// [Dispatch handler] Parse T-SQL `OPENROWSET(BULK file, ...)`
 #[inline]
 pub fn parse_tsql_openrowset(context: &mut ParserContext<'_>) {
   context.builder.start_node();
@@ -55,7 +55,7 @@ pub fn parse_tsql_openrowset(context: &mut ParserContext<'_>) {
   context.builder.finish_node(OreqlSyntaxKind::CallExpression);
 }
 
-/// Parse T-SQL `PREDICT(MODEL = expr, DATA = table_ref [AS alias])`
+/// [Dispatch handler] Parse T-SQL `PREDICT(MODEL = expr, DATA = table_ref [AS alias])`
 #[inline]
 pub fn parse_tsql_predict(context: &mut ParserContext<'_>) {
   context.builder.start_node();

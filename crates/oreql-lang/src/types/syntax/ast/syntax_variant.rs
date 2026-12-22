@@ -54,15 +54,17 @@ group TokenGroup {
     RBrace,
     // ,
     Comma,
-    // .
+    //
     Dot,
-    // ;
+    // ..
+    DDot,
+    //
     #[group(MaybeStatementDelimiterGroup)]
     Semicolon,
-    // Dynamic statement delimiter (e.g. `//` after `DELIMITER //`)
+    // Dynamic statement delimiter (e.g `//` after `DELIMITER //`)
     #[group(MaybeStatementDelimiterGroup)]
     CustomStatementDelimiter,
-    // Batch delimiter (e.g. `GO` in T-SQL)
+    // Batch delimiter (e.g `GO` in T-SQL)
     #[group(MaybeStatementDelimiterGroup)]
     CustomBatchDelimiter,
     // :
@@ -89,12 +91,20 @@ group TokenGroup {
     Percent,
     // **
     DStar,
+    // //
+    DSlash,
     // =
     #[group(ComparatorSingleOperatorGroup)]
     Eq,
-    // != or <>
+    // ==
+    #[group(ComparatorSingleOperatorGroup)]
+    DEq,
+    // !=
     #[group(ComparatorSingleOperatorGroup)]
     Neq,
+    // <>
+    #[group(ComparatorSingleOperatorGroup)]
+    LtGt,
     // <
     #[group(ComparatorSingleOperatorGroup)]
     Lt,
@@ -242,57 +252,123 @@ group TokenGroup {
   group TypeKeywordGroup, CanBeIdentifierGroup {
     // BIT
     KeywordBit,
-    // BOOLEAN, BOOL
+    // BOOLEAN
     KeywordBoolean,
-    // TINYINT, INT1
+    // BOOL
+    KeywordBool,
+    // TINYINT
     KeywordTinyint,
-    // SMALLINT, INT2
+    // INT1
+    KeywordInt1,
+    // BYTE
+    KeywordByte,
+    // SMALLINT
     KeywordSmallint,
+    // INT2
+    KeywordInt2,
+    // INT16
+    KeywordInt16,
+    // SHORT
+    KeywordShort,
     // MEDIUMINT
     KeywordMediumint,
-    // INT, INTEGER
+    // INT
     KeywordInt,
-    // BIGINT, INT8
+    // INT4
+    KeywordInt4,
+    // INT32
+    KeywordInt32,
+    // INTEGER
+    KeywordInteger,
+    // BIGINT
     KeywordBigint,
+    // INT8
+    KeywordInt8,
+    // INT64
+    KeywordInt64,
+    // LONG
+    KeywordLong,
     // INT128
     KeywordInt128,
+    // HUGEINT
+    KeywordHugeint,
     // INT256
     KeywordInt256,
     // UINT
     KeywordUint,
+    // UINTEGER
+    KeywordUinteger,
     // UINT128
     KeywordUint128,
+    // UHUGEINT
+    KeywordUhugeint,
     // UINT256
     KeywordUint256,
-    // FLOAT, REAL
+    // FLOAT
     KeywordFloat,
-    // DOUBLE, DOUBLE PRECISION
+    // FLOAT4
+    KeywordFloat4,
+    // REAL
+    KeywordReal,
+    // FLOAT8
+    KeywordFloat8,
+    // DOUBLE
     KeywordDouble,
-    // DECIMAL, NUMERIC, NUMBER
+    // DOUBLE PRECISION
+    KeywordDoublePrecision,
+    // DECIMAL
     KeywordDecimal,
-    // BIGDECIMAL, BIGNUMERIC
+    // DEC
+    KeywordDec,
+    // NUMBER
+    KeywordNumber,
+    // FIXED
+    KeywordFixed,
+    // NUMERIC
+    KeywordNumeric,
+    // BIGDECIMAL
     KeywordBigdecimal,
-    // CHAR, CHARACTER
+    // BIGNUMERIC
+    KeywordBignumeric,
+    // CHAR
     KeywordChar,
+    // CHARACTER
+    KeywordCharacter,
     // NCHAR
     KeywordNchar,
     // VARCHAR
     KeywordVarchar,
+    // VARCHAR2
+    KeywordVarchar2,
+    // CHAR VARYING
+    KeywordCharVarying,
+    // CHARACTER VARYING
+    KeywordCharacterVarying,
     // NVARCHAR
     KeywordNvarchar,
-    // TEXT, STRING, CLOB
+    // NVARCHAR2
+    KeywordNvarchar2,
+    // TEXT
     KeywordText,
+    // CLOB
+    KeywordClob,
+    // LONGVARCHAR
+    KeywordLongvarchar,
+    // STRING
+    KeywordString,
+    // STR
+    KeywordStr,
     // BINARY
     KeywordBinary,
-    // VARBINARY, BYTEA, BLOB
+    // VARBINARY
     KeywordVarbinary,
+    // BYTEA
+    KeywordBytea,
     // JSON
-    #[group(CanBeIdentifierGroup)]
     KeywordJson,
     // JSONB
     KeywordJsonb,
     // DATE
-    #[group(CanBeIdentifierGroup)]
     KeywordDate,
     // TIME
     KeywordTime,
@@ -304,8 +380,14 @@ group TokenGroup {
     KeywordTimestamptz,
     // TIMESTAMPLTZ
     KeywordTimestampltz,
+    // TIMESTAMP_LTZ
+    KeywordTimestampLtz,
     // TIMESTAMPNTZ
     KeywordTimestampntz,
+    // TIMESTAMP_NTZ
+    KeywordTimestampNtz,
+    // TIMESTAMP_NTZ_NANOS
+    KeywordTimestampNtzNanos,
     // DATETIME
     KeywordDatetime,
     // INTERVAL
@@ -325,15 +407,13 @@ group TokenGroup {
     KeywordGeometry,
     // GEOGRAPHY
     KeywordGeography,
+    // SPHERICALGEOGRAPHY
+    KeywordSphericalgeography,
     // HSTORE
     KeywordHstore,
     // INET
     KeywordInet,
-    // DYNAMIC
-    #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
-    KeywordDynamic,
     // ENUM
-    #[group(CanBeIdentifierGroup)]
     KeywordEnum,
     // ENUM8
     KeywordEnum8,
@@ -455,6 +535,14 @@ group TokenGroup {
     KeywordRowversion,
     // IMAGE
     KeywordImage,
+    // UNIQUEIDENTIFIER
+    KeywordUniqueidentifier,
+    // DATETIMEOFFSET
+    KeywordDatetimeoffset,
+    // HIERARCHYID
+    KeywordHierarchyid,
+    // NTEXT
+    KeywordNtext,
     // OBJECT_IDENTIFIER
     KeywordObjectIdentifier,
     // IPADDRESS
@@ -465,19 +553,17 @@ group TokenGroup {
     KeywordIpv4,
     // IPV6
     KeywordIpv6,
-    // NOTHING
-    #[group(CanBeIdentifierGroup, MergeActionKeywordGroup, OnConflictActionKeywordGroup)]
-    KeywordNothing,
     // NAME
     KeywordName,
     // TDIGEST
     KeywordTdigest,
+    // VARBYTE
+    KeywordVarbyte,
     // LIST
     KeywordList,
     // LOWCARDINALITY
     KeywordLowcardinality,
     // NESTED
-    #[group(CanBeIdentifierGroup)]
     KeywordNested,
     // VARIANT
     KeywordVariant,
@@ -490,7 +576,6 @@ group TokenGroup {
     // STRUCT
     KeywordStruct,
     // NULLABLE
-    #[group(CanBeIdentifierGroup)]
     KeywordNullable,
     // VECTOR
     KeywordVector,
@@ -498,26 +583,51 @@ group TokenGroup {
     KeywordSuper,
     // VOID
     KeywordVoid,
-    // UNKNOWN
-    #[group(CanBeIdentifierGroup)]
-    KeywordUnknown,
+    // BYTES
+    KeywordBytes,
+    // UINT8
+    KeywordUint8,
+    // UINT16
+    KeywordUint16,
+    // UINT32
+    KeywordUint32,
+    // UINT64
+    KeywordUint64,
+    // FLOAT32
+    KeywordFloat32,
+    // FLOAT64
+    KeywordFloat64,
+    // BFLOAT16
+    KeywordBfloat16,
+    // TUPLE
+    KeywordTuple,
+    // BYTEINT
+    KeywordByteint,
+    // TIMESTAMP_TZ
+    KeywordTimestampTz,
+    // HYPERLOGLOG
+    KeywordHyperloglog,
+    // P4HYPERLOGLOG
+    KeywordP4hyperloglog,
+    // QDIGEST
+    KeywordQdigest,
   }
 
   // SQL language keywords
   //
-  // WARNING: multi-word keywords (e.g. KeywordGroupBy, KeywordOrderBy) have a text span that includes the whitespace between words, so the token may contain trivia (spaces, tabs)
+  // WARNING: multi-word keywords (e.g KeywordGroupBy, KeywordOrderBy) have a text span that includes the whitespace between words, so the token may contain trivia (spaces, tabs)
   group KeywordGroup {
     // A
     #[group(CanBeIdentifierGroup)]
     KeywordA,
     // ABORT
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, InsertOrConflictActionGroup)]
     KeywordAbort,
     // ABSOLUTE
     #[group(CanBeIdentifierGroup)]
     KeywordAbsolute,
     // ACCESS
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, LockModeNameKeywordGroup)]
     KeywordAccess,
     // ADD
     #[group(CanBeIdentifierGroup)]
@@ -540,6 +650,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup, TriggerTimingKeywordGroup)]
     KeywordAfter,
     #[group(CanBeIdentifierGroup, JoinKindGroup)]
+    // ANTI
     KeywordAnti,
     // ANY
     #[group(QuantifierKeywordGroup)]
@@ -547,20 +658,28 @@ group TokenGroup {
     // APPLY
     #[group(CanBeIdentifierGroup)]
     KeywordApply,
+    // APPEND
+    #[group(CanBeIdentifierGroup)]
+    KeywordAppend,
     // AS
     KeywordAs,
-    // AT TIME ZONE
-    #[group(SingleOperatorGroup)]
-    KeywordAtTimeZone,
+    // TIME ZONE
+    #[group(CanBeIdentifierGroup)]
+    KeywordTimeZone,
     // ASC
     #[group(OrderKeywordGroup, CanBeIdentifierGroup)]
     KeywordAsc,
     // ASOF
     #[group(CanBeIdentifierGroup, JoinMethodGroup)]
     KeywordAsof,
+    // AUTO
+    #[group(CanBeIdentifierGroup)]
+    KeywordAuto,
     // AUTO_INCREMENT
     #[group(CanBeIdentifierGroup)]
     KeywordAutoIncrement,
+    // AUTOINCREMENT
+    KeywordAutoincrement,
     // AUTHORIZATION
     #[group(CanBeIdentifierGroup)]
     KeywordAuthorization,
@@ -570,14 +689,28 @@ group TokenGroup {
     // BEGIN
     #[group(TclKeywordGroup, CanBeIdentifierGroup)]
     KeywordBegin,
+    // BERNOULLI
+    KeywordBernoulli,
     // BETWEEN
     KeywordBetween,
     // BOTH
     #[group(TrimPositionKeywordGroup)]
     KeywordBoth,
+    // BINDING
+    #[group(CanBeIdentifierGroup)]
+    KeywordBinding,
+    // BOOST
+    #[group(CanBeIdentifierGroup)]
+    KeywordBoost,
     // BY
     #[group(CanBeIdentifierGroup)]
     KeywordBy,
+    // CATALOG
+    #[group(CanBeIdentifierGroup)]
+    KeywordCatalog,
+    // CHARACTERISTICS
+    #[group(CanBeIdentifierGroup)]
+    KeywordCharacteristics,
     // CACHE
     #[group(BooleanOptionKeywordGroup, CanBeIdentifierGroup)]
     KeywordCache,
@@ -587,24 +720,17 @@ group TokenGroup {
     // CASCADE
     #[group(ConflictActionKeywordGroup, DropBehaviorKeywordGroup)]
     KeywordCascade,
-    // NO ACTION
-    #[group(ConflictActionKeywordGroup)]
-    KeywordNoAction,
     // RESTRICT
     #[group(ConflictActionKeywordGroup, DropBehaviorKeywordGroup)]
     KeywordRestrict,
-    // SET DEFAULT
-    #[group(ConflictActionKeywordGroup)]
-    KeywordSetDefault,
-    // SET NULL
-    #[group(ConflictActionKeywordGroup)]
-    KeywordSetNull,
     // CAST
     KeywordCast,
     // CHARACTER SET
     KeywordCharacterSet,
     // CHECK
     KeywordCheck,
+    // BIN BY
+    KeywordBinBy,
     // CLUSTER BY
     KeywordClusterBy,
     // COLLECTION
@@ -613,6 +739,9 @@ group TokenGroup {
     // COLLATE
     #[group(CanBeIdentifierGroup, SingleOperatorGroup)]
     KeywordCollate,
+    // COLLATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordCollation,
     // COLUMN
     KeywordColumn,
     // COMMENT
@@ -624,14 +753,29 @@ group TokenGroup {
     // CONCURRENTLY
     #[group(CanBeIdentifierGroup)]
     KeywordConcurrently,
+    // CONTINUE
+    #[group(CanBeIdentifierGroup)]
+    KeywordContinue,
     // CONFLICT
     #[group(CanBeIdentifierGroup)]
     KeywordConflict,
     // CONNECT
     #[group(CanBeIdentifierGroup, PrivilegeKeywordGroup)]
     KeywordConnect,
+    // CONNECTION
+    #[group(CanBeIdentifierGroup)]
+    KeywordConnection,
     // CONNECT BY
     KeywordConnectBy,
+    // COMPRESS
+    #[group(CanBeIdentifierGroup)]
+    KeywordCompress,
+    // NOCOMPRESS
+    #[group(CanBeIdentifierGroup)]
+    KeywordNocompress,
+    // COMPOUND
+    #[group(CanBeIdentifierGroup)]
+    KeywordCompound,
     // COMPUTE
     #[group(CanBeIdentifierGroup)]
     KeywordCompute,
@@ -664,11 +808,32 @@ group TokenGroup {
     // CURSOR
     #[group(CanBeIdentifierGroup)]
     KeywordCursor,
+    // CORRESPONDING - ISO SQL F301 set operation column matching by name
+    #[group(CanBeIdentifierGroup)]
+    KeywordCorresponding,
+    // CONTAINS SQL (MySQL function characteristic, e.g `CONTAINS SQL`)
+    #[group(CanBeIdentifierGroup)]
+    KeywordContainsSql,
     // DATA
     KeywordData,
+    // DETERMINISTIC (MySQL function characteristic)
+    #[group(CanBeIdentifierGroup)]
+    KeywordDeterministic,
     // DATABASE
     #[group(CanBeIdentifierGroup)]
     KeywordDatabase,
+    // DATABASES
+    #[group(CanBeIdentifierGroup)]
+    KeywordDatabases,
+    // DEALLOCATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordDeallocate,
+    // DATASHARE
+    #[group(CanBeIdentifierGroup)]
+    // DATA_RETENTION_TIME_IN_DAYS
+    #[group(CanBeIdentifierGroup)]
+    KeywordDataRetentionTimeInDays,
+    KeywordDatashare,
     // DECLARE
     KeywordDeclare,
     // DEEP
@@ -679,12 +844,24 @@ group TokenGroup {
     // DELETE
     #[group(DmlKeywordGroup, CanBeIdentifierGroup, OnCommitActionKeywordGroup, MergeActionKeywordGroup, PrivilegeKeywordGroup, TriggerEventKeywordGroup)]
     KeywordDelete,
+    // DELETING (Snowflake incremental INSERT ... DELETING WHERE ...)
+    #[group(CanBeIdentifierGroup)]
+    KeywordDeleting,
     // DESC
     #[group(OrderKeywordGroup, CanBeIdentifierGroup)]
     KeywordDesc,
     // DESCRIBE
     #[group(CanBeIdentifierGroup)]
     KeywordDescribe,
+    // DIAGNOSTICS
+    #[group(CanBeIdentifierGroup)]
+    KeywordDiagnostics,
+    // DISCONNECT
+    #[group(CanBeIdentifierGroup)]
+    KeywordDisconnect,
+    // DISCARD
+    #[group(CanBeIdentifierGroup)]
+    KeywordDiscard,
     // DELIMITED
     #[group(CanBeIdentifierGroup)]
     KeywordDelimited,
@@ -693,6 +870,12 @@ group TokenGroup {
     KeywordDistinct,
     // DISTRIBUTED BY
     KeywordDistributedBy,
+    // DISTKEY
+    #[group(CanBeIdentifierGroup)]
+    KeywordDistkey,
+    // DISTSTYLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordDiststyle,
     // DISTRIBUTE BY
     KeywordDistributeBy,
     // DIRECTORIES
@@ -701,16 +884,29 @@ group TokenGroup {
     // DIV
     #[group(CanBeIdentifierGroup)]
     KeywordDiv,
+    // DUPLICATES
+    #[group(CanBeIdentifierGroup)]
+    KeywordDuplicates,
     // DROP
     #[group(DdlKeywordGroup, OnCommitActionKeywordGroup)]
     KeywordDrop,
-    // DUPLICATE KEY
-    KeywordDuplicateKey,
+    // DYNAMIC
+    #[group(CanBeIdentifierGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    KeywordDynamic,
     // EACH
     #[group(CanBeIdentifierGroup)]
     KeywordEach,
+    // EDITIONABLE (Oracle: marks an object as editionable)
+    #[group(CanBeIdentifierGroup)]
+    KeywordEditionable,
+    // NONEDITIONABLE (Oracle: marks an object as non-editionable)
+    #[group(CanBeIdentifierGroup)]
+    KeywordNoneditionable,
     // ELSE
     KeywordElse,
+    // ENCODE
+    #[group(CanBeIdentifierGroup)]
+    KeywordEncode,
     // ENCODING
     #[group(CanBeIdentifierGroup)]
     KeywordEncoding,
@@ -728,7 +924,7 @@ group TokenGroup {
     // EXCLUDE
     KeywordExclude,
     // EXCLUSIVE
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, LockModeNameKeywordGroup)]
     KeywordExclusive,
     // EXECUTE
     #[group(CommandKeywordGroup, CanBeIdentifierGroup, PrivilegeKeywordGroup)]
@@ -748,9 +944,6 @@ group TokenGroup {
     // PREDICT
     #[group(CanBeIdentifierGroup)]
     KeywordPredict,
-    // GO
-    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
-    KeywordGo,
     // TRY
     #[group(CanBeIdentifierGroup)]
     KeywordTry,
@@ -787,8 +980,16 @@ group TokenGroup {
     // CHECKPOINT
     #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
     KeywordCheckpoint,
-    // SAVE
+    // CHECKSUM
+    #[group(CanBeIdentifierGroup)]
+    KeywordChecksum,
+    // RELOAD
+    #[group(CanBeIdentifierGroup)]
+    KeywordReload,
+    // SAMPLE
     #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordSample,
+    // SAVE
     KeywordSave,
     // RECEIVE
     #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
@@ -811,6 +1012,9 @@ group TokenGroup {
     // NOCOUNT
     #[group(CanBeIdentifierGroup)]
     KeywordNocount,
+    // NOLOCK
+    #[group(CanBeIdentifierGroup)]
+    KeywordNolock,
     // ANSI_NULLS
     #[group(CanBeIdentifierGroup)]
     KeywordAnsiNulls,
@@ -820,9 +1024,15 @@ group TokenGroup {
     // QUOTED_IDENTIFIER
     #[group(CanBeIdentifierGroup)]
     KeywordQuotedIdentifier,
+    // QUOTA
+    #[group(CanBeIdentifierGroup)]
+    KeywordQuota,
     // IDENTITY_INSERT
     #[group(CanBeIdentifierGroup)]
     KeywordIdentityInsert,
+    // ASSERTION
+    #[group(CanBeIdentifierGroup)]
+    KeywordAssertion,
     // ASSEMBLY
     #[group(CanBeIdentifierGroup)]
     KeywordAssembly,
@@ -850,6 +1060,9 @@ group TokenGroup {
     // ASYMMETRIC
     #[group(CanBeIdentifierGroup)]
     KeywordAsymmetric,
+    // SYMMETRIC
+    #[group(CanBeIdentifierGroup)]
+    KeywordSymmetric,
     // CRYPTOGRAPHIC
     #[group(CanBeIdentifierGroup)]
     KeywordCryptographic,
@@ -862,6 +1075,9 @@ group TokenGroup {
     // MASTER
     #[group(CanBeIdentifierGroup)]
     KeywordMaster,
+    // SLAVE
+    #[group(CanBeIdentifierGroup)]
+    KeywordSlave,
     // ROLE
     #[group(CanBeIdentifierGroup)]
     KeywordRole,
@@ -895,6 +1111,9 @@ group TokenGroup {
     // OPEN
     #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
     KeywordOpen,
+    // CLOSE
+    #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
+    KeywordClose,
     // DENY
     #[group(CommandKeywordGroup, CanBeIdentifierGroup)]
     KeywordDeny,
@@ -913,6 +1132,9 @@ group TokenGroup {
     // REBUILD
     #[group(CanBeIdentifierGroup)]
     KeywordRebuild,
+    // RECLUSTER
+    #[group(CanBeIdentifierGroup)]
+    KeywordRecluster,
     // PERSISTED
     #[group(CanBeIdentifierGroup)]
     KeywordPersisted,
@@ -925,12 +1147,21 @@ group TokenGroup {
     // SPARSE
     #[group(CanBeIdentifierGroup)]
     KeywordSparse,
+    // UNSIGNED
+    #[group(CanBeIdentifierGroup)]
+    KeywordUnsigned,
+    // ZEROFILL
+    #[group(CanBeIdentifierGroup)]
+    KeywordZerofill,
     // MASKED
     #[group(CanBeIdentifierGroup)]
     KeywordMasked,
     // TEXTIMAGE_ON
     #[group(CanBeIdentifierGroup)]
     KeywordTextimageOn,
+    // FILESTREAM_ON
+    #[group(CanBeIdentifierGroup)]
+    KeywordFilestreamOn,
     // COLUMNSTORE
     #[group(CanBeIdentifierGroup)]
     KeywordColumnstore,
@@ -945,10 +1176,17 @@ group TokenGroup {
     KeywordReturn,
     // EXISTS
     KeywordExists,
+    // EXPRESSION
+    #[group(CanBeIdentifierGroup)]
+    KeywordExpression,
     // EXTRACT
     #[group(CanBeIdentifierGroup)]
     KeywordExtract,
+    // EXTENSION (Postgres CREATE/DROP EXTENSION)
+    #[group(CanBeIdentifierGroup)]
+    KeywordExtension,
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    // EXTERNAL
     KeywordExternal,
     // EXTENDED
     #[group(CanBeIdentifierGroup)]
@@ -956,7 +1194,7 @@ group TokenGroup {
     // EXPLAIN
     KeywordExplain,
     // FAIL
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, InsertOrConflictActionGroup)]
     KeywordFail,
     // FALSE
     #[group(CanBeIdentifierGroup)]
@@ -970,6 +1208,15 @@ group TokenGroup {
     // FILTER
     #[group(CanBeIdentifierGroup)]
     KeywordFilter,
+    // FSCK (Databricks)
+    #[group(CanBeIdentifierGroup)]
+    KeywordFsck,
+    // GENERATE (Databricks)
+    #[group(CanBeIdentifierGroup)]
+    KeywordGenerate,
+    // BLOOMFILTER (Databricks)
+    #[group(CanBeIdentifierGroup)]
+    KeywordBloomfilter,
     // FIRST
     #[group(NullsOrderKeywordGroup, CanBeIdentifierGroup)]
     KeywordFirst,
@@ -978,6 +1225,30 @@ group TokenGroup {
     // FLASHBACK
     #[group(CanBeIdentifierGroup)]
     KeywordFlashback,
+    // SHUTDOWN (Oracle DBA command)
+    #[group(CanBeIdentifierGroup)]
+    KeywordShutdown,
+    // STARTUP (Oracle DBA command)
+    #[group(CanBeIdentifierGroup)]
+    KeywordStartup,
+    // BLOCKCHAIN (Oracle BLOCKCHAIN TABLE)
+    #[group(CanBeIdentifierGroup)]
+    KeywordBlockchain,
+    // ILM (Oracle Automatic Data Optimization)
+    #[group(CanBeIdentifierGroup)]
+    KeywordIlm,
+    // RESERVABLE (Oracle application container column option)
+    #[group(CanBeIdentifierGroup)]
+    KeywordReservable,
+    // ANNOTATIONS (Oracle 23c object annotations)
+    #[group(CanBeIdentifierGroup)]
+    KeywordAnnotations,
+    // INDEXTYPE (Oracle domain index type clause)
+    #[group(CanBeIdentifierGroup)]
+    KeywordIndextype,
+    // PARTITIONSET (Oracle sharded table)
+    #[group(CanBeIdentifierGroup)]
+    KeywordPartitionset,
     // PACKAGE
     #[group(CanBeIdentifierGroup)]
     KeywordPackage,
@@ -999,6 +1270,12 @@ group TokenGroup {
     // NOCYCLE
     #[group(CanBeIdentifierGroup)]
     KeywordNocycle,
+    // COMPILE
+    #[group(CanBeIdentifierGroup)]
+    KeywordCompile,
+    // NOVALIDATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordNovalidate,
     // CONNECT_BY_ROOT
     #[group(CanBeIdentifierGroup)]
     KeywordConnectByRoot,
@@ -1010,6 +1287,9 @@ group TokenGroup {
     // FORWARD
     #[group(CanBeIdentifierGroup)]
     KeywordForward,
+    // FLUSH
+    #[group(CanBeIdentifierGroup)]
+    KeywordFlush,
     // FORCE
     #[group(BooleanOptionKeywordGroup, ForceKeywordGroup)]
     KeywordForce,
@@ -1021,19 +1301,39 @@ group TokenGroup {
     // FORMATTED
     #[group(CanBeIdentifierGroup)]
     KeywordFormatted,
+    // OUTFILE
+    #[group(CanBeIdentifierGroup)]
+    KeywordOutfile,
+    // DUMPFILE
+    #[group(CanBeIdentifierGroup)]
+    KeywordDumpfile,
     // FROM
     #[group(DmlKeywordGroup, PartitionBoundKindKeywordGroup)]
     KeywordFrom,
     // FULL
-    #[group(CanBeIdentifierGroup, JoinSideGroup)]
+    #[group(CanBeIdentifierGroup, JoinSideGroup, FkMatchKeywordGroup)]
     KeywordFull,
     // FUNCTION
     KeywordFunction,
+    #[group(CanBeIdentifierGroup)]
+    // FUNCTIONS
+    KeywordFunctions,
     // GLOB
     KeywordGlob,
+    // ~~~
+    KeywordTTilde,
     // GLOBAL
     #[group(TablePrefixActionModifierKeywordGroup, TableScopeActionModifierKeywordGroup, CanBeIdentifierGroup)]
     KeywordGlobal,
+    // GRAPH
+    #[group(CanBeIdentifierGroup)]
+    KeywordGraph,
+    // GRAPH_ELEMENT
+    #[group(CanBeIdentifierGroup)]
+    KeywordGraphElement,
+    // GRAPH_PATH
+    #[group(CanBeIdentifierGroup)]
+    KeywordGraphPath,
     // GRANT
     #[group(DclKeywordGroup)]
     KeywordGrant,
@@ -1046,6 +1346,9 @@ group TokenGroup {
     // VIRTUAL
     #[group(GeneratedStorageKeywordGroup, TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup, CanBeIdentifierGroup)]
     KeywordVirtual,
+    // GROUP (standalone, as in ALTER GROUP / CREATE GROUP)
+    #[group(CanBeIdentifierGroup)]
+    KeywordGroupOf,
     // GROUP BY
     KeywordGroupBy,
     // GROUPS
@@ -1061,23 +1364,31 @@ group TokenGroup {
     // IF
     KeywordIf,
     // IGNORE
+    #[group(InsertOrConflictActionGroup)]
     KeywordIgnore,
     // ILIKE
     KeywordIlike,
+    // ~~*
+    KeywordDTildeStar,
     // IN
-    #[group(PartitionBoundKindKeywordGroup)]
+    #[group(PartitionBoundKindKeywordGroup, ParameterModeKeywordGroup)]
     KeywordIn,
     // INDEX
     #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
     KeywordIndex,
     // INDEXED BY
     KeywordIndexedBy,
+    // NOT INDEXED
+    KeywordNotIndexed,
     // INNER
     #[group(CanBeIdentifierGroup, JoinKindGroup)]
     KeywordInner,
     // INSERT
     #[group(DmlKeywordGroup, MergeActionKeywordGroup, PrivilegeKeywordGroup, TriggerEventKeywordGroup)]
     KeywordInsert,
+    // INTERLEAVED
+    #[group(CanBeIdentifierGroup)]
+    KeywordInterleaved,
     // INTERSECT
     KeywordIntersect,
     // INSTEAD
@@ -1088,6 +1399,8 @@ group TokenGroup {
     // INPATH
     #[group(CanBeIdentifierGroup)]
     KeywordInpath,
+    // INSTALL
+    KeywordInstall,
     // INPUTFORMAT
     #[group(CanBeIdentifierGroup)]
     KeywordInputformat,
@@ -1118,6 +1431,8 @@ group TokenGroup {
     KeywordKill,
     // LANGUAGE
     KeywordLanguage,
+    // LAMBDA
+    KeywordLambda,
     // LATERAL
     KeywordLateral,
     // LATERAL VIEW
@@ -1128,8 +1443,13 @@ group TokenGroup {
     // LEFT
     #[group(CanBeIdentifierGroup, JoinSideGroup)]
     KeywordLeft,
+    // LIBRARY
+    #[group(CanBeIdentifierGroup)]
+    KeywordLibrary,
     // LIKE
     KeywordLike,
+    // ~~
+    KeywordDTilde,
     // LIMIT
     #[group(CanBeIdentifierGroup)]
     KeywordLimit,
@@ -1148,20 +1468,32 @@ group TokenGroup {
     // LOCK
     #[group(CanBeIdentifierGroup)]
     KeywordLock,
-    // MATCH
+    // MACRO
     #[group(CanBeIdentifierGroup)]
+    KeywordMacro,
+    // MATCH
     KeywordMatch,
+    // MATCH_CONDITION (Snowflake ASOF JOIN)
+    #[group(CanBeIdentifierGroup)]
+    KeywordMatchCondition,
     // MATCHED
     KeywordMatched,
+    // MASKING
+    #[group(CanBeIdentifierGroup)]
+    KeywordMasking,
     // MATERIALIZED
     KeywordMaterialized,
     // MERGE
     #[group(DmlKeywordGroup, CanBeIdentifierGroup)]
     KeywordMerge,
+    // MINUS (Oracle set operator, synonym for EXCEPT)
+    #[group(CanBeIdentifierGroup)]
+    KeywordMinus,
     // MODE
     #[group(CanBeIdentifierGroup)]
     KeywordMode,
     // MOD
+    #[group(CanBeIdentifierGroup)]
     KeywordMod,
     // MSCK
     #[group(CanBeIdentifierGroup)]
@@ -1169,6 +1501,9 @@ group TokenGroup {
     // NAMES
     #[group(CanBeIdentifierGroup)]
     KeywordNames,
+    // NEAREST (Trino nearest join qualifier)
+    #[group(CanBeIdentifierGroup)]
+    KeywordNearest,
     // NATURAL
     #[group(CanBeIdentifierGroup, JoinMethodGroup)]
     KeywordNatural,
@@ -1181,13 +1516,14 @@ group TokenGroup {
     // NO
     #[group(CanBeIdentifierGroup)]
     KeywordNo,
-    #[group(BooleanOptionKeywordGroup, ForceKeywordGroup)]
-    KeywordNoForce,
     // NOT
     KeywordNot,
     // NOWAIT
     #[group(CanBeIdentifierGroup)]
     KeywordNowait,
+    // NOTHING
+    #[group(CanBeIdentifierGroup, MergeActionKeywordGroup, OnConflictActionKeywordGroup)]
+    KeywordNothing,
     // NOTNULL
     KeywordNotnull,
     // NULL
@@ -1210,13 +1546,24 @@ group TokenGroup {
     // OPERATOR
     #[group(CanBeIdentifierGroup)]
     KeywordOperator,
+    // OPTIMIZE
+    #[group(CanBeIdentifierGroup)]
+    KeywordOptimize,
     // OPTION
     #[group(CanBeIdentifierGroup)]
     KeywordOption,
+    // OIDS
+    #[group(CanBeIdentifierGroup)]
+    KeywordOids,
+    // OWNER
+    #[group(CanBeIdentifierGroup)]
+    KeywordOwner,
     // OR
     KeywordOr,
     // ORDER BY
     KeywordOrderBy,
+    // ORDER SIBLINGS BY
+    KeywordOrderSiblingsBy,
     // ORDINALITY
     #[group(CanBeIdentifierGroup)]
     KeywordOrdinality,
@@ -1224,6 +1571,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordOthers,
     // OUT
+    #[group(ParameterModeKeywordGroup)]
     KeywordOut,
     // OUTER
     #[group(CanBeIdentifierGroup, JoinKindGroup)]
@@ -1243,11 +1591,18 @@ group TokenGroup {
     // OUTPUTFORMAT
     #[group(CanBeIdentifierGroup)]
     KeywordOutputformat,
+    // PARTIAL
+    #[group(CanBeIdentifierGroup, FkMatchKeywordGroup)]
+    KeywordPartial,
     // PARTITION
     #[group(CanBeIdentifierGroup)]
     KeywordPartition,
     // PARTITION BY
     KeywordPartitionBy,
+    // PARTITIONED BY
+    KeywordPartitionedBy,
+    // PARTITIONED_BY
+    KeywordPartitionedByUnderscore,
     // PERCENT
     #[group(CanBeIdentifierGroup, TableSampleUnitKeywordGroup)]
     KeywordPercent,
@@ -1266,6 +1621,9 @@ group TokenGroup {
     // PRAGMA
     #[group(CanBeIdentifierGroup)]
     KeywordPragma,
+    // PREPARE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPrepare,
     // PRIMARY KEY
     KeywordPrimaryKey,
     // PRIOR
@@ -1274,6 +1632,9 @@ group TokenGroup {
     // PROCEDURE
     #[group(CanBeIdentifierGroup)]
     KeywordProcedure,
+    #[group(CanBeIdentifierGroup)]
+    // PROCEDURES
+    KeywordProcedures,
     // PROGRAM
     #[group(CanBeIdentifierGroup)]
     KeywordProgram,
@@ -1285,6 +1646,15 @@ group TokenGroup {
     // RANGE
     #[group(CanBeIdentifierGroup)]
     KeywordRange,
+    // READ
+    #[group(CanBeIdentifierGroup)]
+    KeywordRead,
+    // READONLY
+    #[group(CanBeIdentifierGroup)]
+    KeywordReadonly,
+    // WRITE
+    #[group(CanBeIdentifierGroup)]
+    KeywordWrite,
     // RECURSIVE
     #[group(CanBeIdentifierGroup)]
     KeywordRecursive,
@@ -1300,11 +1670,21 @@ group TokenGroup {
     // REPAIR
     #[group(CanBeIdentifierGroup)]
     KeywordRepair,
+    // REORG (Databricks)
+    #[group(CanBeIdentifierGroup)]
+    KeywordReorg,
+    // REFERENCING
+    #[group(CanBeIdentifierGroup)]
+    KeywordReferencing,
     // RENAME
     #[group(DdlKeywordGroup, CanBeIdentifierGroup)]
     KeywordRename,
+    // RESET
+    KeywordReset,
+    // RESERVOIR
+    KeywordReservoir,
     // REPLACE
-    #[group(CreateAlternativeActionModifierGroup, CanBeIdentifierGroup)]
+    #[group(CreateAlternativeActionModifierGroup, CanBeIdentifierGroup, InsertOrConflictActionGroup)]
     KeywordReplace,
     // RESPECT
     #[group(CanBeIdentifierGroup)]
@@ -1322,40 +1702,62 @@ group TokenGroup {
     KeywordRight,
     // RLIKE
     KeywordRlike,
+    #[group(CanBeIdentifierGroup)]
+    // REGEXP
+    KeywordRegexp,
     // ROLLBACK
-    #[group(TclKeywordGroup)]
+    #[group(TclKeywordGroup, InsertOrConflictActionGroup)]
     KeywordRollback,
     // ROLLUP
     #[group(CanBeIdentifierGroup)]
     KeywordRollup,
     // ROW
-    #[group(CanBeIdentifierGroup, TableSampleUnitKeywordGroup, TriggerForEachKeywordGroup)]
+    #[group(CanBeIdentifierGroup, LockModeNameKeywordGroup, TableSampleUnitKeywordGroup, TriggerForEachKeywordGroup)]
     KeywordRow,
     // ROWS
     #[group(CanBeIdentifierGroup, TableSampleUnitKeywordGroup)]
     KeywordRows,
-    // ROW_FORMAT
+    // ROW FORMAT
     #[group(CanBeIdentifierGroup)]
     KeywordRowFormat,
+    // ROW_FORMAT
+    #[group(CanBeIdentifierGroup)]
+    KeywordRowFormatUnderscore,
     // SCHEMA
     #[group(CanBeIdentifierGroup)]
     KeywordSchema,
+    #[group(CanBeIdentifierGroup)]
+    // SCHEMAS
+    KeywordSchemas,
+    // SIGNAL
+    #[group(CanBeIdentifierGroup)]
+    KeywordSignal,
+    // RESIGNAL
+    #[group(CanBeIdentifierGroup)]
+    KeywordResignal,
     // SELECT
     #[group(DmlKeywordGroup, PrivilegeKeywordGroup)]
     KeywordSelect,
     // SEMI
     #[group(CanBeIdentifierGroup, JoinKindGroup)]
     KeywordSemi,
-    // SEPARATOR
-    #[group(CanBeIdentifierGroup)]
-    KeywordSeparator,
+    // SIMILAR
+    KeywordSimilar,
+    // SIMPLE
+    #[group(CanBeIdentifierGroup, FkMatchKeywordGroup)]
+    KeywordSimple,
     // SEQUENCE
     KeywordSequence,
+    #[group(CanBeIdentifierGroup)]
+    // SEQUENCES
+    KeywordSequences,
     // SESSION
     #[group(CanBeIdentifierGroup)]
     KeywordSession,
     // SESSION_USER
     KeywordSessionUser,
+    // SYSTEM_USER
+    KeywordSystemUser,
     // SERDE
     #[group(CanBeIdentifierGroup)]
     KeywordSerde,
@@ -1394,6 +1796,24 @@ group TokenGroup {
     // SQL_CALC_FOUND_ROWS
     #[group(CanBeIdentifierGroup)]
     KeywordSqlCalcFoundRows,
+    // SQL_SMALL_RESULT (MySQL optimizer hint)
+    #[group(CanBeIdentifierGroup)]
+    KeywordSqlSmallResult,
+    // SQL_BIG_RESULT (MySQL optimizer hint)
+    #[group(CanBeIdentifierGroup)]
+    KeywordSqlBigResult,
+    // SQL_BUFFER_RESULT (MySQL optimizer hint)
+    #[group(CanBeIdentifierGroup)]
+    KeywordSqlBufferResult,
+    // SQL_CACHE (MySQL optimizer hint, removed in 8.0)
+    #[group(CanBeIdentifierGroup)]
+    KeywordSqlCache,
+    // SQL_NO_CACHE (MySQL optimizer hint)
+    #[group(CanBeIdentifierGroup)]
+    KeywordSqlNoCache,
+    // DISTINCTROW (MySQL alias for DISTINCT)
+    #[group(CanBeIdentifierGroup)]
+    KeywordDistinctRow,
     // CHANGE
     #[group(CanBeIdentifierGroup)]
     KeywordChange,
@@ -1409,6 +1829,21 @@ group TokenGroup {
     // DAY
     #[group(CanBeIdentifierGroup)]
     KeywordDay,
+    // DAYS
+    #[group(CanBeIdentifierGroup)]
+    KeywordDays,
+    // HOUR
+    #[group(CanBeIdentifierGroup)]
+    KeywordHour,
+    // MINUTE
+    #[group(CanBeIdentifierGroup)]
+    KeywordMinute,
+    // MONTH
+    #[group(CanBeIdentifierGroup)]
+    KeywordMonth,
+    // SECOND
+    #[group(CanBeIdentifierGroup)]
+    KeywordSecond,
     // ALGORITHM
     #[group(CanBeIdentifierGroup)]
     KeywordAlgorithm,
@@ -1421,6 +1856,12 @@ group TokenGroup {
     // REVERSE
     #[group(CanBeIdentifierGroup)]
     KeywordReverse,
+    // INMEMORY (Oracle)
+    #[group(CanBeIdentifierGroup)]
+    KeywordInmemory,
+    // ORGANIZATION (Oracle)
+    #[group(CanBeIdentifierGroup)]
+    KeywordOrganization,
     // ONLINE
     #[group(CanBeIdentifierGroup)]
     KeywordOnline,
@@ -1469,14 +1910,49 @@ group TokenGroup {
     // JSON_ARRAY
     #[group(CanBeIdentifierGroup)]
     KeywordJsonArray,
+    // JSON_ARRAYAGG
+    #[group(CanBeIdentifierGroup)]
+    KeywordJsonArrayagg,
     // JSON_OBJECT
     #[group(CanBeIdentifierGroup)]
     KeywordJsonObject,
+    // JSON_OBJECTAGG
+    #[group(CanBeIdentifierGroup)]
+    KeywordJsonObjectagg,
+    // JSON_VALUE - ISO SQL T821 scalar value extraction
+    #[group(CanBeIdentifierGroup)]
+    KeywordJsonValue,
+    // JSON_QUERY - ISO SQL T821 JSON fragment extraction
+    #[group(CanBeIdentifierGroup)]
+    KeywordJsonQuery,
+    // JSON_EXISTS - ISO SQL T821 existence check
+    #[group(CanBeIdentifierGroup)]
+    KeywordJsonExists,
+    // ABSENT: used in JSON functions (ABSENT ON NULL)
+    #[group(CanBeIdentifierGroup)]
+    KeywordAbsent,
+    // LAX: used in JSON path mode
+    #[group(CanBeIdentifierGroup)]
+    KeywordLax,
+    // WRAPPER: used in JSON_QUERY (WITH ARRAY WRAPPER)
+    #[group(CanBeIdentifierGroup)]
+    KeywordWrapper,
     // SOME
     #[group(QuantifierKeywordGroup)]
     KeywordSome,
+    // SOUNDS
+    #[group(CanBeIdentifierGroup)]
+    KeywordSounds,
+    // SORT
+    #[group(CanBeIdentifierGroup)]
+    KeywordSort,
     // SORT BY
     KeywordSortBy,
+    // SORTED BY
+    KeywordSortedBy,
+    // SORTKEY
+    #[group(CanBeIdentifierGroup)]
+    KeywordSortkey,
     // START
     #[group(CanBeIdentifierGroup, GeneratedEventBoundaryKeywordGroup)]
     KeywordStart,
@@ -1494,17 +1970,25 @@ group TokenGroup {
     KeywordTable,
     // TABLESAMPLE
     KeywordTableSample,
+    KeywordTags,
     // TABLESPACE
     #[group(CanBeIdentifierGroup)]
     KeywordTablespace,
     // TBLPROPERTIES
     #[group(CanBeIdentifierGroup)]
     KeywordTblproperties,
-    // TEMPORARY, TEMP
+    // DBPROPERTIES
+    #[group(CanBeIdentifierGroup)]
+    KeywordDbproperties,
+    // MANAGEDLOCATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordManagedlocation,
+    // TEMP
     #[group(CanBeIdentifierGroup)]
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordTemp,
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup, PrivilegeKeywordGroup)]
+    // TEMPORARY
     KeywordTemporary,
     // THEN
     KeywordThen,
@@ -1515,7 +1999,7 @@ group TokenGroup {
     #[group(TrimPositionKeywordGroup)]
     KeywordTrailing,
     // TRANSACTION
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TransactionQualifierKeywordGroup)]
     KeywordTransaction,
     // TRIGGER
     #[group(PrivilegeKeywordGroup)]
@@ -1530,6 +2014,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordTrim,
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
+    // TRANSIENT
     KeywordTransient,
     // TRUE
     #[group(CanBeIdentifierGroup)]
@@ -1542,12 +2027,6 @@ group TokenGroup {
     KeywordType,
     // UNCACHE
     KeywordUncache,
-    // GROUP
-    #[group(WindowExcludeKeywordGroup)]
-    KeywordWindowGroup,
-    // NO OTHERS
-    #[group(WindowExcludeKeywordGroup)]
-    KeywordNoOthers,
     // TIES
     #[group(WindowExcludeKeywordGroup)]
     KeywordTies,
@@ -1557,6 +2036,9 @@ group TokenGroup {
     // FOLLOWING
     #[group(WindowFrameBoundKeywordGroup)]
     KeywordFollowing,
+    // PREDICATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPredicate,
     // PRECEDING
     #[group(WindowFrameBoundKeywordGroup)]
     KeywordPreceding,
@@ -1564,19 +2046,32 @@ group TokenGroup {
     KeywordUnbounded,
     // UNION
     KeywordUnion,
+    // UNIONTYPE (Hive union complex type)
+    #[group(CanBeIdentifierGroup, TypeKeywordGroup)]
+    KeywordUniontype,
     // UNIQUE
     #[group(CanBeIdentifierGroup)]
     KeywordUnique,
-    // UNNEST
+    // UNKNOWN
+    #[group(CanBeIdentifierGroup)]
+    KeywordUnknown,
+    // UNLOGGED
     #[group(CanBeIdentifierGroup)]
     #[group(TablePrefixActionModifierKeywordGroup, TablePersistenceActionModifierKeywordGroup)]
     KeywordUnlogged,
+    // UNNEST
     KeywordUnnest,
     // UNPIVOT
     #[group(CanBeIdentifierGroup)]
     KeywordUnpivot,
+    // UNLOCK
+    #[group(CanBeIdentifierGroup)]
+    KeywordUnlock,
+    // UNLISTEN
+    #[group(CanBeIdentifierGroup)]
+    KeywordUnlisten,
     // UPDATE
-    #[group(DmlKeywordGroup, CanBeIdentifierGroup, MergeActionKeywordGroup, OnConflictActionKeywordGroup, PrivilegeKeywordGroup, TriggerEventKeywordGroup)]
+    #[group(DmlKeywordGroup, CanBeIdentifierGroup, LockModeNameKeywordGroup, MergeActionKeywordGroup, OnConflictActionKeywordGroup, PrivilegeKeywordGroup, TriggerEventKeywordGroup)]
     KeywordUpdate,
     // USE
     #[group(CanBeIdentifierGroup)]
@@ -1589,14 +2084,50 @@ group TokenGroup {
     // VALUES
     #[group(DmlKeywordGroup)]
     KeywordValues,
+    // VERTEX: for VERTEX TABLES in property graph (SQL:2023 PGQ)
+    #[group(CanBeIdentifierGroup)]
+    KeywordVertex,
+    // EDGE: for EDGE TABLES in property graph (SQL:2023 PGQ)
+    #[group(CanBeIdentifierGroup)]
+    KeywordEdge,
+    // PROPERTY: for PROPERTY GRAPH DDL (SQL:2023 PGQ Part 16)
+    #[group(CanBeIdentifierGroup)]
+    KeywordProperty,
+    // DESTINATION - DESTINATION KEY REFERENCES in edge table definition
+    #[group(CanBeIdentifierGroup)]
+    KeywordDestination,
+    // LABEL - LABEL clause in property graph table definitions
+    #[group(CanBeIdentifierGroup)]
+    KeywordLabel,
+    // ORDERING: for CREATE ORDERING FOR type (ISO SQL)
+    #[group(CanBeIdentifierGroup)]
+    KeywordOrdering,
+    // TRANSLATION: for CREATE/DROP TRANSLATION (ISO SQL character set translations)
+    #[group(CanBeIdentifierGroup)]
+    KeywordTranslation,
     // VIEW
     KeywordView,
+    #[group(CanBeIdentifierGroup)]
+    // VIEWS
+    KeywordViews,
     // VISIBLE
     #[group(VisibilityKeywordGroup, CanBeIdentifierGroup)]
     KeywordVisible,
     // VOLATILE
     #[group(CanBeIdentifierGroup)]
     KeywordVolatile,
+    // STABLE
+    KeywordStable,
+    // COST
+    KeywordCost,
+    // IMMUTABLE
+    KeywordImmutable,
+    // CALLED
+    KeywordCalled,
+    // INPUT
+    KeywordInput,
+    // INVOKER
+    KeywordInvoker,
     // WAIT
     #[group(CanBeIdentifierGroup)]
     KeywordWait,
@@ -1608,6 +2139,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordDictionary,
     // FILE FORMAT
+    #[group(CanBeIdentifierGroup)]
     KeywordFileFormat,
     // MODEL
     #[group(CanBeIdentifierGroup)]
@@ -1622,24 +2154,366 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup, MergeMatchTargetKeywordGroup)]
     KeywordSource,
     // STAGE
+    #[group(CanBeIdentifierGroup)]
     KeywordStage,
-    // STORAGE INTEGRATION
+    // COMPRESSION
     #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
     KeywordCompression,
     #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
+    // STATISTICS
     KeywordStatistics,
     #[group(TableCopyTargetKeywordGroup, CanBeIdentifierGroup)]
+    // STORAGE
     KeywordStorage,
+    // STORAGE INTEGRATION
     KeywordStorageIntegration,
     // STREAMLIT
     KeywordStreamlit,
     // SUBSTRING
     #[group(CanBeIdentifierGroup)]
     KeywordSubstring,
+    #[group(CanBeIdentifierGroup)]
+    // SUBSTR
+    KeywordSubstr,
+    // SUMMARIZE
+    #[group(CanBeIdentifierGroup)]
+    KeywordSummarize,
+    // SECRET
+    #[group(CanBeIdentifierGroup)]
+    KeywordSecret,
     // TAG
+    #[group(CanBeIdentifierGroup)]
     KeywordTag,
     // WAREHOUSE
+    #[group(CanBeIdentifierGroup)]
     KeywordWarehouse,
+    // ASSERT
+    #[group(CanBeIdentifierGroup)]
+    KeywordAssert,
+    // UNDROP
+    #[group(DdlKeywordGroup, CanBeIdentifierGroup)]
+    KeywordUndrop,
+    // FILES
+    #[group(CanBeIdentifierGroup)]
+    KeywordFiles,
+    // RESERVATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordReservation,
+    // CAPACITY
+    #[group(CanBeIdentifierGroup)]
+    KeywordCapacity,
+    // RAISE
+    #[group(CanBeIdentifierGroup)]
+    KeywordRaise,
+    // EXCEPTION
+    #[group(CanBeIdentifierGroup)]
+    KeywordException,
+    // ERROR
+    #[group(CanBeIdentifierGroup)]
+    KeywordError,
+    // EXTEND
+    #[group(CanBeIdentifierGroup)]
+    KeywordExtend,
+    // PREWHERE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPrewhere,
+    // TTL
+    #[group(CanBeIdentifierGroup)]
+    KeywordTtl,
+    // CODEC
+    #[group(CanBeIdentifierGroup)]
+    KeywordCodec,
+    // EPHEMERAL
+    #[group(CanBeIdentifierGroup)]
+    KeywordEphemeral,
+    // ALIAS
+    #[group(CanBeIdentifierGroup)]
+    KeywordAlias,
+    // TOTALS
+    #[group(CanBeIdentifierGroup)]
+    KeywordTotals,
+    // FILL
+    #[group(CanBeIdentifierGroup)]
+    KeywordFill,
+    // INTERPOLATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordInterpolate,
+    // STEP
+    #[group(CanBeIdentifierGroup)]
+    KeywordStep,
+    // STALENESS
+    #[group(CanBeIdentifierGroup)]
+    KeywordStaleness,
+    // POPULATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPopulate,
+    // LIVE
+    #[group(CanBeIdentifierGroup)]
+    KeywordLive,
+    // DEDUPLICATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordDeduplicate,
+    // PROJECTION
+    #[group(CanBeIdentifierGroup)]
+    KeywordProjection,
+    // GRANULARITY
+    #[group(CanBeIdentifierGroup)]
+    KeywordGranularity,
+    // CLUSTER
+    #[group(CanBeIdentifierGroup)]
+    KeywordCluster,
+    // MUTATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordMutation,
+    // SYNC
+    #[group(CanBeIdentifierGroup)]
+    KeywordSync,
+    // ASYNC
+    #[group(CanBeIdentifierGroup)]
+    KeywordAsync,
+    // CLEAR
+    #[group(CanBeIdentifierGroup)]
+    KeywordClear,
+    // FREEZE
+    #[group(CanBeIdentifierGroup)]
+    KeywordFreeze,
+    // UNFREEZE
+    #[group(CanBeIdentifierGroup)]
+    KeywordUnfreeze,
+    // MATERIALIZE
+    #[group(CanBeIdentifierGroup)]
+    KeywordMaterialize,
+    // PART (ClickHouse: single data part, distinct from PARTITION)
+    #[group(CanBeIdentifierGroup)]
+    KeywordPart,
+    // DISK (ClickHouse: storage disk target)
+    #[group(CanBeIdentifierGroup)]
+    KeywordDisk,
+    // MOVE (ClickHouse: move partition to disk/volume/table)
+    #[group(CanBeIdentifierGroup)]
+    KeywordMove,
+    // DETACHED (ClickHouse: detached partition state)
+    #[group(CanBeIdentifierGroup)]
+    KeywordDetached,
+    // WATCH
+    #[group(CanBeIdentifierGroup)]
+    KeywordWatch,
+    // LAYOUT
+    #[group(CanBeIdentifierGroup)]
+    KeywordLayout,
+    // LIFETIME
+    #[group(CanBeIdentifierGroup)]
+    KeywordLifetime,
+    // AST
+    #[group(CanBeIdentifierGroup)]
+    KeywordAst,
+    // SYNTAX
+    #[group(CanBeIdentifierGroup)]
+    KeywordSyntax,
+    // PIPELINE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPipeline,
+    // ESTIMATE
+    #[group(CanBeIdentifierGroup)]
+    KeywordEstimate,
+    // DICTIONARIES
+    #[group(CanBeIdentifierGroup)]
+    KeywordDictionaries,
+    // PROCESSLIST
+    #[group(CanBeIdentifierGroup)]
+    KeywordProcesslist,
+    // STATUS
+    #[group(CanBeIdentifierGroup)]
+    KeywordStatus,
+    // VARIABLES
+    #[group(CanBeIdentifierGroup)]
+    KeywordVariables,
+    // DELTA
+    #[group(CanBeIdentifierGroup)]
+    KeywordDelta,
+    // ZORDER
+    #[group(CanBeIdentifierGroup)]
+    KeywordZorder,
+    // VOLUME
+    #[group(CanBeIdentifierGroup)]
+    KeywordVolume,
+    // VOLUMES
+    #[group(CanBeIdentifierGroup)]
+    KeywordVolumes,
+    // CATALOGS
+    #[group(CanBeIdentifierGroup)]
+    KeywordCatalogs,
+    // RETAIN
+    #[group(CanBeIdentifierGroup)]
+    KeywordRetain,
+    // HOURS
+    #[group(CanBeIdentifierGroup)]
+    KeywordHours,
+    // DRY
+    #[group(CanBeIdentifierGroup)]
+    KeywordDry,
+    // RUN
+    #[group(CanBeIdentifierGroup)]
+    KeywordRun,
+    // LIQUID
+    #[group(CanBeIdentifierGroup)]
+    KeywordLiquid,
+    // DETAIL
+    #[group(CanBeIdentifierGroup)]
+    KeywordDetail,
+    // HISTORY
+    #[group(CanBeIdentifierGroup)]
+    KeywordHistory,
+    // CHANGES
+    #[group(CanBeIdentifierGroup)]
+    KeywordChanges,
+    // MASK
+    #[group(CanBeIdentifierGroup)]
+    KeywordMask,
+    // WIDGET
+    #[group(CanBeIdentifierGroup)]
+    KeywordWidget,
+    // DISPLAY
+    #[group(CanBeIdentifierGroup)]
+    KeywordDisplay,
+    // IDENTIFIER
+    #[group(CanBeIdentifierGroup)]
+    KeywordIdentifier,
+    // UNSET
+    #[group(CanBeIdentifierGroup)]
+    KeywordUnset,
+    // LAZY
+    #[group(CanBeIdentifierGroup)]
+    KeywordLazy,
+    // RECOVER
+    #[group(CanBeIdentifierGroup)]
+    KeywordRecover,
+    // VARIABLE
+    #[group(CanBeIdentifierGroup)]
+    KeywordVariable,
+    // VARYING (standalone, not compound CHAR VARYING)
+    #[group(CanBeIdentifierGroup)]
+    KeywordVarying,
+    // VERSION
+    #[group(CanBeIdentifierGroup)]
+    KeywordVersion,
+    // BUCKET
+    #[group(CanBeIdentifierGroup)]
+    KeywordBucket,
+    // JAR
+    #[group(CanBeIdentifierGroup)]
+    KeywordJar,
+    // NOSCAN
+    #[group(CanBeIdentifierGroup)]
+    KeywordNoscan,
+    // NONATOMIC
+    #[group(CanBeIdentifierGroup)]
+    KeywordNonatomic,
+    // CODEGEN
+    #[group(CanBeIdentifierGroup)]
+    KeywordCodegen,
+    // FORMAT_OPTIONS
+    #[group(CanBeIdentifierGroup)]
+    KeywordFormatOptions,
+    // COPY_OPTIONS
+    #[group(CanBeIdentifierGroup)]
+    KeywordCopyOptions,
+    // ALERT
+    #[group(CanBeIdentifierGroup)]
+    KeywordAlert,
+    // TASK
+    #[group(CanBeIdentifierGroup)]
+    KeywordTask,
+    // TASKS
+    #[group(CanBeIdentifierGroup)]
+    KeywordTasks,
+    // PIPE
+    #[group(CanBeIdentifierGroup)]
+    KeywordPipe,
+    // PIPES
+    #[group(CanBeIdentifierGroup)]
+    KeywordPipes,
+    // STAGES
+    #[group(CanBeIdentifierGroup)]
+    KeywordStages,
+    // STREAMS
+    #[group(CanBeIdentifierGroup)]
+    KeywordStreams,
+    // WAREHOUSES
+    #[group(CanBeIdentifierGroup)]
+    KeywordWarehouses,
+    // ROLES
+    #[group(CanBeIdentifierGroup)]
+    KeywordRoles,
+    // GRANTS
+    #[group(CanBeIdentifierGroup)]
+    KeywordGrants,
+    // PARAMETERS
+    #[group(CanBeIdentifierGroup)]
+    KeywordParameters,
+    // OBJECTS
+    #[group(CanBeIdentifierGroup)]
+    KeywordObjects,
+    // REMOVE
+    #[group(CanBeIdentifierGroup)]
+    KeywordRemove,
+    // RM
+    #[group(CanBeIdentifierGroup)]
+    KeywordRm,
+    // LS
+    #[group(CanBeIdentifierGroup)]
+    KeywordLs,
+    // INFORMATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordInformation,
+    // BLOCK
+    #[group(CanBeIdentifierGroup)]
+    KeywordBlock,
+    // SEED
+    #[group(CanBeIdentifierGroup)]
+    KeywordSeed,
+    // SUSPEND
+    #[group(CanBeIdentifierGroup)]
+    KeywordSuspend,
+    // RESUME
+    #[group(CanBeIdentifierGroup)]
+    KeywordResume,
+    // TERSE
+    #[group(CanBeIdentifierGroup)]
+    KeywordTerse,
+    // SECURE
+    #[group(CanBeIdentifierGroup)]
+    KeywordSecure,
+    // INTEGRATION
+    #[group(CanBeIdentifierGroup)]
+    KeywordIntegration,
+    // SWAP
+    #[group(CanBeIdentifierGroup)]
+    KeywordSwap,
+    // STATS
+    #[group(CanBeIdentifierGroup)]
+    KeywordStats,
+    // MEASURES
+    #[group(CanBeIdentifierGroup)]
+    KeywordMeasures,
+    // PATTERN
+    #[group(CanBeIdentifierGroup)]
+    KeywordPattern,
+    // DEFINE
+    #[group(CanBeIdentifierGroup)]
+    KeywordDefine,
+    // GRAPHVIZ
+    #[group(CanBeIdentifierGroup)]
+    KeywordGraphviz,
+    // LOGICAL
+    #[group(CanBeIdentifierGroup)]
+    KeywordLogical,
+    // DISTRIBUTED
+    #[group(CanBeIdentifierGroup)]
+    KeywordDistributed,
+    // PROPERTIES
+    #[group(CanBeIdentifierGroup)]
+    KeywordProperties,
     // ATTACH
     #[group(CanBeIdentifierGroup)]
     KeywordAttach,
@@ -1659,7 +2533,7 @@ group TokenGroup {
     #[group(CanBeIdentifierGroup)]
     KeywordGet,
     // INOUT
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, ParameterModeKeywordGroup)]
     KeywordInout,
     // PUT
     #[group(CanBeIdentifierGroup)]
@@ -1670,11 +2544,14 @@ group TokenGroup {
     // VAR
     #[group(CanBeIdentifierGroup)]
     KeywordVar,
+    // VERSIONING
+    #[group(CanBeIdentifierGroup)]
+    KeywordVersioning,
     // WINDOW
     #[group(CanBeIdentifierGroup)]
     KeywordWindow,
     // WORK
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, TransactionQualifierKeywordGroup)]
     KeywordWork,
     // WITHIN GROUP
     #[group(CanBeIdentifierGroup)]
@@ -1687,14 +2564,20 @@ group TokenGroup {
     // ANALYZE
     #[group(CanBeIdentifierGroup)]
     KeywordAnalyze,
+    // APPROXIMATE (Redshift: APPROXIMATE COUNT(DISTINCT col))
+    #[group(CanBeIdentifierGroup)]
+    KeywordApproximate,
     // ISNULL
     #[group(CanBeIdentifierGroup)]
     KeywordIsnull,
+    // DFS (Hive HDFS shell command)
+    #[group(CanBeIdentifierGroup)]
+    KeywordDfs,
     // SETTINGS
     #[group(CanBeIdentifierGroup)]
     KeywordSettings,
     // SHARE
-    #[group(CanBeIdentifierGroup)]
+    #[group(CanBeIdentifierGroup, LockModeNameKeywordGroup)]
     KeywordShare,
     // SQL SECURITY
     KeywordSqlSecurity,
@@ -1720,6 +2603,12 @@ group TokenGroup {
     // REFRESH
     #[group(CanBeIdentifierGroup)]
     KeywordRefresh,
+    // RLS (Redshift row-level security)
+    #[group(CanBeIdentifierGroup)]
+    KeywordRls,
+    // UNLOAD
+    #[group(CanBeIdentifierGroup)]
+    KeywordUnload,
     // VACUUM
     #[group(CanBeIdentifierGroup)]
     KeywordVacuum,
@@ -1738,6 +2627,9 @@ group TokenGroup {
     // OPTIONS
     #[group(CanBeIdentifierGroup)]
     KeywordOptions,
+    // DIFFERENTIAL_PRIVACY (BigQuery differential privacy aggregation modifier)
+    #[group(CanBeIdentifierGroup)]
+    KeywordDifferentialPrivacy,
     // INHERITS
     #[group(CanBeIdentifierGroup)]
     KeywordInherits,
@@ -1795,6 +2687,9 @@ group TokenGroup {
     // NONCLUSTERED
     #[group(CanBeIdentifierGroup, IndexTypeModifierKeywordGroup)]
     KeywordNonclustered,
+    // POSITIONAL
+    #[group(CanBeIdentifierGroup)]
+    KeywordPositional,
     // PRIMARY
     #[group(CanBeIdentifierGroup)]
     KeywordPrimary,
@@ -1843,6 +2738,30 @@ group TokenGroup {
     // VALUE
     #[group(CanBeIdentifierGroup)]
     KeywordValue,
+    // SCALAR - ISO SQL T825 IS JSON SCALAR type qualifier
+    #[group(CanBeIdentifierGroup)]
+    KeywordScalar,
+    // ATOMIC - ISO SQL T151 compound statement BEGIN ATOMIC ... END
+    #[group(CanBeIdentifierGroup)]
+    KeywordAtomic,
+    // NORMALIZE - ISO SQL T011 Unicode normalization function
+    #[group(CanBeIdentifierGroup)]
+    KeywordNormalize,
+    // CONDITION - ISO SQL PSM DECLARE condition name
+    #[group(CanBeIdentifierGroup)]
+    KeywordCondition,
+    // SCROLL - ISO SQL cursor scrollability (DECLARE CURSOR)
+    #[group(CanBeIdentifierGroup)]
+    KeywordScroll,
+    // SENSITIVE / INSENSITIVE / ASENSITIVE - ISO SQL cursor sensitivity (DECLARE CURSOR)
+    #[group(CanBeIdentifierGroup)]
+    KeywordSensitive,
+    #[group(CanBeIdentifierGroup)]
+    // INSENSITIVE
+    KeywordInsensitive,
+    #[group(CanBeIdentifierGroup)]
+    // ASENSITIVE
+    KeywordAsensitive,
     // INCREMENT
     #[group(CanBeIdentifierGroup)]
     KeywordIncrement,
@@ -1864,9 +2783,21 @@ group TokenGroup {
     // RELEASE
     #[group(CanBeIdentifierGroup)]
     KeywordRelease,
+    // CHAIN (used in AND [NO] CHAIN after COMMIT/ROLLBACK)
+    #[group(CanBeIdentifierGroup)]
+    KeywordChain,
     // MODIFY
     #[group(CanBeIdentifierGroup)]
     KeywordModify,
+    // MODIFIES SQL DATA (MySQL function characteristic)
+    #[group(CanBeIdentifierGroup)]
+    KeywordModifiesSqlData,
+    // NO SQL (MySQL function characteristic)
+    #[group(CanBeIdentifierGroup)]
+    KeywordNoSql,
+    // READS SQL DATA (MySQL function characteristic)
+    #[group(CanBeIdentifierGroup)]
+    KeywordReadsSqlData,
     // SEARCH
     #[group(CanBeIdentifierGroup)]
     KeywordSearch,
@@ -1942,6 +2873,15 @@ group TokenGroup {
     // LOW_PRIORITY
     #[group(CanBeIdentifierGroup)]
     KeywordLowPriority,
+    // HIGH_PRIORITY
+    #[group(CanBeIdentifierGroup)]
+    KeywordHighPriority,
+    // DELAYED
+    #[group(CanBeIdentifierGroup)]
+    KeywordDelayed,
+    // QUICK (MySQL DELETE QUICK)
+    #[group(CanBeIdentifierGroup)]
+    KeywordQuick,
     // CONCURRENT
     #[group(CanBeIdentifierGroup)]
     KeywordConcurrent,
@@ -1978,6 +2918,66 @@ group TokenGroup {
     // TRANSFORM
     #[group(CanBeIdentifierGroup)]
     KeywordTransform,
+    // VERBOSE
+    #[group(CanBeIdentifierGroup)]
+    KeywordVerbose,
+    // DOMAIN
+    #[group(CanBeIdentifierGroup)]
+    KeywordDomain,
+    // HANDLER - ISO SQL PSM DECLARE HANDLER
+    #[group(CanBeIdentifierGroup)]
+    KeywordHandler,
+    // ITERATE - ISO SQL PSM loop control
+    #[group(CanBeIdentifierGroup)]
+    KeywordIterate,
+    // LEAVE - ISO SQL PSM loop exit
+    #[group(CanBeIdentifierGroup)]
+    KeywordLeave,
+    // LOOP - ISO SQL PSM
+    #[group(CanBeIdentifierGroup)]
+    KeywordLoop,
+    // WHILE - ISO SQL PSM
+    #[group(CanBeIdentifierGroup)]
+    KeywordWhile,
+    // REPEAT - ISO SQL PSM
+    #[group(CanBeIdentifierGroup)]
+    KeywordRepeat,
+    // UNTIL - ISO SQL PSM
+    #[group(CanBeIdentifierGroup)]
+    KeywordUntil,
+    // ELSEIF / ELSIF - ISO SQL PSM conditional
+    #[group(CanBeIdentifierGroup)]
+    KeywordElseif,
+    // ELSIF - Oracle PSM alias for ELSEIF
+    #[group(CanBeIdentifierGroup)]
+    KeywordElsif,
+    // LOGGING - Oracle storage logging property
+    #[group(CanBeIdentifierGroup)]
+    KeywordLogging,
+    // NOLOGGING - Oracle storage no-logging property
+    #[group(CanBeIdentifierGroup)]
+    KeywordNologging,
+    // ARCHIVAL - Oracle ILM row archival
+    #[group(CanBeIdentifierGroup)]
+    KeywordArchival,
+    // MEMOPTIMIZE - Oracle MemOptimized Rowstore
+    #[group(CanBeIdentifierGroup)]
+    KeywordMemoptimize,
+    // SHARING - Oracle application container sharing mode
+    #[group(CanBeIdentifierGroup)]
+    KeywordSharing,
+    // ENABLED - Oracle logical replication / constraint state
+    #[group(CanBeIdentifierGroup)]
+    KeywordEnabled,
+    // DUPLICATED - Oracle sharded table kind (CREATE DUPLICATED TABLE)
+    #[group(CanBeIdentifierGroup)]
+    KeywordDuplicated,
+    // ATTRIBUTE - Oracle attribute clustering
+    #[group(CanBeIdentifierGroup)]
+    KeywordAttribute,
+    // CLUSTERING - Oracle attribute clustering
+    #[group(CanBeIdentifierGroup)]
+    KeywordClustering,
   }
 
   // Jinja template tokens
@@ -1985,6 +2985,35 @@ group TokenGroup {
   JinjaBlockStart,
   // %}  +%}  -%}
   JinjaBlockEnd,
+  // {{+  {{-
+  JinjaExprStart,
+  // +}}  -}}
+  JinjaExprEnd,
+
+  // TREAT (Oracle object type narrowing, like CAST)
+  #[group(CanBeIdentifierGroup)]
+  KeywordTreat,
+  // VALIDATE_CONVERSION (Oracle conversion validation)
+  #[group(CanBeIdentifierGroup)]
+  KeywordValidateConversion,
+  // TRANSLATE (Oracle TRANSLATE(str USING charset) form)
+  #[group(CanBeIdentifierGroup)]
+  KeywordTranslate,
+  // XMLELEMENT (Oracle XML builder function)
+  #[group(CanBeIdentifierGroup)]
+  KeywordXmlelement,
+  // XMLTYPE (Oracle XML type keyword)
+  #[group(CanBeIdentifierGroup)]
+  KeywordXmltype,
+  // XMLQUERY (Oracle XMLQuery function)
+  #[group(CanBeIdentifierGroup)]
+  KeywordXmlquery,
+  // PASSING (Oracle XML PASSING clause keyword)
+  #[group(CanBeIdentifierGroup)]
+  KeywordPassing,
+  // SEPARATOR (MySQL GROUP_CONCAT separator keyword)
+  #[group(CanBeIdentifierGroup)]
+  KeywordSeparator,
 
   // end of file
   Eof,
@@ -2000,7 +3029,7 @@ group NodeGroup {
 
   // Data manipulation: SELECT, INSERT, UPDATE, DELETE, MERGE
   group StatementGroup, DmlStatementGroup {
-    // SELECT ...
+    // SELECT
     #[group(QueryGroup)]
     SelectStatement {
       with_clause: Option<WithClause>,
@@ -2008,23 +3037,36 @@ group NodeGroup {
       into_clause: Option<IntoClause>,
       values_clause: Option<ValuesClause>,
       from_clause: Option<FromClause>,
+      prewhere_clause: Option<PrewhereClause>,
       where_clause: Option<WhereClause>,
       group_by_clause: Option<GroupByClause>,
       having_clause: Option<HavingClause>,
       window_clause: Option<WindowClause>,
       qualify_clause: Option<QualifyClause>,
+      distribute_by_clause: Option<DistributeByClause>,
+      sort_by_clause: Option<SortByClause>,
+      cluster_by_clause: Option<ClusterByClause>,
       order_by_clause: Option<OrderByClause>,
       limit_clause: Option<LimitClause>,
+      limit_by_clause: Option<LimitByClause>,
       offset_clause: Option<OffsetClause>,
       fetch_clause: Option<FetchClause>,
       for_update_clause: Option<ForUpdateClause>,
+      format_clause: Option<FormatClause>,
       settings_clause: Option<SettingsClause>,
       connect_by_clause: Option<ConnectByClause>,
       start_with_clause: Option<StartWithClause>,
     },
-    // INSERT INTO ... VALUES ...
+    // BigQuery pipe query `query |> pipe_op |> ...`
+    #[group(QueryGroup)]
+    PipeQueryStatement {
+      source: Option<QueryGroup>,
+      operators: Vec<PipeOperatorClause>,
+    },
+    // INSERT INTO ... VALUES
     InsertStatement {
       with_clause: Option<WithClause>,
+      or_action: Option<InsertOrConflictActionGroup>,
       into_clause: Option<IntoClause>,
       output_clause: Option<OutputClause>,
       query: Option<QueryGroup>,
@@ -2033,11 +3075,13 @@ group NodeGroup {
       returning_clause: Option<ReturningClause>,
       on_conflict_clause: Option<OnConflictClause>,
       on_duplicate_key_clause: Option<OnDuplicateKeyClause>,
+      format_clause: Option<FormatClause>,
       settings_clause: Option<SettingsClause>,
     },
-    // UPDATE ... SET ...
+    // UPDATE ... SET
     UpdateStatement {
       with_clause: Option<WithClause>,
+      or_action: Option<InsertOrConflictActionGroup>,
       table: Option<TableExpressionGroup>,
       set_clause: Option<SetClause>,
       output_clause: Option<OutputClause>,
@@ -2047,7 +3091,7 @@ group NodeGroup {
       limit_clause: Option<LimitClause>,
       returning_clause: Option<ReturningClause>,
     },
-    // DELETE FROM ...
+    // DELETE FROM
     DeleteStatement {
       with_clause: Option<WithClause>,
       tables: Vec<NameReferenceGroup>,
@@ -2059,7 +3103,7 @@ group NodeGroup {
       limit_clause: Option<LimitClause>,
       returning_clause: Option<ReturningClause>,
     },
-    // MERGE INTO ...
+    // MERGE INTO
     MergeStatement {
       with_clause: Option<WithClause>,
       target: Option<TableExpressionGroup>,
@@ -2071,7 +3115,7 @@ group NodeGroup {
     },
   }
 
-  // CREATE TABLE/VIEW/INDEX ...
+  // CREATE TABLE/VIEW/INDEX
   group StatementGroup, DdlStatementGroup, CreateStatementGroup {
     /// CREATE [1] TABLE [2] name [3] { schema | AS | LIKE | CLONE } [4]
     CreateTableStatement {
@@ -2131,12 +3175,21 @@ group NodeGroup {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
+    // Inline function definition in WITH clause (Oracle/Trino WITH FUNCTION f(...) RETURN ... IS BEGIN ... END)
+    WithFunctionDefinition {
+      name: Option<NameReferenceGroup>,
+      parameters: Vec<ColumnDefinition>,
+      return_type: Option<DataType>,
+      body: Option<StatementGroup>,
+    },
     CreateFunctionStatement {
       alternative_action: Option<CreateAlternativeActionModifierGroup>,
       if_not_exists: Option<IfNotExistsClause>,
       name: Option<NameReferenceGroup>,
       parameters: Vec<ColumnDefinition>,
       return_type: Option<DataType>,
+      // Columns declared in RETURNS TABLE (col type, ...): only present when return_type is absent
+      returns_table_columns: Vec<ColumnDefinition>,
       language: Option<CanBeIdentifierGroup>,
       body: Option<StatementGroup>,
     },
@@ -2156,7 +3209,7 @@ group NodeGroup {
       table: Option<NameReferenceGroup>,
       granularity: Option<GranularityClause>,
       when_condition: Option<WhenClause>,
-      execute_function: Option<NameReferenceGroup>,
+      execute_clause: Option<TriggerExecuteClause>,
       body: Option<TriggerBody>,
     },
     CreateSequenceStatement {
@@ -2165,169 +3218,368 @@ group NodeGroup {
       data_type: Option<DataType>,
       properties: Vec<TablePropertyGroup>,
     },
-    CreateEventStatement {},
-    CreateDatabaseLinkStatement {},
-    CreateSynonymStatement {},
+    // CREATE [OR REPLACE] MACRO name(params) AS [TABLE] expr
+    CreateMacroStatement {
+      alternative_action: Option<CreateAlternativeActionModifierGroup>,
+      name: Option<NameReferenceGroup>,
+    },
+    // CREATE [DEFINER = ...] EVENT [IF NOT EXISTS] name ON SCHEDULE ... DO stmt
+    CreateEventStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+    },
+    // CREATE [PUBLIC] DATABASE LINK name [CONNECT TO user IDENTIFIED BY pass] [USING service]
+    // CREATE [PUBLIC] DATABASE LINK name [CONNECT TO user IDENTIFIED BY pass] [USING service]
+    CreateDatabaseLinkStatement {
+      is_public: Option<KeywordPublic>,
+      name: Option<NameReferenceGroup>,
+      connect_user: Option<CanBeIdentifierGroup>,
+      connect_password: Option<CanBeIdentifierGroup>,
+      using_service: Option<ExpressionGroup>,
+    },
+    // CREATE [OR REPLACE] [PUBLIC] SYNONYM name FOR target
+    CreateSynonymStatement {
+      alternative_action: Option<CreateAlternativeActionModifierGroup>,
+      is_public: Option<KeywordPublic>,
+      name: Option<NameReferenceGroup>,
+      target: Option<NameReferenceGroup>,
+    },
     CreateTypeStatement {
       if_not_exists: Option<IfNotExistsClause>,
       name: Option<NameReferenceGroup>,
       data_type: Option<DataType>,
       columns: Vec<ColumnDefinition>,
     },
-    // CREATE DICTIONARY ...
+    // CREATE EXTENSION [IF NOT EXISTS] name [WITH SCHEMA s] [VERSION v]
+    CreateExtensionStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      schema: Option<NameReferenceGroup>,
+    },
+    // CREATE DOMAIN name AS data_type [DEFAULT expr] [NOT NULL | NULL] [CHECK (expr)]
+    CreateDomainStatement {
+      name: Option<NameReferenceGroup>,
+      data_type: Option<DataType>,
+      constraints: Vec<ColumnConstraintGroup>,
+    },
+    // CREATE DICTIONARY
     CreateDictionaryStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
-    // CREATE FILE FORMAT ...
+    // CREATE FILE FORMAT
     CreateFileFormatStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
-    // CREATE MODEL ...
+    // CREATE MODEL
     CreateModelStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
       select_statement: Option<SelectStatement>,
     },
-    // CREATE NAMESPACE ...
+    // CREATE NAMESPACE
     CreateNamespaceStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
-    // CREATE SEMANTIC VIEW ...
+    // CREATE SEMANTIC VIEW
     CreateSemanticViewStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
-    // CREATE SINK ...
+    // CREATE SINK
     CreateSinkStatement {
       name: Option<NameReferenceGroup>,
       select_statement: Option<SelectStatement>,
     },
-    // CREATE SOURCE ...
+    // CREATE SOURCE
     CreateSourceStatement {
       name: Option<NameReferenceGroup>,
       columns: Vec<ColumnDefinition>,
     },
-    // CREATE STAGE ...
+    // CREATE STAGE
     CreateStageStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
-    // CREATE STORAGE INTEGRATION ...
+    // CREATE STORAGE INTEGRATION
     CreateStorageIntegrationStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
-    // CREATE STREAMLIT ...
+    // CREATE STREAMLIT
     CreateStreamlitStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
-    // CREATE TAG ...
+    // CREATE [OR REPLACE] TAG [IF NOT EXISTS] name ['comment'] (Snowflake)
     CreateTagStatement {
+      if_not_exists: Option<IfNotExistsClause>,
       name: Option<NameReferenceGroup>,
+      comment: Option<LiteralNodeGroup>,
     },
-    // CREATE WAREHOUSE ...
+    // CREATE WAREHOUSE
     CreateWarehouseStatement {
       name: Option<NameReferenceGroup>,
       properties: Vec<TablePropertyGroup>,
     },
+    // CREATE TASK ... (Snowflake)
+    CreateTaskStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      properties: Vec<TablePropertyGroup>,
+      body: Option<StatementGroup>,
+    },
+    // CREATE PIPE ... (Snowflake)
+    CreatePipeStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      properties: Vec<TablePropertyGroup>,
+      as_statement: Option<StatementGroup>,
+    },
+    // CREATE ALERT ... (Snowflake)
+    CreateAlertStatement {
+      name: Option<NameReferenceGroup>,
+      condition: Option<StatementGroup>,
+      action: Option<StatementGroup>,
+    },
+    // CREATE STREAM ... (Snowflake)
+    CreateStreamStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      target: Option<NameReferenceGroup>,
+      properties: Vec<TablePropertyGroup>,
+    },
+    // CREATE SHARE ... (Snowflake)
+    CreateShareStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      properties: Vec<TablePropertyGroup>,
+    },
+    // CREATE CATALOG ... (Databricks)
+    CreateCatalogStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      properties: Vec<TablePropertyGroup>,
+    },
+    // CREATE VOLUME ... (Databricks)
+    CreateVolumeStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      properties: Vec<TablePropertyGroup>,
+    },
+    // CREATE RESERVATION ... (BigQuery)
+    CreateReservationStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      properties: Vec<TablePropertyGroup>,
+    },
+    // CREATE CAPACITY ... (BigQuery)
+    CreateCapacityStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      properties: Vec<TablePropertyGroup>,
+    },
   }
-  // ALTER TABLE/VIEW ...
+  // ALTER TABLE/VIEW
   group StatementGroup, DdlStatementGroup, AlterStatementGroup {
     AlterTableStatement {
       with_clause: Option<WithClause>,
+      if_exists: Option<IfExistsClause>,
       table: Option<NameReferenceGroup>,
+      // Alter action clauses: ADD COLUMN, DROP COLUMN, RENAME, etc
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterViewStatement {
       with_clause: Option<WithClause>,
+      if_exists: Option<IfExistsClause>,
       view: Option<NameReferenceGroup>,
       as_query: Option<QueryGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterIndexStatement {
+      if_exists: Option<IfExistsClause>,
       index: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
     },
     AlterSchemaStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterDatabaseStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterFunctionStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
     },
     AlterProcedureStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
     },
-    RenameTableStatement {},
-    AlterSessionStatement {},
+    RenameTableStatement {
+      // First table in rename pair (old name)
+      from_table: Option<NameReferenceGroup>,
+      // Second table in rename pair (new name)
+      to_table: Option<NameReferenceGroup>,
+    },
+    AlterSessionStatement {
+      // Setting name (e.g. NLS_DATE_FORMAT, TIME_ZONE)
+      name: Option<CanBeIdentifierGroup>,
+      // Setting value expression
+      value: Option<ExpressionGroup>,
+    },
     AlterTriggerStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
     },
     AlterSequenceStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterTypeStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
       data_type: Option<DataType>,
       columns: Vec<ColumnDefinition>,
+      actions: Vec<ClauseGroup>,
     },
     AlterDictionaryStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterFileFormatStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterModelStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterNamespaceStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+      properties: Vec<TablePropertyGroup>,
+    },
+    AlterDomainStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterSemanticViewStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
     },
     AlterSinkStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterSourceStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterStageStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterStorageIntegrationStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterStreamlitStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterTagStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
     AlterWarehouseStatement {
+      if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
       properties: Vec<TablePropertyGroup>,
     },
+    AlterUserStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+    AlterGroupStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+    AlterRoleStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+    AlterTaskStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+    AlterPipeStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+    AlterStreamStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+    AlterShareStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+    AlterCatalogStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+    AlterVolumeStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
   }
-  // DROP TABLE/VIEW/INDEX ...
+  // DROP TABLE/VIEW/INDEX
   group StatementGroup, DdlStatementGroup, DropStatementGroup {
     DropTableStatement {
       if_exists: Option<IfExistsClause>,
@@ -2342,6 +3594,8 @@ group NodeGroup {
     DropIndexStatement {
       if_exists: Option<IfExistsClause>,
       index: Option<NameReferenceGroup>,
+      // ON <table> in `DROP INDEX idx ON table` (MySQL, TSQL)
+      on_table: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
     DropSchemaStatement {
@@ -2364,10 +3618,31 @@ group NodeGroup {
       name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
-    DropTriggerStatement {
+    DropMacroStatement {
       if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
+    },
+    DropDomainStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropExtensionStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropTriggerStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      // ON <table> in `DROP TRIGGER trg ON table` (MySQL, TSQL)
+      on_table: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropEventStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
     },
     DropSequenceStatement {
       if_exists: Option<IfExistsClause>,
@@ -2389,6 +3664,15 @@ group NodeGroup {
       name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
+    DropSynonymStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropDatabaseLinkStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+    },
     DropModelStatement {
       if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
@@ -2400,6 +3684,23 @@ group NodeGroup {
       behavior: Option<DropBehaviorClause>,
     },
     DropSemanticViewStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropUserStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    // CREATE ROLE name
+    CreateRoleStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<NameReferenceGroup>,
+      actions: Vec<ClauseGroup>,
+    },
+
+    DropRoleStatement {
       if_exists: Option<IfExistsClause>,
       name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
@@ -2439,8 +3740,48 @@ group NodeGroup {
       name: Option<NameReferenceGroup>,
       behavior: Option<DropBehaviorClause>,
     },
+    DropTaskStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropPipeStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropStreamStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropShareStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropCatalogStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropVolumeStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropReservationStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    DropCapacityStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<NameReferenceGroup>,
+      behavior: Option<DropBehaviorClause>,
+    },
   }
-  // TRUNCATE [TABLE] [ONLY] ...
+  // TRUNCATE [TABLE] [ONLY]
   #[group(StatementGroup, DdlStatementGroup)]
   TruncateTableStatement {
     tables: Vec<NameReferenceGroup>,
@@ -2449,18 +3790,20 @@ group NodeGroup {
 
   // Data control: GRANT, REVOKE
   group StatementGroup, DclStatementGroup {
-    // GRANT ... TO ...
+    // GRANT ... TO
     GrantStatement {
       privileges: Option<PrivilegeList>,
-      on_target: Option<NameReferenceGroup>,
+      on_target: Option<GrantTargetClause>,
       to_grantees: Option<GranteeList>,
+      with_grant_option: Option<WithGrantOptionClause>,
     },
-    // REVOKE ... FROM ...
+    // REVOKE ... FROM
     RevokeStatement {
       privileges: Option<PrivilegeList>,
-      on_target: Option<NameReferenceGroup>,
+      on_target: Option<GrantTargetClause>,
       from_grantees: Option<GranteeList>,
       behavior: Option<DropBehaviorClause>,
+      grant_option_for: Option<GrantOptionForClause>,
     },
   }
 
@@ -2496,9 +3839,19 @@ group NodeGroup {
     target: Option<NameReferenceGroup>,
   },
 
+  // WITH GRANT OPTION clause at the end of a GRANT statement
+  #[group(NodeGroup)]
+  WithGrantOptionClause {},
+
+  // GRANT OPTION FOR prefix clause on a REVOKE statement
+  #[group(NodeGroup)]
+  GrantOptionForClause {},
+
   // Drop behavior clause, e.g CASCADE, RESTRICT, RESTART IDENTITY, CONTINUE IDENTITY
   #[group(NodeGroup)]
-  DropBehaviorClause {},
+  DropBehaviorClause {
+    behavior: Option<CanBeIdentifierGroup>,
+  },
 
   // IF EXISTS modifier clause
   #[group(NodeGroup)]
@@ -2517,28 +3870,67 @@ group NodeGroup {
 
   // BEGIN ... END
   #[group(StatementGroup, TclStatementGroup)]
-  BeginStatement {},
+  BeginStatement {
+    // Optional TRANSACTION or WORK qualifier after BEGIN/START
+    qualifier: Option<TransactionQualifierKeywordGroup>,
+  },
   // COMMIT
   #[group(StatementGroup, TclStatementGroup)]
-  CommitStatement {},
+  CommitStatement {
+    // Optional TRANSACTION, WORK, or END qualifier after COMMIT/END
+    qualifier: Option<TransactionQualifierKeywordGroup>,
+  },
   // ROLLBACK
   #[group(StatementGroup, TclStatementGroup)]
   RollbackStatement {
+    to_clause: Option<RollbackToClause>,
+  },
+
+  // TO [SAVEPOINT] name clause inside ROLLBACK
+  #[group(NodeGroup)]
+  RollbackToClause {
     savepoint: Option<CanBeIdentifierGroup>,
   },
 
   // Other statements
-  // CREATE [OR REPLACE] PACKAGE ...
+  // CREATE [OR REPLACE] PACKAGE [BODY] name AS ... END (Oracle)
   #[group(StatementGroup)]
   CreatePackageStatement {
     name: Option<CanBeIdentifierGroup>,
+    body: Vec<StatementGroup>,
   },
   // FLASHBACK TABLE ... TO BEFORE DROP
   #[group(StatementGroup)]
   FlashbackStatement {
     table: Option<NameReferenceGroup>,
   },
-  // EXPLAIN SELECT ...
+  // SHUTDOWN [IMMEDIATE | TRANSACTIONAL | ABORT | NORMAL] (Oracle DBA)
+  #[group(StatementGroup)]
+  ShutdownStatement {
+    mode: Option<CanBeIdentifierGroup>,
+  },
+  // STARTUP [MOUNT | OPEN | NOMOUNT | RESTRICT | FORCE | ...] (Oracle DBA)
+  #[group(StatementGroup)]
+  StartupStatement {
+    mode: Option<CanBeIdentifierGroup>,
+  },
+  // PIPE ROW(expr) (Oracle pipelined function return)
+  #[group(StatementGroup)]
+  PipeRowStatement {
+    row: Option<ExpressionGroup>,
+  },
+  // PURGE TABLE t | PURGE RECYCLEBIN | PURGE DBA_RECYCLEBIN (Oracle)
+  #[group(StatementGroup)]
+  PurgeStatement {
+    target: Option<NameReferenceGroup>,
+  },
+  // RENAME old TO new (Oracle standalone rename)
+  #[group(StatementGroup)]
+  OracleRenameStatement {
+    from: Option<NameReferenceGroup>,
+    to: Option<NameReferenceGroup>,
+  },
+  // EXPLAIN SELECT
   #[group(StatementGroup)]
   ExplainStatement {
     statement: Option<StatementGroup>,
@@ -2555,6 +3947,11 @@ group NodeGroup {
   SetStatement {
     name: Option<CanBeIdentifierGroup>,
     value: Option<ExpressionGroup>,
+  },
+  // RESET setting_name
+  #[group(StatementGroup)]
+  ResetStatement {
+    name: Option<CanBeIdentifierGroup>,
   },
   // SHOW TABLES
   #[group(StatementGroup)]
@@ -2583,7 +3980,7 @@ group NodeGroup {
     name: Option<NameReferenceGroup>,
     arguments: Vec<ExpressionGroup>,
   },
-  // COPY ... INTO ...
+  // COPY ... INTO
   #[group(StatementGroup)]
   CopyStatement {
     table: Option<NameReferenceGroup>,
@@ -2596,7 +3993,7 @@ group NodeGroup {
   MultiInsertStatement {
     from_clause: Option<FromClause>,
   },
-  // Hive INSERT OVERWRITE DIRECTORY '/path' SELECT ...
+  // Hive INSERT OVERWRITE DIRECTORY '/path' SELECT
   #[group(StatementGroup)]
   InsertOverwriteDirectoryStatement {
     path: Option<LiteralNodeGroup>,
@@ -2605,6 +4002,23 @@ group NodeGroup {
   // Hive ADD JAR|FILE|ARCHIVE 'path'
   #[group(StatementGroup)]
   AddResourceStatement {
+    resource_type: Option<CanBeIdentifierGroup>,
+    path: Option<LiteralNodeGroup>,
+  },
+  // Hive DFS -args...  HDFS shell command passthrough
+  #[group(StatementGroup)]
+  DfsStatement {
+    args: Option<ExpressionGroup>,
+  },
+  // DuckDB EXPORT DATABASE 'path' [WITH (options)]
+  #[group(StatementGroup)]
+  ExportDatabaseStatement {
+    path: Option<LiteralNodeGroup>,
+    options: Option<ExpressionGroup>,
+  },
+  // DuckDB IMPORT DATABASE 'path'
+  #[group(StatementGroup)]
+  ImportDatabaseStatement {
     path: Option<LiteralNodeGroup>,
   },
   // Hive EXPORT TABLE t [PARTITION (...)] TO 'path'
@@ -2619,11 +4033,17 @@ group NodeGroup {
     table: Option<NameReferenceGroup>,
     path: Option<LiteralNodeGroup>,
   },
-  // LOAD DATA ...
+  // LOAD DATA
   #[group(StatementGroup)]
   LoadStatement {
     table: Option<NameReferenceGroup>,
     into_clause: Option<IntoClause>,
+  },
+  // EXPORT TO 'path' SELECT ... (Spark) / EXPORT DATA OPTIONS (...) AS SELECT ... (BigQuery)
+  #[group(StatementGroup)]
+  ExportStatement {
+    path: Option<ExpressionGroup>,
+    query: Option<QueryGroup>,
   },
   // DESCRIBE/DESC table
   #[group(StatementGroup)]
@@ -2631,7 +4051,7 @@ group NodeGroup {
     command_node: Option<CommandNode>,
     target: Option<NameReferenceGroup>,
   },
-  // PRAGMA ...
+  // PRAGMA
   #[group(StatementGroup)]
   PragmaStatement {
     command_node: Option<CommandNode>,
@@ -2683,9 +4103,18 @@ group NodeGroup {
       target: Option<NameReferenceGroup>,
       value: Option<ExpressionGroup>,
     },
+    CommentProcedureStatement {
+      target: Option<NameReferenceGroup>,
+      value: Option<ExpressionGroup>,
+    },
   }
   // ATTACH [DATABASE] expr [AS alias]
   #[group(StatementGroup)]
+  // INSTALL extension_name
+  #[group(StatementGroup)]
+  InstallStatement {
+    name: Option<LiteralNodeGroup>,
+  },
   AttachStatement {
     target: Option<LiteralNodeGroup>,
     alias: Option<CanBeIdentifierGroup>,
@@ -2696,10 +4125,13 @@ group NodeGroup {
     if_exists: Option<IfExistsClause>,
     name: Option<CanBeIdentifierGroup>,
   },
-  // FETCH [NEXT|PRIOR|FIRST|LAST|ALL|count] [FROM|IN] cursor
+  // FETCH [NEXT|PRIOR|FIRST|LAST|ALL|count] [FROM|IN] cursor [INTO var, ...]
   #[group(StatementGroup)]
   FetchStatement {
+    direction: Option<CanBeIdentifierGroup>,
+    count: Option<ExpressionGroup>,
     cursor: Option<CanBeIdentifierGroup>,
+    into_clause: Option<IntoClause>,
   },
   // REFRESH MATERIALIZED VIEW
   #[group(StatementGroup)]
@@ -2711,11 +4143,350 @@ group NodeGroup {
   LockStatement {
     tables: Vec<NameReferenceGroup>,
     mode: Option<LockModeClause>,
+    nowait: Option<KeywordNowait>,
   },
 
   // IN ... MODE clause for LOCK
   #[group(NodeGroup)]
-  LockModeClause {},
+  LockModeClause {
+    // Mode name tokens (e.g. EXCLUSIVE, SHARE, ACCESS SHARE, etc.)
+    // Multiple identifier tokens between IN and MODE
+    names: Vec<LockModeNameKeywordGroup>,
+  },
+  // UNLOAD ('query') TO 's3://...' [options]
+  #[group(StatementGroup)]
+  UnloadStatement {
+    query: Option<LiteralNodeGroup>,
+    path: Option<LiteralNodeGroup>,
+  },
+  // ATTACH ... POLICY name ON table TO user
+  #[group(StatementGroup)]
+  AttachPolicyStatement {
+    name: Option<CanBeIdentifierGroup>,
+    table: Option<NameReferenceGroup>,
+    user: Option<CanBeIdentifierGroup>,
+  },
+  // DETACH ... POLICY name ON table FROM user
+  #[group(StatementGroup)]
+  DetachPolicyStatement {
+    name: Option<CanBeIdentifierGroup>,
+    table: Option<NameReferenceGroup>,
+    user: Option<CanBeIdentifierGroup>,
+  },
+  // CREATE RLS POLICY name WITH (...) USING (...)
+  #[group(StatementGroup)]
+  CreateRlsPolicyStatement {
+    name: Option<CanBeIdentifierGroup>,
+    with_clause: Option<ExpressionGroup>,
+    using_clause: Option<ExpressionGroup>,
+  },
+  // DROP RLS POLICY [IF EXISTS] name
+  #[group(StatementGroup)]
+  DropRlsPolicyStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<CanBeIdentifierGroup>,
+  },
+  // CREATE DATASHARE name [SET PUBLICACCESSIBLE [TRUE|FALSE]]
+  #[group(StatementGroup)]
+  CreateDatashareStatement {
+    name: Option<CanBeIdentifierGroup>,
+    options: Vec<ExpressionGroup>,
+  },
+  // DROP DATASHARE name
+  #[group(StatementGroup)]
+  DropDatashareStatement {
+    name: Option<CanBeIdentifierGroup>,
+  },
+  // ALTER DATASHARE name ADD|REMOVE|SET
+  #[group(StatementGroup)]
+  AlterDatashareStatement {
+    name: Option<CanBeIdentifierGroup>,
+    actions: Vec<ClauseGroup>,
+  },
+  // ADD TABLE/SCHEMA clause inside ALTER DATASHARE
+  #[group(NodeGroup)]
+  AlterDatashareAddClause {
+    target: Option<NameReferenceGroup>,
+  },
+  // REMOVE TABLE/SCHEMA clause inside ALTER DATASHARE
+  #[group(NodeGroup)]
+  AlterDatashareRemoveClause {
+    target: Option<NameReferenceGroup>,
+  },
+  // SET property clause inside ALTER DATASHARE
+  #[group(NodeGroup)]
+  AlterDatashareSetClause {
+    property: Option<CanBeIdentifierGroup>,
+    value: Option<ExpressionGroup>,
+  },
+  // CREATE USER name [options...]
+  #[group(StatementGroup)]
+  CreateUserStatement {
+    if_not_exists: Option<IfNotExistsClause>,
+    name: Option<NameReferenceGroup>,
+    actions: Vec<ClauseGroup>,
+  },
+  // CREATE GROUP name [WITH USER user, ...] (Redshift)
+  #[group(StatementGroup)]
+  CreateGroupStatement {
+    name: Option<NameReferenceGroup>,
+    users: Vec<NameReferenceGroup>,
+  },
+  // CREATE MASKING POLICY name [IF NOT EXISTS] USING (expr) - Redshift/Snowflake
+  #[group(StatementGroup)]
+  CreateMaskingPolicyStatement {
+    if_not_exists: Option<IfNotExistsClause>,
+    name: Option<CanBeIdentifierGroup>,
+    using_clause: Option<ExpressionGroup>,
+  },
+  // ALTER MASKING POLICY name USING (expr) - Redshift/Snowflake
+  #[group(StatementGroup)]
+  AlterMaskingPolicyStatement {
+    name: Option<CanBeIdentifierGroup>,
+    using_clause: Option<ExpressionGroup>,
+  },
+  // CREATE LIBRARY [IF NOT EXISTS] name LANGUAGE lang FROM 'path' (Redshift)
+  #[group(StatementGroup)]
+  CreateLibraryStatement {
+    if_not_exists: Option<IfNotExistsClause>,
+    name: Option<CanBeIdentifierGroup>,
+    // LANGUAGE plpythonu|sql|
+    language: Option<CanBeIdentifierGroup>,
+    // FROM 's3://...' source location
+    from: Option<ExpressionGroup>,
+  },
+  // CREATE EXTERNAL SCHEMA name FROM data_catalog_type DATABASE '...' (Redshift)
+  #[group(StatementGroup)]
+  CreateExternalSchemaStatement {
+    name: Option<CanBeIdentifierGroup>,
+    from: Option<CanBeIdentifierGroup>,
+  },
+  // CREATE EXTERNAL FUNCTION name(...) RETURNS type LAMBDA 'arn' CREDENTIALS ... (Redshift)
+  #[group(StatementGroup)]
+  CreateExternalFunctionStatement {
+    name: Option<NameReferenceGroup>,
+    parameters: Vec<ExpressionGroup>,
+    returns: Option<DataType>,
+    lambda: Option<ExpressionGroup>,
+  },
+  // PREPARE name AS statement
+  #[group(StatementGroup)]
+  PrepareStatement {
+    name: Option<CanBeIdentifierGroup>,
+    statement: Option<StatementGroup>,
+  },
+  // DEALLOCATE [PREPARE] name
+  #[group(StatementGroup)]
+  DeallocateStatement {
+    name: Option<CanBeIdentifierGroup>,
+  },
+  // CONNECT TO server [AS connection] [USER user]
+  #[group(StatementGroup)]
+  ConnectStatement {
+    server: Option<LiteralNodeGroup>,
+    connection: Option<CanBeIdentifierGroup>,
+    user: Option<LiteralNodeGroup>,
+  },
+  // DISCONNECT [connection | ALL | CURRENT | DEFAULT]
+  #[group(StatementGroup)]
+  DisconnectStatement {
+    // Optional connection target expression
+    connection: Option<ExpressionGroup>,
+  },
+  // CREATE ASSERTION name CHECK (condition) [deferrable]
+  #[group(StatementGroup)]
+  CreateAssertionStatement {
+    name: Option<NameReferenceGroup>,
+    condition: Option<ExpressionGroup>,
+  },
+  // DROP ASSERTION name
+  #[group(StatementGroup)]
+  DropAssertionStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+  },
+  // CREATE CHARACTER SET name [AS] [GET existing] [COLLATE col]
+  #[group(StatementGroup)]
+  CreateCharacterSetStatement {
+    name: Option<NameReferenceGroup>,
+    get: Option<NameReferenceGroup>,
+    collate: Option<NameReferenceGroup>,
+  },
+  // CREATE COLLATION name FOR charset FROM existing [NO PAD | PAD SPACE]
+  #[group(StatementGroup)]
+  CreateCollationStatement {
+    name: Option<NameReferenceGroup>,
+    for_charset: Option<NameReferenceGroup>,
+    from: Option<NameReferenceGroup>,
+  },
+  // DROP CHARACTER SET name - ISO SQL E021
+  #[group(StatementGroup)]
+  DropCharacterSetStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+  },
+  // DROP COLLATION name - ISO SQL
+  #[group(StatementGroup)]
+  DropCollationStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+  },
+  // CREATE CAST (src AS target) WITH FUNCTION func [AS ASSIGNMENT | AS IMPLICIT] - ISO SQL
+  #[group(StatementGroup)]
+  CreateCastStatement {
+    signature: Option<CastTypeSignature>,
+  },
+  // DROP CAST (src AS target) [CASCADE | RESTRICT] - ISO SQL
+  #[group(StatementGroup)]
+  DropCastStatement {
+    if_exists: Option<IfExistsClause>,
+    behavior: Option<DropBehaviorClause>,
+  },
+  // CREATE PROPERTY GRAPH name [VERTEX TABLES (...)] [EDGE TABLES (...)] - SQL:2023 PGQ Part 16
+  #[group(StatementGroup)]
+  CreatePropertyGraphStatement {
+    if_not_exists: Option<IfNotExistsClause>,
+    name: Option<NameReferenceGroup>,
+    vertex_tables: Option<PropertyGraphVertexTablesClause>,
+    edge_tables: Option<PropertyGraphEdgeTablesClause>,
+  },
+  // ALTER PROPERTY GRAPH name ADD/DROP VERTEX|EDGE TABLES (...) - SQL:2023 PGQ Part 16
+  #[group(StatementGroup)]
+  AlterPropertyGraphStatement {
+    name: Option<NameReferenceGroup>,
+    vertex_tables: Option<PropertyGraphVertexTablesClause>,
+    edge_tables: Option<PropertyGraphEdgeTablesClause>,
+  },
+  // DROP PROPERTY GRAPH [IF EXISTS] name - SQL:2023 PGQ Part 16
+  #[group(StatementGroup)]
+  DropPropertyGraphStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+    behavior: Option<DropBehaviorClause>,
+  },
+  // VERTEX TABLES (...) clause inside CREATE/ALTER PROPERTY GRAPH
+  PropertyGraphVertexTablesClause {
+    // Vertex table specifications
+    tables: Vec<PropertyGraphTableSpec>,
+  },
+  // EDGE TABLES (...) clause inside CREATE/ALTER PROPERTY GRAPH
+  PropertyGraphEdgeTablesClause {
+    // Edge table specifications
+    tables: Vec<PropertyGraphTableSpec>,
+  },
+  // Individual vertex/edge table definition inside property graph
+  PropertyGraphTableSpec {
+    name: Option<NameReferenceGroup>,
+    // Optional alias for the table in graph context
+    alias: Option<NameReferenceGroup>,
+    key_clause: Option<PropertyGraphKeyClause>,
+    source_key: Option<PropertyGraphSourceKeyClause>,
+    destination_key: Option<PropertyGraphDestinationKeyClause>,
+    label_clause: Option<PropertyGraphLabelClause>,
+    properties_clause: Option<PropertyGraphPropertiesClause>,
+  },
+  // KEY (col, ...) clause in property graph table spec
+  PropertyGraphKeyClause {
+    columns: Vec<NameReferenceGroup>,
+  },
+  // SOURCE KEY (...) REFERENCES table (...) in edge table spec
+  PropertyGraphSourceKeyClause {
+    columns: Vec<NameReferenceGroup>,
+    references: Option<NameReferenceGroup>,
+  },
+  // DESTINATION KEY (...) REFERENCES table (...) in edge table spec
+  PropertyGraphDestinationKeyClause {
+    columns: Vec<NameReferenceGroup>,
+    references: Option<NameReferenceGroup>,
+  },
+  // LABEL label_name in property graph table spec
+  PropertyGraphLabelClause {
+    name: Option<NameReferenceGroup>,
+  },
+  // PROPERTIES ARE ALL COLUMNS | NO PROPERTIES | PROPERTIES (col, ...) in table spec
+  PropertyGraphPropertiesClause {
+    columns: Vec<NameReferenceGroup>,
+  },
+  // Type signature in CAST DDL: (src_type AS target_type)
+  CastTypeSignature {
+    source: Option<DataType>,
+    target: Option<DataType>,
+  },
+  // CREATE ORDERING FOR type_name EQUALS | RELATIVE WITH | MAP WITH | STATE WITH - ISO SQL
+  #[group(StatementGroup)]
+  CreateOrderingStatement {
+    name: Option<NameReferenceGroup>,
+    ordering: Option<CanBeIdentifierGroup>,
+    function: Option<NameReferenceGroup>,
+  },
+  // DROP ORDERING FOR type_name - ISO SQL
+  #[group(StatementGroup)]
+  DropOrderingStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+    behavior: Option<DropBehaviorClause>,
+  },
+  // CREATE TRANSLATION name FOR src TO tgt FROM base - ISO SQL character set translations
+  #[group(StatementGroup)]
+  CreateTranslationStatement {
+    name: Option<NameReferenceGroup>,
+    for_charset: Option<NameReferenceGroup>,
+    to_charset: Option<NameReferenceGroup>,
+    from: Option<NameReferenceGroup>,
+  },
+  // DROP TRANSLATION name [CASCADE | RESTRICT] - ISO SQL
+  #[group(StatementGroup)]
+  DropTranslationStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+    behavior: Option<DropBehaviorClause>,
+  },
+  // CREATE [OR REPLACE] TRANSFORM FOR type_name lang_clause (...) - ISO SQL external type transforms
+  #[group(StatementGroup)]
+  CreateTransformStatement {
+    name: Option<NameReferenceGroup>,
+    for_type: Option<DataType>,
+    language: Option<CanBeIdentifierGroup>,
+  },
+  // DROP TRANSFORM { ALL | FOR LANGUAGE lang } FOR type_name - ISO SQL
+  #[group(StatementGroup)]
+  DropTransformStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+    for_type: Option<DataType>,
+    behavior: Option<DropBehaviorClause>,
+  },
+  // DROP FUNCTION name(params)
+  #[group(StatementGroup)]
+  DropFunctionWithParamsStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+    behavior: Option<DropBehaviorClause>,
+  },
+  // DROP PROCEDURE name(params)
+  #[group(StatementGroup)]
+  DropProcedureWithParamsStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+    behavior: Option<DropBehaviorClause>,
+  },
+  // DROP GROUP name
+  #[group(StatementGroup)]
+  DropGroupStatement {
+    name: Option<NameReferenceGroup>,
+  },
+  // DROP LIBRARY [IF EXISTS] name
+  #[group(StatementGroup)]
+  DropLibraryStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+  },
+  // DROP MASKING POLICY [IF EXISTS] name
+  #[group(StatementGroup)]
+  DropMaskingPolicyStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<NameReferenceGroup>,
+  },
   // VACUUM
   #[group(StatementGroup)]
   VacuumStatement {
@@ -2725,6 +4496,81 @@ group NodeGroup {
   #[group(StatementGroup)]
   ReindexStatement {
     target: Option<NameReferenceGroup>,
+  },
+  // FLUSH TABLES / FLUSH PRIVILEGES (MySQL)
+  #[group(StatementGroup)]
+  FlushStatement {
+    target: Option<CanBeIdentifierGroup>,
+  },
+  // OPTIMIZE TABLE t (MySQL / ClickHouse / Databricks)
+  #[group(StatementGroup)]
+  OptimizeTableStatement {
+    table: Option<NameReferenceGroup>,
+    where_clause: Option<WhereClause>,
+    zorder_by: Option<ClusterByClause>,
+  },
+  // EXECUTE IMMEDIATE sql_string [INTO var] [USING expr AS name [, ...]] (Databricks)
+  #[group(StatementGroup)]
+  ExecuteImmediateStatement {
+    sql: Option<ExpressionGroup>,
+    into_clause: Option<IntoClause>,
+  },
+  // DECLARE [OR REPLACE] VARIABLE v type [DEFAULT expr] (Databricks)
+  #[group(StatementGroup)]
+  DeclareVariableStatement {
+    name: Option<CanBeIdentifierGroup>,
+    data_type: Option<DataType>,
+    default_value: Option<ExpressionGroup>,
+  },
+  // COPY INTO t FROM 'path' [FILEFORMAT = fmt] [FORMAT_OPTIONS (...)] [COPY_OPTIONS (...)] (Databricks)
+  #[group(StatementGroup)]
+  CopyIntoStatement {
+    table: Option<NameReferenceGroup>,
+    source: Option<ExpressionGroup>,
+  },
+  // INSERT OVERWRITE DIRECTORY 'path' USING format SELECT ... (Databricks/Hive)
+  #[group(StatementGroup)]
+  InsertDirectoryStatement {
+    path: Option<ExpressionGroup>,
+    query: Option<QueryGroup>,
+  },
+  // CONVERT TO DELTA parquet_path [NO STATISTICS] (Databricks)
+  #[group(StatementGroup)]
+  ConvertToDeltaStatement {
+    path: Option<ExpressionGroup>,
+  },
+  // REORG TABLE t APPLY (PURGE) (Databricks)
+  #[group(StatementGroup)]
+  ReorgTableStatement {
+    table: Option<NameReferenceGroup>,
+  },
+  // GENERATE manifest_type FOR TABLE t (Databricks)
+  #[group(StatementGroup)]
+  GenerateStatement {
+    manifest_type: Option<CanBeIdentifierGroup>,
+    table: Option<NameReferenceGroup>,
+  },
+  // FSCK REPAIR TABLE t [DRY RUN] (Databricks)
+  #[group(StatementGroup)]
+  FsckRepairStatement {
+    table: Option<NameReferenceGroup>,
+  },
+  // CREATE BLOOMFILTER INDEX ON TABLE t FOR COLUMNS (col, ...) (Databricks)
+  #[group(StatementGroup)]
+  CreateBloomfilterIndexStatement {
+    table: Option<NameReferenceGroup>,
+    columns: Vec<NameReferenceGroup>,
+  },
+  // DROP BLOOMFILTER INDEX ON TABLE t FOR COLUMNS (col, ...) (Databricks)
+  #[group(StatementGroup)]
+  DropBloomfilterIndexStatement {
+    table: Option<NameReferenceGroup>,
+    columns: Vec<NameReferenceGroup>,
+  },
+  // REPAIR TABLE t (MySQL)
+  #[group(StatementGroup)]
+  RepairTableStatement {
+    table: Option<NameReferenceGroup>,
   },
   // KILL query_id
   #[group(StatementGroup)]
@@ -2764,10 +4610,51 @@ group NodeGroup {
     channel: Option<CanBeIdentifierGroup>,
     payload: Option<LiteralNodeGroup>,
   },
-  // DO [LANGUAGE lang] code (Postgres)
+  // DO [LANGUAGE lang] $$ code $$ (Postgres anonymous block)
   #[group(StatementGroup)]
   DoStatement {
     language: Option<CanBeIdentifierGroup>,
+    body: Option<LiteralNodeGroup>,
+  },
+  // UNLISTEN { channel | * } (Postgres)
+  #[group(StatementGroup)]
+  UnlistenStatement {
+    channel: Option<CanBeIdentifierGroup>,
+  },
+  // CLUSTER [table [USING index]] (Postgres)
+  #[group(StatementGroup)]
+  ClusterStatement {
+    table: Option<NameReferenceGroup>,
+    index: Option<CanBeIdentifierGroup>,
+  },
+  // DISCARD { ALL | PLANS | SEQUENCES | TEMPORARY | TEMP } (Postgres)
+  #[group(StatementGroup)]
+  DiscardStatement {
+    target: Option<CanBeIdentifierGroup>,
+  },
+  // SECURITY LABEL [FOR provider] ON object IS label (Postgres)
+  #[group(StatementGroup)]
+  SecurityLabelStatement {
+    provider: Option<CanBeIdentifierGroup>,
+    label: Option<ExpressionGroup>,
+  },
+  // LOCK TABLES table [READ | WRITE] (MySQL)
+  #[group(StatementGroup)]
+  LockTablesStatement {
+    tables: Vec<NameReferenceGroup>,
+  },
+  // UNLOCK TABLES (MySQL)
+  #[group(StatementGroup)]
+  UnlockTablesStatement {},
+  // CHECKSUM TABLE table [QUICK | EXTENDED] (MySQL)
+  #[group(StatementGroup)]
+  ChecksumTableStatement {
+    table: Option<NameReferenceGroup>,
+  },
+  // RELOAD FUNCTION (Hive)
+  #[group(StatementGroup)]
+  ReloadStatement {
+    function: Option<CanBeIdentifierGroup>,
   },
   // TABLE table_name [ORDER BY ...] [LIMIT ...] (Postgres/MySQL)
   #[group(StatementGroup)]
@@ -2778,21 +4665,201 @@ group NodeGroup {
     offset: Option<OffsetClause>,
     fetch: Option<FetchClause>,
   },
-  // CREATE [OR REPLACE] POLICY name ON table ... (Postgres)
+  // CREATE [OR REPLACE] POLICY name ON table [AS PERMISSIVE|RESTRICTIVE] [FOR cmd] [USING ()] [WITH CHECK ()]
   #[group(StatementGroup)]
   CreatePolicyStatement {
     name: Option<CanBeIdentifierGroup>,
     table: Option<NameReferenceGroup>,
+    command: Option<CanBeIdentifierGroup>,
+    using_clause: Option<ExpressionGroup>,
+    with_check: Option<ExpressionGroup>,
   },
-  // CREATE [OR REPLACE] RULE name AS ON event TO table DO ... (Postgres)
+  // ALTER [ROW ACCESS|ROW] POLICY name ON table [USING ()] [WITH CHECK ()]
+  #[group(StatementGroup, DdlStatementGroup)]
+  AlterPolicyStatement {
+    name: Option<CanBeIdentifierGroup>,
+    table: Option<NameReferenceGroup>,
+    using_clause: Option<ExpressionGroup>,
+    with_check: Option<ExpressionGroup>,
+  },
+  // DROP [ROW ACCESS|ROW] POLICY [IF EXISTS] name [CASCADE|RESTRICT]
+  #[group(StatementGroup, DdlStatementGroup)]
+  DropPolicyStatement {
+    if_exists: Option<IfExistsClause>,
+    name: Option<CanBeIdentifierGroup>,
+    behavior: Option<DropBehaviorClause>,
+  },
+  // UNDROP TABLE|SCHEMA|DATABASE name (BigQuery / Snowflake)
+  #[group(StatementGroup, DdlStatementGroup)]
+  UndropStatement {
+    name: Option<NameReferenceGroup>,
+  },
+  // EXCHANGE TABLES|DICTIONARIES a AND b (ClickHouse)
+  #[group(StatementGroup, DdlStatementGroup)]
+  ExchangeTablesStatement {
+    from_table: Option<NameReferenceGroup>,
+    to_table: Option<NameReferenceGroup>,
+  },
+  // ASSERT expr [AS 'msg'] (BigQuery)
+  #[group(StatementGroup)]
+  AssertStatement {
+    condition: Option<ExpressionGroup>,
+    message: Option<ExpressionGroup>,
+  },
+  // EXPORT DATA ... AS query (BigQuery)
+  #[group(StatementGroup)]
+  ExportDataStatement {
+    query: Option<QueryGroup>,
+  },
+  // RAISE [USING MESSAGE = expr] (BigQuery)
+  #[group(StatementGroup)]
+  RaiseStatement {
+    message: Option<ExpressionGroup>,
+  },
+  // SYSTEM ... (ClickHouse)
+  #[group(StatementGroup)]
+  SystemStatement {
+    target: Option<NameReferenceGroup>,
+  },
+  // CHECK TABLE ... (ClickHouse)
+  #[group(StatementGroup)]
+  CheckTableStatement {
+    tables: Vec<NameReferenceGroup>,
+  },
+  // OPTIMIZE TABLE t [PARTITION p] [FINAL] [DEDUPLICATE] (ClickHouse)
+  #[group(StatementGroup)]
+  OptimizeStatement {
+    table: Option<NameReferenceGroup>,
+    partition: Option<ExpressionGroup>,
+  },
+  // EXISTS [TABLE|DICTIONARY|...] name (ClickHouse)
+  #[group(StatementGroup)]
+  ExistsObjectStatement {
+    object_type: Option<CanBeIdentifierGroup>,
+    name: Option<NameReferenceGroup>,
+  },
+  // WATCH tbl [LIMIT n] (ClickHouse)
+  #[group(StatementGroup)]
+  WatchStatement {
+    target: Option<NameReferenceGroup>,
+    limit_clause: Option<LimitClause>,
+  },
+  // PUT file://... @stage (Snowflake)
+  #[group(StatementGroup)]
+  PutStatement {
+    source: Option<ExpressionGroup>,
+    target: Option<ExpressionGroup>,
+  },
+  // GET @stage file://... (Snowflake)
+  #[group(StatementGroup)]
+  GetStatement {
+    source: Option<ExpressionGroup>,
+    target: Option<ExpressionGroup>,
+  },
+  // LIST/LS @stage | LIST JAR (Snowflake / Spark)
+  #[group(StatementGroup)]
+  ListStatement {
+    target: Option<ExpressionGroup>,
+  },
+  // REMOVE/RM @stage | REMOVE WIDGET (Snowflake / Databricks)
+  #[group(StatementGroup)]
+  RemoveStatement {
+    target: Option<ExpressionGroup>,
+  },
+  // CLEAR CACHE (Spark)
+  #[group(StatementGroup)]
+  ClearCacheStatement {},
+  // CREATE [OR REPLACE] RULE name AS ON event TO table [WHERE (cond)] DO [ALSO|INSTEAD] action (Postgres)
   #[group(StatementGroup)]
   CreateRuleStatement {
     name: Option<CanBeIdentifierGroup>,
+    event: Option<CanBeIdentifierGroup>,
     table: Option<NameReferenceGroup>,
+    where_clause: Option<WhereClause>,
+    action: Option<StatementGroup>,
   },
   // ALTER DEFAULT PRIVILEGES ... (Postgres)
   #[group(StatementGroup)]
-  AlterDefaultPrivilegesStatement {},
+  AlterDefaultPrivilegesStatement {
+    // FOR ROLE/USER target
+    role: Option<NameReferenceGroup>,
+    // The inner GRANT or REVOKE statement
+    statement: Option<StatementGroup>,
+  },
+  // BEGIN [ATOMIC] stmts END - ISO SQL T151 compound statement / BEGIN...END block
+  #[group(StatementGroup)]
+  CompoundStatement {
+    // Body statements inside BEGIN...END
+    statements: Vec<StatementGroup>,
+  },
+
+  // ISO SQL PSM (Persistent Stored Modules) control-flow and handler statements
+  group PsmStatementGroup {
+    // IF cond THEN stmts [ELSEIF cond THEN stmts]... [ELSE stmts] END IF
+    IfThenStatement {
+      condition: Option<ExpressionGroup>,
+      body: Vec<PsmStatementGroup>,
+    },
+    // WHILE cond DO stmts END WHILE
+    WhileStatement {
+      condition: Option<ExpressionGroup>,
+      body: Vec<PsmStatementGroup>,
+    },
+    // label: LOOP|WHILE|REPEAT|BEGIN stmts END ... label
+    LabeledStatement {
+      label: Option<CanBeIdentifierGroup>,
+      body: Option<PsmStatementGroup>,
+    },
+    // LOOP stmts END LOOP
+    LoopStatement {
+      body: Vec<PsmStatementGroup>,
+    },
+    // REPEAT stmts UNTIL cond END REPEAT
+    RepeatStatement {
+      body: Vec<PsmStatementGroup>,
+      condition: Option<ExpressionGroup>,
+    },
+    // ITERATE label: restart current loop iteration
+    IterateStatement {
+      label: Option<CanBeIdentifierGroup>,
+    },
+    // LEAVE label: exit current loop or BEGIN block
+    LeaveStatement {
+      label: Option<CanBeIdentifierGroup>,
+    },
+    // FOR var AS [cursor CURSOR FOR] select DO stmts END FOR: cursor for-loop
+    ForStatement {
+      variable: Option<CanBeIdentifierGroup>,
+      query: Option<QueryGroup>,
+      body: Vec<PsmStatementGroup>,
+    },
+    // DECLARE {CONTINUE|EXIT|UNDO} HANDLER FOR condition handler
+    DeclareHandlerStatement {
+      handler_type: Option<CanBeIdentifierGroup>,
+      condition: Option<ExpressionGroup>,
+      body: Option<StatementGroup>,
+    },
+    // CASE [val] WHEN cond THEN stmts... [ELSE stmts] END CASE
+    CaseStatement {
+      operand: Option<ExpressionGroup>,
+      else_body: Vec<PsmStatementGroup>,
+    },
+    // SIGNAL condition_name [SET item = value, ...]
+    SignalStatement {
+      condition: Option<CanBeIdentifierGroup>,
+      set_items: Vec<ExpressionGroup>,
+    },
+    // RESIGNAL [condition_name] [SET item = value, ...]
+    ResignalStatement {
+      condition: Option<CanBeIdentifierGroup>,
+      set_items: Vec<ExpressionGroup>,
+    },
+    // GET [CURRENT | STACKED] DIAGNOSTICS
+    GetDiagnosticsStatement {
+      // Diagnostic item assignments
+      items: Vec<ExpressionGroup>,
+    },
+  }
 
   // Clauses: structural parts of statements
   // Select list body: either regular expressions or Hive streaming
@@ -2820,11 +4887,11 @@ group NodeGroup {
       percent: Option<KeywordPercent>,
       with_ties: Option<KeywordTies>,
     },
-    // FOR JSON <AUTO|PATH> ...
+    // FOR JSON <AUTO|PATH>
     ForJsonClause {
       mode: Option<Identifier>,
     },
-    // FOR XML <RAW|AUTO|EXPLICIT|PATH> ...
+    // FOR XML <RAW|AUTO|EXPLICIT|PATH>
     ForXmlClause {
       mode: Option<Identifier>,
     },
@@ -2832,7 +4899,7 @@ group NodeGroup {
     OptionClause {
       expressions: Vec<ExpressionGroup>,
     },
-    // EXEC[UTE] ...
+    // EXEC[UTE]
     ExecStatement {
       expressions: Vec<ExpressionGroup>,
     },
@@ -2842,66 +4909,692 @@ group NodeGroup {
       statements: Vec<StatementGroup>,
     },
     // GO [count]
-    BatchSeparator {},
-    // THROW ...
-    ThrowStatement {},
+    BatchSeparator {
+      count: Option<ExpressionGroup>,
+    },
+    // THROW
+    ThrowStatement {
+      // Error number (integer literal)
+      error_number: Option<LiteralNodeGroup>,
+      // Error message (string literal)
+      message: Option<LiteralNodeGroup>,
+      // Error state (integer literal)
+      state: Option<LiteralNodeGroup>,
+    },
     // RAISERROR (...)
-    RaiserrorStatement {},
-    // WAITFOR ...
-    WaitforStatement {},
+    RaiserrorStatement {
+      // Message and arguments
+      arguments: Vec<ExpressionGroup>,
+    },
+    // WAITFOR DELAY|TIME 'time' | WAITFOR (receive_statement) [, TIMEOUT n]
+    WaitforStatement {
+      kind: Option<CanBeIdentifierGroup>,
+      target: Option<ExpressionGroup>,
+    },
     // PRINT expr
-    PrintStatement {},
-    // DBCC ...
-    DbccStatement {},
-    // RECONFIGURE ...
-    ReconfigureStatement {},
-    // UPDATE STATISTICS ...
-    UpdateStatisticsStatement {},
-    // BACKUP ...
-    BackupStatement {},
-    // RESTORE ...
-    RestoreStatement {},
-    // BULK INSERT ...
-    BulkInsertStatement {},
-    // CHECKPOINT ...
-    CheckpointStatement {},
-    // RECEIVE ...
-    ReceiveStatement {},
-    // SEND ...
-    SendStatement {},
-    // END CONVERSATION ...
-    EndConversationStatement {},
-    // T-SQL CREATE <object> ...
-    CreateObjectStatement {},
-    // T-SQL ALTER <object> ...
-    AlterObjectStatement {},
-    // ENABLE ...
-    EnableStatement {},
-    // DISABLE ...
-    DisableStatement {},
-    // OPEN ...
-    OpenStatement {},
-    // DENY ...
-    DenyStatement {},
+    PrintStatement {
+      // Value to print
+      value: Option<ExpressionGroup>,
+    },
+    // DBCC
+    DbccStatement {
+      // DBCC command name
+      command: Option<CanBeIdentifierGroup>,
+    },
+    // RECONFIGURE [WITH OVERRIDE]
+    ReconfigureStatement {
+      with_override: Option<NodeGroup>,
+    },
+    // UPDATE STATISTICS
+    UpdateStatisticsStatement {
+      // Target table
+      table: Option<NameReferenceGroup>,
+    },
+    // BACKUP
+    BackupStatement {
+      // Database or log name
+      database: Option<CanBeIdentifierGroup>,
+    },
+    // RESTORE
+    #[group(StatementGroup)]
+    RestoreStatement {
+      // Database name
+      database: Option<CanBeIdentifierGroup>,
+      // Target table (Databricks RESTORE TABLE)
+      table: Option<NameReferenceGroup>,
+    },
+    // CLONE t SHALLOW CLONE source_t [AT|BEFORE (TIMESTAMP|VERSION => val)] (Databricks)
+    #[group(StatementGroup)]
+    CloneStatement {
+      target: Option<NameReferenceGroup>,
+      source: Option<NameReferenceGroup>,
+    },
+    // DISPLAY t (Databricks notebook display command)
+    #[group(StatementGroup)]
+    DisplayStatement {
+      target: Option<ExpressionGroup>,
+    },
+    // BULK INSERT table FROM 'file' WITH (options) (T-SQL)
+    BulkInsertStatement {
+      table: Option<NameReferenceGroup>,
+      file: Option<LiteralNodeGroup>,
+    },
+    // CHECKPOINT
+    CheckpointStatement {
+      // Optional database name
+      database: Option<CanBeIdentifierGroup>,
+    },
+    // FORCE CHECKPOINT [database] (DuckDB)
+    DuckdbForceCheckpointStatement {
+      database: Option<CanBeIdentifierGroup>,
+    },
+    // SUMMARIZE [TABLE] name (DuckDB)
+    DuckdbSummarizeStatement {
+      table: Option<NameReferenceGroup>,
+    },
+    // CREATE [OR REPLACE] [PERSISTENT] SECRET [IF NOT EXISTS] [name] (TYPE t, ...) (DuckDB)
+    DuckdbCreateSecretStatement {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<CanBeIdentifierGroup>,
+      secret_type: Option<CanBeIdentifierGroup>,
+      options: Vec<ExpressionGroup>,
+    },
+    // DROP SECRET [IF EXISTS] name (DuckDB)
+    DuckdbDropSecretStatement {
+      if_exists: Option<IfExistsClause>,
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // RECEIVE
+    ReceiveStatement {
+      // Source queue reference (after FROM)
+      queue: Option<NameReferenceGroup>,
+      // Optional INTO table clause
+      into_clause: Option<IntoClause>,
+      // Optional WHERE filter
+      where_clause: Option<WhereClause>,
+    },
+    // SEND
+    SendStatement {
+      // Conversation handle expression(s)
+      conversations: Vec<ExpressionGroup>,
+    },
+    // END CONVERSATION
+    EndConversationStatement {
+      // Conversation handle expression
+      handle: Option<ExpressionGroup>,
+    },
+    // T-SQL CREATE <object>
+    CreateObjectStatement {
+      name: Option<NameReferenceGroup>,
+    },
+    // T-SQL ALTER <object>
+    AlterObjectStatement {
+      name: Option<NameReferenceGroup>,
+    },
+    // ENABLE TRIGGER name [, name] ON table (T-SQL)
+    EnableStatement {
+      triggers: Vec<NameReferenceGroup>,
+      table: Option<NameReferenceGroup>,
+    },
+    // DISABLE TRIGGER name [, name] ON table (T-SQL)
+    DisableStatement {
+      triggers: Vec<NameReferenceGroup>,
+      table: Option<NameReferenceGroup>,
+    },
+    // OPEN cursor_name (ISO SQL cursor management)
+    OpenStatement {
+      // Cursor or key name being opened
+      cursor: Option<CanBeIdentifierGroup>,
+    },
+    // CLOSE cursor_name (ISO SQL cursor management)
+    CloseStatement {
+      // Cursor name being closed
+      cursor: Option<CanBeIdentifierGroup>,
+    },
+    // SET TRANSACTION ISOLATION LEVEL ... (ISO SQL F111)
+    SetTransactionStatement {
+      isolation_level: Option<CanBeIdentifierGroup>,
+    },
+    // DENY
+    #[group(StatementGroup, DclStatementGroup)]
+    DenyStatement {
+      // Privileges or roles being denied
+      privileges: Option<PrivilegeList>,
+      // Optional ON target clause
+      on_target: Option<GrantTargetClause>,
+      // Grantees in TO clause
+      to_grantees: Option<GranteeList>,
+    },
     // RETURN [expr]
     ReturnStatement {
       value: Option<ExpressionGroup>,
     },
     // PERIOD FOR SYSTEM_TIME (...)
+    #[group(ColumnConstraintGroup)]
     PeriodForSystemTimeClause {
       columns: Vec<NameReferenceGroup>,
     },
-    // Inline INDEX definition
+    // Inline INDEX definition in CREATE TABLE
+    #[group(TableIndexGroup)]
     InlineIndexDefinition {
       name: Option<Identifier>,
       columns: Vec<NameReferenceGroup>,
     },
-    // T-SQL ALTER TABLE action
-    TsqlAlterTableAction {},
+    // ALTER TABLE ADD [COLUMN] [IF NOT EXISTS] name type [constraints]
+    AlterTableAddColumnClause {
+      if_not_exists: Option<IfNotExistsClause>,
+      column: Option<ColumnDefinition>,
+    },
+    // ALTER TABLE DROP [COLUMN] [IF EXISTS] name [CASCADE|RESTRICT]
+    AlterTableDropColumnClause {
+      if_exists: Option<IfExistsClause>,
+      column: Option<Identifier>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    // ALTER GROUP ADD USER name
+    AlterGroupAddUserClause {
+      name: Option<NameReferenceGroup>,
+    },
+    // ALTER GROUP DROP USER name
+    AlterGroupDropUserClause {
+      name: Option<NameReferenceGroup>,
+    },
+    // ALTER USER RENAME TO name
+    AlterUserRenameClause {
+      new_name: Option<NameReferenceGroup>,
+    },
+    // ALTER USER name IDENTIFIED BY password (Oracle, MySQL)
+    AlterUserIdentifiedByClause {
+      password: Option<ExpressionGroup>,
+    },
+    // ALTER ROLE RENAME TO name
+    AlterRoleRenameClause {
+      new_name: Option<NameReferenceGroup>,
+    },
+    // ALTER TABLE RENAME [TO|AS] name
+    AlterTableRenameClause {
+      new_name: Option<NameReferenceGroup>,
+    },
+    // ALTER TABLE SWAP WITH other_table (Snowflake)
+    AlterTableSwapWithClause {
+      other_table: Option<Identifier>,
+    },
+    // ALTER TABLE RENAME COLUMN old TO new
+    AlterTableRenameColumnClause {
+      old_name: Option<Identifier>,
+      new_name: Option<Identifier>,
+    },
+    // ALTER TABLE DROP CONSTRAINT [IF EXISTS] name [CASCADE|RESTRICT]
+    AlterTableDropConstraintClause {
+      if_exists: Option<IfExistsClause>,
+      name: Option<Identifier>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    // ALTER TABLE ADD PERIOD FOR SYSTEM_TIME (begin_col, end_col) - ISO SQL T151
+    AlterTableAddPeriodClause {
+      period_clause: Option<PeriodForSystemTimeClause>,
+    },
+    // ALTER TABLE ADD CONSTRAINT name <constraint>
+    AlterTableAddConstraintClause {
+      name: Option<Identifier>,
+      constraint: Option<ColumnConstraintGroup>,
+    },
+    // ALTER TABLE ALTER [COLUMN] col <action>
+    AlterTableAlterColumnClause {
+      column: Option<Identifier>,
+      action: Option<ClauseGroup>,
+    },
+    // SET DEFAULT expr
+    AlterColumnSetDefault {
+      value: Option<ExpressionGroup>,
+    },
+    // DROP DEFAULT
+    AlterColumnDropDefault {},
+    // SET NOT NULL
+    AlterColumnSetNotNull {},
+    // DROP NOT NULL
+    AlterColumnDropNotNull {},
+    // SET GENERATED - ISO SQL F386 set identity column generation type (ALWAYS | BY DEFAULT)
+    AlterColumnSetGenerated {
+      generation: Option<CanBeIdentifierGroup>,
+    },
+    // DROP IDENTITY - ISO SQL F384
+    AlterColumnDropIdentity {},
+    // DROP EXPRESSION - ISO SQL F385
+    AlterColumnDropExpression {},
+    // ALTER DOMAIN: SET DEFAULT expr
+    AlterDomainSetDefaultClause {
+      // Default value expression
+      value: Option<ExpressionGroup>,
+    },
+    // ALTER DOMAIN: DROP DEFAULT
+    AlterDomainDropDefaultClause {},
+    // ALTER DOMAIN: SET NOT NULL
+    AlterDomainSetNotNullClause {},
+    // ALTER DOMAIN: DROP NOT NULL
+    AlterDomainDropNotNullClause {},
+    // ALTER DOMAIN: ADD CONSTRAINT name CHECK (expr) (ISO SQL)
+    AlterDomainAddConstraintClause {
+      name: Option<CanBeIdentifierGroup>,
+      // CHECK (condition) expression
+      condition: Option<ExpressionGroup>,
+    },
+    // ALTER DOMAIN: DROP CONSTRAINT name [RESTRICT|CASCADE]
+    AlterDomainDropConstraintClause {
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // TYPE type [USING expr] / SET DATA TYPE type
+    AlterColumnType {
+      new_type: Option<DataType>,
+    },
+    // ALTER TABLE BACKUP {NO|YES}
+    AlterTableBackupClause {
+      value: Option<CanBeIdentifierGroup>,
+    },
+    // ALTER TABLE t APPEND FROM source
+    AlterTableAppendFromClause {
+      source: Option<NameReferenceGroup>,
+    },
+    // ALTER TABLE t ALTER DISTKEY col
+    AlterTableDistKeyClause {
+      column: Option<Identifier>,
+    },
+    // ALTER TABLE t ALTER DISTSTYLE {ALL|EVEN|KEY|AUTO}
+    AlterTableDistStyleClause {
+      style: Option<CanBeIdentifierGroup>,
+    },
+    // ALTER TABLE t ALTER SORTKEY (cols)
+    AlterTableSortKeyClause {
+      columns: Vec<ColumnDefinition>,
+    },
+    // ALTER COLUMN c COMMENT 'text' (Databricks/MySQL/ClickHouse)
+    AlterColumnComment {
+      comment: Option<StringLiteral>,
+    },
+    // ALTER COLUMN c FIRST | AFTER other_col (Databricks/MySQL/ClickHouse)
+    AlterColumnPosition {
+      after_column: Option<Identifier>,
+    },
+    // ALTER COLUMN c ENCODE encoding
+    AlterColumnEncodeClause {
+      encoding: Option<Identifier>,
+    },
+    // Databricks ALTER COLUMN col SET MASK policy [USING (cols)]
+    DatabricksAlterColumnSetMaskClause {
+      policy: Option<NameReferenceGroup>,
+    },
+    // Databricks ALTER COLUMN col DROP MASK
+    DatabricksAlterColumnDropMaskClause {},
+    // ALTER COLUMN col SET TAGS ('key' = 'val') / UNSET TAGS ('key')
+    DatabricksAlterColumnSetTagsClause {
+      tags: Vec<ExpressionGroup>,
+    },
+    DatabricksAlterColumnUnsetTagsClause {
+      tags: Vec<ExpressionGroup>,
+    },
+    // ALTER TYPE ... ADD VALUE 'str' [IF NOT EXISTS] [BEFORE|AFTER 'str']
+    AlterTypeAddValueClause {
+      if_not_exists: Option<IfNotExistsClause>,
+      value: Option<StringLiteral>,
+      // BEFORE or AFTER keyword indicating neighbor position
+      neighbor_position: Option<CanBeIdentifierGroup>,
+      // The neighbor enum value literal (BEFORE/AFTER 'existing_val')
+      neighbor: Option<StringLiteral>,
+    },
+    // ALTER TYPE ... RENAME VALUE 'old' TO 'new'
+    AlterTypeRenameValueClause {
+      old_value: Option<StringLiteral>,
+      new_value: Option<StringLiteral>,
+    },
+    // ALTER TYPE ... ADD ATTRIBUTE name type
+    AlterTypeAddAttributeClause {
+      name: Option<Identifier>,
+      new_type: Option<DataType>,
+    },
+    // ALTER TYPE ... DROP ATTRIBUTE [IF EXISTS] name [CASCADE|RESTRICT]
+    AlterTypeDropAttributeClause {
+      if_exists: Option<IfExistsClause>,
+      name: Option<Identifier>,
+      behavior: Option<DropBehaviorClause>,
+    },
+    // CHANGE [COLUMN] old new type (Hive)
+    AlterTableChangeColumnClause {
+      old_name: Option<Identifier>,
+      new_name: Option<Identifier>,
+      new_type: Option<DataType>,
+    },
+    // SET LOCATION '/path' (Hive, Redshift)
+    AlterSetLocationClause {
+      path: Option<StringLiteral>,
+    },
+    // SET FILEFORMAT format (Hive)
+    AlterSetFileformatClause {
+      format: Option<CanBeIdentifierGroup>,
+    },
+    // TOUCH [PARTITION (...)] (Hive)
+    AlterTouchClause {
+      partition: Option<ExpressionGroup>,
+    },
+    // ARCHIVE PARTITION (...) (Hive)
+    AlterArchiveClause {
+      partition: Option<ExpressionGroup>,
+    },
+    // UNARCHIVE PARTITION (...) (Hive)
+    AlterUnarchiveClause {
+      partition: Option<ExpressionGroup>,
+    },
+    // COMPACT 'type' (Hive)
+    AlterCompactClause {
+      compact_type: Option<LiteralNodeGroup>,
+    },
+    // NOT SKEWED | NOT STORED AS DIRECTORIES (Hive)
+    AlterNotSkewedClause {},
+    // EXCHANGE PARTITION (...) WITH TABLE t (Hive)
+    AlterExchangePartitionClause {
+      table: Option<NameReferenceGroup>,
+    },
+    // REPLACE COLUMNS (col_def [, ...]) (Hive)
+    AlterReplaceColumnsClause {
+      columns: Vec<ColumnDefinition>,
+    },
+    // SET TBLPROPERTIES (...) (Hive)
+    AlterSetTblpropertiesClause {
+      properties: Option<ExpressionGroup>,
+    },
+    AlterUnsetTblpropertiesClause {
+      properties: Option<ExpressionGroup>,
+    },
+    AlterSetTagsClause {
+      tags: Vec<ExpressionGroup>,
+    },
+    AlterUnsetTagsClause {
+      tags: Vec<ExpressionGroup>,
+    },
+    AlterSetRowFilterClause {
+      function: Option<NameReferenceGroup>,
+      columns: Vec<NameReferenceGroup>,
+    },
+    AlterDropRowFilterClause {},
+    // SET SERDEPROPERTIES (...) (Hive)
+    AlterSetSerdepropertiesClause {
+      properties: Option<ExpressionGroup>,
+    },
+    // SET SCHEMA name
+    AlterSetSchemaClause {
+      schema: Option<Identifier>,
+    },
+    // SET TABLESPACE name
+    AlterSetTablespaceClause {
+      tablespace: Option<Identifier>,
+    },
+    // SET AUTHORIZATION [USER|ROLE] name
+    AlterSetAuthorizationClause {
+      grantee: Option<Identifier>,
+    },
+    // SET PROPERTIES (key = val, ...)
+    AlterSetPropertiesClause {
+      properties: Option<ExpressionGroup>,
+    },
+    // OWNER TO name
+    AlterOwnerToClause {
+      role: Option<Identifier>,
+    },
+    // COMPILE
+    AlterCompileClause {},
+    // ENABLE [NOVALIDATE] - NOVALIDATE skips constraint validation on enable
+    AlterEnableClause {
+      novalidate: Option<CanBeIdentifierGroup>,
+    },
+    // DISABLE
+    AlterDisableClause {},
+    // ENABLE TRIGGER name | ENABLE TRIGGER ALL
+    AlterEnableTriggerClause {
+      trigger: Option<Identifier>,
+    },
+    // DISABLE TRIGGER name | DISABLE TRIGGER ALL
+    AlterDisableTriggerClause {
+      trigger: Option<Identifier>,
+    },
+    // ENABLE KEYS (MySQL)
+    AlterEnableKeysClause {},
+    // DISABLE KEYS (MySQL)
+    AlterDisableKeysClause {},
+    // ENABLE [CONSTRAINT] name (Oracle)
+    AlterEnableConstraintClause {
+      name: Option<ConstraintName>,
+    },
+    // DISABLE [CONSTRAINT] name (Oracle)
+    AlterDisableConstraintClause {
+      name: Option<ConstraintName>,
+    },
+    // Oracle MODIFY (col_def [, ...]) clause
+    OracleAlterModifyClause {
+      columns: Vec<ColumnDefinition>,
+    },
+    // Oracle MODIFY CONSTRAINT name ENABLE|DISABLE clause
+    OracleModifyConstraintClause {
+      name: Option<ConstraintName>,
+    },
+    // Oracle SET UNUSED [COLUMN] col [CASCADE CONSTRAINTS] clause
+    OracleSetUnusedClause {
+      column: Option<Identifier>,
+    },
+    // Oracle DROP UNUSED COLUMNS clause
+    OracleDropUnusedColumnsClause {},
+    // Oracle DROP PARTITION name clause
+    OracleDropPartitionClause {
+      partition: Option<CanBeIdentifierGroup>,
+    },
+    // Oracle INMEMORY [MEMCOMPRESS ...] [PRIORITY ...] table property
+    OracleInmemoryProperty {
+      options: Vec<CanBeIdentifierGroup>,
+    },
+    // Oracle ORGANIZATION {INDEX|EXTERNAL|HEAP} [...] table property
+    OracleOrganizationProperty {
+      kind: Option<CanBeIdentifierGroup>,
+    },
+    // Oracle LOGGING table/index storage property
+    OracleLoggingProperty {},
+    // Oracle NOLOGGING table/index storage property
+    OracleNologgingProperty {},
+    // Oracle ROW ARCHIVAL ILM row-level archival property
+    OracleRowArchivalProperty {},
+    // Oracle MEMOPTIMIZE FOR {READ|WRITE} MemOptimized Rowstore property
+    OracleMemoptimizeProperty {
+      direction: Option<CanBeIdentifierGroup>,
+    },
+    // Oracle SHARING = {METADATA|DATA|EXTENDED DATA|NONE} application container sharing
+    OracleSharingProperty {
+      mode: Option<CanBeIdentifierGroup>,
+    },
+    // Oracle LOGICAL REPLICATION [ALLOW_NOVALIDATE_FK] ENABLED|DISABLED
+    OracleLogicalReplicationProperty {
+      enabled: Option<CanBeIdentifierGroup>,
+    },
+    // Oracle ATTRIBUTE CLUSTERING BY (...) table property
+    OracleAttributeClusteringProperty {
+      columns: Vec<NameReferenceGroup>,
+    },
+    // Oracle FLASHBACK ARCHIVE [archive_name] table property
+    OracleFlashbackArchiveProperty {
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // Oracle NESTED TABLE col STORE AS nt_name after column list
+    OracleNestedTableProperty {
+      column: Option<Identifier>,
+      store_as: Option<Identifier>,
+    },
+    // Oracle CREATE BLOCKCHAIN TABLE modifier keyword
+    OracleBlockchainTableModifier {},
+    // Oracle ILM ADD POLICY ... table / index property
+    OracleIlmProperty {
+      policy: Option<ExpressionGroup>,
+    },
+    // Oracle PARTITIONSET BY ... (sharded table)
+    OraclePartitionsetProperty {
+      columns: Vec<NameReferenceGroup>,
+    },
+    // Oracle ANNOTATIONS (name) column / index annotation clause
+    OracleAnnotationsClause {
+      annotations: Vec<ExpressionGroup>,
+    },
+    // Oracle INDEXTYPE IS schema.type domain index type clause
+    OracleIndextypeClause {
+      name: Option<NameReferenceGroup>,
+    },
+    // Oracle OBJECT IDENTIFIER IS PRIMARY KEY / SYSTEM GENERATED after OF type clause
+    OracleObjectIdentifierClause {
+      kind: Option<CanBeIdentifierGroup>,
+    },
+    // Oracle XMLTYPE col STORE AS CLOB / BINARY XML / OBJECT RELATIONAL XMLType storage
+    OracleXmltypeStorageProperty {
+      storage_type: Option<CanBeIdentifierGroup>,
+    },
+    // Oracle EXTERNAL PARTITION ATTRIBUTES (...) external table partition specification
+    OracleExternalPartitionProperty {
+      attributes: Option<ExpressionGroup>,
+    },
+    // MySQL MODIFY [COLUMN] col_def [FIRST|AFTER col] clause
+    MysqlAlterModifyColumnClause {
+      column: Option<ColumnDefinition>,
+    },
+    // MySQL CHANGE [COLUMN] old new col_def [FIRST|AFTER col] clause
+    MysqlAlterChangeColumnClause {
+      old_name: Option<Identifier>,
+      column: Option<ColumnDefinition>,
+    },
+    // MySQL DROP PRIMARY KEY clause
+    MysqlAlterDropPrimaryKeyClause {},
+    // MySQL DROP FOREIGN KEY name clause
+    MysqlAlterDropForeignKeyClause {
+      name: Option<Identifier>,
+    },
+    // MySQL DROP INDEX/KEY name clause
+    MysqlAlterDropIndexClause {
+      name: Option<Identifier>,
+    },
+    // MySQL CONVERT TO CHARACTER SET [COLLATE] clause
+    MysqlAlterConvertCharsetClause {
+      charset: Option<CanBeIdentifierGroup>,
+      collation: Option<CanBeIdentifierGroup>,
+    },
+    // MySQL ADD [UNIQUE] INDEX/KEY clause
+    MysqlAlterAddIndexClause {
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // MySQL DROP CHECK name clause
+    AlterTableDropCheckClause {
+      name: Option<Identifier>,
+    },
+    // MySQL ALTER CHECK name ENFORCED|NOT ENFORCED clause
+    AlterTableAlterCheckClause {
+      name: Option<Identifier>,
+      // ENFORCED or NOT ENFORCED
+      enforced: Option<EnforcedClause>,
+    },
+    // MySQL single partition definition (PARTITION name VALUES LESS THAN (n) | VALUES IN (...))
+    MysqlPartitionDefinition {
+      name: Option<CanBeIdentifierGroup>,
+      // VALUES LESS THAN (...) or VALUES IN (...) range/list bound
+      values: Option<ExpressionGroup>,
+    },
+    // MySQL ADD PARTITION (partition_definition)
+    MysqlAlterAddPartitionClause {
+      partitions: Vec<MysqlPartitionDefinition>,
+    },
+    // MySQL DROP PARTITION name [, name ...]
+    MysqlAlterDropPartitionClause {
+      names: Vec<CanBeIdentifierGroup>,
+    },
+    // MySQL TRUNCATE PARTITION name [, name ...]
+    MysqlAlterTruncatePartitionClause {
+      names: Vec<CanBeIdentifierGroup>,
+    },
+    // MySQL REORGANIZE PARTITION names INTO (partition_defs)
+    MysqlAlterReorganizePartitionClause {
+      names: Vec<CanBeIdentifierGroup>,
+      partitions: Vec<MysqlPartitionDefinition>,
+    },
+    // MySQL ALGORITHM = INPLACE|COPY|INSTANT|DEFAULT
+    MysqlAlgorithmProperty {
+      algorithm: Option<CanBeIdentifierGroup>,
+    },
+    // MySQL LOCK = NONE|SHARED|EXCLUSIVE|DEFAULT
+    MysqlLockProperty {
+      lock_mode: Option<CanBeIdentifierGroup>,
+    },
+    // MySQL ADD COLUMN (col1 type, col2 type): parenthesized multi-column form
+    MysqlAlterAddMultipleColumnsClause {
+      columns: Vec<ColumnDefinition>,
+    },
+    // MySQL LOCK IN SHARE MODE locking clause
+    MysqlLockInShareModeClause {},
+    // ALTER SEQUENCE ... INCREMENT [BY] n
+    AlterSequenceIncrementByClause {
+      value: Option<NumberLiteral>,
+    },
+    // ALTER SEQUENCE ... RESTART [WITH n]
+    AlterSequenceRestartClause {
+      value: Option<NumberLiteral>,
+    },
+    // ALTER SEQUENCE ... OWNED BY table.column
+    AlterSequenceOwnedByClause {
+      name: Option<NameReferenceGroup>,
+    },
+    // ALTER SEQUENCE ... MINVALUE n
+    AlterSequenceMinvalueClause {
+      value: Option<NumberLiteral>,
+    },
+    // ALTER SEQUENCE ... MAXVALUE n
+    AlterSequenceMaxvalueClause {
+      value: Option<NumberLiteral>,
+    },
+    // ALTER SEQUENCE ... NO MINVALUE
+    AlterSequenceNoMinvalueClause {},
+    // ALTER SEQUENCE ... NO MAXVALUE
+    AlterSequenceNoMaxvalueClause {},
+    // ALTER SEQUENCE ... CACHE n
+    AlterSequenceCacheClause {
+      value: Option<NumberLiteral>,
+    },
+    // ALTER SEQUENCE ... NO CYCLE
+    AlterSequenceNoCycleClause {},
+    // ALTER SEQUENCE ... START WITH n
+    AlterSequenceStartWithClause {
+      value: Option<NumberLiteral>,
+    },
+    // T-SQL WITH {CHECK|NOCHECK} {CHECK|NOCHECK|ADD} ... clause
+    TsqlAlterWithCheckClause {
+      name: Option<Identifier>,
+    },
+    // T-SQL NOCHECK CONSTRAINT {name|ALL} clause
+    TsqlAlterNocheckConstraintClause {
+      name: Option<Identifier>,
+    },
+    // T-SQL ENABLE|DISABLE TRIGGER|CHANGE_TRACKING clause
+    TsqlAlterEnableDisableClause {
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // T-SQL SWITCH [PARTITION expr] TO table [PARTITION expr] clause
+    TsqlAlterSwitchPartitionClause {
+      target: Option<NameReferenceGroup>,
+    },
+    // T-SQL REBUILD [WITH (...)] clause (ALTER TABLE or ALTER INDEX)
+    TsqlAlterRebuildClause {
+      partition: Option<ExpressionGroup>,
+    },
+    // T-SQL DISABLE on ALTER INDEX
+    TsqlAlterIndexDisableClause {},
     // MASKED WITH (...)
-    MaskedConstraint {},
+    #[group(ColumnConstraintGroup)]
+    MaskedConstraint {
+      function: Option<ExpressionGroup>,
+    },
     // ON [PRIMARY] / TEXTIMAGE_ON [PRIMARY]
-    FilegroupProperty {},
+    #[group(TablePropertyGroup)]
+    FilegroupProperty {
+      name: Option<CanBeIdentifierGroup>,
+    },
     // FROM table
     FromClause {
       tables: Vec<TableExpressionGroup>,
@@ -2932,14 +5625,20 @@ group NodeGroup {
     SortByClause {
       items: Vec<OrderedExpression>,
     },
+    // BIN BY time_col BUCKETS n (Databricks time series)
+    BinByClause {
+      col: Option<ExpressionGroup>,
+      buckets: Option<ExpressionGroup>,
+    },
     // CLUSTER BY col1, col2 (Hive)
     ClusterByClause {
       items: Vec<ExpressionGroup>,
     },
-    // LIMIT 10 [, 20]
+    // LIMIT 10 [, 20] [BY cols]
     LimitClause {
       count: Option<ExpressionGroup>,
       offset: Option<ExpressionGroup>,
+      limit_by: Option<LimitByClause>,
     },
     // OFFSET 5 [ROWS]
     OffsetClause {
@@ -2951,9 +5650,40 @@ group NodeGroup {
       percent: Option<KeywordPercent>,
       with_ties: Option<KeywordTies>,
     },
-    // FORMAT 'YYYY-MM-DD' inside CAST / TRY_CAST
+    // FORMAT 'YYYY-MM-DD' inside CAST / TRY_CAST, or FORMAT TabSeparated (ClickHouse)
     FormatClause {
       format: Option<LiteralNodeGroup>,
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // ALTER TABLE t SET (...) / RESET (...) (DuckDB 1.5+ table options)
+    DuckdbAlterTableSetClause {
+      options: Vec<ExpressionGroup>,
+    },
+    DuckdbAlterTableResetClause {
+      options: Vec<CanBeIdentifierGroup>,
+    },
+    // BY NAME / BY POSITION (DuckDB INSERT column matching mode)
+    DuckdbInsertByNameClause {},
+    DuckdbInsertByPositionClause {},
+    // #1 column ordinal reference in ORDER BY (DuckDB)
+    DuckdbHashOrdinalExpression {
+      ordinal: Option<ExpressionGroup>,
+    },
+    // SEPARATOR ',' inside GROUP_CONCAT(col ORDER BY col SEPARATOR ',') (MySQL)
+    SeparatorClause {
+      separator: Option<ExpressionGroup>,
+    },
+    // INTO var1, var2 (MySQL SELECT INTO user variables)
+    MysqlSelectIntoVariablesClause {
+      variables: Vec<ExpressionGroup>,
+    },
+    // INTO DUMPFILE 'file' (MySQL binary dump)
+    DumpfileClause {
+      path: Option<LiteralNodeGroup>,
+    },
+    // INTO OUTFILE 'file' [TRUNCATE] [COMPRESSION type [LEVEL n]] (ClickHouse)
+    OutfileClause {
+      path: Option<LiteralNodeGroup>,
     },
     // WINDOW w AS (...) [, w2 AS (...)]
     WindowClause {
@@ -2968,10 +5698,29 @@ group NodeGroup {
     QualifyClause {
       condition: Option<ExpressionGroup>,
     },
+    // FROM|TO [PROGRAM] <path|identifier|subquery> inside COPY statement
+    CopyDirectionClause {
+      path: Option<LiteralNodeGroup>,
+      reference: Option<NameReferenceGroup>,
+      query: Option<SubqueryExpression>,
+    },
+    // [WITH] (<options>) after direction in COPY statement
+    CopyOptionsClause {
+      options: Vec<ExpressionGroup>,
+    },
+    // DELETING WHERE (condition): Snowflake incremental INSERT
+    DeletingWhereClause {
+      condition: Option<ExpressionGroup>,
+    },
     // INTO target [(col1, col2)]
     IntoClause {
       table: Option<TableExpressionGroup>,
       columns: Vec<NameReferenceGroup>,
+    },
+    // @ branch_name (Trino/Iceberg branch reference in DML)
+    #[group(CanBeIdentifierGroup)]
+    IcebergBranchClause {
+      name: Option<CanBeIdentifierGroup>,
     },
     // USING table1, table2 (PostgreSQL DELETE ... USING)
     UsingClause {
@@ -3021,12 +5770,29 @@ group NodeGroup {
     DropPartitionClause {
       condition: Option<ExpressionGroup>,
     },
+    // RENAME PARTITION (col=old_val) TO (col=new_val) (Databricks/Hive)
+    RenamePartitionClause {
+      from: Option<ExpressionGroup>,
+      to: Option<ExpressionGroup>,
+    },
+    // SET SERDE 'class' [WITH SERDEPROPERTIES (...)]
+    SetSerdeClause {
+      serde: Option<LiteralNodeGroup>,
+    },
     // RENAME CONSTRAINT old_c TO new_c
-    RenameConstraintClause {},
+    RenameConstraintClause {
+      from: Option<Identifier>,
+      to: Option<Identifier>,
+    },
     // VALIDATE CONSTRAINT fk_c
-    ValidateConstraintClause {},
+    ValidateConstraintClause {
+      name: Option<Identifier>,
+    },
     // [NO] {ENABLE | DISABLE | FORCE} ROW LEVEL SECURITY
-    RowLevelSecurityClause {},
+    RowLevelSecurityClause {
+      no: Option<KeywordNo>,
+      action: Option<CanBeIdentifierGroup>,
+    },
     // PARTITION BY col
     PartitionByClause {
       expressions: Vec<ExpressionGroup>,
@@ -3065,6 +5831,11 @@ group NodeGroup {
     JoinUsingClause {
       columns: Vec<NameReferenceGroup>,
     },
+    // MATCH_CONDITION (cond) (Snowflake ASOF JOIN condition clause)
+    #[group(JoinClauseGroup)]
+    MatchConditionClause {
+      condition: Option<ExpressionGroup>,
+    },
     // WHEN [NOT] MATCHED [BY TARGET|SOURCE] [AND cond] THEN { UPDATE SET ... | DELETE | INSERT ... | DO NOTHING }
     MergeWhenClause {
       negated: Option<KeywordNot>,
@@ -3087,6 +5858,10 @@ group NodeGroup {
       nowait: Option<KeywordNowait>,
       wait: Option<ExpressionGroup>,
     },
+    // REFERENCING clause in trigger - ISO SQL F111 transition variable names
+    TriggerReferencingClause {
+      references: Vec<ExpressionGroup>,
+    },
     // Trigger granularity, e.g FOR EACH ROW | FOR EACH STATEMENT
     GranularityClause {
       granularity: Option<TriggerForEachKeywordGroup>,
@@ -3100,6 +5875,10 @@ group NodeGroup {
       event: Option<TriggerEventKeywordGroup>,
       columns: Vec<NameReferenceGroup>,
     },
+    // EXECUTE { FUNCTION | PROCEDURE } name [(args)] trigger body
+    TriggerExecuteClause {
+      name: Option<NameReferenceGroup>,
+    },
     // BEGIN ... END (trigger body block)
     TriggerBody {
       body: Vec<StatementGroup>,
@@ -3112,7 +5891,7 @@ group NodeGroup {
     StartWithClause {
       condition: Option<ExpressionGroup>,
     },
-    // ON CONFLICT [(col)] [ON CONSTRAINT name] DO UPDATE SET ...
+    // ON CONFLICT [(col)] [ON CONSTRAINT name] DO UPDATE SET
     OnConflictClause {
       columns: Vec<NameReferenceGroup>,
       constraint_name: Option<ConstraintName>,
@@ -3124,24 +5903,105 @@ group NodeGroup {
     OnDuplicateKeyClause {
       set_clause: Option<SetClause>,
     },
+    // OVERRIDING { SYSTEM | USER } VALUE clause in INSERT (SQL:2003 identity column)
+    OverridingValueClause {
+      kind: Option<CanBeIdentifierGroup>,
+    },
+    // WITH SYSTEM VERSIONING clause on CREATE/ALTER TABLE (ISO SQL T151 system-versioned temporal tables)
+    WithSystemVersioningClause {
+      options: Vec<ExpressionGroup>,
+    },
+    // WITH DATA / WITH NO DATA clause on CREATE TABLE AS ... or REFRESH
+    WithDataClause {
+      no_data: Option<KeywordNot>,
+    },
+    // WITH OIDS clause (deprecated Postgres option)
+    WithOidsClause {},
+    // WITH [CASCADED | LOCAL] CHECK OPTION clause on CREATE VIEW (ISO SQL F221)
+    WithCheckOptionClause {
+      scope: Option<CanBeIdentifierGroup>,
+    },
+    // WITH TOTALS modifier on GROUP BY clause (ClickHouse)
+    WithTotalsClause {},
+    WithRollupClause {},
+    WithCubeClause {},
+    // NULLS [NOT] DISTINCT clause on CREATE INDEX (PostgreSQL 15+)
+    NullsDistinctClause {
+      negated: Option<KeywordNot>,
+    },
+    // [NOT] MATERIALIZED hint on a CTE (PostgreSQL, SQLite)
+    MaterializedClause {
+      negated: Option<KeywordNot>,
+    },
+    // [NOT] DEFERRABLE constraint timing modifier (ISO SQL)
+    DeferrabilityClause {
+      negated: Option<KeywordNot>,
+    },
+    // INITIALLY { DEFERRED | IMMEDIATE } constraint timing modifier (ISO SQL)
+    InitiallyClause {
+      timing: Option<CanBeIdentifierGroup>,
+    },
+    // [NOT] ENFORCED constraint enforcement modifier (ISO SQL)
+    EnforcedClause {
+      negated: Option<KeywordNot>,
+    },
+    // NO INHERIT constraint modifier (PostgreSQL)
+    NoInheritClause {},
+    // NOT FOR REPLICATION constraint modifier (T-SQL)
+    NotForReplicationClause {},
+    // MATCH { FULL | PARTIAL | SIMPLE } referential match type in REFERENCES constraint (ISO SQL)
+    FkMatchClause {
+      match_type: Option<FkMatchKeywordGroup>,
+    },
     // SELECT * EXCEPT(col) (BigQuery / DuckDB / Snowflake)
     #[group(ExpressionGroup)]
     SelectExceptClause {
-      expression: Option<ExpressionGroup>,
+      star: Option<StarExpressionGroup>,
+      column_list: Option<SelectExceptColumnList>,
+    },
+    // Parenthesized column list inside `* EXCEPT(...)` / `* EXCLUDE(...)`
+    SelectExceptColumnList {
       columns: Vec<NameReferenceGroup>,
     },
     // SELECT * REPLACE(expr AS col) (BigQuery / DuckDB / Snowflake)
+    // SELECT * RENAME(col AS alias, ...) (Snowflake)
+    SelectRenameClause {
+      expressions: Vec<ExpressionGroup>,
+    },
     #[group(ExpressionGroup)]
     SelectReplaceClause {
       expression: Option<ExpressionGroup>,
       expressions: Vec<ExpressionGroup>,
     },
-    ModelClause {},
+    ModelClause {
+      rules: Vec<ExpressionGroup>,
+    },
+    // WITH READ ONLY (Oracle inline view constraint)
+    ReadOnlyClause {},
+    // WITH OFFSET [AS alias] (BigQuery UNNEST with positional index column)
+    WithOffsetClause {
+      alias: Option<CanBeIdentifierGroup>,
+    },
+    // NEAREST ON (cols) MATCH (expr) (Trino nearest join qualifier)
+    NearestJoinClause {
+      on_cols: Option<ExpressionGroup>,
+      match_expr: Option<ExpressionGroup>,
+    },
     // TABLESAMPLE [method] (size [PERCENT|ROWS])
     TableSampleClause {
       method: Option<CanBeIdentifierGroup>,
       size: Option<ExpressionGroup>,
       unit: Option<TableSampleUnitKeywordGroup>,
+    },
+    // BUCKET x OUT OF y [ON col] inside TABLESAMPLE (Spark/Hive bucket sampling)
+    BucketSampleClause {
+      bucket: Option<ExpressionGroup>,
+      total: Option<ExpressionGroup>,
+      column: Option<NameReferenceGroup>,
+    },
+    // FOR SYSTEM_TIME {AS OF expr | FROM e1 TO e2 | BETWEEN e1 AND e2 | ALL} - ISO SQL T002/T003/T004
+    ForSystemTimeClause {
+      expressions: Vec<ExpressionGroup>,
     },
     // PIVOT (agg FOR col IN (...))
     PivotClause {
@@ -3160,6 +6020,198 @@ group NodeGroup {
     // ELSE expr in CASE
     ElseClause {
       result: Option<ExpressionGroup>,
+    },
+    // CORRESPONDING [BY (col, ...)] - ISO SQL F301 set operation column matching by name
+    CorrespondingClause {
+      columns: Vec<NameReferenceGroup>,
+    },
+    // BigQuery pipe operator `|> WHERE/SELECT/EXTEND/...`
+    PipeOperatorClause {
+      select_clause: Option<SelectClause>,
+      where_clause: Option<WhereClause>,
+      order_by_clause: Option<OrderByClause>,
+      limit_clause: Option<LimitClause>,
+      expressions: Vec<ExpressionGroup>,
+    },
+    // ClickHouse `PREWHERE expr`
+    PrewhereClause {
+      condition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `LIMIT n BY cols`
+    LimitByClause {
+      count: Option<ExpressionGroup>,
+      columns: Vec<ExpressionGroup>,
+    },
+    // ClickHouse `[LEFT|INNER] ARRAY JOIN`
+    #[group(TableExpressionGroup)]
+    ArrayJoinClause {
+      table: Option<TableExpressionGroup>,
+      arrays: Vec<ExpressionGroup>,
+    },
+    // ClickHouse `ORDER BY ... WITH FILL`
+    WithFillClause {
+      from_expr: Option<ExpressionGroup>,
+      to_expr: Option<ExpressionGroup>,
+      step_expr: Option<ExpressionGroup>,
+      staleness_expr: Option<ExpressionGroup>,
+    },
+    // Inner clause of TimeTravelExpression / TableCopyClause
+    TimeTravelClause {
+      expressions: Vec<ExpressionGroup>,
+    },
+    // ClickHouse `ON CLUSTER c`
+    OnClusterClause {
+      cluster: Option<CanBeIdentifierGroup>,
+    },
+    // ClickHouse column & table `TTL expr`
+    #[group(ColumnConstraintGroup, TablePropertyGroup)]
+    TtlClause {
+      expression: Option<ExpressionGroup>,
+    },
+    // ClickHouse `PROJECTION p (SELECT ...)`
+    #[group(TableIndexGroup)]
+    ProjectionDefinition {
+      name: Option<CanBeIdentifierGroup>,
+      query: Option<QueryGroup>,
+    },
+    // Snowflake `ALTER TABLE t1 SWAP WITH t2`
+    AlterTableSwapClause {
+      target: Option<NameReferenceGroup>,
+    },
+    // Databricks/Spark `UNSET TBLPROPERTIES (...)`
+    AlterTableUnsetPropertiesClause {
+      properties: Vec<ExpressionGroup>,
+    },
+    // ClickHouse `ALTER TABLE ... UPDATE/DELETE`
+    AlterTableMutationClause {
+      set_clause: Option<SetClause>,
+      where_clause: Option<WhereClause>,
+    },
+    // ClickHouse `CLEAR COLUMN [IF EXISTS] col [IN PARTITION expr]`
+    AlterTableClearColumnClause {
+      if_exists: Option<IfExistsClause>,
+      column: Option<CanBeIdentifierGroup>,
+    },
+    // ClickHouse `COMMENT COLUMN [IF EXISTS] col 'text'`
+    AlterTableCommentColumnClause {
+      if_exists: Option<IfExistsClause>,
+      column: Option<CanBeIdentifierGroup>,
+      comment: Option<LiteralNodeGroup>,
+    },
+    // ClickHouse `MODIFY COLUMN [IF EXISTS] col [type] [DEFAULT expr] [COMMENT 'text'] [CODEC] [TTL] [AFTER col | FIRST]`
+    AlterTableModifyColumnClause {
+      if_exists: Option<IfExistsClause>,
+      column: Option<ColumnDefinition>,
+    },
+    // ClickHouse `MATERIALIZE COLUMN col [IN PARTITION expr]`
+    AlterTableMaterializeColumnClause {
+      column: Option<CanBeIdentifierGroup>,
+    },
+    // ClickHouse `DETACH PARTITION|PART expr`
+    AlterTableDetachPartitionClause {
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `DROP PARTITION|PART expr` / `DROP DETACHED PARTITION|PART [ALL|expr]`
+    AlterTableDropPartitionClause {
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `ATTACH PARTITION|PART expr [FROM t]`
+    AlterTableAttachPartitionClause {
+      partition: Option<ExpressionGroup>,
+      from: Option<NameReferenceGroup>,
+    },
+    // ClickHouse `REPLACE PARTITION expr FROM t`
+    AlterTableReplacePartitionClause {
+      partition: Option<ExpressionGroup>,
+      from: Option<NameReferenceGroup>,
+    },
+    // ClickHouse `MOVE PARTITION|PART expr TO TABLE t | DISK 'name' | VOLUME 'name'`
+    AlterTableMovePartitionClause {
+      partition: Option<ExpressionGroup>,
+      target: Option<ExpressionGroup>,
+    },
+    // ClickHouse `FREEZE [PARTITION expr] [WITH NAME 'name']`
+    AlterTableFreezePartitionClause {
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `UNFREEZE [PARTITION expr] WITH NAME 'name'`
+    AlterTableUnfreezePartitionClause {
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `FETCH PARTITION|PART expr FROM 'zk-path'`
+    AlterTableFetchPartitionClause {
+      partition: Option<ExpressionGroup>,
+      path: Option<LiteralNodeGroup>,
+    },
+    // ClickHouse `ADD INDEX idx expr TYPE type GRANULARITY n`
+    AlterTableAddIndexClause {
+      name: Option<CanBeIdentifierGroup>,
+      expression: Option<ExpressionGroup>,
+    },
+    // ClickHouse `DROP INDEX idx`
+    AlterTableDropIndexClause {
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // ClickHouse `MATERIALIZE INDEX idx [IN PARTITION expr]`
+    AlterTableMaterializeIndexClause {
+      name: Option<CanBeIdentifierGroup>,
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `CLEAR INDEX idx IN PARTITION expr`
+    AlterTableClearIndexClause {
+      name: Option<CanBeIdentifierGroup>,
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `ADD PROJECTION [IF NOT EXISTS] name (SELECT ...)`
+    AlterTableAddProjectionClause {
+      if_not_exists: Option<IfNotExistsClause>,
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // ClickHouse `DROP PROJECTION [IF EXISTS] name`
+    AlterTableDropProjectionClause {
+      if_exists: Option<IfExistsClause>,
+      name: Option<CanBeIdentifierGroup>,
+    },
+    // ClickHouse `MATERIALIZE PROJECTION name [IN PARTITION expr]`
+    AlterTableMaterializeProjectionClause {
+      name: Option<CanBeIdentifierGroup>,
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `CLEAR PROJECTION name [IN PARTITION expr]`
+    AlterTableClearProjectionClause {
+      name: Option<CanBeIdentifierGroup>,
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `ADD STATISTICS [IF NOT EXISTS] col TYPE stat_type`
+    AlterTableAddStatisticsClause {
+      columns: Vec<CanBeIdentifierGroup>,
+    },
+    // ClickHouse `MODIFY STATISTICS col TYPE stat_type`
+    AlterTableModifyStatisticsClause {
+      columns: Vec<CanBeIdentifierGroup>,
+    },
+    // ClickHouse `DROP STATISTICS [IF EXISTS] col`
+    AlterTableDropStatisticsClause {
+      columns: Vec<CanBeIdentifierGroup>,
+    },
+    // ClickHouse `CLEAR STATISTICS [IF EXISTS] col [IN PARTITION expr]`
+    AlterTableClearStatisticsClause {
+      columns: Vec<CanBeIdentifierGroup>,
+      partition: Option<ExpressionGroup>,
+    },
+    // ClickHouse `MATERIALIZE STATISTICS col [IN PARTITION expr]`
+    AlterTableMaterializeStatisticsClause {
+      columns: Vec<CanBeIdentifierGroup>,
+      partition: Option<ExpressionGroup>,
+    },
+    // Snowflake/Databricks `CLUSTER BY` / `DROP CLUSTERING KEY` / `RECLUSTER`
+    AlterTableClusterByClause {
+      expressions: Vec<ExpressionGroup>,
+    },
+    // BigQuery `BEGIN ... EXCEPTION WHEN ERROR`
+    ExceptionClause {
+      when_clauses: Vec<WhenClause>,
+      statements: Vec<StatementGroup>,
     },
   }
 
@@ -3196,21 +6248,84 @@ group NodeGroup {
   },
   // val MEMBER OF(json_array)
   #[group(ExpressionGroup)]
-  MemberOfExpression {},
+  MemberOfExpression {
+    operand: Option<ExpressionGroup>,
+    value: Option<ExpressionGroup>,
+  },
   // expr IS [NOT] A SET (Oracle)
   #[group(ExpressionGroup)]
-  IsASetExpression {},
+  IsASetExpression {
+    operand: Option<ExpressionGroup>,
+    negated: Option<KeywordNot>,
+  },
   // expr MULTISET {UNION|INTERSECT|EXCEPT} [ALL|DISTINCT] expr (Oracle)
   #[group(ExpressionGroup)]
-  MultisetExpression {},
+  MultisetExpression {
+    left: Option<ExpressionGroup>,
+    right: Option<ExpressionGroup>,
+  },
   // agg KEEP (DENSE_RANK FIRST|LAST ORDER BY ...) (Oracle)
   #[group(ExpressionGroup)]
-  KeepExpression {},
+  KeepExpression {
+    aggregate: Option<ExpressionGroup>,
+    rank: Option<CanBeIdentifierGroup>,
+    order_by: Option<OrderByClause>,
+  },
   // dt AT TIME ZONE 'UTC' (T-SQL)
   #[group(ExpressionGroup)]
   AtTimeZoneExpression {
     expressions: Vec<ExpressionGroup>,
   },
+  // The timezone name/string in an AT TIME ZONE expression
+  TimeZoneSpecification {
+    name: Option<ExpressionGroup>,
+  },
+
+  // SQL:2023 PGQ Part 16 - Property Graph Query expressions
+  // All graph pattern AST nodes (used in both GRAPH TABLE and MATCH_RECOGNIZE contexts)
+  group GraphPatternGroup {
+    // GRAPH TABLE (graph_name MATCH ...) - SQL:2023 PGQ
+    #[group(ExpressionGroup)]
+    GraphTableExpression {
+      graph: Option<NameReferenceGroup>,
+      match_clause: Option<GraphMatchClause>,
+      columns: Option<GraphColumnsClause>,
+    },
+    // MATCH path_pattern [, path_pattern ...] inside GRAPH TABLE - SQL:2023 PGQ
+    GraphMatchClause {
+      patterns: Vec<GraphPathPattern>,
+    },
+    // Single path pattern inside MATCH, e.g (a)-[e]->(b) - SQL:2023 PGQ
+    GraphPathPattern {
+      nodes: Vec<GraphNodePattern>,
+      edges: Vec<GraphEdgePattern>,
+    },
+    // (variable [IS label] [WHERE cond]) - SQL:2023 PGQ node element pattern
+    GraphNodePattern {
+      variable: Option<CanBeIdentifierGroup>,
+      label: Option<GraphLabelFilter>,
+      condition: Option<WhereClause>,
+    },
+    // -[variable [IS label]] [quantifier]-> - SQL:2023 PGQ edge element pattern
+    GraphEdgePattern {
+      variable: Option<CanBeIdentifierGroup>,
+      label: Option<GraphLabelFilter>,
+      quantifier: Option<GraphPathQuantifier>,
+    },
+    // IS label_name or :label_name - SQL:2023 PGQ label filter inside a pattern
+    GraphLabelFilter {
+      label: Option<CanBeIdentifierGroup>,
+    },
+    // {n,m} or {n,} or {n}: hop quantifier after an edge/path pattern - SQL:2023 PGQ
+    GraphPathQuantifier {
+      min: Option<NumberLiteral>,
+      max: Option<NumberLiteral>,
+    },
+    // COLUMNS (col_expr [AS alias], ...) inside GRAPH TABLE - SQL:2023 PGQ
+    GraphColumnsClause {
+      columns: Vec<ExpressionGroup>,
+    },
+  }
   // NEXT VALUE FOR seq [OVER (...)] (T-SQL)
   #[group(ExpressionGroup)]
   NextValueForExpression {
@@ -3231,6 +6346,23 @@ group NodeGroup {
     operand: Option<ExpressionGroup>,
     negated: Option<KeywordNot>,
     right: Option<ExpressionGroup>,
+  },
+  // col IS [NOT] JSON [VALUE|ARRAY|OBJECT|SCALAR] [WITH UNIQUE KEYS] (SQL:2023 T821-T826)
+  #[group(ExpressionGroup)]
+  IsJsonExpression {
+    operand: Option<ExpressionGroup>,
+    negated: Option<KeywordNot>,
+  },
+  // UNIQUE (subquery) - ISO SQL F291 uniqueness predicate (true if subquery has no duplicates)
+  #[group(ExpressionGroup)]
+  UniquePredicateExpression {
+    subquery: Option<SubqueryExpression>,
+  },
+  // NORMALIZE(string [, form]) - ISO SQL T011 Unicode normalization (NFC/NFD/NFKC/NFKD)
+  #[group(ExpressionGroup)]
+  NormalizeExpression {
+    value: Option<ExpressionGroup>,
+    form: Option<CanBeIdentifierGroup>,
   },
   // col LIKE 'pattern'
   #[group(ExpressionGroup)]
@@ -3325,11 +6457,11 @@ group NodeGroup {
       right: Option<ExpressionGroup>,
     },
     // *
-    #[group(ExpressionGroup)]
+    #[group(ExpressionGroup, StarExpressionGroup)]
     StarExpression {
     },
     // table.*
-    #[group(ExpressionGroup)]
+    #[group(ExpressionGroup, StarExpressionGroup)]
     QualifiedStarExpression {
       qualifier: Option<NameReferenceGroup>,
     },
@@ -3344,6 +6476,12 @@ group NodeGroup {
     PositionalParameter {
       parameter: Option<Parameter>,
     },
+    // @stage - Snowflake stage reference
+    #[group(ExpressionGroup, TableExpressionGroup)]
+    StageExpression {
+      name: Option<ExpressionGroup>,
+    },
+
     // placeholder: ?, $1, :name
     #[group(ExpressionGroup)]
     PlaceholderExpression {
@@ -3354,6 +6492,11 @@ group NodeGroup {
     #[group(ExpressionGroup)]
     LambdaExpression {
       parameters: Vec<CanBeIdentifierGroup>,
+      body: Option<ExpressionGroup>,
+    },
+    // [expr FOR x IN list IF cond]
+    #[group(ExpressionGroup)]
+    ListComprehensionExpression {
       body: Option<ExpressionGroup>,
     },
     // doc -> 'key'
@@ -3438,6 +6581,40 @@ group NodeGroup {
     #[group(ExpressionGroup, JsonPathGroup)]
     JsonPathUnion {
       items: Vec<ExpressionGroup>,
+    },
+    // col:a.b[0] (Snowflake / Databricks)
+    #[group(ExpressionGroup)]
+    VariantPathExpression {
+      operand: Option<ExpressionGroup>,
+      segments: Vec<ExpressionGroup>,
+    },
+    // { key: val, ... } (Snowflake object constructor)
+    #[group(ExpressionGroup)]
+    ObjectConstructExpression {
+      items: Vec<ExpressionGroup>,
+    },
+    // cond ? a : b (ClickHouse)
+    #[group(ExpressionGroup)]
+    TernaryExpression {
+      condition: Option<ExpressionGroup>,
+      then_expr: Option<ExpressionGroup>,
+      else_expr: Option<ExpressionGroup>,
+    },
+    // arg => val (BigQuery / Snowflake / Databricks / Spark)
+    #[group(ExpressionGroup)]
+    NamedArgumentExpression {
+      name: Option<CanBeIdentifierGroup>,
+      value: Option<ExpressionGroup>,
+    },
+    // TRY(expr) (Trino)
+    #[group(ExpressionGroup)]
+    TryExpression {
+      inner: Option<ExpressionGroup>,
+    },
+    // IDENTIFIER('t') (Databricks / Spark / Snowflake)
+    #[group(ExpressionGroup, NameReferenceGroup)]
+    DynamicIdentifierExpression {
+      expression: Option<ExpressionGroup>,
     },
 
     // Expressions modified by a qualifier (keyword syntax)
@@ -3562,6 +6739,11 @@ group NodeGroup {
         value: Option<LiteralNodeGroup>,
         unit: Option<CanBeIdentifierGroup>,
       },
+      // (expr) DAY TO SECOND (SQL standard interval qualifier postfix, DuckDB)
+      IntervalQualifiedExpression {
+        value: Option<ExpressionGroup>,
+        unit: Option<CanBeIdentifierGroup>,
+      },
       // DATE '2024-01-01'
       DateLiteral {
         value: Option<StringLiteral>,
@@ -3574,12 +6756,21 @@ group NodeGroup {
       TimestampLiteral {
         value: Option<StringLiteral>,
       },
+      // RANGE<DATE> '[2024-01-01, 2024-12-31)' BigQuery range literal
+      RangeLiteral {
+        inner_type: Option<DataType>,
+        value: Option<StringLiteral>,
+      },
+      // Unquoted filesystem path (e.g. Hive ADD JAR /path/to/file.jar)
+      // Wraps the expression tree produced by tokenizing a bare path
+      UnquotedPath {
+        path: Option<ExpressionGroup>,
+      },
     }
-
 
     // Table expressions: produce a table, not a scalar value
     group ExpressionGroup, TableExpressionGroup {
-      // ... JOIN ... ON ...
+      // ... JOIN ... ON
       JoinExpression {
         left: Option<TableExpressionGroup>,
         right: Option<TableExpressionGroup>,
@@ -3612,10 +6803,10 @@ group NodeGroup {
         table: Option<TableExpressionGroup>,
         table_sample_clause: Option<TableSampleClause>,
       },
-      // FOR SYSTEM_TIME ... (T-SQL)
+      // FOR SYSTEM_TIME ... - ISO SQL T002/T003/T004
       ForSystemTimeExpression {
         table: Option<TableExpressionGroup>,
-        expressions: Vec<ExpressionGroup>,
+        for_system_time_clause: Option<ForSystemTimeClause>,
       },
       // WITH (table_hint, ...) / WITH (col_def, ...) (T-SQL)
       TableWithExpression {
@@ -3632,8 +6823,55 @@ group NodeGroup {
         table: Option<TableExpressionGroup>,
         expression: Option<ExpressionGroup>,
       },
+      // table@dblink (Oracle): remote table access via database link
+      DbLinkExpression {
+        table: Option<TableExpressionGroup>,
+        link: Option<CanBeIdentifierGroup>,
+      },
       // JSON_TABLE(doc, path COLUMNS (...))
-      JsonTableExpression {},
+      JsonTableExpression {
+        doc: Option<ExpressionGroup>,
+        path: Option<ExpressionGroup>,
+      },
+      // JSON_VALUE(doc, path RETURNING type ON EMPTY ... ON ERROR ...) - ISO SQL T821
+      JsonValueExpression {
+        doc: Option<ExpressionGroup>,
+        path: Option<ExpressionGroup>,
+        returning: Option<DataType>,
+      },
+      // JSON_QUERY(doc, path RETURNING type WITH/WITHOUT ARRAY WRAPPER ...) - ISO SQL T821
+      JsonQueryExpression {
+        doc: Option<ExpressionGroup>,
+        path: Option<ExpressionGroup>,
+        returning: Option<DataType>,
+      },
+      // JSON_EXISTS(doc, path ON ERROR ...) - ISO SQL T821
+      JsonExistsExpression {
+        doc: Option<ExpressionGroup>,
+        path: Option<ExpressionGroup>,
+      },
+      // JSON_ARRAY(val, ... NULL|ABSENT ON NULL RETURNING type) - ISO SQL T821
+      JsonArrayExpression {
+        elements: Vec<ExpressionGroup>,
+        returning: Option<DataType>,
+      },
+      // JSON_OBJECT(key: val, ... NULL|ABSENT ON NULL RETURNING type) - ISO SQL T821
+      JsonObjectExpression {
+        members: Vec<ExpressionGroup>,
+        returning: Option<DataType>,
+      },
+      // JSON_ARRAYAGG(expr ORDER BY ... NULL|ABSENT ON NULL RETURNING type) - ISO SQL T821
+      JsonArrayaggExpression {
+        expression: Option<ExpressionGroup>,
+        order_by: Option<OrderByClause>,
+        returning: Option<DataType>,
+      },
+      // JSON_OBJECTAGG(key: val NULL|ABSENT ON NULL RETURNING type) - ISO SQL T821
+      JsonObjectaggExpression {
+        key: Option<ExpressionGroup>,
+        value: Option<ExpressionGroup>,
+        returning: Option<DataType>,
+      },
       // CROSS APPLY / OUTER APPLY (SQL Server)
       ApplyExpression {
         left: Option<TableExpressionGroup>,
@@ -3666,17 +6904,26 @@ group NodeGroup {
         alias: Option<CanBeIdentifierGroup>,
         columns: Vec<NameReferenceGroup>,
       },
-      // [table expression] INDEXED BY ...
+      // [table expression] INDEXED BY
       IndexedByExpression {
         table: TableExpressionGroup, // Must be table or table alias
         not_keyword: KeywordNot,
         name: CanBeIdentifierGroup,
-      }
+      },
+      // Time travel table expression (`AT(...)`, `BEFORE(...)`, `CHANGES(...)`, `VERSION/TIMESTAMP AS OF`)
+      TimeTravelExpression {
+        table: Option<TableExpressionGroup>,
+        clause: Option<TimeTravelClause>,
+      },
+      // ClickHouse `FROM t FINAL`
+      FinalTableExpression {
+        table: Option<TableExpressionGroup>,
+      },
     }
 
     // Set operations: combine query results
     group ExpressionGroup, SetOperationGroup, QueryGroup {
-      // SELECT ... UNION SELECT ...
+      // SELECT ... UNION SELECT
       UnionExpression {
         left: Option<QueryGroup>,
         set_quantifier: Option<SetQuantifier>,
@@ -3687,7 +6934,7 @@ group NodeGroup {
         fetch_clause: Option<FetchClause>,
         for_update_clause: Option<ForUpdateClause>,
       },
-      // SELECT ... INTERSECT SELECT ...
+      // SELECT ... INTERSECT SELECT
       IntersectExpression {
         left: Option<QueryGroup>,
         set_quantifier: Option<SetQuantifier>,
@@ -3698,7 +6945,7 @@ group NodeGroup {
         fetch_clause: Option<FetchClause>,
         for_update_clause: Option<ForUpdateClause>,
       },
-      // SELECT ... EXCEPT SELECT ...
+      // SELECT ... EXCEPT SELECT
       ExceptExpression {
         left: Option<QueryGroup>,
         set_quantifier: Option<SetQuantifier>,
@@ -3713,6 +6960,7 @@ group NodeGroup {
 
     // col INT NOT NULL
     ColumnDefinition {
+      parameter_mode: Option<ParameterModeKeywordGroup>,
       name: Option<CanBeIdentifierGroup>,
       data_type: Option<DataType>,
       constraints: Vec<ColumnConstraintGroup>,
@@ -3724,7 +6972,7 @@ group NodeGroup {
       type_arguments: Vec<DataType>,
       fields: Vec<ColumnDefinition>,
     },
-    // INT(11), DECIMAL(10, 2) - type parameters
+    // INT(11), DECIMAL(10, 2): type parameters
     DataTypeParameter {
       parameters: Vec<LiteralNodeGroup>,
     },
@@ -3757,7 +7005,7 @@ group NodeGroup {
         constraint_name: Option<ConstraintName>,
         columns: Vec<OrderedExpression>,
       },
-      // FOREIGN KEY (col) REFERENCES ...
+      // FOREIGN KEY (col) REFERENCES
       ForeignKeyConstraint {
         constraint_name: Option<ConstraintName>,
         columns: Vec<OrderedExpression>,
@@ -3815,6 +7063,31 @@ group NodeGroup {
         constraint_name: Option<ConstraintName>,
         value: Option<LiteralNodeGroup>,
       },
+      // WITH (property = val): column-level properties (Trino)
+      ColumnWithPropertiesConstraint {
+        options: Vec<ExpressionGroup>,
+      },
+      // MASKING POLICY name [USING (cols)] (Snowflake)
+      MaskingPolicyConstraint {
+        policy: Option<NameReferenceGroup>,
+        columns: Vec<NameReferenceGroup>,
+      },
+      // PROJECTION POLICY name (Snowflake)
+      ProjectionPolicyConstraint {
+        policy: Option<NameReferenceGroup>,
+      },
+      // TAG (name = 'value') (Snowflake)
+      TagConstraint {
+        tags: Vec<ExpressionGroup>,
+      },
+      // AGGREGATION POLICY name [ENTITY KEY (col)] (Snowflake column constraint)
+      AggregationPolicyConstraint {
+        policy: Option<NameReferenceGroup>,
+      },
+      // JOIN POLICY name [ALLOWED JOIN KEYS (col)] (Snowflake column constraint)
+      JoinPolicyConstraint {
+        policy: Option<NameReferenceGroup>,
+      },
       // COLLATE utf8
       CollateConstraint {
         constraint_name: Option<ConstraintName>,
@@ -3843,6 +7116,14 @@ group NodeGroup {
         constraint_name: Option<ConstraintName>,
         encoding: Option<CanBeIdentifierGroup>,
       },
+      // ENCODE delta (Redshift column-level compression encoding)
+      EncodeConstraint {
+        encoding: Option<CanBeIdentifierGroup>,
+      },
+      // DISTKEY (Redshift column-level distribution key marker)
+      DistKeyConstraint {},
+      // SORTKEY (Redshift column-level sort key marker)
+      SortKeyConstraint {},
       // INVISIBLE / VISIBLE
       VisibilityConstraint {
         constraint_name: Option<ConstraintName>,
@@ -3853,6 +7134,18 @@ group NodeGroup {
         constraint_name: Option<ConstraintName>,
         method: Option<CanBeIdentifierGroup>,
         value: Option<ExpressionGroup>,
+      },
+      // CODEC(...) (ClickHouse)
+      CodecConstraint {
+        expressions: Vec<ExpressionGroup>,
+      },
+      // MATERIALIZED | EPHEMERAL | ALIAS expr (ClickHouse)
+      ColumnExpressionConstraint {
+        value: Option<ExpressionGroup>,
+      },
+      // MASK fn (Databricks)
+      MaskConstraint {
+        function: Option<NameReferenceGroup>,
       },
     }
 
@@ -3883,10 +7176,22 @@ group NodeGroup {
         name: Option<CanBeIdentifierGroup>,
       },
       // TABLESPACE ts_name
+      // COMPRESS / NOCOMPRESS
+      CompressProperty {},
+      NocompressProperty {},
+      // DATA_RETENTION_TIME_IN_DAYS = n
+      DataRetentionTimeProperty {
+        value: Option<ExpressionGroup>,
+      },
+      // Generic key = value table property (Snowflake: CHANGE_TRACKING, ENABLE_SCHEMA_EVOLUTION, etc.)
+      TableKeyValueProperty {
+        name: Option<CanBeIdentifierGroup>,
+        value: Option<ExpressionGroup>,
+      },
       TablespaceProperty {
         name: Option<CanBeIdentifierGroup>,
       },
-      // PARTITION BY ...
+      // PARTITION BY
       PartitionByProperty {
         expressions: Vec<ExpressionGroup>,
       },
@@ -3900,6 +7205,18 @@ group NodeGroup {
       },
       // SORT BY (col)
       SortByProperty {
+        expressions: Vec<ExpressionGroup>,
+      },
+      // SAMPLE BY expr (ClickHouse)
+      SampleByProperty {
+        expression: Option<ExpressionGroup>,
+      },
+      // REFRESH EVERY n UNIT (ClickHouse refreshable materialized view)
+      RefreshEveryClause {
+        interval: Option<ExpressionGroup>,
+      },
+      // PRIMARY KEY expr (ClickHouse table-level)
+      PrimaryKeyProperty {
         expressions: Vec<ExpressionGroup>,
       },
       // STORED AS PARQUET
@@ -3922,6 +7239,64 @@ group NodeGroup {
       // LOCATION '/path'
       LocationProperty {
         value: Option<LiteralNodeGroup>,
+      },
+      // WITH ROW ACCESS POLICY name ON (cols) (Snowflake)
+      RowAccessPolicyProperty {
+        policy: Option<NameReferenceGroup>,
+        columns: Vec<NameReferenceGroup>,
+      },
+      // AGGREGATION POLICY name (Snowflake)
+      AggregationPolicyProperty {
+        policy: Option<NameReferenceGroup>,
+      },
+      // JOIN POLICY name (Snowflake)
+      JoinPolicyProperty {
+        policy: Option<NameReferenceGroup>,
+      },
+      // COPY TAGS (Snowflake)
+      CopyTagsProperty {},
+      // COPY = (COMMENTS, TAGS, GRANTS) (Snowflake selective metadata copy)
+      CopyMetadataProperty {},
+      // WITH CONTACT (purpose = contact_name) (Snowflake)
+      WithContactProperty {},
+      // STORAGE LIFECYCLE POLICY name ON (cols) (Snowflake)
+      StorageLifecyclePolicyProperty {
+        policy: Option<NameReferenceGroup>,
+      },
+      // ALTER COLUMN SET MASKING POLICY name (Snowflake)
+      AlterColumnSetMaskingPolicy {
+        policy: Option<NameReferenceGroup>,
+      },
+      // ALTER COLUMN UNSET MASKING POLICY (Snowflake)
+      AlterColumnUnsetMaskingPolicy {},
+      // ALTER TABLE ... MODIFY CONSTRAINT name ENABLE|DISABLE (Snowflake)
+      AlterTableModifyConstraintAction {
+        name: Option<ConstraintName>,
+      },
+      // ALTER TABLE ... SUSPEND/RESUME RECLUSTER / DROP CLUSTERING KEY (Snowflake)
+      AlterTableReclusterAction {
+        action: Option<CanBeIdentifierGroup>,
+      },
+      // ALTER TABLE ... UNSET option (Snowflake)
+      AlterTableUnsetAction {
+        properties: Vec<CanBeIdentifierGroup>,
+      },
+      // ALTER TABLE ... ADD ROW ACCESS POLICY name ON (cols) (Snowflake)
+      AlterTableAddRowAccessPolicyAction {
+        policy: Option<NameReferenceGroup>,
+        columns: Vec<NameReferenceGroup>,
+      },
+      // ALTER TABLE ... DROP ROW ACCESS POLICY name (Snowflake)
+      AlterTableDropRowAccessPolicyAction {
+        policy: Option<NameReferenceGroup>,
+      },
+      // ALTER TABLE ... SET/UNSET TAG name = val (Snowflake)
+      AlterTableTagAction {
+        tags: Vec<ExpressionGroup>,
+      },
+      // ALTER TABLE ... ADD/DROP SEARCH OPTIMIZATION (Snowflake)
+      AlterTableSearchOptimizationAction {
+        options: Vec<ExpressionGroup>,
       },
       // TBLPROPERTIES ('key'='val')
       TablePropertiesProperty {
@@ -3956,6 +7331,43 @@ group NodeGroup {
       PartitionBoundProperty {
         kind: Option<PartitionBoundKindKeywordGroup>,
         expressions: Vec<ExpressionGroup>,
+      },
+      // DISTKEY(col) (Redshift table-level distribution key)
+      DistKeyProperty {
+        column: Option<CanBeIdentifierGroup>,
+      },
+      // [COMPOUND | INTERLEAVED] SORTKEY(col, ...) (Redshift table sort key)
+      SortKeyProperty {
+        columns: Vec<CanBeIdentifierGroup>,
+      },
+      // DISTSTYLE {ALL | EVEN | KEY | NONE | AUTO} (Redshift distribution style)
+      DiststyleProperty {
+        style: Option<CanBeIdentifierGroup>,
+      },
+      // BACKUP {YES | NO} (Redshift backup option for CREATE TABLE/VIEW)
+      BackupProperty {
+        value: Option<CanBeIdentifierGroup>,
+      },
+      // AUTO REFRESH {YES | NO} (Redshift materialized view auto-refresh option)
+      AutoRefreshProperty {
+        value: Option<CanBeIdentifierGroup>,
+      },
+      // WITH [NO] SCHEMA BINDING (Redshift CREATE VIEW option)
+      SchemaBindingClause {
+        no: Option<KeywordNo>,
+      },
+      // CONNECTION LIMIT {n | UNLIMITED} (Redshift database/user limit)
+      ConnectionLimitProperty {
+        value: Option<CanBeIdentifierGroup>,
+      },
+      // QUOTA {n TB | n GB | n MB | UNLIMITED} (Redshift schema quota)
+      QuotaProperty {
+        value: Option<CanBeIdentifierGroup>,
+      },
+      // WITH ROW FILTER fn ON (col1, col2) (Databricks)
+      RowFilterProperty {
+        function: Option<NameReferenceGroup>,
+        columns: Vec<NameReferenceGroup>,
       },
     }
 
@@ -4010,6 +7422,10 @@ group NodeGroup {
       quantifier: Option<SetQuantifierKeywordGroup>,
       on_expressions: Vec<ExpressionGroup>,
     },
+    // BigQuery `WITH DIFFERENTIAL_PRIVACY OPTIONS (...)` SELECT clause modifier
+    DifferentialPrivacyClause {
+      options: Option<ExpressionGroup>,
+    },
   }
 
   // command string after SHOW/EXPLAIN
@@ -4023,6 +7439,7 @@ group NodeGroup {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use super::*;
   use crate::types::TextRange;
@@ -4030,7 +7447,7 @@ mod tests {
 
   /// Cast root to typed node and access children
   #[test]
-  fn select_statement_typed_access() {
+  fn select_statement_typed_access__should_parse() {
     let mut builder = SyntaxTreeBuilder::new();
     builder.start_node();
     builder.start_node();
@@ -4074,7 +7491,7 @@ mod tests {
 
   /// Cast fails for wrong kind
   #[test]
-  fn cast_wrong_kind_returns_none() {
+  fn cast_wrong_kind_returns_none__should_parse() {
     let mut builder = SyntaxTreeBuilder::new();
     builder.start_node();
     builder.finish_node(OreqlSyntaxKind::InsertStatement);
@@ -4087,7 +7504,7 @@ mod tests {
 
   /// Group node casts using predicate
   #[test]
-  fn group_node_cast() {
+  fn group_node_cast__should_parse() {
     let mut builder = SyntaxTreeBuilder::new();
     builder.start_node();
     builder.finish_node(OreqlSyntaxKind::SelectStatement);

@@ -1,0 +1,21 @@
+use super::*;
+
+mod admin;
+mod alter_default_privileges;
+mod analyze;
+mod call;
+mod comment;
+mod copy;
+mod describe;
+mod explain;
+mod grant;
+mod masking_policy;
+mod policy;
+mod refresh;
+mod reset;
+mod revoke;
+mod rls_policy;
+mod set_time_zone;
+mod truncate;
+mod unload;
+mod vacuum;
