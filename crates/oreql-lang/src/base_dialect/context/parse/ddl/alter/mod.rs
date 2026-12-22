@@ -40,6 +40,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::ErrorNode);
   }
 
+
   /// [Dispatch handler] Parse `ALTER TABLE [1] name action [, action ...]`
   ///
   /// - [1] postfix modifiers, e.g `IF EXISTS`, `ONLY`
@@ -61,6 +62,7 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::AlterTableStatement);
   }
+
 
   /// [Dispatch handler] Parse generic `ALTER <object_tokens> [IF EXISTS] target ...` body
   #[inline]
@@ -88,6 +90,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(config.node_kind);
   }
 
+
   /// [Backbone] Parse postfix modifiers after `ALTER TABLE`, e.g `IF EXISTS`, `ONLY`
   #[inline]
   pub fn parse_alter_table_postfix_modifier<D: DialectParser>(
@@ -96,6 +99,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse ALTER TABLE actions using the dispatch table (supports `,`-separated actions)
   #[inline]
@@ -135,6 +139,7 @@ impl ParserContext<'_> {
     }
   }
 
+
   /// [Backbone] Parse postfix modifiers after non-TABLE `ALTER <object>`, e.g `IF EXISTS`
   #[inline]
   pub fn parse_alter_object_postfix_modifier<D: DialectParser>(
@@ -143,6 +148,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse actions for non-TABLE `ALTER <object>` statements
   #[inline]

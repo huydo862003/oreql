@@ -1,3 +1,7 @@
+//! Backbone parsing methods for `CREATE TRIGGER`
+//!
+//! Every public method here corresponds to an overrideable hook on [`DialectParser`](crate::base_dialect::DialectParser)
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::types::SyntaxDispatchTable;
@@ -71,6 +75,10 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateTriggerStatement);
   }
 
+
+
+  /* Dispatch handlers */
+
   /// [Backbone] Parse trigger body via dispatch table, e.g `EXECUTE FUNCTION ...`, `BEGIN ... END`, `AS BEGIN ... END`
   #[inline]
   pub fn parse_create_trigger_body<D: DialectParser>(&mut self, bodies: &SyntaxDispatchTable) {
@@ -84,6 +92,7 @@ impl ParserContext<'_> {
       }
     }
   }
+
 
   /// [Dispatch handler] Parse `EXECUTE {FUNCTION|PROCEDURE} func_name(args)` trigger body
   #[inline]
@@ -99,6 +108,7 @@ impl ParserContext<'_> {
     }
   }
 
+
   /// [Dispatch handler] Parse `AS BEGIN ... END` trigger body (T-SQL)
   #[inline]
   pub(crate) fn parse_trigger_as_begin_body<D: DialectParser>(&mut self) {
@@ -109,6 +119,10 @@ impl ParserContext<'_> {
     }
   }
 
+
+
+  /* Config-driven positions */
+
   /// [Backbone] Parse prefix modifiers before `TRIGGER`, e.g `OR REPLACE`, `CONSTRAINT`, `TEMP`
   #[inline]
   pub fn parse_create_trigger_prefix_modifier<D: DialectParser>(
@@ -117,6 +131,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse postfix modifiers after `TRIGGER`, e.g `IF NOT EXISTS`
   #[inline]
@@ -127,6 +142,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse post-`ON table` properties for `CREATE TRIGGER`, e.g `REFERENCING`, `DEFERRABLE`
   #[inline]
   pub fn parse_create_trigger_post_on<D: DialectParser>(
@@ -136,6 +152,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+
   /// [Backbone] Parse post-name properties for CREATE TRIGGER via dispatch
   #[inline]
   pub fn parse_create_trigger_post_name<D: DialectParser>(
@@ -144,6 +161,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// [Dispatch handler] Parse trigger timing, wraps in `TriggerTiming`
   #[inline]
@@ -156,6 +174,7 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::TriggerTiming);
   }
+
 
   /// [Dispatch handler] Parse trigger event(s), wraps each in `TriggerEvent`
   ///
@@ -183,6 +202,7 @@ impl ParserContext<'_> {
       }
     }
   }
+
 
   /// [Dispatch handler] Parse trigger granularity (`FOR EACH ROW | FOR EACH STATEMENT`), wraps in `GranularityClause`
   #[inline]
@@ -219,6 +239,7 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::GranularityClause);
   }
+
 
   /// Synchronize past unexpected tokens after trigger events until `ON` keyword
   #[inline]

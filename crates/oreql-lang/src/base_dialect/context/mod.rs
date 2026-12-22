@@ -3,7 +3,7 @@ pub use parse::{
   AnalyzeConfig, ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
   CommentConfig, CreateTableConfig, CreateTableSchemaConfig, DataTypeConfig, DeleteConfig,
   DmlQueryConfig, ExpressionConfig, FromTablesConfig, IdentifierConfig, InsertConfig,
-  KeyConstraintConfig, KeyConstraintFeatures, KillConfig, LoadConfig, MergeConfig,
+  KeyConstraintConfig, KillConfig, LoadConfig, MergeConfig,
   ObjectHandlerConfig, ObjectTargetKind, PragmaConfig, PropertyEqMode, PropertyValueKind,
   SelectConfig, SelectItemConfig, SetConfig, ShowConfig, TableExpressionConfig,
   TablePropertyConfig, UpdateConfig, VacuumConfig, WithClauseConfig, WithStatementConfig,

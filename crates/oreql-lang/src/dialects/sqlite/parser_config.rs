@@ -608,5 +608,30 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
           SyntaxDispatchEntry::keyword(10),
         ),
       ]))
+      // USING module(args) - extend to consume parenthesized module arguments
+      .extend_create_table_post_body_properties(&[
+        (
+          &[KeywordUsing],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.builder.start_node();
+            context.eat_next_significant_token::<SqliteDialect>(); // USING
+            SqliteDialect::parse_identifier(context); // module name
+            if context.is_at_significant_kind::<SqliteDialect>(LParen) {
+              context.parse_parenthesized_expression_list::<SqliteDialect>();
+            }
+            context.builder.finish_node(UsingProperty);
+          }),
+        ),
+      ])
+      // INDEXED BY idx / NOT INDEXED - consume as keywords after table expression
+      .extend_select_post_from_clauses(&[
+        (
+          &[KeywordIndexedBy],
+          SyntaxDispatchEntry::handler(5, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // INDEXED BY
+            SqliteDialect::parse_identifier(context); // index name
+          }),
+        ),
+      ])
       .build()
   });

@@ -29,6 +29,7 @@ impl ParserContext<'_> {
     self.parse_update_body_at::<D>(checkpoint, config);
   }
 
+
   /// Parse the `UPDATE ...` body starting at `checkpoint` (supporting leading `WITH` CTEs)
   #[inline]
   pub(super) fn parse_update_body_at<D: DialectParser>(

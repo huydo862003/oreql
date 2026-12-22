@@ -101,6 +101,7 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateViewStatement);
   }
 
+
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `VIEW`, e.g `OR REPLACE`, `TEMP`
@@ -112,6 +113,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse postfix modifiers after `VIEW`, e.g `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_view_postfix_modifier<D: DialectParser>(
@@ -120,6 +122,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse post-name / pre-`AS` properties for `CREATE VIEW`, e.g `WITH (...)`, `OPTIONS (...)`, `COMMENT '...'`
   #[inline]
@@ -130,6 +133,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+
   /// [Backbone] Parse post-body properties after the query, e.g `WITH CHECK OPTION`
   #[inline]
   pub fn parse_create_view_post_body<D: DialectParser>(
@@ -138,6 +142,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// Synchronize past unexpected tokens inside `CREATE VIEW (...)` column list until `,` or `)`
   #[inline]

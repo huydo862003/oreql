@@ -18,6 +18,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::WindowClause);
   }
 
+
   /// Parse a single window definition: `name AS (window_spec)`
   #[inline]
   fn parse_window_definition<D: DialectParser>(&mut self) {
@@ -30,6 +31,7 @@ impl ParserContext<'_> {
     D::parse_window_specification(self);
     self.builder.finish_node(OreqlSyntaxKind::WindowDefinition);
   }
+
 
   /// [Backbone] Parse a parenthesized window specification `([base_window] [PARTITION BY ...] [ORDER BY ...] [ROWS|RANGE|GROUPS ...])`
   #[inline]
@@ -81,6 +83,7 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::WindowSpecification);
   }
+
 
   /// Parse `ROWS|RANGE|GROUPS [BETWEEN bound AND bound | bound] [EXCLUDE ...]`
   #[inline]
@@ -136,6 +139,7 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::WindowFrame);
   }
+
 
   /// Parse a single window frame bound: `UNBOUNDED PRECEDING`, `CURRENT ROW`, `N PRECEDING`, `N FOLLOWING`
   #[inline]

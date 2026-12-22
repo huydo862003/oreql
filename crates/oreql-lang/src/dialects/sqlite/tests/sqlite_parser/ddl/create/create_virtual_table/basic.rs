@@ -40,8 +40,7 @@ fn sqlite__create_virtual_table_statement__with_module_argument_list__should_par
     (Whitespace " ")
     (KeywordUsing "USING")
     (Whitespace " ")
-    (Identifier "fts5"))
-  (ErrorNode
+    (Identifier "fts5")
     (LParen "(")
     (Identifier "content")
     (RParen ")")))"#
@@ -74,15 +73,17 @@ fn sqlite__create_virtual_table_statement__with_if_not_exists_guard_and_module_a
     (Whitespace " ")
     (KeywordUsing "USING")
     (Whitespace " ")
-    (Identifier "fts5"))
-  (ErrorNode
+    (Identifier "fts5")
     (LParen "(")
     (Identifier "content")
     (Comma ",")
-    (Whitespace " ")
-    (Identifier "tokenize")
-    (Eq "=")
-    (String "'porter'")
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "tokenize")
+      (Operator
+        (Eq "="))
+      (StringLiteral
+        (String "'porter'")))
     (RParen ")")))"#
   );
 }

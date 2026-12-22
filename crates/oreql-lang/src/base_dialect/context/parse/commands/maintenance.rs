@@ -20,11 +20,13 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::LockStatement);
   }
 
+
   /// [Backbone] Parse post-name clauses for LOCK
   #[inline]
   pub fn parse_lock_post_name<D: DialectParser>(&mut self, clauses: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(clauses);
   }
+
 
   /// [Dispatch handler] Parse `IN {ACCESS SHARE|ROW SHARE|...} MODE` lock mode clause
   #[inline]
@@ -52,6 +54,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::LockModeClause);
   }
 
+
   /// [Backbone] Parse `ANALYZE [prefix_modifiers] [table [, ...]] [post_table]`
   #[inline]
   pub fn parse_analyze_statement<D: DialectParser>(&mut self, config: &AnalyzeConfig<'_>) {
@@ -68,11 +71,13 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::AnalyzeStatement);
   }
 
+
   /// [Backbone] Parse post-table properties for `ANALYZE`, e.g `COMPUTE STATISTICS`
   #[inline]
   pub fn parse_analyze_post_table<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// [Backbone] Parse `VACUUM [prefix_modifiers] [table [, ...]] [post_table]`
   #[inline]
@@ -90,11 +95,13 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::VacuumStatement);
   }
 
+
   /// [Backbone] Parse post-table properties for `VACUUM`, e.g `INTO 'file'`, `RETAIN ...`
   #[inline]
   pub fn parse_vacuum_post_table<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// [Backbone] Parse `PRAGMA [prefix_modifiers] [name [= value | (value)]]`
   #[inline]
@@ -108,6 +115,7 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::PragmaStatement);
   }
+
 
   /// [Backbone] Parse `REFRESH [MATERIALIZED] [VIEW|TABLE] [1] name [2]`
   ///
@@ -133,6 +141,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::RefreshStatement);
   }
 
+
   /// [Backbone] Parse postfix modifiers for `REFRESH`, e.g `CONCURRENTLY`
   #[inline]
   pub fn parse_refresh_postfix_modifier<D: DialectParser>(
@@ -142,11 +151,13 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse post-name properties for `REFRESH`, e.g `WITH DATA`, `WITH NO DATA`
   #[inline]
   pub fn parse_refresh_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// [Backbone] Parse `CACHE [1] [TABLE] name [2] [AS query]`
   ///
@@ -169,17 +180,20 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CacheStatement);
   }
 
+
   /// [Backbone] Parse prefix modifiers for `CACHE`, e.g `LAZY`
   #[inline]
   pub fn parse_cache_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse post-name properties for `CACHE`, e.g `OPTIONS (...)`
   #[inline]
   pub fn parse_cache_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// [Backbone] Parse `UNCACHE [TABLE] [IF EXISTS] name`
   #[inline]
@@ -199,6 +213,7 @@ impl ParserContext<'_> {
     D::parse_name_reference(self);
     self.builder.finish_node(OreqlSyntaxKind::UncacheStatement);
   }
+
 
   /// [Backbone] Parse `KILL [prefix_modifiers] [expr | WHERE condition]`
   #[inline]

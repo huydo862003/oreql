@@ -18,7 +18,7 @@ pub use context::{
   AnalyzeConfig, ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
   CommentConfig, CreateTableConfig, CreateTableSchemaConfig, DataTypeConfig, DeleteConfig,
   DmlQueryConfig, ExpressionConfig, FromTablesConfig, IdentifierConfig, InsertConfig,
-  JsonPathTokenizeConfig, KeyConstraintConfig, KeyConstraintFeatures, KillConfig, LoadConfig,
+  JsonPathTokenizeConfig, KeyConstraintConfig, KillConfig, LoadConfig,
   MergeConfig, ObjectHandlerConfig, ObjectTargetKind, ParserContext, PragmaConfig, PropertyEqMode,
   PropertyValueKind, SelectConfig, SelectItemConfig, SetConfig, ShowConfig, TableExpressionConfig,
   TablePropertyConfig, UpdateConfig, VacuumConfig, WithClauseConfig, WithStatementConfig,
@@ -165,6 +165,8 @@ pub trait DialectParser: Sized + 'static {
     );
   }
 
+  /* CREATE VIEW */
+
   /// Parse a `CREATE VIEW ...` DDL statement, e.g `CREATE VIEW v AS SELECT 1`
   #[inline]
   fn parse_create_view(context: &mut ParserContext<'_>) {
@@ -200,6 +202,8 @@ pub trait DialectParser: Sized + 'static {
     context
       .parse_create_view_post_body::<Self>(&Self::parser_config().create_view_post_body_properties);
   }
+
+  /* CREATE INDEX */
 
   /// Parse a `CREATE INDEX ...` DDL statement, e.g `CREATE INDEX idx ON t (col)`
   #[inline]
@@ -250,6 +254,8 @@ pub trait DialectParser: Sized + 'static {
   #[inline]
   fn parse_create_index_post_column(_context: &mut ParserContext<'_>) {}
 
+  /* CREATE DATABASE */
+
   /// Parse a `CREATE DATABASE ...` DDL statement, e.g `CREATE DATABASE db`
   #[inline]
   fn parse_create_database(context: &mut ParserContext<'_>) {
@@ -279,6 +285,8 @@ pub trait DialectParser: Sized + 'static {
       .parse_create_database_properties::<Self>(&Self::parser_config().create_database_properties);
   }
 
+  /* CREATE SCHEMA */
+
   /// Parse a `CREATE SCHEMA ...` DDL statement, e.g `CREATE SCHEMA s`
   #[inline]
   fn parse_create_schema(context: &mut ParserContext<'_>) {
@@ -306,6 +314,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_create_schema_properties(context: &mut ParserContext<'_>) {
     context.parse_create_schema_properties::<Self>(&Self::parser_config().create_schema_properties);
   }
+
+  /* CREATE SEQUENCE */
 
   /// Parse a `CREATE SEQUENCE ...` DDL statement, e.g `CREATE SEQUENCE seq START WITH 1`
   #[inline]
@@ -336,6 +346,8 @@ pub trait DialectParser: Sized + 'static {
       .parse_create_sequence_properties::<Self>(&Self::parser_config().create_sequence_properties);
   }
 
+  /* CREATE FUNCTION */
+
   /// Parse a `CREATE FUNCTION ...` DDL statement, e.g `CREATE FUNCTION f() RETURNS INT`
   #[inline]
   fn parse_create_function(context: &mut ParserContext<'_>) {
@@ -364,6 +376,8 @@ pub trait DialectParser: Sized + 'static {
     context
       .parse_create_routine_properties::<Self>(&Self::parser_config().create_function_properties);
   }
+
+  /* CREATE PROCEDURE */
 
   /// Parse a `CREATE PROCEDURE ...` DDL statement, e.g `CREATE PROCEDURE p() BEGIN ... END`
   #[inline]
@@ -400,6 +414,8 @@ pub trait DialectParser: Sized + 'static {
     context.parse_procedure_begin_end_block::<Self>();
   }
 
+  /* CREATE PACKAGE */
+
   /// Parse a `CREATE PACKAGE ...` DDL statement, e.g `CREATE OR REPLACE PACKAGE pkg AS ... END pkg;`
   #[inline]
   fn parse_create_package(context: &mut ParserContext<'_>) {
@@ -435,6 +451,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_create_package_body(context: &mut ParserContext<'_>) {
     context.parse_create_package_body::<Self>(&Self::parser_config().create_package_items);
   }
+
+  /* CREATE TRIGGER */
 
   /// Parse a `CREATE TRIGGER ...` DDL statement, e.g `CREATE TRIGGER trg AFTER INSERT ON t`
   #[inline]
@@ -480,6 +498,8 @@ pub trait DialectParser: Sized + 'static {
     context.parse_create_trigger_body::<Self>(&Self::parser_config().create_trigger_body);
   }
 
+  /* CREATE TYPE */
+
   /// Parse a `CREATE TYPE ...` DDL statement, e.g `CREATE TYPE mood AS ENUM ('sad', 'happy')`
   #[inline]
   fn parse_create_type(context: &mut ParserContext<'_>) {
@@ -508,6 +528,8 @@ pub trait DialectParser: Sized + 'static {
     context
       .parse_create_type_post_body::<Self>(&Self::parser_config().create_type_post_body_properties);
   }
+
+  /* ALTER */
 
   /// Parse an `ALTER ...` DDL statement, e.g `ALTER TABLE t ADD COLUMN c INT`
   #[inline]
@@ -549,6 +571,8 @@ pub trait DialectParser: Sized + 'static {
     context.parse_alter_column_action::<Self>(&Self::parser_config().alter_column_actions);
   }
 
+  /* DROP */
+
   /// Parse a `DROP ...` DDL statement, e.g `DROP TABLE IF EXISTS t`
   #[inline]
   fn parse_drop(context: &mut ParserContext<'_>) {
@@ -566,6 +590,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_drop_post_name(context: &mut ParserContext<'_>) {
     context.parse_drop_post_name::<Self>(&Self::parser_config().drop_post_name_properties);
   }
+
+  /* TRUNCATE */
 
   /// Parse a `TRUNCATE ...` statement, e.g `TRUNCATE TABLE t`
   #[inline]
@@ -585,6 +611,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_truncate_post_name(context: &mut ParserContext<'_>) {
     context.parse_truncate_post_name::<Self>(&Self::parser_config().truncate_post_name_properties);
   }
+
+  /* DML */
 
   /// Parse an `INSERT ...` DML statement, e.g `INSERT INTO t (a, b) VALUES (1, 2)`
   #[inline]
@@ -633,6 +661,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_with_statement(context: &mut ParserContext<'_>) {
     context.parse_with_statement::<Self>(&WithStatementConfig::from_dialect::<Self>());
   }
+
+  /* SELECT */
 
   /// Parse a `SELECT ...` query, e.g `SELECT a, b FROM t WHERE a > 0`
   #[inline]
@@ -805,6 +835,7 @@ pub trait DialectParser: Sized + 'static {
     context.parse_data_type::<Self>(&DataTypeConfig {
       data_type_keywords: &config.data_type_keywords,
       nested_type_keywords: &config.nested_type_keywords,
+      struct_type_keywords: &config.struct_type_keywords,
       allowed_unquoted: &config.allowed_unquoted_identifier_tokens,
       postfix_modifiers: &config.data_type_postfix_modifiers,
     });
@@ -821,6 +852,8 @@ pub trait DialectParser: Sized + 'static {
   fn parse_atom(context: &mut ParserContext<'_>) {
     context.parse_atom::<Self>(&ExpressionConfig::from_dialect::<Self>());
   }
+
+  /* GRANT / REVOKE */
 
   /// Parse a `GRANT ...` DCL statement, e.g `GRANT SELECT ON t TO user`
   #[inline]
@@ -864,6 +897,8 @@ pub trait DialectParser: Sized + 'static {
     context
       .parse_revoke_post_grantee::<Self>(&Self::parser_config().revoke_post_grantee_properties);
   }
+
+  /* Transactions */
 
   /// Parse a `BEGIN ...` transaction statement, e.g `BEGIN TRANSACTION`
   #[inline]

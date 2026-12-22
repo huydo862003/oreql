@@ -1,3 +1,7 @@
+//! Backbone parsing methods for `CREATE TYPE`
+//!
+//! Every public method here corresponds to an overrideable hook on [`DialectParser`](crate::base_dialect::DialectParser)
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::types::SyntaxDispatchTable;
@@ -28,8 +32,9 @@ impl ParserContext<'_> {
     D::parse_create_type_postfix_modifier(self);
     D::parse_name_reference(self);
 
-    // Parse type definition body (`AS <form>`, `FROM base_type`, or base type options)
+    // Dispatch to type definition body form
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordAs) {
+      // AS <form>: ENUM, RANGE, or composite (paren-delimited)
       if let Some((entry, matched_count)) = as_forms.match_prefix::<D>(self) {
         if let Some(parse_fn) = entry.parse_fn {
           parse_fn(self);
@@ -72,6 +77,10 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateTypeStatement);
   }
 
+
+
+  /* Config-driven positions */
+
   /// [Backbone] Parse prefix modifiers before `TYPE`, e.g `OR REPLACE`
   #[inline]
   pub fn parse_create_type_prefix_modifier<D: DialectParser>(
@@ -80,6 +89,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse postfix modifiers after `TYPE`, e.g `IF NOT EXISTS`
   #[inline]
@@ -90,6 +100,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse post-body properties for `CREATE TYPE`
   #[inline]
   pub fn parse_create_type_post_body<D: DialectParser>(
@@ -98,6 +109,10 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
+
+
+
+  /* Helpers and dispatch handlers */
 
   /// Parse `(key = expr, ...)` option list used by base type and RANGE definitions
   #[inline]
@@ -125,6 +140,7 @@ impl ParserContext<'_> {
       );
     }
   }
+
 
   /// [Dispatch handler] Parse `ENUM ('val1', 'val2', ...)`
   #[inline]
@@ -155,6 +171,7 @@ impl ParserContext<'_> {
     }
   }
 
+
   /// [Dispatch handler] Parse `RANGE (SUBTYPE = type, ...)`
   #[inline]
   pub fn parse_type_range<D: DialectParser>(&mut self) {
@@ -162,6 +179,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // RANGE
     self.parse_parenthesized_key_value_options::<D>();
   }
+
 
   /// [Dispatch handler] Parse composite type `(field_name type, ...)`
   #[inline]

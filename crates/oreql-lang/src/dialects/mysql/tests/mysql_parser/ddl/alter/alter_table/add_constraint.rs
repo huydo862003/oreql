@@ -43,18 +43,15 @@ fn mysql__alter_table__add_unique_index() {
   (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
-  (ColumnDefinition
-    (Whitespace " ")
-    (KeywordUnique "UNIQUE")
-    (DataType
-      (Whitespace " ")
-      (KeywordIndex "INDEX")))
-  (ErrorNode
-    (Whitespace " ")
-    (Identifier "idx")
-    (Whitespace " ")
-    (LParen "(")
-    (Identifier "a")
-    (RParen ")")))"#
+  (Whitespace " ")
+  (KeywordUnique "UNIQUE")
+  (Whitespace " ")
+  (KeywordIndex "INDEX")
+  (Whitespace " ")
+  (Identifier "idx")
+  (Whitespace " ")
+  (LParen "(")
+  (Identifier "a")
+  (RParen ")"))"#
   );
 }

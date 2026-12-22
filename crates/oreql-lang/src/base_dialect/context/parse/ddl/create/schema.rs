@@ -47,6 +47,7 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateSchemaStatement);
   }
 
+
   /// [Backbone] Parse prefix modifiers before `SCHEMA`, e.g `OR REPLACE`, `TRANSIENT`
   #[inline]
   pub fn parse_create_schema_prefix_modifier<D: DialectParser>(
@@ -56,6 +57,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse postfix modifiers after `SCHEMA`, e.g `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_schema_postfix_modifier<D: DialectParser>(
@@ -64,6 +66,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse post-name properties for `CREATE SCHEMA`
   #[inline]

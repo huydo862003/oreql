@@ -57,11 +57,13 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::SetStatement);
   }
 
+
   /// [Backbone] Parse prefix modifiers after `SET`, e.g `SESSION`, `LOCAL`, `GLOBAL`
   #[inline]
   pub fn parse_set_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse `USE [1] target`
   ///
@@ -78,6 +80,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::UseStatement);
   }
 
+
   /// [Backbone] Parse optional object kind after `USE`, e.g `DATABASE`, `SCHEMA`
   #[inline]
   pub fn parse_use_prefix_modifier<D: DialectParser>(
@@ -86,6 +89,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(object_kinds);
   }
+
 
   /// [Backbone] Parse `DESCRIBE [1] target` or `DESC [1] target`
   ///
@@ -105,6 +109,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::DescribeStatement);
   }
 
+
   /// [Backbone] Parse options/object kinds after `DESCRIBE`/`DESC`
   #[inline]
   pub fn parse_describe_prefix_modifier<D: DialectParser>(
@@ -113,6 +118,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(options);
   }
+
 
   /// [Backbone] Parse `CALL procedure(args)`
   #[inline]
@@ -129,6 +135,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CallStatement);
   }
 
+
   /// [Backbone] Parse `SAVEPOINT name`
   #[inline]
   pub fn parse_savepoint_statement<D: DialectParser>(&mut self) {
@@ -140,6 +147,7 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::SavepointStatement);
   }
+
 
   /// [Backbone] Parse `RELEASE [SAVEPOINT] name`
   #[inline]
@@ -154,6 +162,7 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::ReleaseSavepointStatement);
   }
 
+
   /// [Backbone] Parse `LISTEN channel`
   #[inline]
   pub fn parse_listen_statement<D: DialectParser>(&mut self) {
@@ -163,6 +172,7 @@ impl ParserContext<'_> {
     D::parse_identifier(self);
     self.builder.finish_node(OreqlSyntaxKind::ListenStatement);
   }
+
 
   /// [Backbone] Parse `NOTIFY channel [, 'payload']`
   #[inline]
@@ -176,6 +186,7 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::NotifyStatement);
   }
+
 
   /// [Backbone] Parse `DECLARE name [AS] data_type [DEFAULT expr | = expr]` or `DECLARE name CURSOR [FOR query]`
   #[inline]

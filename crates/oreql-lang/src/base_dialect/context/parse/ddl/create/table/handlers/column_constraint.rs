@@ -5,11 +5,12 @@ use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::types::SyntaxDispatchTable;
 
-use super::table_constraint::{KeyConstraintConfig, KeyConstraintFeatures};
+use super::table_constraint::KeyConstraintConfig;
 
 pub struct ColumnGeneratedConstraintConfig<'a> {
   pub storage_keywords: &'a [OreqlSyntaxKind],
 }
+
 
 /// Value shape parsed after a column constraint keyword prefix
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -21,6 +22,7 @@ pub enum ColumnConstraintValue {
   /// Single identifier, e.g `COLLATE utf8mb4`, `CHARACTER SET utf8`
   Identifier,
 }
+
 
 /// Config for [`ParserContext::parse_simple_column_constraint`](crate::base_dialect::ParserContext::parse_simple_column_constraint)
 #[derive(Clone, Copy)]
@@ -56,6 +58,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(config.node_kind);
   }
 
+
   /// [Dispatch handler] Parse inline `PRIMARY KEY [ASC | DESC]` column constraint (wired via `column_constraints`)
   #[inline]
   pub fn parse_column_primary_key_constraint<D: DialectParser>(
@@ -66,14 +69,7 @@ impl ParserContext<'_> {
     self.eat_optional_constraint_name::<D>();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPrimaryKey));
     self.eat_next_significant_token::<D>(); // PRIMARY KEY
-    if config.features.contains(KeyConstraintFeatures::SORT_ORDER)
-      && matches!(
-        self.next_significant_kind::<D>(),
-        OreqlSyntaxKind::KeywordAsc | OreqlSyntaxKind::KeywordDesc
-      )
-    {
-      self.eat_next_significant_token::<D>();
-    }
+    self.parse_dispatch::<D>(config.pre_columns);
     if let Some(modifiers) = config.constraint_modifiers {
       self.parse_constraint_modifiers::<D>(modifiers);
     }
@@ -81,6 +77,7 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::PrimaryKeyConstraint);
   }
+
 
   /// [Dispatch handler] Parse `REFERENCES table [(cols)] [ON DELETE|UPDATE action]...` column constraint (wired via `column_constraints`)
   #[inline]
@@ -90,6 +87,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_references_constraint::<D>(Some(constraint_modifiers));
   }
+
 
   /// [Dispatch handler] Parse `GENERATED [ALWAYS | BY DEFAULT] AS IDENTITY [(...)]` or `IDENTITY [(...)]` (wired via `column_constraints`)
   #[inline]
@@ -131,6 +129,7 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::GeneratedIdentityConstraint);
   }
 
+
   /// [Dispatch handler] Parse `GENERATED [ALWAYS | BY DEFAULT] AS (<expr>) [STORED | VIRTUAL]` (wired via `column_constraints`)
   #[inline]
   pub fn parse_column_generated_constraint<D: DialectParser>(
@@ -159,6 +158,7 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::GeneratedExpressionConstraint);
   }
 
+
   /// [Dispatch handler] Parse `GENERATED [ALWAYS] AS ROW { START | END } [HIDDEN]` temporal row event constraint (wired via `column_constraints`)
   #[inline]
   pub fn parse_column_generated_event_constraint<D: DialectParser>(&mut self) {
@@ -184,6 +184,7 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::GeneratedRowEventConstraint);
   }
 
+
   /// [Dispatch handler] Parse bare `AS (<expr>) [STORED | VIRTUAL]` computed column (wired via `column_constraints`)
   #[inline]
   pub fn parse_column_as_generated_constraint<D: DialectParser>(
@@ -205,6 +206,7 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::GeneratedExpressionConstraint);
   }
+
 
   /// [Dispatch handler] Parse `CONSTRAINT <name> <constraint>` column constraint (wired via `column_constraints`)
   #[inline]

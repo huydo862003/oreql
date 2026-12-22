@@ -55,6 +55,7 @@ impl ParserContext<'_> {
     self.parse_select_body_at::<D>(checkpoint, config);
   }
 
+
   /// Parse the `SELECT ... [INTO ...] [FROM ...] [clauses...]` or `FROM`-first body starting at `checkpoint`
   #[inline]
   pub(super) fn parse_select_body_at<D: DialectParser>(
@@ -63,6 +64,8 @@ impl ParserContext<'_> {
     config: &SelectConfig,
   ) {
     self.builder.start_node_at(checkpoint);
+
+    // Dispatch based on whether the query starts with FROM or SELECT
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFrom) {
       // DuckDB FROM-first query: `FROM table [SELECT ...] [clauses...] [SELECT ...] [clauses...]`
       D::parse_from_clause(self);
@@ -79,11 +82,13 @@ impl ParserContext<'_> {
         }
       }
     } else if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSelect) {
+      // Standard SELECT-first query
       D::parse_select_clause(self);
       self.parse_dispatch::<D>(config.post_select_clauses);
       D::parse_from_clause(self);
       self.parse_dispatch::<D>(config.post_from_clauses);
     } else {
+      // Neither SELECT nor FROM found - emit error
       let range = self.peek_next_significant_token::<D>().string;
       self.emit_error(
         OreqlDiagnosticKind::ExpectedToken { expected: "SELECT" },
@@ -95,6 +100,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::SelectStatement);
   }
 
+
   /// [Backbone] Parse `TABLE table_name [ORDER BY ...] [LIMIT ...] [OFFSET ...] [FETCH ...]`
   #[inline]
   pub fn parse_table_statement<D: DialectParser>(&mut self) {
@@ -105,6 +111,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(&D::parser_config().set_operation_post_clauses);
     self.builder.finish_node(OreqlSyntaxKind::TableStatement);
   }
+
 
   /// Wrap unexpected trailing tokens inside a `SELECT` statement, stopping at set-operation / subquery / newline-statement boundaries
   #[inline]
@@ -169,6 +176,7 @@ impl ParserContext<'_> {
     );
   }
 
+
   /// [Backbone] Parse `SELECT [DISTINCT|ALL] [TOP n] expr [AS alias], ...`
   #[inline]
   pub fn parse_select_clause<D: DialectParser>(&mut self, clause_modifiers: &SyntaxDispatchTable) {
@@ -189,11 +197,14 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::SelectClause);
   }
 
+
   /// [Backbone] Parse a single select item: `expr [EXCEPT|EXCLUDE|REPLACE (...)] [AS alias]`
   #[inline]
   pub fn parse_select_item<D: DialectParser>(&mut self, config: &SelectItemConfig) {
     let item_checkpoint = self.builder.checkpoint();
     let kind = self.next_significant_kind::<D>();
+
+    // Fast path: simple identifier or dotted reference
     if kind == OreqlSyntaxKind::Identifier {
       let next = self.peek_nth_significant_token::<D>(1).kind;
       if next == OreqlSyntaxKind::Dot
@@ -203,11 +214,13 @@ impl ParserContext<'_> {
             OreqlSyntaxKind::LParen | OreqlSyntaxKind::LBracket
           ))
       {
-        // Simple identifier or dotted reference - emit bare or as DotExpression (or QualifiedStarExpression for `t.*`)
+        // Emit bare token or build DotExpression / QualifiedStarExpression for `t.*`
         let col_checkpoint = self.builder.checkpoint();
         self.eat_next_significant_token::<D>();
         let mut is_star = false;
         let mut is_dotted = false;
+
+        // Walk dot-separated parts
         while self.eat_if::<D>(OreqlSyntaxKind::Dot) {
           if !is_dotted {
             is_dotted = true;
@@ -219,6 +232,8 @@ impl ParserContext<'_> {
           }
           D::parse_identifier(self);
         }
+
+        // Finish the appropriate node kind
         if is_star {
           self
             .builder
@@ -227,11 +242,14 @@ impl ParserContext<'_> {
           self.builder.finish_node(OreqlSyntaxKind::DotExpression);
         }
       } else {
+        // General case: identifier followed by operator or function call
         D::parse_expression(self);
       }
     } else {
+      // General case: non-identifier expression
       D::parse_expression(self);
     }
+
     // Optional star-item modifiers (`* EXCEPT (...)`, `* EXCLUDE (...)`, `* REPLACE (...)`)
     while let Some((entry, _)) = config.star_modifiers.match_prefix::<D>(self) {
       // Do not mistake set-operation `EXCEPT [ALL|DISTINCT] SELECT/(SELECT ...)` for `* EXCEPT (cols)`

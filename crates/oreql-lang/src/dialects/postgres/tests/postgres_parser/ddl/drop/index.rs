@@ -21,7 +21,12 @@ fn postgres__drop_index__concurrently__should_parse() {
   assert_tree!(
     PostgresDialect,
     "DROP INDEX CONCURRENTLY idx",
-    r#"(ErrorNode
+    r#"(DropIndexStatement
+  (KeywordDrop "DROP")
+  (Whitespace " ")
+  (KeywordIndex "INDEX")
+  (Whitespace " ")
+  (KeywordConcurrently "CONCURRENTLY")
   (Whitespace " ")
   (Identifier "idx"))"#
   );

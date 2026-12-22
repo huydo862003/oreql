@@ -398,6 +398,8 @@ pub static POSTGRES_TOKENIZER_CONFIG: LazyLock<DialectTokenizerConfig<PostgresDi
         (b"SYSTEM", KeywordSystem),
         (b"USER", KeywordUser),
         (b"VALUE", KeywordValue),
+        (b"VERBOSE", KeywordVerbose),
+        (b"DOMAIN", KeywordDomain),
         // Data types
         (b"BIT", KeywordBit),
         (b"BOOL", KeywordBoolean),

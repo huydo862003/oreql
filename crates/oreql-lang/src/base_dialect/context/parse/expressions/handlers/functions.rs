@@ -34,6 +34,10 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
+
+
+  /* Full-text search */
+
   /// [Dispatch handler] Parse `MATCH(col, ...) AGAINST('text' [IN BOOLEAN MODE | ...])`
   #[inline]
   pub fn parse_match_against_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
@@ -67,6 +71,10 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::MatchAgainstExpression);
   }
 
+
+
+  /* Standard SQL special-form functions */
+
   /// [Dispatch handler] Parse `EXTRACT(field FROM expr)` or `EXTRACT(field, expr)`
   #[inline]
   pub fn parse_extract_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
@@ -98,6 +106,7 @@ impl ParserContext<'_> {
     );
     self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
+
 
   /// [Dispatch handler] Parse `TRIM([LEADING|TRAILING|BOTH] [chars FROM] str)` or `TRIM(str, chars)`
   #[inline]
@@ -140,6 +149,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
 
+
   /// [Dispatch handler] Parse `SUBSTRING(str FROM start [FOR len])` or `SUBSTRING(str, start, len)`
   #[inline]
   pub fn parse_substring_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
@@ -171,6 +181,7 @@ impl ParserContext<'_> {
     );
     self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
+
 
   /// [Dispatch handler] Parse `POSITION(substr IN str)` or `POSITION(substr, str)`
   #[inline]
@@ -206,6 +217,7 @@ impl ParserContext<'_> {
     );
     self.builder.finish_node(OreqlSyntaxKind::CallExpression);
   }
+
 
   /// [Dispatch handler] Parse `OVERLAY(str PLACING repl FROM pos [FOR len])`
   #[inline]

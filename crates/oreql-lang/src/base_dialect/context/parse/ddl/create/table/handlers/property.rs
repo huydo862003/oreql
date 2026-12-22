@@ -13,6 +13,7 @@ pub enum PropertyEqMode {
   Optional,
 }
 
+
 /// Value shape parsed after a table property keyword prefix
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PropertyValueKind {
@@ -25,6 +26,7 @@ pub enum PropertyValueKind {
   /// Single identifier, e.g `TABLESPACE ts`, `USING btree`, `ROW_FORMAT = DYNAMIC`
   Identifier,
 }
+
 
 /// Config for [`ParserContext::parse_table_property`](crate::base_dialect::ParserContext::parse_table_property)
 #[derive(Debug, Clone, Copy)]
@@ -59,6 +61,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(config.node_kind);
   }
 
+
   /// [Dispatch handler] Parse `ON COMMIT { PRESERVE ROWS | DELETE ROWS | DROP }` table property (wired via `create_table_post_*_properties`)
   #[inline]
   pub fn parse_table_on_commit_property<D: DialectParser>(&mut self) {
@@ -79,6 +82,7 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::OnCommitProperty);
   }
+
 
   /// [Dispatch handler] Parse `INHERITS (parent1, parent2, ...)` table property (wired via `create_table_post_*_properties`)
   #[inline]
@@ -109,6 +113,7 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::InheritsProperty);
   }
+
 
   /// [Dispatch handler] Parse `FOR VALUES ...` or `DEFAULT` partition bound property (wired via `create_table_post_*_properties`)
   #[inline]

@@ -35,6 +35,7 @@ impl ParserContext<'_> {
     self.parse_insert_body_at::<D>(checkpoint, config);
   }
 
+
   /// Parse the `INSERT ...` (or `REPLACE INTO ...`) body starting at `checkpoint` (supporting leading `WITH` CTEs)
   #[inline]
   pub(super) fn parse_insert_body_at<D: DialectParser>(

@@ -11,7 +11,7 @@ mod r#type;
 mod view;
 pub use table::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
-  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, KeyConstraintFeatures,
+  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig,
   PropertyEqMode, PropertyValueKind, TablePropertyConfig,
 };
 

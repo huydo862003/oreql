@@ -1,0 +1,98 @@
+use crate::OreqlSyntaxKind;
+use crate::base_dialect::{DialectParser, ParserContext};
+use crate::dialects::HiveDialect;
+
+/// Parse `DISTRIBUTE BY expr [, expr]`
+pub fn parse_distribute_by_clause(context: &mut ParserContext<'_>) {
+  debug_assert!(
+    context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordDistributeBy)
+  );
+  context.builder.start_node();
+  context.eat_next_significant_token::<HiveDialect>(); // DISTRIBUTE BY
+  HiveDialect::parse_expression(context);
+  while context.eat_if::<HiveDialect>(OreqlSyntaxKind::Comma) {
+    HiveDialect::parse_expression(context);
+  }
+  context
+    .builder
+    .finish_node(OreqlSyntaxKind::DistributeByClause);
+}
+
+/// Parse `SORT BY expr [ASC|DESC] [, expr [ASC|DESC]]`
+pub fn parse_sort_by_clause(context: &mut ParserContext<'_>) {
+  debug_assert!(context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordSortBy));
+  context.builder.start_node();
+  context.eat_next_significant_token::<HiveDialect>(); // SORT BY
+  parse_sort_item(context);
+  while context.eat_if::<HiveDialect>(OreqlSyntaxKind::Comma) {
+    parse_sort_item(context);
+  }
+  context.builder.finish_node(OreqlSyntaxKind::SortByClause);
+}
+
+pub fn parse_sort_item(context: &mut ParserContext<'_>) {
+  context.builder.start_node();
+  HiveDialect::parse_expression(context);
+  if matches!(
+    context.next_significant_kind::<HiveDialect>(),
+    OreqlSyntaxKind::KeywordAsc | OreqlSyntaxKind::KeywordDesc
+  ) {
+    context.eat_next_significant_token::<HiveDialect>();
+  }
+  context
+    .builder
+    .finish_node(OreqlSyntaxKind::OrderedExpression);
+}
+
+/// Parse `TRANSFORM(col [, col]) USING 'script' AS (out [, out])` as the select body
+pub fn parse_transform_clause(context: &mut ParserContext<'_>) {
+  debug_assert!(context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordTransform));
+  context.builder.start_node();
+  context.eat_next_significant_token::<HiveDialect>(); // TRANSFORM
+  // input column list: (col1, col2, ...)
+  if context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::LParen) {
+    context.parse_parenthesized_expression_list::<HiveDialect>();
+  }
+  context.eat_if::<HiveDialect>(OreqlSyntaxKind::KeywordUsing);
+  HiveDialect::parse_expression(context); // 'script.py'
+  if context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordAs) {
+    context.eat_next_significant_token::<HiveDialect>(); // AS
+    // output schema: (col1 TYPE, col2 TYPE, ...)
+    if context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::LParen) {
+      context.eat_next_significant_token::<HiveDialect>(); // (
+      while !matches!(
+        context.next_significant_kind::<HiveDialect>(),
+        OreqlSyntaxKind::RParen | OreqlSyntaxKind::Eof
+      ) {
+        HiveDialect::parse_identifier(context);
+        if !matches!(
+          context.next_significant_kind::<HiveDialect>(),
+          OreqlSyntaxKind::Comma | OreqlSyntaxKind::RParen | OreqlSyntaxKind::Eof
+        ) {
+          HiveDialect::parse_data_type(context);
+        }
+        if !context.eat_if::<HiveDialect>(OreqlSyntaxKind::Comma) {
+          break;
+        }
+      }
+      context.eat_if::<HiveDialect>(OreqlSyntaxKind::RParen);
+    }
+  }
+  context
+    .builder
+    .finish_node(OreqlSyntaxKind::HiveStreamingSelectList);
+}
+
+/// Parse `CLUSTER BY expr [, expr]`
+pub fn parse_cluster_by_clause(context: &mut ParserContext<'_>) {
+  debug_assert!(context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordClusterBy));
+  context.builder.start_node();
+  context.eat_next_significant_token::<HiveDialect>(); // CLUSTER BY
+  HiveDialect::parse_expression(context);
+  while context.eat_if::<HiveDialect>(OreqlSyntaxKind::Comma) {
+    HiveDialect::parse_expression(context);
+  }
+  context
+    .builder
+    .finish_node(OreqlSyntaxKind::ClusterByClause);
+}

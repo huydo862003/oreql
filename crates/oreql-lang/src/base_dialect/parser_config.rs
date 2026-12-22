@@ -1222,7 +1222,14 @@ oreql_macros::define_dialect_config! {
     pub column_constraints: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       (&[KeywordNot, KeywordNull],                                                 SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig { node_kind: NotNullConstraint, prefix: &[KeywordNot, KeywordNull], value: ColumnConstraintValue::None, constraint_modifiers: Some(&D::parser_config().constraint_modifiers) }))),
       (&[KeywordNull],                                                             SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig { node_kind: NullConstraint, prefix: &[KeywordNull], value: ColumnConstraintValue::None, constraint_modifiers: Some(&D::parser_config().constraint_modifiers) }))),
-      (&[KeywordPrimaryKey],                                                       SyntaxDispatchEntry::handler(1, |context| context.parse_column_primary_key_constraint::<D>(&KeyConstraintConfig::all(&D::parser_config().constraint_modifiers)))),
+      (&[KeywordPrimaryKey],                                                       SyntaxDispatchEntry::handler(1, |context| {
+        let config = D::parser_config();
+        context.parse_column_primary_key_constraint::<D>(&KeyConstraintConfig {
+          pre_columns: &config.key_constraint_pre_columns,
+          post_columns: &config.key_constraint_post_columns,
+          constraint_modifiers: Some(&config.constraint_modifiers),
+        })
+      })),
       (&[KeywordUnique],                                                           SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig { node_kind: UniqueConstraint, prefix: &[KeywordUnique], value: ColumnConstraintValue::None, constraint_modifiers: Some(&D::parser_config().constraint_modifiers) }))),
       (&[KeywordDefault],                                                          SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig { node_kind: DefaultConstraint, prefix: &[KeywordDefault], value: ColumnConstraintValue::Expression, constraint_modifiers: None }))),
       (&[KeywordCheck],                                                            SyntaxDispatchEntry::handler(1, |context| context.parse_simple_column_constraint::<D>(&ColumnConstraintConfig { node_kind: CheckConstraint, prefix: &[KeywordCheck], value: ColumnConstraintValue::Expression, constraint_modifiers: Some(&D::parser_config().constraint_modifiers) }))),
@@ -1821,19 +1828,106 @@ oreql_macros::define_dialect_config! {
       (&[KeywordFunction],                  SyntaxDispatchEntry::handler(1, |context| context.parse_comment_object::<D>(&ObjectHandlerConfig { prefix: &[KeywordFunction], node_kind: CommentFunctionStatement, target_kind: ObjectTargetKind::Function }))),
     ]),
 
+    // Pre-column properties for key constraints (USING method, NULLS DISTINCT, KEY/INDEX, inline name)
+    // Pre-column properties for key constraints (USING method, NULLS DISTINCT, KEY/INDEX, ASC/DESC)
+    pub key_constraint_pre_columns: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      // ASC / DESC (column-level PRIMARY KEY sort order)
+      (&[KeywordAsc],  SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordDesc], SyntaxDispatchEntry::keyword(1)),
+      // NULLS [NOT] DISTINCT (Postgres UNIQUE)
+      (&[KeywordNulls], SyntaxDispatchEntry::handler(1, |context| {
+        context.eat_next_significant_token::<D>(); // NULLS
+        context.eat_if::<D>(KeywordNot);
+        context.eat_if::<D>(KeywordDistinct);
+      })),
+      // KEY / INDEX after UNIQUE (MySQL)
+      (&[KeywordKey],   SyntaxDispatchEntry::keyword(1)),
+      (&[KeywordIndex], SyntaxDispatchEntry::keyword(1)),
+      // USING <method>
+      (&[KeywordUsing], SyntaxDispatchEntry::handler(1, |context| {
+        context.eat_next_significant_token::<D>(); // USING
+        D::parse_identifier(context);
+      })),
+    ]),
+
+    // Post-column properties for key constraints (INCLUDE, USING method)
+    pub key_constraint_post_columns: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
+      // INCLUDE (<cols>)
+      (&[KeywordInclude], SyntaxDispatchEntry::handler(1, |context| {
+        context.eat_next_significant_token::<D>(); // INCLUDE
+        if context.is_at_significant_kind::<D>(LParen) {
+          D::parse_atom(context);
+        }
+      })),
+      // USING <method> (can appear after columns too)
+      (&[KeywordUsing], SyntaxDispatchEntry::handler(1, |context| {
+        context.eat_next_significant_token::<D>(); // USING
+        D::parse_identifier(context);
+      })),
+    ]),
+
     // Table-level constraints, inline indexes, and inline `LIKE` inside `CREATE TABLE (...)`
     pub table_constraints: SyntaxDispatchTable = SyntaxDispatchTable::from_entries(&[
       (&[KeywordLike],       SyntaxDispatchEntry::handler(1, |context| context.parse_create_table_like::<D>())),
       (&[KeywordConstraint], SyntaxDispatchEntry::handler(1, |context| context.parse_table_named_constraint::<D>(&D::parser_config().table_constraints))),
-      (&[KeywordPrimaryKey], SyntaxDispatchEntry::handler(1, |context| context.parse_table_primary_key_constraint::<D>(&KeyConstraintConfig::all(&D::parser_config().constraint_modifiers)))),
-      (&[KeywordForeignKey], SyntaxDispatchEntry::handler(1, |context| context.parse_table_foreign_key_constraint::<D>(&KeyConstraintConfig::all(&D::parser_config().constraint_modifiers)))),
-      (&[KeywordUnique],     SyntaxDispatchEntry::handler(1, |context| context.parse_table_unique_constraint::<D>(&KeyConstraintConfig::all(&D::parser_config().constraint_modifiers)))),
+      (&[KeywordPrimaryKey], SyntaxDispatchEntry::handler(1, |context| {
+        let config = D::parser_config();
+        context.parse_table_primary_key_constraint::<D>(&KeyConstraintConfig {
+          pre_columns: &config.key_constraint_pre_columns,
+          post_columns: &config.key_constraint_post_columns,
+          constraint_modifiers: Some(&config.constraint_modifiers),
+        })
+      })),
+      (&[KeywordForeignKey], SyntaxDispatchEntry::handler(1, |context| {
+        let config = D::parser_config();
+        context.parse_table_foreign_key_constraint::<D>(&KeyConstraintConfig {
+          pre_columns: &config.key_constraint_pre_columns,
+          post_columns: &config.key_constraint_post_columns,
+          constraint_modifiers: Some(&config.constraint_modifiers),
+        })
+      })),
+      (&[KeywordUnique],     SyntaxDispatchEntry::handler(1, |context| {
+        let config = D::parser_config();
+        context.parse_table_unique_constraint::<D>(&KeyConstraintConfig {
+          pre_columns: &config.key_constraint_pre_columns,
+          post_columns: &config.key_constraint_post_columns,
+          constraint_modifiers: Some(&config.constraint_modifiers),
+        })
+      })),
       (&[KeywordCheck],      SyntaxDispatchEntry::handler(1, |context| context.parse_table_check_constraint::<D>(&D::parser_config().constraint_modifiers))),
       (&[KeywordExclude],    SyntaxDispatchEntry::handler(1, |context| context.parse_table_exclude_constraint::<D>(&D::parser_config().constraint_modifiers))),
-      (&[KeywordIndex],      SyntaxDispatchEntry::handler(1, |context| context.parse_table_index_definition::<D>(&KeyConstraintConfig::index_all()))),
-      (&[KeywordKey],        SyntaxDispatchEntry::handler(1, |context| context.parse_table_index_definition::<D>(&KeyConstraintConfig::index_all()))),
-      (&[KeywordFulltext],   SyntaxDispatchEntry::handler(1, |context| context.parse_table_index_definition::<D>(&KeyConstraintConfig::index_all()))),
-      (&[KeywordSpatial],    SyntaxDispatchEntry::handler(1, |context| context.parse_table_index_definition::<D>(&KeyConstraintConfig::index_all()))),
+      (&[KeywordIndex],      SyntaxDispatchEntry::handler(1, |context| {
+        let config = D::parser_config();
+        context.parse_table_index_definition::<D>(&KeyConstraintConfig {
+          pre_columns: &config.key_constraint_pre_columns,
+          post_columns: &config.key_constraint_post_columns,
+          constraint_modifiers: None,
+        })
+      })),
+      (&[KeywordKey],        SyntaxDispatchEntry::handler(1, |context| {
+        let config = D::parser_config();
+        context.parse_table_index_definition::<D>(&KeyConstraintConfig {
+          pre_columns: &config.key_constraint_pre_columns,
+          post_columns: &config.key_constraint_post_columns,
+          constraint_modifiers: None,
+        })
+      })),
+      (&[KeywordFulltext],   SyntaxDispatchEntry::handler(1, |context| {
+        let config = D::parser_config();
+        context.parse_table_index_definition::<D>(&KeyConstraintConfig {
+          pre_columns: &config.key_constraint_pre_columns,
+          post_columns: &config.key_constraint_post_columns,
+          constraint_modifiers: None,
+        })
+      })),
+      (&[KeywordSpatial],    SyntaxDispatchEntry::handler(1, |context| {
+        let config = D::parser_config();
+        context.parse_table_index_definition::<D>(&KeyConstraintConfig {
+          pre_columns: &config.key_constraint_pre_columns,
+          post_columns: &config.key_constraint_post_columns,
+          constraint_modifiers: None,
+        })
+      })),
     ]),
   }
 }

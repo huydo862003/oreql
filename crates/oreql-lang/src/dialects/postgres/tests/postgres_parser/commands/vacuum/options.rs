@@ -23,7 +23,7 @@ fn postgres__vacuum__parenthesized_options_with_table__should_parse() {
   (KeywordFull "FULL")
   (Comma ",")
   (Whitespace " ")
-  (Identifier "VERBOSE")
+  (KeywordVerbose "VERBOSE")
   (Comma ",")
   (Whitespace " ")
   (KeywordAnalyze "ANALYZE")
@@ -42,7 +42,7 @@ fn postgres__vacuum__parenthesized_options_no_table__should_parse() {
   (KeywordVacuum "VACUUM")
   (Whitespace " ")
   (LParen "(")
-  (Identifier "VERBOSE")
+  (KeywordVerbose "VERBOSE")
   (RParen ")"))"#
   );
 }

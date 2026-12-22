@@ -52,6 +52,10 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateFunctionStatement);
   }
 
+
+
+  /* Config-driven positions */
+
   /// [Backbone] Parse prefix modifiers before `FUNCTION` or `PROCEDURE`, e.g `OR REPLACE`
   #[inline]
   pub fn parse_create_routine_prefix_modifier<D: DialectParser>(
@@ -60,6 +64,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse postfix modifiers after `FUNCTION` or `PROCEDURE`, e.g `IF NOT EXISTS`
   #[inline]
@@ -70,6 +75,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse post-params properties for a routine, e.g `RETURNS type`, `LANGUAGE lang`
   #[inline]
   pub fn parse_create_routine_properties<D: DialectParser>(
@@ -78,6 +84,10 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
+
+
+
+  /* Helpers and dispatch handlers */
 
   /// Parse comma-separated routine parameters: `[IN|OUT|INOUT] name type, ...`
   #[inline]
@@ -123,6 +133,7 @@ impl ParserContext<'_> {
     }
   }
 
+
   /// [Dispatch handler] `RETURNS type`
   #[inline]
   pub(crate) fn parse_routine_returns<D: DialectParser>(&mut self) {
@@ -131,6 +142,7 @@ impl ParserContext<'_> {
     D::parse_data_type(self);
   }
 
+
   /// [Dispatch handler] `LANGUAGE identifier`
   #[inline]
   pub(crate) fn parse_routine_language<D: DialectParser>(&mut self) {
@@ -138,6 +150,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // LANGUAGE
     D::parse_identifier(self);
   }
+
 
   /// [Dispatch handler] `AS body` - parses string literal, heredoc string, or BEGIN...END block
   #[inline]
@@ -173,14 +186,19 @@ impl ParserContext<'_> {
     }
   }
 
+
   /// Parse a `BEGIN ... END` block, tracking nested `BEGIN` and `CASE` blocks
   #[inline]
   pub(crate) fn parse_routine_begin_end_block<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordBegin));
     self.eat_next_significant_token::<D>(); // BEGIN
+
+    // Track nesting depth for BEGIN/CASE blocks
     let mut depth: usize = 1;
     while depth > 0 {
       let next = self.next_significant_kind::<D>();
+
+      // Handle unexpected EOF
       if next == OreqlSyntaxKind::Eof {
         let peek = self.peek_next_significant_token::<D>();
         let start = peek.string.start_byte_offset;
@@ -192,6 +210,7 @@ impl ParserContext<'_> {
         );
         break;
       }
+      // Track nested BEGIN/CASE to match correct END
       if matches!(
         next,
         OreqlSyntaxKind::KeywordBegin | OreqlSyntaxKind::KeywordCase

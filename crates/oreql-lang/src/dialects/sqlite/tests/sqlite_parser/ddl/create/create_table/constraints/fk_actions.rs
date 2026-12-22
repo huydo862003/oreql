@@ -73,20 +73,21 @@ fn sqlite__create_table_statement__with_fk_cascade_and_restrict_actions__should_
     (LParen "(")
     (OrderedExpression
       (Identifier "\"AlbumId\""))
-    (RParen ")"))
-  (ErrorNode
-    (Whitespace " ")
-    (KeywordOn "ON")
-    (Whitespace " ")
-    (KeywordDelete "DELETE")
-    (Whitespace " ")
-    (KeywordCascade "CASCADE")
-    (Whitespace " ")
-    (KeywordOn "ON")
-    (Whitespace " ")
-    (KeywordUpdate "UPDATE")
-    (Whitespace " ")
-    (KeywordRestrict "RESTRICT"))
+    (RParen ")")
+    (OnDeleteAction
+      (Whitespace " ")
+      (KeywordOn "ON")
+      (Whitespace " ")
+      (KeywordDelete "DELETE")
+      (Whitespace " ")
+      (KeywordCascade "CASCADE"))
+    (OnUpdateAction
+      (Whitespace " ")
+      (KeywordOn "ON")
+      (Whitespace " ")
+      (KeywordUpdate "UPDATE")
+      (Whitespace " ")
+      (KeywordRestrict "RESTRICT")))
   (RParen ")"))"#
   );
 }
@@ -111,24 +112,25 @@ fn sqlite__create_table_statement__with_fk_set_null_and_set_default_actions__sho
     (LParen "(")
     (OrderedExpression
       (Identifier "\"AlbumId\""))
-    (RParen ")"))
-  (ErrorNode
-    (Whitespace " ")
-    (KeywordOn "ON")
-    (Whitespace " ")
-    (KeywordDelete "DELETE")
-    (Whitespace " ")
-    (KeywordSet "SET")
-    (Whitespace " ")
-    (KeywordNull "NULL")
-    (Whitespace " ")
-    (KeywordOn "ON")
-    (Whitespace " ")
-    (KeywordUpdate "UPDATE")
-    (Whitespace " ")
-    (KeywordSet "SET")
-    (Whitespace " ")
-    (KeywordDefault "DEFAULT"))
+    (RParen ")")
+    (OnDeleteAction
+      (Whitespace " ")
+      (KeywordOn "ON")
+      (Whitespace " ")
+      (KeywordDelete "DELETE")
+      (Whitespace " ")
+      (KeywordSet "SET")
+      (Whitespace " ")
+      (KeywordNull "NULL"))
+    (OnUpdateAction
+      (Whitespace " ")
+      (KeywordOn "ON")
+      (Whitespace " ")
+      (KeywordUpdate "UPDATE")
+      (Whitespace " ")
+      (KeywordSet "SET")
+      (Whitespace " ")
+      (KeywordDefault "DEFAULT")))
   (RParen ")"))"#
   );
 }

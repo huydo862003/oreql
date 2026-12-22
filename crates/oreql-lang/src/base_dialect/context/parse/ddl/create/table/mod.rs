@@ -6,7 +6,7 @@
 mod handlers;
 pub use handlers::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
-  KeyConstraintConfig, KeyConstraintFeatures, PropertyEqMode, PropertyValueKind,
+  KeyConstraintConfig, PropertyEqMode, PropertyValueKind,
   TablePropertyConfig,
 };
 
@@ -101,7 +101,7 @@ impl ParserContext<'_> {
       }
     }
 
-    // dispatch
+    // Dispatch to schema path or CTAS query
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen)
       && !(config.ctas_support.contains(CtasSupport::ALLOWED_AS_SCHEMA)
         && self
@@ -139,6 +139,7 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateTableStatement);
   }
 
+
   /// Synchronize past unexpected prefix tokens until `TABLE` (or statement boundary)
   #[inline]
   fn synchronize_to_table_keyword<D: DialectParser>(&mut self) {
@@ -147,6 +148,7 @@ impl ParserContext<'_> {
       |kind| kind == OreqlSyntaxKind::KeywordTable,
     );
   }
+
 
   /// Synchronize past trailing unexpected tokens after a `CREATE TABLE` body until statement boundary
   #[inline]
@@ -157,16 +159,21 @@ impl ParserContext<'_> {
     );
   }
 
+
   /// [Backbone] Parse the parenthesized schema path `(column_or_constraint, ...)`
   #[inline]
   pub fn parse_create_table_schema<D: DialectParser>(&mut self, config: &CreateTableSchemaConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen));
+    // Check if this schema is followed by a CTAS clause
     let is_cta = config
       .ctas_support
       .contains(CtasSupport::ALLOWED_AFTER_SCHEMA)
       && self.is_schema_followed_by_ctas::<D>(config.as_clauses);
 
-    self.eat_next_significant_token::<D>(); // consume LParen
+    // Consume opening paren
+    self.eat_next_significant_token::<D>();
+
+    // Parse column definitions and table constraints
     while !matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::RParen
@@ -188,6 +195,7 @@ impl ParserContext<'_> {
         D::parse_non_cta_column_definition(self);
       }
 
+      // Recover unexpected tokens to next comma or closing paren
       if !matches!(
         self.next_significant_kind::<D>(),
         OreqlSyntaxKind::Comma
@@ -199,15 +207,18 @@ impl ParserContext<'_> {
         self.synchronize_schema_item::<D>();
       }
 
+      // Advance past comma separator or break
       if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
         break;
       }
     }
+    // Expect closing paren
     self.expect::<D>(
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
   }
+
 
   /// Synchronize past unexpected tokens inside `CREATE TABLE (...)` until `,` or `)`
   #[inline]
@@ -223,6 +234,7 @@ impl ParserContext<'_> {
     );
   }
 
+
   /// [Backbone] Parse a column definition in a non-CTAS `CREATE TABLE (...)`, e.g `id INT NOT NULL PRIMARY KEY`
   #[inline]
   pub fn parse_non_cta_column_definition<D: DialectParser>(&mut self) {
@@ -232,6 +244,7 @@ impl ParserContext<'_> {
     D::parse_column_constraints(self);
     self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
   }
+
 
   /// [Backbone] Parse a column definition in a CTAS `CREATE TABLE (...) AS ...`, where the data type is optional
   #[inline]
@@ -256,6 +269,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::ColumnDefinition);
   }
 
+
   /// [Backbone] Parse all column-level constraints using the dialect's column constraint dispatch table
   #[inline]
   pub fn parse_column_constraints<D: DialectParser>(
@@ -264,6 +278,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(column_constraints);
   }
+
 
   /// [Backbone] Parse CTAS / copy clause by dispatching against `create_table_as_clauses`
   #[inline]
@@ -281,6 +296,7 @@ impl ParserContext<'_> {
     }
   }
 
+
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `TABLE`, e.g `OR REPLACE MULTISET GLOBAL TEMPORARY`
@@ -292,6 +308,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse postfix modifiers after `TABLE`, e.g `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_table_postfix_modifier<D: DialectParser>(
@@ -300,6 +317,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse post-name properties before body dispatch
   #[inline]
@@ -310,6 +328,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+
   /// [Backbone] Parse post-schema properties after `(columns)`
   #[inline]
   pub fn parse_create_table_post_schema<D: DialectParser>(
@@ -319,11 +338,13 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+
   /// [Backbone] Parse post-AS properties between `AS` and the CTAS query
   #[inline]
   pub fn parse_create_table_post_as<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// [Backbone] Parse post-body properties after schema, CTAS, or copy clause
   #[inline]
@@ -334,6 +355,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+
   /* Private helpers */
 
   /// Peek past the balanced `(...)` schema list (and any post-schema properties) to check if a CTAS clause follows
@@ -342,6 +364,7 @@ impl ParserContext<'_> {
     &mut self,
     as_clauses: &SyntaxDispatchTable,
   ) -> bool {
+    // Scan forward through balanced parens to find schema end
     let mut index = 0usize;
     let mut schema_depth = 0usize;
     let mut entered_schema = false;
@@ -371,9 +394,11 @@ impl ParserContext<'_> {
       }
     }
 
+    // Check for CTAS clause immediately after closing paren
     if !closed_schema {
       return false;
     }
+
     if self
       .match_create_table_as_clause_from::<D>(as_clauses, index)
       .is_some()
@@ -381,7 +406,7 @@ impl ParserContext<'_> {
       return true;
     }
 
-    // Scan beyond `)` past post-schema properties until statement boundary
+    // Scan beyond `)` past post-schema properties to find CTAS clause
     let mut tail_depth = 0usize;
     loop {
       let token_kind = self.peek_nth_token::<D>(index).kind;
@@ -414,6 +439,7 @@ impl ParserContext<'_> {
       index += 1;
     }
   }
+
 
   /// Match a `create_table_as_clauses` entry at `start_index`, rejecting table-property `WITH` forms
   #[inline]

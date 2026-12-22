@@ -632,6 +632,10 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
       // CREATE <object> dispatch: add POLICY, RULE
       .extend_creatable_objects(&[
         (
+          &[KeywordDomain],
+          SyntaxDispatchEntry::handler(1, PostgresDialect::parse_create_type),
+        ),
+        (
           &[KeywordPolicy],
           SyntaxDispatchEntry::handler(
             1,
@@ -789,6 +793,20 @@ pub static POSTGRES_PARSER_CONFIG: LazyLock<DialectParserConfig<PostgresDialect>
         ),
       ]))
       // Postfix: -> uses JsonAccessExpression instead of LambdaExpression
+      // EXPLAIN VERBOSE
+      .extend_explain_prefix_modifiers(&[
+        (&[KeywordVerbose], SyntaxDispatchEntry::keyword(10)),
+      ])
+      // DROP INDEX CONCURRENTLY
+      .extend_drop_postfix_modifiers(&[
+        (&[KeywordConcurrently], SyntaxDispatchEntry::keyword(10)),
+      ])
+      // DROP FUNCTION f(INTEGER, TEXT) - consume parenthesized param types
+      .extend_drop_post_name_properties(&[
+        (&[LParen], SyntaxDispatchEntry::handler(10, |context| {
+          context.parse_parenthesized_expression_list::<PostgresDialect>();
+        })),
+      ])
       .with_postfix_operator_precedence({
         let map: SyntaxKindMap<PostfixOperator> = [
           (

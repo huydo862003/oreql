@@ -1978,6 +1978,12 @@ group TokenGroup {
     // TRANSFORM
     #[group(CanBeIdentifierGroup)]
     KeywordTransform,
+    // VERBOSE
+    #[group(CanBeIdentifierGroup)]
+    KeywordVerbose,
+    // DOMAIN
+    #[group(CanBeIdentifierGroup)]
+    KeywordDomain,
   }
 
   // Jinja template tokens

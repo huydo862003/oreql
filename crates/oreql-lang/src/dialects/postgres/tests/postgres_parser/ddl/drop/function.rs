@@ -6,7 +6,12 @@ fn postgres__drop_function__basic__should_parse() {
   assert_tree!(
     PostgresDialect,
     "DROP FUNCTION f()",
-    r#"(ErrorNode
+    r#"(DropFunctionStatement
+  (KeywordDrop "DROP")
+  (Whitespace " ")
+  (KeywordFunction "FUNCTION")
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (RParen ")"))"#
   );
@@ -18,7 +23,17 @@ fn postgres__drop_function__if_exists_with_params__should_parse() {
   assert_tree!(
     PostgresDialect,
     "DROP FUNCTION IF EXISTS f(INTEGER, TEXT)",
-    r#"(ErrorNode
+    r#"(DropFunctionStatement
+  (KeywordDrop "DROP")
+  (Whitespace " ")
+  (KeywordFunction "FUNCTION")
+  (IfExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
+  (Whitespace " ")
+  (Identifier "f")
   (LParen "(")
   (KeywordInt "INTEGER")
   (Comma ",")
@@ -34,7 +49,12 @@ fn postgres__drop_function__procedure__should_parse() {
   assert_tree!(
     PostgresDialect,
     "DROP PROCEDURE p()",
-    r#"(ErrorNode
+    r#"(DropProcedureStatement
+  (KeywordDrop "DROP")
+  (Whitespace " ")
+  (KeywordProcedure "PROCEDURE")
+  (Whitespace " ")
+  (Identifier "p")
   (LParen "(")
   (RParen ")"))"#
   );

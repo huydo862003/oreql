@@ -12,7 +12,7 @@ pub use commands::{
 };
 pub use ddl::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
-  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, KeyConstraintFeatures,
+  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig,
   ObjectHandlerConfig, ObjectTargetKind, PropertyEqMode, PropertyValueKind, TablePropertyConfig,
 };
 pub use dml::{
@@ -62,6 +62,7 @@ impl ParserContext<'_> {
 
     best
   }
+
 
   /// Consume unexpected tokens into an [`OreqlSyntaxKind::ErrorNode`] until `stop` returns `true`
   /// at delimiter depth 0 (or a statement boundary is reached), emitting `diagnostic`
@@ -123,6 +124,7 @@ impl ParserContext<'_> {
     self.emit_error(diagnostic, start, end);
   }
 
+
   /// Parse ranked dispatch table entries, respecting per-entry uniqueness
   /// Unique entries require strictly increasing rank, repeatable entries allow same-rank repeats
   #[inline]
@@ -146,6 +148,7 @@ impl ParserContext<'_> {
       }
     }
   }
+
 
   /// Consume unexpected tokens into an [`OreqlSyntaxKind::ErrorNode`] until `stop` returns `true`
   /// at delimiter depth 0 (or a statement boundary is reached), without emitting an additional diagnostic
@@ -213,6 +216,7 @@ impl ParserContext<'_> {
     }
   }
 
+
   /// Parse a comma-separated list of identifiers: `name, name, ...`
   #[inline]
   pub fn parse_comma_separated_identifiers<D: DialectParser>(&mut self) {
@@ -222,6 +226,7 @@ impl ParserContext<'_> {
     }
   }
 
+
   /// Parse a comma-separated list of table references: `table, table, ...`
   #[inline]
   pub fn parse_comma_separated_table_references<D: DialectParser>(&mut self) {
@@ -230,6 +235,7 @@ impl ParserContext<'_> {
       D::parse_name_reference(self);
     }
   }
+
 
   /// Parse a parenthesized comma-separated expression list: `(expr, expr, ...)` with item-level recovery
   #[inline]
@@ -272,6 +278,7 @@ impl ParserContext<'_> {
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
   }
+
 
   /// Parse a parenthesized comma-separated identifier list: `(name, name, ...)` with item-level recovery
   #[inline]

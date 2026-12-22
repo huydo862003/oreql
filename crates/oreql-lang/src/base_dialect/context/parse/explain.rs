@@ -26,6 +26,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::ExplainStatement);
   }
 
+
   /* Config-driven positions */
 
   /// [Backbone] Parse EXPLAIN options using dispatch table, e.g `ANALYZE`, `FORMAT JSON`
@@ -34,6 +35,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(options);
   }
 
+
   /// [Dispatch handler] `FORMAT identifier`
   #[inline]
   pub(crate) fn parse_explain_format<D: DialectParser>(&mut self) {
@@ -41,6 +43,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // FORMAT
     D::parse_identifier(self);
   }
+
 
   /// [Dispatch handler] PostgreSQL parenthesized options: `(ANALYZE, BUFFERS, FORMAT JSON)`
   #[inline]

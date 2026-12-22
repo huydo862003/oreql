@@ -18,19 +18,22 @@ fn sqlite__select_indexed_by() {
     (TableExpression
       (Whitespace " ")
       (Identifier "t")))
-  (ErrorNode
-    (Whitespace " ")
-    (KeywordIndexedBy "INDEXED BY")
-    (Whitespace " ")
-    (Identifier "idx")
+  (Whitespace " ")
+  (KeywordIndexedBy "INDEXED BY")
+  (Whitespace " ")
+  (Identifier "idx")
+  (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
-    (Whitespace " ")
-    (Identifier "a")
-    (Whitespace " ")
-    (Eq "=")
-    (Whitespace " ")
-    (Number "1")))"#
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "a")
+      (Operator
+        (Whitespace " ")
+        (Eq "="))
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
   );
 }
 

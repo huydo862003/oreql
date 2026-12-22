@@ -16,6 +16,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::UsingClause);
   }
 
+
   /// [Dispatch handler] Parse `FOR UPDATE|SHARE [OF table [, table]] [NOWAIT|SKIP LOCKED|WAIT n]` (wired via `select_post_from_clauses`)
   #[inline]
   pub fn parse_for_update_clause<D: DialectParser>(&mut self, config: &IdentifierConfig) {
@@ -60,6 +61,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::ForUpdateClause);
   }
 
+
   /// [Dispatch handler] Parse SQL Server `OUTPUT expr [AS alias] [, ...] [INTO target [(cols)]]`
   #[inline]
   pub fn parse_output_clause<D: DialectParser>(&mut self) {
@@ -83,6 +85,7 @@ impl ParserContext<'_> {
     }
     self.builder.finish_node(OreqlSyntaxKind::OutputClause);
   }
+
 
   /// [Dispatch handler] Parse SQLite conflict-resolution modifier `OR REPLACE|IGNORE|ABORT|FAIL|ROLLBACK`
   #[inline]

@@ -18,6 +18,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::SetQuantifier);
   }
 
+
   /// [Dispatch handler] Parse `ALL` set quantifier (wired via `select_clause_modifiers`)
   #[inline]
   pub fn parse_select_all_modifier<D: DialectParser>(&mut self) {
@@ -26,6 +27,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // ALL
     self.builder.finish_node(OreqlSyntaxKind::SetQuantifier);
   }
+
 
   /// [Dispatch handler] Parse `TOP expr [PERCENT] [WITH TIES]` (wired via `select_clause_modifiers`)
   #[inline]
@@ -47,6 +49,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::TopClause);
   }
 
+
   /// [Dispatch handler] Parse `* EXCEPT (col1, ...)` or `* EXCLUDE (col1, ...)` (wired via `select_star_modifiers`)
   #[inline]
   pub fn parse_select_except_modifier<D: DialectParser>(&mut self) {
@@ -65,6 +68,7 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::SelectExceptClause);
   }
+
 
   /// [Dispatch handler] Parse `* REPLACE (expr AS col, ...)` (wired via `select_star_modifiers`)
   #[inline]
@@ -89,6 +93,7 @@ impl ParserContext<'_> {
       .builder
       .finish_node(OreqlSyntaxKind::SelectReplaceClause);
   }
+
 
   /// [Dispatch handler] Parse `INTO [TEMPORARY|UNLOGGED] [TABLE] target` inside `SELECT` (wired via `select_post_select_clauses`)
   #[inline]

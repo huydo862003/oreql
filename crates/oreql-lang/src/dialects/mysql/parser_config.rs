@@ -1137,6 +1137,33 @@ pub static MYSQL_PARSER_CONFIG: LazyLock<DialectParserConfig<MysqlDialect>> = La
     )])
     .extend_alter_table_actions(&[
       (
+        &[KeywordAdd, KeywordUnique, KeywordIndex],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.eat_next_significant_token::<MysqlDialect>(); // ADD
+          context.eat_next_significant_token::<MysqlDialect>(); // UNIQUE
+          context.eat_next_significant_token::<MysqlDialect>(); // INDEX
+          if !context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            MysqlDialect::parse_identifier(context); // optional index name
+          }
+          if context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            context.parse_parenthesized_expression_list::<MysqlDialect>();
+          }
+        }),
+      ),
+      (
+        &[KeywordAdd, KeywordIndex],
+        SyntaxDispatchEntry::handler(20, |context| {
+          context.eat_next_significant_token::<MysqlDialect>(); // ADD
+          context.eat_next_significant_token::<MysqlDialect>(); // INDEX
+          if !context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            MysqlDialect::parse_identifier(context); // optional index name
+          }
+          if context.is_at_significant_kind::<MysqlDialect>(LParen) {
+            context.parse_parenthesized_expression_list::<MysqlDialect>();
+          }
+        }),
+      ),
+      (
         &[KeywordConvert, KeywordTo, KeywordCharacterSet],
         SyntaxDispatchEntry::handler(
           20,

@@ -7,9 +7,8 @@ fn postgres__create_type__domain__should_parse() {
     PostgresDialect,
     "CREATE DOMAIN positive_int AS INTEGER CHECK (VALUE > 0)",
     r#"(ErrorNode
-  (KeywordCreate "CREATE")
   (Whitespace " ")
-  (Identifier "DOMAIN")
+  (KeywordDomain "DOMAIN")
   (Whitespace " ")
   (Identifier "positive_int")
   (Whitespace " ")

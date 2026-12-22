@@ -1,3 +1,7 @@
+//! Backbone parsing methods for `CREATE SEQUENCE`
+//!
+//! Every public method here corresponds to an overrideable hook on [`DialectParser`](crate::base_dialect::DialectParser)
+
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
 use crate::types::SyntaxDispatchTable;
@@ -38,6 +42,10 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateSequenceStatement);
   }
 
+
+
+  /* Config-driven positions */
+
   /// [Backbone] Parse prefix modifiers before `SEQUENCE`, e.g `OR REPLACE`, `TEMP`, `UNLOGGED`
   #[inline]
   pub fn parse_create_sequence_prefix_modifier<D: DialectParser>(
@@ -46,6 +54,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse postfix modifiers after `SEQUENCE`, e.g `IF NOT EXISTS`
   #[inline]
@@ -56,6 +65,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Backbone] Parse sequence properties, e.g `AS BIGINT`, `START WITH 1`, `CACHE 20`
   #[inline]
   pub fn parse_create_sequence_properties<D: DialectParser>(
@@ -65,6 +75,10 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+
+
+  /* Dispatch handlers */
+
   /// [Dispatch handler] `AS data_type`
   #[inline]
   pub(crate) fn parse_sequence_as_type<D: DialectParser>(&mut self) {
@@ -72,6 +86,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // AS
     D::parse_data_type(self);
   }
+
 
   /// [Dispatch handler] `START WITH [=] n`
   #[inline]
@@ -82,6 +97,7 @@ impl ParserContext<'_> {
     D::parse_expression(self);
   }
 
+
   /// [Dispatch handler] `CACHE n`
   #[inline]
   pub(crate) fn parse_sequence_cache<D: DialectParser>(&mut self) {
@@ -89,6 +105,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // CACHE
     D::parse_expression(self);
   }
+
 
   /// [Dispatch handler] `NO <option>` (e.g `NO MINVALUE`, `NO MAXVALUE`, `NO CYCLE`)
   #[inline]
@@ -115,6 +132,7 @@ impl ParserContext<'_> {
     }
   }
 
+
   /// [Dispatch handler] `INCREMENT [BY | =] n`
   #[inline]
   pub(crate) fn parse_sequence_increment<D: DialectParser>(&mut self) {
@@ -126,6 +144,7 @@ impl ParserContext<'_> {
     D::parse_expression(self);
   }
 
+
   /// [Dispatch handler] `MINVALUE n`
   #[inline]
   pub(crate) fn parse_sequence_minvalue<D: DialectParser>(&mut self) {
@@ -133,6 +152,7 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // MINVALUE
     D::parse_expression(self);
   }
+
 
   /// [Dispatch handler] `MAXVALUE n`
   #[inline]
@@ -142,12 +162,14 @@ impl ParserContext<'_> {
     D::parse_expression(self);
   }
 
+
   /// [Dispatch handler] `CYCLE`
   #[inline]
   pub(crate) fn parse_sequence_cycle<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCycle));
     self.eat_next_significant_token::<D>(); // CYCLE
   }
+
 
   /// [Dispatch handler] `OWNED BY col_reference`
   #[inline]

@@ -37,12 +37,12 @@ impl ParserContext<'_> {
     // [2] postfix modifiers
     D::parse_create_index_postfix_modifier(self);
 
-    // Optional index name (may be omitted for anonymous indexes)
+    // Optional index name (may be omitted for anonymous indexes, may be schema-qualified)
     if !matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordOn | OreqlSyntaxKind::KeywordUsing
     ) {
-      D::parse_identifier(self);
+      D::parse_name_reference(self);
     }
 
     // Post-name / pre-ON properties via dispatch table, e.g MySQL `USING method`
@@ -71,7 +71,7 @@ impl ParserContext<'_> {
     // Post-ON / pre-column-list properties via dispatch table, e.g PostgreSQL `USING method`
     D::parse_create_index_post_on(self);
 
-    // Parenthesized column list wrapped in OrderedExpression items
+    // Parse parenthesized column list wrapped in OrderedExpression items
     if self.expect::<D>(
       OreqlSyntaxKind::LParen,
       OreqlDiagnosticKind::ExpectedToken { expected: "(" },
@@ -82,18 +82,26 @@ impl ParserContext<'_> {
         {
           break;
         }
+
+        // Start an ordered expression for this index column
         self.builder.start_node();
+
+        // Column expression (may be a simple identifier or a complex expression)
         D::parse_expression(self);
+
         // Optional COLLATE collation_name
         if self.eat_if::<D>(OreqlSyntaxKind::KeywordCollate) {
           D::parse_identifier(self);
         }
+
         // Dialect-specific post-column modifier (e.g PostgreSQL operator class)
         D::parse_create_index_post_column(self);
-        // Optional ASC/DESC
+
+        // Optional ASC/DESC ordering
         if !self.eat_if::<D>(OreqlSyntaxKind::KeywordAsc) {
           self.eat_if::<D>(OreqlSyntaxKind::KeywordDesc);
         }
+
         // Optional NULLS FIRST/LAST
         if self.eat_if::<D>(OreqlSyntaxKind::KeywordNulls) {
           if matches!(
@@ -113,7 +121,8 @@ impl ParserContext<'_> {
           }
         }
         self.builder.finish_node(OreqlSyntaxKind::OrderedExpression);
-        // Recover unexpected tokens inside index column list to next , or )
+
+        // Recover unexpected tokens inside index column list to next comma or paren
         if !matches!(
           self.next_significant_kind::<D>(),
           OreqlSyntaxKind::Comma
@@ -124,10 +133,13 @@ impl ParserContext<'_> {
         ) {
           self.synchronize_index_column_item::<D>();
         }
+        // Advance past comma separator or break
         if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
           break;
         }
       }
+
+      // Expect closing paren
       self.expect::<D>(
         OreqlSyntaxKind::RParen,
         OreqlDiagnosticKind::ExpectedToken { expected: ")" },
@@ -142,6 +154,7 @@ impl ParserContext<'_> {
       .finish_node(OreqlSyntaxKind::CreateIndexStatement);
   }
 
+
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `INDEX`, e.g `UNIQUE`, `FULLTEXT`
@@ -153,6 +166,7 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(modifiers);
   }
 
+
   /// [Dispatch handler] Wrap `token_count` index type modifier tokens in [`OreqlSyntaxKind::IndexTypeModifier`]
   #[inline]
   pub fn parse_index_type_modifier<D: DialectParser>(&mut self, token_count: usize) {
@@ -163,6 +177,7 @@ impl ParserContext<'_> {
     self.builder.finish_node(OreqlSyntaxKind::IndexTypeModifier);
   }
 
+
   /// [Backbone] Parse postfix modifiers after `INDEX`, e.g `CONCURRENTLY`, `IF NOT EXISTS`
   #[inline]
   pub fn parse_create_index_postfix_modifier<D: DialectParser>(
@@ -171,6 +186,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(modifiers);
   }
+
 
   /// [Backbone] Parse post-name / pre-`ON` properties for `CREATE INDEX`, e.g MySQL `USING method`
   #[inline]
@@ -181,11 +197,13 @@ impl ParserContext<'_> {
     self.parse_dispatch::<D>(properties);
   }
 
+
   /// [Backbone] Parse post-`ON table` / pre-column-list properties for `CREATE INDEX`, e.g PostgreSQL `USING method`
   #[inline]
   pub fn parse_create_index_post_on<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// [Backbone] Parse post-body properties after `(cols)`, e.g `WHERE`, `INCLUDE`, `USING`
   #[inline]
@@ -195,6 +213,7 @@ impl ParserContext<'_> {
   ) {
     self.parse_dispatch::<D>(properties);
   }
+
 
   /// Synchronize past unexpected tokens inside `CREATE INDEX (...)` column list until `,` or `)`
   #[inline]

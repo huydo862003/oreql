@@ -10,9 +10,9 @@ fn mysql__create_index__schema_qualified() {
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordIndex "INDEX")
-  (Whitespace " ")
-  (Identifier "mydb")
-  (ErrorNode
+  (DotExpression
+    (Whitespace " ")
+    (Identifier "mydb")
     (Dot ".")
     (Identifier "idx"))
   (Whitespace " ")

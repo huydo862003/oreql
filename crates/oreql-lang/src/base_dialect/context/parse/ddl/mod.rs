@@ -4,7 +4,7 @@ mod drop;
 mod truncate;
 pub use create::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,
-  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig, KeyConstraintFeatures,
+  CreateTableConfig, CreateTableSchemaConfig, KeyConstraintConfig,
   PropertyEqMode, PropertyValueKind, TablePropertyConfig,
 };
 
@@ -29,6 +29,7 @@ pub enum ObjectTargetKind {
   Type,
 }
 
+
 /// Config for dispatch handlers that parse `<object_tokens> [modifiers] target [post]`
 #[derive(Debug, Clone, Copy)]
 pub struct ObjectHandlerConfig {
@@ -50,6 +51,7 @@ impl ParserContext<'_> {
     );
     self.builder.finish_node(OreqlSyntaxKind::IfExistsClause);
   }
+
 
   /// Parse `IF NOT EXISTS` wrapped in [`OreqlSyntaxKind::IfNotExistsClause`]
   #[inline]
