@@ -127,11 +127,45 @@ impl ParserContext<'_> {
     }
   }
 
-  /// [Dispatch handler] `RETURNS type`
+  /// [Dispatch handler] `RETURNS [SETOF] type | RETURNS TABLE (col_defs)`
   #[inline]
   pub(crate) fn parse_routine_returns<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReturns));
     self.eat_next_significant_token::<D>(); // RETURNS
+    // `RETURNS TABLE (col_name type, ...)` - PostgreSQL table-returning function with explicit columns
+    // Only trigger when TABLE is immediately followed by `(` - otherwise fall through to
+    // parse_data_type so that `RETURNS TABLE` without column list (e.g T-SQL) wraps TABLE in DataType
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTable)
+      && self.peek_nth_significant_token::<D>(1).kind == OreqlSyntaxKind::LParen
+    {
+      self.eat_next_significant_token::<D>(); // TABLE
+      self.eat_next_significant_token::<D>(); // (
+      while !matches!(
+        self.next_significant_kind::<D>(),
+        OreqlSyntaxKind::RParen | OreqlSyntaxKind::Eof
+      ) {
+        self.parse_non_cta_column_definition::<D>();
+        if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+          break;
+        }
+      }
+      self.eat_if::<D>(OreqlSyntaxKind::RParen);
+      return;
+    }
+    // `RETURNS SETOF type` - PostgreSQL set-returning function
+    // SETOF is not a keyword, appears as an identifier
+    if matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::Identifier
+    ) {
+      let string = {
+        let peek = self.peek_next_significant_token::<D>();
+        peek.string
+      };
+      if string.get(self.string_pool).eq_ignore_ascii_case(b"SETOF") {
+        self.eat_next_significant_token::<D>(); // SETOF (identifier)
+      }
+    }
     D::parse_data_type(self);
   }
 
@@ -219,6 +253,7 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::base_dialect::DialectParser;
   use crate::base_dialect::context::ParserContext;
@@ -226,7 +261,7 @@ mod tests {
   use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
 
   #[test]
-  fn create_function_returns_language() {
+  fn create_function_returns_language__should_parse() {
     assert_tree!(
       "CREATE FUNCTION f(x INT) RETURNS INT LANGUAGE SQL AS 'SELECT x + 1'",
       r#"(CreateFunctionStatement
@@ -259,7 +294,7 @@ mod tests {
   }
 
   #[test]
-  fn create_or_replace_function() {
+  fn create_or_replace_function__should_parse() {
     assert_tree!(
       "CREATE OR REPLACE FUNCTION f() RETURNS VOID LANGUAGE plpgsql AS 'BEGIN NULL; END;'",
       r#"(CreateFunctionStatement
@@ -291,7 +326,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function() {
+  fn create_function__should_parse() {
     assert_tree!(
       "CREATE FUNCTION f() RETURNS INT LANGUAGE SQL AS 'SELECT 1'",
       r#"(CreateFunctionStatement
@@ -319,7 +354,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function_begin_with_nested_case_end() {
+  fn create_function_begin_with_nested_case_end__should_parse() {
     assert_tree!(
       "CREATE FUNCTION f() RETURNS INT AS BEGIN SELECT CASE WHEN 1 THEN 2 END; END",
       r#"(CreateFunctionStatement
@@ -360,7 +395,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function_unclosed_begin_emits_diagnostic() {
+  fn create_function_unclosed_begin__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("CREATE FUNCTION f() RETURNS INT AS BEGIN SELECT 1");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
@@ -375,7 +410,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function_if_not_exists_default_param_direct_begin() {
+  fn create_function_if_not_exists_default_param_direct_begin__should_parse() {
     assert_tree!(
       "CREATE FUNCTION IF NOT EXISTS f(x INT DEFAULT 0) RETURNS INT BEGIN SELECT x; END",
       r#"(CreateFunctionStatement
@@ -421,7 +456,7 @@ mod tests {
   }
 
   #[test]
-  fn create_function_invalid_as_body_emits_single_diagnostic() {
+  fn create_function_invalid_as_body_emits_single_diagnostic__should_parse() {
     let pool = OreqlStringPool::new("CREATE FUNCTION f() RETURNS INT AS 123");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__abs__should_parse() {
+fn tsql__abs__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ABS(-5)",
@@ -18,7 +18,7 @@ fn tsql__expressions__abs__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__power__should_parse() {
+fn tsql__power__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "POWER(2, 3)",

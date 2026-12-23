@@ -27,7 +27,7 @@ fn sqlite__create_table__without_rowid_and_strict__should_parse() {
     (Identifier "v")
     (DataType
       (Whitespace " ")
-      (KeywordVarbinary "BLOB")))
+      (KeywordBlob "BLOB")))
   (RParen ")")
   (WithoutRowidProperty
     (Whitespace " ")
@@ -109,7 +109,7 @@ fn sqlite__create_table__without_rowid_and_strict_no_comma__should_parse() {
 }
 
 #[test]
-fn sqlite__create_table__post_schema_leading_comma__should_recover() {
+fn sqlite__create_table__post_schema_leading_comma__should_recover__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE kv (k TEXT PRIMARY KEY), STRICT",
@@ -138,7 +138,7 @@ fn sqlite__create_table__post_schema_leading_comma__should_recover() {
 }
 
 #[test]
-fn sqlite__create_table__post_schema_trailing_comma__should_recover() {
+fn sqlite__create_table__post_schema_trailing_comma__should_recover__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE kv (k TEXT PRIMARY KEY) WITHOUT ROWID,",
@@ -170,7 +170,7 @@ fn sqlite__create_table__post_schema_trailing_comma__should_recover() {
 }
 
 #[test]
-fn sqlite__create_table__post_schema_double_comma__should_recover() {
+fn sqlite__create_table__post_schema_double_comma__should_recover__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE kv (k TEXT PRIMARY KEY) WITHOUT ROWID,, STRICT",

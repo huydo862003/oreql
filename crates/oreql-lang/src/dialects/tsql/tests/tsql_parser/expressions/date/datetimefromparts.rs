@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__datetimefromparts__should_parse() {
+fn tsql__datetimefromparts__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATETIMEFROMPARTS(2026, 12, 17, 23, 40, 0, 0)",

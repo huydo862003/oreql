@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with FOR EACH ROW clause
 #[test]
-fn sqlite__for_each_row() {
+fn sqlite__create_trigger__for_each_row__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr AFTER INSERT ON t FOR EACH ROW BEGIN SELECT 1; END",

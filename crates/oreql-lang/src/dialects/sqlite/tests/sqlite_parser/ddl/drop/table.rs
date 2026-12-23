@@ -4,7 +4,7 @@ use super::*;
 
 /// DROP TABLE removes a table
 #[test]
-fn sqlite__drop_table() {
+fn sqlite__drop_table__basic__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP TABLE t",
@@ -21,7 +21,7 @@ fn sqlite__drop_table() {
 
 /// DROP TABLE IF EXISTS with existence guard
 #[test]
-fn sqlite__drop_table_if_exists() {
+fn sqlite__drop_table__if_exists__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP TABLE IF EXISTS t",

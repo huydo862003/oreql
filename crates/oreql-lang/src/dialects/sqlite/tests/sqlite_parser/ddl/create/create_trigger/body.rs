@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with INSERT body statement
 #[test]
-fn sqlite__create_trigger_statement__with_insert_body__should_parse() {
+fn sqlite__create_trigger__create_trigger_statement__with_insert_body__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER log_insert AFTER INSERT ON users BEGIN INSERT INTO audit_log (user_id) VALUES (NEW.id) END",
@@ -49,7 +49,8 @@ fn sqlite__create_trigger_statement__with_insert_body__should_parse() {
 
 /// CREATE TRIGGER with UPDATE body statement and WHEN clause
 #[test]
-fn sqlite__create_trigger_statement__with_update_body_and_when_clause__should_parse() {
+fn sqlite__create_trigger__create_trigger_statement__with_update_body_and_when_clause__should_parse()
+ {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER check_balance BEFORE UPDATE OF balance ON accounts WHEN NEW.balance < 0 BEGIN UPDATE accounts SET balance = 0 WHERE id = NEW.id END",

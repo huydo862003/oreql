@@ -1,13 +1,31 @@
 use super::*;
 
 #[test]
-fn base__drop_trigger__should_parse() {
+fn base__drop_trigger__basic__should_parse() {
   assert_tree!(
     "DROP TRIGGER trg",
     r#"(DropTriggerStatement
   (KeywordDrop "DROP")
   (Whitespace " ")
   (KeywordTrigger "TRIGGER")
+  (Whitespace " ")
+  (Identifier "trg"))"#
+  );
+}
+
+#[test]
+fn base__drop_trigger__if_exists__should_parse() {
+  assert_tree!(
+    "DROP TRIGGER IF EXISTS trg",
+    r#"(DropTriggerStatement
+  (KeywordDrop "DROP")
+  (Whitespace " ")
+  (KeywordTrigger "TRIGGER")
+  (IfExistsClause
+    (Whitespace " ")
+    (KeywordIf "IF")
+    (Whitespace " ")
+    (KeywordExists "EXISTS"))
   (Whitespace " ")
   (Identifier "trg"))"#
   );

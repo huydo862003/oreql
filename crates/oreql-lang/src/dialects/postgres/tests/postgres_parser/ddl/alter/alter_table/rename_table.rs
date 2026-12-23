@@ -12,11 +12,12 @@ fn postgres__alter_table__rename_table__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "new_name"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "new_name")))"#
   );
 }

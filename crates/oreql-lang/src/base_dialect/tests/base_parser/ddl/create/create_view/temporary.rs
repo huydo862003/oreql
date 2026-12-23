@@ -7,7 +7,7 @@ fn base__create_view__with_temporary__should_parse() {
     r#"(CreateViewStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
-  (KeywordTemporary "TEMP")
+  (KeywordTemp "TEMP")
   (Whitespace " ")
   (KeywordView "VIEW")
   (Whitespace " ")

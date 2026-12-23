@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__commit__should_parse() {
+fn oracle__transaction__commit__should_parse() {
   assert_tree!(
     OracleDialect,
     "COMMIT",

@@ -45,7 +45,7 @@ fn tsql__create_index__filtered_with_options_on_filegroup__should_parse() {
     (Whitespace " ")
     (LParen "(")
     (BinaryExpression
-      (Identifier "ONLINE")
+      (KeywordOnline "ONLINE")
       (Operator
         (Whitespace " ")
         (Eq "="))

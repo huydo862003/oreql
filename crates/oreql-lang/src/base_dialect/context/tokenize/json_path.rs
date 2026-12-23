@@ -109,13 +109,13 @@ impl ParserContext<'_> {
   /// Peek the next non-whitespace JSONPath token without consuming it
   #[inline]
   pub fn peek_next_significant_json_path_token<D: DialectParser>(&mut self) -> &PeekResult {
-    let mut i = 0;
+    let mut offset = 0;
     loop {
-      let kind = self.peek_nth_json_path_token::<D>(i).kind;
+      let kind = self.peek_nth_json_path_token::<D>(offset).kind;
       if kind != OreqlSyntaxKind::Whitespace {
-        return &self.peek_cache.for_mode(PeekMode::JsonPath)[i];
+        return &self.peek_cache.for_mode(PeekMode::JsonPath)[offset];
       }
-      i += 1;
+      offset += 1;
     }
   }
 

@@ -193,6 +193,10 @@ impl ParserContext<'_> {
       // Parse one Privilege entry
       self.builder.start_node();
       self.eat_next_significant_token::<D>(); // keyword or identifier
+      // `ALL PRIVILEGES` is a compound privilege - consume PRIVILEGES after ALL
+      if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPrivileges) {
+        self.eat_next_significant_token::<D>();
+      }
       // Optional column list on a privilege, e.g `SELECT (a, b)`
       if self.next_significant_kind::<D>() == OreqlSyntaxKind::LParen {
         self.parse_parenthesized_identifier_list::<D>();
@@ -238,6 +242,8 @@ impl ParserContext<'_> {
           D::parse_identifier(self);
         }
       }
+      // Dialect-specific suffix after grantee name, e.g Redshift `NAMESPACE 'ns_id'`
+      D::parse_grant_grantee_suffix(self);
       self.builder.finish_node(OreqlSyntaxKind::Grantee);
       // Comma between grantees sits flat in GranteeList, outside Grantee
       if !self.eat_if::<D>(OreqlSyntaxKind::Comma) {
@@ -249,6 +255,7 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::base_dialect::DialectParser;
   use crate::base_dialect::context::ParserContext;
@@ -256,7 +263,7 @@ mod tests {
   use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
 
   #[test]
-  fn grant_all_on_table() {
+  fn grant_all_on_table__should_parse() {
     assert_tree!(
       "GRANT ALL ON t TO admin",
       r#"(GrantStatement
@@ -280,7 +287,7 @@ mod tests {
   }
 
   #[test]
-  fn grant_role_to_multiple_users() {
+  fn grant_role_to_multiple_users__should_parse() {
     assert_tree!(
       "GRANT analyst TO alice, bob",
       r#"(GrantStatement
@@ -303,7 +310,7 @@ mod tests {
   }
 
   #[test]
-  fn revoke_select_on_table() {
+  fn revoke_select_on_table__should_parse() {
     assert_tree!(
       "REVOKE SELECT ON TABLE t FROM guest CASCADE",
       r#"(RevokeStatement
@@ -332,7 +339,7 @@ mod tests {
   }
 
   #[test]
-  fn grant_column_privileges_with_grant_option() {
+  fn grant_column_privileges_with_grant_option__should_parse() {
     assert_tree!(
       "GRANT SELECT (a, b) ON TABLE t TO 'alice'@'localhost' WITH GRANT OPTION",
       r#"(GrantStatement
@@ -373,7 +380,7 @@ mod tests {
   }
 
   #[test]
-  fn revoke_grant_option_for_schema_cascade() {
+  fn revoke_grant_option_for_schema_cascade__should_parse() {
     assert_tree!(
       "REVOKE GRANT OPTION FOR SELECT ON SCHEMA s FROM user1 CASCADE",
       r#"(RevokeStatement
@@ -408,7 +415,7 @@ mod tests {
   }
 
   #[test]
-  fn grant_missing_to_emits_diagnostic() {
+  fn grant_missing_to__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("GRANT SELECT ON t");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
@@ -423,7 +430,7 @@ mod tests {
   }
 
   #[test]
-  fn grant_empty_privileges_emits_diagnostic() {
+  fn grant_empty_privileges__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("GRANT TO u");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);

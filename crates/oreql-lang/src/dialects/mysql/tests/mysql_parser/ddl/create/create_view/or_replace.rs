@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__create_or_replace_view__should_parse() {
+fn mysql__create_view__or_replace__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE OR REPLACE VIEW v AS SELECT 1",

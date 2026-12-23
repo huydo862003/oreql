@@ -9,7 +9,7 @@ fn mysql__regex__regexp__should_parse() {
     r#"(RlikeExpression
   (Identifier "name")
   (Whitespace " ")
-  (KeywordRlike "REGEXP")
+  (KeywordRegexp "REGEXP")
   (StringLiteral
     (Whitespace " ")
     (String "'^A'")))"#
@@ -27,7 +27,7 @@ fn mysql__regex__not_regexp__should_parse() {
   (Whitespace " ")
   (KeywordNot "NOT")
   (Whitespace " ")
-  (KeywordRlike "REGEXP")
+  (KeywordRegexp "REGEXP")
   (StringLiteral
     (Whitespace " ")
     (String "'^A'")))"#

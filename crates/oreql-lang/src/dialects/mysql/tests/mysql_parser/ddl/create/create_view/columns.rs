@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE VIEW with column list
 #[test]
-fn mysql__create_view_with_columns() {
+fn mysql__create_view__with_columns__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE VIEW v (a, b) AS SELECT 1, 2",

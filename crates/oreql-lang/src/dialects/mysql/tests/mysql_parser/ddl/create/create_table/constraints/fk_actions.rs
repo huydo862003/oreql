@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with REFERENCES ON DELETE CASCADE
 #[test]
-fn mysql__fk_on_delete_cascade() {
+fn mysql__create_table__fk_on_delete_cascade__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (a INT REFERENCES s(id) ON DELETE CASCADE)",
@@ -41,7 +41,7 @@ fn mysql__fk_on_delete_cascade() {
 
 /// CREATE TABLE with REFERENCES ON UPDATE SET NULL
 #[test]
-fn mysql__fk_on_update_set_null() {
+fn mysql__create_table__fk_on_update_set_null__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (a INT REFERENCES s(id) ON UPDATE SET NULL)",

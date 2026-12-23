@@ -11,17 +11,19 @@ fn oracle__alter_table__drop_not_null__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (KeywordA "a")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordNull "NULL"))"#
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (KeywordA "a")
+    (AlterColumnDropNotNull
+      (Whitespace " ")
+      (KeywordDrop "DROP")
+      (Whitespace " ")
+      (KeywordNot "NOT")
+      (Whitespace " ")
+      (KeywordNull "NULL"))))"#
   );
 }

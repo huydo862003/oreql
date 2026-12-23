@@ -142,7 +142,7 @@ fn sqlite__select_statement__with_collate_in_where__should_parse() {
 
 /// SELECT with WHERE clause filtering rows
 #[test]
-fn sqlite__select_with_where() {
+fn sqlite__select__with_where__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t WHERE a > 1",

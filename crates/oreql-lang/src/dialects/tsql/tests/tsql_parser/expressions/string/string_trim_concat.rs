@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__concat__should_parse() {
+fn tsql__concat__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CONCAT(first_name, ' ', last_name)",
@@ -21,7 +21,7 @@ fn tsql__expressions__concat__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__trim_leading_from__should_parse() {
+fn tsql__trim_leading_from__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRIM(LEADING '0' FROM code)",
@@ -42,7 +42,7 @@ fn tsql__expressions__trim_leading_from__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__ltrim_chars__should_parse() {
+fn tsql__ltrim_chars__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LTRIM(code, '0')",

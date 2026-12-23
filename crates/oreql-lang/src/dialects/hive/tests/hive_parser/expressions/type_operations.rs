@@ -14,7 +14,7 @@ fn hive__cast__to_string__should_parse() {
     (KeywordAs "AS")
     (DataType
       (Whitespace " ")
-      (KeywordText "STRING")))
+      (KeywordString "STRING")))
   (RParen ")"))"#
   );
 }
@@ -86,7 +86,7 @@ fn hive__cast__to_decimal__should_parse() {
 }
 
 #[test]
-fn hive__nested_cast__should_parse() {
+fn hive__nested_cast__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "CAST(CAST(x AS INT) AS VARCHAR(100))",
@@ -120,7 +120,7 @@ fn hive__nested_cast__should_parse() {
 }
 
 #[test]
-fn hive__coalesce_multi__should_parse() {
+fn hive__coalesce_multi__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "COALESCE(a, b, c, 0)",

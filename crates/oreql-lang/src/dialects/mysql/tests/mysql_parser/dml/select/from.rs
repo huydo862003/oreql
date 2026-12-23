@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT from a table with alias
 #[test]
-fn mysql__select_statement__with_aliased_table_in_from__should_parse() {
+fn mysql__select__with_aliased_table_in_from__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT t.a FROM t AS alias",
@@ -31,7 +31,7 @@ fn mysql__select_statement__with_aliased_table_in_from__should_parse() {
 
 /// SELECT from a subquery in FROM clause
 #[test]
-fn mysql__select_statement__with_subquery_in_from__should_parse() {
+fn mysql__select__with_subquery_in_from__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM (SELECT a FROM t) AS sub",

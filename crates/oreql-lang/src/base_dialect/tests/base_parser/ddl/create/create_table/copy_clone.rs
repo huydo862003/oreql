@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn base__create_table_like() {
+fn base__create_table__like__should_parse() {
   assert_tree!(
     "CREATE TABLE t LIKE other",
     r#"(CreateTableStatement
@@ -19,7 +19,7 @@ fn base__create_table_like() {
 }
 
 #[test]
-fn base__create_table_like_including_excluding() {
+fn base__create_table__like_including_excluding__should_parse() {
   assert_tree!(
     "CREATE TABLE t LIKE other INCLUDING DEFAULTS EXCLUDING CONSTRAINTS",
     r#"(CreateTableStatement
@@ -40,12 +40,12 @@ fn base__create_table_like_including_excluding() {
     (Whitespace " ")
     (KeywordExcluding "EXCLUDING")
     (Whitespace " ")
-    (Identifier "CONSTRAINTS")))"#
+    (KeywordConstraints "CONSTRAINTS")))"#
   );
 }
 
 #[test]
-fn base__create_table_shallow_clone_and_copy() {
+fn base__create_table__shallow_clone_and_copy__should_parse() {
   assert_tree!(
     "CREATE TABLE t SHALLOW CLONE other",
     r#"(CreateTableStatement
@@ -80,7 +80,7 @@ fn base__create_table_shallow_clone_and_copy() {
 }
 
 #[test]
-fn base__create_table_as_table_reference() {
+fn base__create_table__as_table_reference__should_parse() {
   assert_tree!(
     "CREATE TABLE t AS other",
     r#"(CreateTableStatement
@@ -97,7 +97,7 @@ fn base__create_table_as_table_reference() {
 }
 
 #[test]
-fn base__create_table_like_parenthesized() {
+fn base__create_table__like_parenthesized__should_parse() {
   assert_tree!(
     "CREATE TABLE t LIKE (other)",
     r#"(CreateTableStatement
@@ -118,7 +118,7 @@ fn base__create_table_like_parenthesized() {
 }
 
 #[test]
-fn base__create_table_as_table_and_bare_table() {
+fn base__create_table__as_table_and_bare_table__should_parse() {
   assert_tree!(
     "CREATE TABLE t AS TABLE other",
     r#"(CreateTableStatement
@@ -153,7 +153,7 @@ fn base__create_table_as_table_and_bare_table() {
 }
 
 #[test]
-fn base__create_table_as_clone_of_and_deep_clone() {
+fn base__create_table__as_clone_of_and_deep_clone__should_parse() {
   assert_tree!(
     "CREATE TABLE t AS CLONE OF other",
     r#"(CreateTableStatement
@@ -193,8 +193,50 @@ fn base__create_table_as_clone_of_and_deep_clone() {
   );
 }
 
+/// CREATE TABLE AS SELECT: materialize a query result as a new table (CTAS)
 #[test]
-fn base__create_table_with_data_and_with_no_data() {
+fn base__create_table__as_select__should_parse() {
+  assert_tree!(
+    "CREATE TABLE archived AS SELECT * FROM orders WHERE status = 'closed'",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "archived")
+  (Whitespace " ")
+  (KeywordAs "AS")
+  (SelectStatement
+    (SelectClause
+      (Whitespace " ")
+      (KeywordSelect "SELECT")
+      (SelectExpressionList
+        (StarExpression
+          (Whitespace " ")
+          (Star "*"))))
+    (FromClause
+      (Whitespace " ")
+      (KeywordFrom "FROM")
+      (TableExpression
+        (Whitespace " ")
+        (Identifier "orders")))
+    (WhereClause
+      (Whitespace " ")
+      (KeywordWhere "WHERE")
+      (BinaryExpression
+        (Whitespace " ")
+        (Identifier "status")
+        (Operator
+          (Whitespace " ")
+          (Eq "="))
+        (StringLiteral
+          (Whitespace " ")
+          (String "'closed'"))))))"#
+  );
+}
+
+#[test]
+fn base__create_table__with_data_and_with_no_data__should_parse() {
   assert_tree!(
     "CREATE TABLE t AS other WITH NO DATA",
     r#"(CreateTableStatement

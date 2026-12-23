@@ -11,23 +11,24 @@ fn tsql__alter_table__alter_column__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "c")
-  (DataType
+  (AlterTableAlterColumnClause
     (Whitespace " ")
-    (KeywordVarchar "VARCHAR")
-    (DataTypeParameter
-      (LParen "(")
-      (NumberLiteral
-        (Number "50"))
-      (RParen ")")))
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordNull "NULL"))"#
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "c")
+    (DataType
+      (Whitespace " ")
+      (KeywordVarchar "VARCHAR")
+      (DataTypeParameter
+        (LParen "(")
+        (NumberLiteral
+          (Number "50"))
+        (RParen ")")))
+    (Whitespace " ")
+    (KeywordNot "NOT")
+    (Whitespace " ")
+    (KeywordNull "NULL")))"#
   );
 }

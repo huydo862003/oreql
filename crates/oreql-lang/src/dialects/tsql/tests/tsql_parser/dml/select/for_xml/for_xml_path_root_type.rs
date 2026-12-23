@@ -29,7 +29,7 @@ fn tsql__select__for_xml_path_root_type__should_parse() {
     (Whitespace " ")
     (KeywordXml "XML")
     (Whitespace " ")
-    (Identifier "PATH")
+    (KeywordPath "PATH")
     (LParen "(")
     (StringLiteral
       (String "'row'"))

@@ -1,11 +1,7 @@
-mod bulk;
-mod exec;
 mod for_clauses;
 mod query_hints;
 mod service_broker;
 
-pub use bulk::*;
-pub use exec::*;
 pub use for_clauses::*;
 pub use query_hints::*;
 pub use service_broker::*;

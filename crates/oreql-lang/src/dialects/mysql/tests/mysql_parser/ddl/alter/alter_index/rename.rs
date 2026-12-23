@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER INDEX RENAME TO for renaming an index
 #[test]
-fn mysql__alter_index__rename() {
+fn mysql__alter_index__rename__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER INDEX idx RENAME TO newidx",
@@ -12,11 +12,12 @@ fn mysql__alter_index__rename() {
   (KeywordIndex "INDEX")
   (Whitespace " ")
   (Identifier "idx")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "newidx"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "newidx")))"#
   );
 }

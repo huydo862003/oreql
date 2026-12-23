@@ -91,7 +91,7 @@ fn sqlite__arithmetic__with_modulo__should_parse() {
 }
 
 #[test]
-fn sqlite__arithmetic_precedence__should_parse() {
+fn sqlite__arithmetic_precedence__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "a + b * c - d / e",

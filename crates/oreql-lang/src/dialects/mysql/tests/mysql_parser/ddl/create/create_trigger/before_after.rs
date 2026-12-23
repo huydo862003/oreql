@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with AFTER UPDATE timing and event
 #[test]
-fn mysql__create_trigger__after_update() {
+fn mysql__create_trigger__after_update__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TRIGGER trg AFTER UPDATE ON t FOR EACH ROW BEGIN SELECT 1; END",

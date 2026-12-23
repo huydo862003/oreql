@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__explain_plan_for__should_parse() {
+fn oracle__explain__plan_for__should_parse() {
   assert_tree!(
     OracleDialect,
     "EXPLAIN PLAN FOR SELECT * FROM emp",

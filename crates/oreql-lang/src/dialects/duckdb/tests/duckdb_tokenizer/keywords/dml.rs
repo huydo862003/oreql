@@ -55,7 +55,7 @@ fn duckdb__tokenizer__keywords__sample__should_tokenize() {
 (Whitespace " ")
 (KeywordSample "SAMPLE")
 (Whitespace " ")
-(KeywordTablesample "TABLESAMPLE")
+(KeywordTableSample "TABLESAMPLE")
 (Whitespace " ")
 (KeywordReservoir "RESERVOIR")
 (Whitespace " ")

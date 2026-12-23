@@ -1,12 +1,8 @@
 use super::*;
-mod cte_delete;
-mod cte_update;
-mod delete_join;
-mod delete_top_output;
+
+mod delete;
 mod insert;
 mod merge;
 mod select;
 mod subqueries;
-mod update_compound_assign;
-mod update_from_output;
-mod update_top;
+mod update;

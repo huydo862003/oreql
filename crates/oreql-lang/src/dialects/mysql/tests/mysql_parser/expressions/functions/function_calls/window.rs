@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__expression__window_row_number__should_parse() {
+fn mysql__window_row_number__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "ROW_NUMBER() OVER (PARTITION BY dept ORDER BY sal)",
@@ -30,7 +30,7 @@ fn mysql__expression__window_row_number__should_parse() {
 }
 
 #[test]
-fn mysql__dense_rank__should_parse() {
+fn mysql__dense_rank__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "DENSE_RANK() OVER (PARTITION BY dept ORDER BY sal DESC)",
@@ -62,7 +62,7 @@ fn mysql__dense_rank__should_parse() {
 }
 
 #[test]
-fn mysql__ntile__should_parse() {
+fn mysql__ntile__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "NTILE(4) OVER (ORDER BY sal)",
@@ -88,7 +88,7 @@ fn mysql__ntile__should_parse() {
 }
 
 #[test]
-fn mysql__lag__should_parse() {
+fn mysql__lag__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "LAG(sal, 1) OVER (ORDER BY hire_date)",
@@ -117,7 +117,7 @@ fn mysql__lag__should_parse() {
 }
 
 #[test]
-fn mysql__first_value__should_parse() {
+fn mysql__first_value__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "FIRST_VALUE(col) OVER (PARTITION BY grp ORDER BY ord)",
@@ -147,7 +147,7 @@ fn mysql__first_value__should_parse() {
 }
 
 #[test]
-fn mysql__nth_value__should_parse() {
+fn mysql__nth_value__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "NTH_VALUE(col, 2) OVER (ORDER BY ord)",
@@ -176,7 +176,7 @@ fn mysql__nth_value__should_parse() {
 }
 
 #[test]
-fn mysql__last_value__should_parse() {
+fn mysql__last_value__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "LAST_VALUE(col) OVER (PARTITION BY grp ORDER BY ord)",
@@ -206,7 +206,7 @@ fn mysql__last_value__should_parse() {
 }
 
 #[test]
-fn mysql__range_between__should_parse() {
+fn mysql__range_between__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "SUM(x) OVER (PARTITION BY dept ORDER BY sal RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
@@ -251,7 +251,7 @@ fn mysql__range_between__should_parse() {
 }
 
 #[test]
-fn mysql__cume_dist__should_parse() {
+fn mysql__cume_dist__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CUME_DIST() OVER (ORDER BY sal)",
@@ -275,7 +275,7 @@ fn mysql__cume_dist__should_parse() {
 }
 
 #[test]
-fn mysql__percent_rank__should_parse() {
+fn mysql__percent_rank__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "PERCENT_RANK() OVER (ORDER BY sal)",

@@ -25,7 +25,7 @@ fn postgres__create_table__if_not_exists__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }

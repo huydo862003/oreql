@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__db_id__should_parse() {
+fn tsql__db_id__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DB_ID('app_db')",
@@ -15,7 +15,7 @@ fn tsql__expressions__db_id__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__schema_id__should_parse() {
+fn tsql__schema_id__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SCHEMA_ID('dbo')",

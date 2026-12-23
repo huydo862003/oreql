@@ -2,7 +2,7 @@ use super::*;
 
 /// DROP SCHEMA removes a schema
 #[test]
-fn mysql__drop_schema__basic() {
+fn mysql__drop_schema__basic__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP SCHEMA myschema",
@@ -17,7 +17,7 @@ fn mysql__drop_schema__basic() {
 
 /// DROP SCHEMA IF EXISTS with existence guard
 #[test]
-fn mysql__drop_schema__if_exists() {
+fn mysql__drop_schema__if_exists__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP SCHEMA IF EXISTS myschema",

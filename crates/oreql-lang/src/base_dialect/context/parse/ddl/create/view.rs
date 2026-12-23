@@ -155,6 +155,7 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::base_dialect::DialectParser;
   use crate::base_dialect::context::ParserContext;
@@ -162,7 +163,7 @@ mod tests {
   use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
 
   #[test]
-  fn create_view() {
+  fn create_view__should_parse() {
     assert_tree!(
       "CREATE VIEW v AS SELECT * FROM t",
       r#"(CreateViewStatement
@@ -191,7 +192,7 @@ mod tests {
   }
 
   #[test]
-  fn create_or_replace_view() {
+  fn create_or_replace_view__should_parse() {
     assert_tree!(
       "CREATE OR REPLACE VIEW v AS SELECT 1",
       r#"(CreateViewStatement
@@ -218,7 +219,7 @@ mod tests {
   }
 
   #[test]
-  fn create_temp_view_if_not_exists() {
+  fn create_temp_view_if_not_exists__should_parse() {
     assert_tree!(
       "CREATE TEMPORARY VIEW IF NOT EXISTS v (a, b) AS SELECT 1, 2",
       r#"(CreateViewStatement
@@ -261,7 +262,7 @@ mod tests {
   }
 
   #[test]
-  fn create_view_columns() {
+  fn create_view_columns__should_parse() {
     assert_tree!(
       "CREATE VIEW v (a, b) AS SELECT 1, 2",
       r#"(CreateViewStatement
@@ -295,7 +296,7 @@ mod tests {
   }
 
   #[test]
-  fn create_view_missing_as_emits_diagnostic() {
+  fn create_view_missing_as__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("CREATE VIEW v SELECT 1");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
@@ -310,7 +311,7 @@ mod tests {
   }
 
   #[test]
-  fn create_view_with_post_name_options() {
+  fn create_view_with_post_name_options__should_parse() {
     assert_tree!(
       "CREATE VIEW v (a) WITH (security_barrier = true) AS SELECT 1",
       r#"(CreateViewStatement

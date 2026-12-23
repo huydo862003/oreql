@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__hierarchyid_getlevel__should_parse() {
+fn tsql__hierarchyid_getlevel__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "node.GetLevel()",
@@ -16,7 +16,7 @@ fn tsql__expressions__hierarchyid_getlevel__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__hierarchyid_isdescendantof__should_parse() {
+fn tsql__hierarchyid_isdescendantof__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "node.IsDescendantOf(@root)",

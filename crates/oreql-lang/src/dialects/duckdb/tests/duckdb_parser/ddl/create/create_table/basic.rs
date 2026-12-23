@@ -17,7 +17,7 @@ fn duckdb__create_table__basic__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
@@ -53,7 +53,7 @@ fn duckdb__create_table__if_not_exists__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }
@@ -78,7 +78,7 @@ fn duckdb__create_table__schema_qualified__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }
@@ -102,7 +102,7 @@ fn duckdb__create_table__temporary__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }
@@ -128,7 +128,7 @@ fn duckdb__create_table__or_replace__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }

@@ -36,7 +36,7 @@ fn hive__analyze__table_for_columns__should_parse() {
   (Whitespace " ")
   (KeywordFor "FOR")
   (Whitespace " ")
-  (KeywordColumn "COLUMNS")
+  (KeywordColumns "COLUMNS")
   (Whitespace " ")
   (Identifier "id")
   (Comma ",")

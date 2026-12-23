@@ -13,19 +13,20 @@ fn tsql__alter_table__add_default_for_column__should_parse() {
   (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "df_c")
-  (DefaultConstraint
+  (AlterTableAddConstraintClause
     (Whitespace " ")
-    (KeywordDefault "DEFAULT")
-    (NumberLiteral
+    (KeywordConstraint "CONSTRAINT")
+    (Whitespace " ")
+    (Identifier "df_c")
+    (DefaultConstraint
       (Whitespace " ")
-      (Number "0"))
-    (Whitespace " ")
-    (KeywordFor "FOR")
-    (Whitespace " ")
-    (Identifier "c")))"#
+      (KeywordDefault "DEFAULT")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "0"))
+      (Whitespace " ")
+      (KeywordFor "FOR")
+      (Whitespace " ")
+      (Identifier "c"))))"#
   );
 }

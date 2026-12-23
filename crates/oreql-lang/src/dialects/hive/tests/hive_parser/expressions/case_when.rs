@@ -66,7 +66,7 @@ fn hive__case_when__no_else__should_parse() {
 }
 
 #[test]
-fn hive__expression__simple_case__should_parse() {
+fn hive__simple_case__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "CASE x WHEN 1 THEN 'a' ELSE 'b' END",

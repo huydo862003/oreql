@@ -2,7 +2,7 @@ use super::*;
 
 /// UPDATE with RETURNING clause
 #[test]
-fn mysql__update__returning() {
+fn mysql__update__returning__should_parse() {
   assert_tree!(
     MysqlDialect,
     "UPDATE t SET a = 1 RETURNING *",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__is_distinct_from__should_parse() {
+fn tsql__is_distinct_from__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a IS DISTINCT FROM b",
@@ -19,7 +19,7 @@ fn tsql__expressions__is_distinct_from__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__is_not_distinct_from__should_parse() {
+fn tsql__is_not_distinct_from__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a IS NOT DISTINCT FROM b",

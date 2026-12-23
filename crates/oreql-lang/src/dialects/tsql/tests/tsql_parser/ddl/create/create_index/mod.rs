@@ -1,6 +1,7 @@
 use super::*;
 mod advanced_options;
-mod basic_and_composite;
-mod clustered_and_covering_partial;
+mod basic;
+mod clustered;
+mod covering;
 mod filtered_with_options;
 mod include;

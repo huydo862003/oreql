@@ -4,7 +4,7 @@ use super::*;
 
 /// LIKE expression with pattern
 #[test]
-fn sqlite__like_expression() {
+fn sqlite__like_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "x LIKE '%test%'",
@@ -22,7 +22,7 @@ fn sqlite__like_expression() {
 
 /// NOT LIKE expression with pattern
 #[test]
-fn sqlite__not_like_expression() {
+fn sqlite__not_like_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "x NOT LIKE '%test%'",
@@ -42,7 +42,7 @@ fn sqlite__not_like_expression() {
 
 /// LIKE expression with ESCAPE clause
 #[test]
-fn sqlite__like_with_escape() {
+fn sqlite__like_with_escape__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     r#"x LIKE '%test%' ESCAPE '\'"#,

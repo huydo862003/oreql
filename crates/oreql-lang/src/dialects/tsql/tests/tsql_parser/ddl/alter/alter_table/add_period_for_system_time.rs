@@ -14,21 +14,22 @@ fn tsql__alter_table__add_period_for_system_time__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (PeriodForSystemTimeClause
+  (AlterTableAddPeriodClause
     (Whitespace " ")
-    (KeywordPeriod "PERIOD")
-    (Whitespace " ")
-    (KeywordFor "FOR")
-    (Whitespace " ")
-    (KeywordSystemTime "SYSTEM_TIME")
-    (Whitespace " ")
-    (LParen "(")
-    (Identifier "ValidFrom")
-    (Comma ",")
-    (Whitespace " ")
-    (Identifier "ValidTo")
-    (RParen ")")))"#
+    (KeywordAdd "ADD")
+    (PeriodForSystemTimeClause
+      (Whitespace " ")
+      (KeywordPeriod "PERIOD")
+      (Whitespace " ")
+      (KeywordFor "FOR")
+      (Whitespace " ")
+      (KeywordSystemTime "SYSTEM_TIME")
+      (Whitespace " ")
+      (LParen "(")
+      (Identifier "ValidFrom")
+      (Comma ",")
+      (Whitespace " ")
+      (Identifier "ValidTo")
+      (RParen ")"))))"#
   );
 }

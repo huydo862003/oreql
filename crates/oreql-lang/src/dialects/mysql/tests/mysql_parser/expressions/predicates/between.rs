@@ -45,7 +45,7 @@ fn mysql__between__with_not_between_expression__should_parse() {
 }
 
 #[test]
-fn mysql__between_and_compound__should_parse() {
+fn mysql__between_and_compound__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "x BETWEEN 1 AND 10 AND y > 0",

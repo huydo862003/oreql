@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__reverse__should_parse() {
+fn tsql__reverse__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "REVERSE('abcdef')",
@@ -15,7 +15,7 @@ fn tsql__expressions__reverse__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__len__should_parse() {
+fn tsql__len__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LEN('hello')",

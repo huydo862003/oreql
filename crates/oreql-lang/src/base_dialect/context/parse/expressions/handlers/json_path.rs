@@ -69,9 +69,9 @@ impl ParserContext<'_> {
             self.eat_next_significant_json_path_token::<D>(); // ?
             // Consume everything until matching ]
             loop {
-              let k = self.peek_next_significant_json_path_token::<D>().kind;
+              let next_kind = self.peek_next_significant_json_path_token::<D>().kind;
               if matches!(
-                k,
+                next_kind,
                 OreqlSyntaxKind::RBracket | OreqlSyntaxKind::Eof
               ) {
                 break;
@@ -110,9 +110,9 @@ impl ParserContext<'_> {
           } else {
             // Unknown bracket content - consume until ]
             loop {
-              let k = self.peek_next_significant_json_path_token::<D>().kind;
+              let next_kind = self.peek_next_significant_json_path_token::<D>().kind;
               if matches!(
-                k,
+                next_kind,
                 OreqlSyntaxKind::RBracket | OreqlSyntaxKind::Eof
               ) {
                 break;

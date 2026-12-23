@@ -11,26 +11,27 @@ fn oracle__alter_table__modify_column__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordModify "MODIFY")
-  (Whitespace " ")
-  (LParen "(")
-  (ColumnDefinition
-    (KeywordA "a")
-    (DataType
-      (Whitespace " ")
-      (KeywordVarchar "VARCHAR2")
-      (DataTypeParameter
-        (LParen "(")
-        (NumberLiteral
-          (Number "100"))
-        (RParen ")")))
-    (NotNullConstraint
-      (Whitespace " ")
-      (KeywordNot "NOT")
-      (Whitespace " ")
-      (KeywordNull "NULL")))
-  (RParen ")"))"#
+  (OracleAlterModifyClause
+    (Whitespace " ")
+    (KeywordModify "MODIFY")
+    (Whitespace " ")
+    (LParen "(")
+    (ColumnDefinition
+      (KeywordA "a")
+      (DataType
+        (Whitespace " ")
+        (KeywordVarchar2 "VARCHAR2")
+        (DataTypeParameter
+          (LParen "(")
+          (NumberLiteral
+            (Number "100"))
+          (RParen ")")))
+      (NotNullConstraint
+        (Whitespace " ")
+        (KeywordNot "NOT")
+        (Whitespace " ")
+        (KeywordNull "NULL")))
+    (RParen ")")))"#
   );
 }
 
@@ -45,12 +46,13 @@ fn oracle__alter_table__enable_constraint__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordEnable "ENABLE")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (ConstraintName
+  (AlterEnableConstraintClause
     (Whitespace " ")
-    (Identifier "fk_t")))"#
+    (KeywordEnable "ENABLE")
+    (Whitespace " ")
+    (KeywordConstraint "CONSTRAINT")
+    (ConstraintName
+      (Whitespace " ")
+      (Identifier "fk_t"))))"#
   );
 }

@@ -1,12 +1,12 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__str__should_parse() {
+fn tsql__str__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "STR(123.45, 6, 1)",
     r#"(CallExpression
-  (KeywordText "STR")
+  (KeywordStr "STR")
   (LParen "(")
   (NumberLiteral
     (Number "123.45"))
@@ -23,7 +23,7 @@ fn tsql__expressions__str__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__space__should_parse() {
+fn tsql__space__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SPACE(5)",

@@ -3,6 +3,7 @@ use super::*;
 mod as_select;
 mod autoincrement;
 mod basic;
+mod column_types;
 mod constraints;
 mod generated_columns;
 mod if_not_exists;

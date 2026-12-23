@@ -2,7 +2,7 @@ use super::*;
 
 /// Unary NOT expression
 #[test]
-fn sqlite__not_expression() {
+fn sqlite__not_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "NOT x",
@@ -16,7 +16,7 @@ fn sqlite__not_expression() {
 
 /// Unary minus expression
 #[test]
-fn sqlite__unary_minus_expression() {
+fn sqlite__unary_minus_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "-x",
@@ -29,7 +29,7 @@ fn sqlite__unary_minus_expression() {
 
 /// Unary bitwise NOT expression
 #[test]
-fn sqlite__bitwise_not_expression() {
+fn sqlite__bitwise_not_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "~x",
@@ -42,7 +42,7 @@ fn sqlite__bitwise_not_expression() {
 
 /// Unary plus expression
 #[test]
-fn sqlite__unary_plus_expression() {
+fn sqlite__unary_plus_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "+x",
@@ -54,7 +54,7 @@ fn sqlite__unary_plus_expression() {
 }
 
 #[test]
-fn sqlite__unary_plus__should_parse() {
+fn sqlite__unary_plus__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "+x",
@@ -66,7 +66,7 @@ fn sqlite__unary_plus__should_parse() {
 }
 
 #[test]
-fn sqlite__or_and_precedence__should_parse() {
+fn sqlite__or_and_precedence__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "a OR b AND c",

@@ -21,7 +21,7 @@ fn sqlite__create_table_statement__with_schema_qualified_name__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }

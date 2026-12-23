@@ -32,6 +32,6 @@ fn hive__msck_repair__add_partitions__should_parse() {
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
-  (KeywordPartition "PARTITIONS"))"#
+  (KeywordPartitions "PARTITIONS"))"#
   );
 }

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__newsequentialid__should_parse() {
+fn tsql__newsequentialid__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NEWSEQUENTIALID()",
@@ -13,7 +13,7 @@ fn tsql__expressions__newsequentialid__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__sysdatetimeoffset__should_parse() {
+fn tsql__sysdatetimeoffset__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SYSDATETIMEOFFSET()",

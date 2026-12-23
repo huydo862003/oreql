@@ -39,7 +39,7 @@ fn mysql__is_null__with_is_not_null__should_parse() {
 }
 
 #[test]
-fn mysql__expression__is_distinct_from__should_parse() {
+fn mysql__is_distinct_from__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "a IS DISTINCT FROM b",

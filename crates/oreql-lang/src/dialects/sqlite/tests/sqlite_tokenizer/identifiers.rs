@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that a bare identifier is tokenized as Identifier
 #[test]
-fn sqlite__bare_identifier() {
+fn sqlite__bare_identifier__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "my_col",
@@ -13,7 +13,7 @@ fn sqlite__bare_identifier() {
 
 /// Tests that a double quoted identifier is tokenized as Identifier
 #[test]
-fn sqlite__double_quoted() {
+fn sqlite__double_quoted__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     r#""quoted""#,
@@ -24,7 +24,7 @@ fn sqlite__double_quoted() {
 
 /// Tests that a bracket quoted identifier is tokenized as Identifier
 #[test]
-fn sqlite__bracket_quoted() {
+fn sqlite__bracket_quoted__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "[bracket]",
@@ -35,7 +35,7 @@ fn sqlite__bracket_quoted() {
 
 /// Tests that a backtick quoted identifier is tokenized as Identifier
 #[test]
-fn sqlite__backtick_quoted() {
+fn sqlite__backtick_quoted__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "`backtick`",

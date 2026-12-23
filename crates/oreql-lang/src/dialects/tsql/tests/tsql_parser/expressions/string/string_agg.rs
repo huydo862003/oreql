@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__string_agg_within_group__should_parse() {
+fn tsql__string_agg_within_group__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "STRING_AGG(name, ', ') WITHIN GROUP (ORDER BY name)",

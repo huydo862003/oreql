@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT literal
 #[test]
-fn mysql__select__literal() {
+fn mysql__select__literal__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT 1",
@@ -18,7 +18,7 @@ fn mysql__select__literal() {
 
 /// SELECT columns from table
 #[test]
-fn mysql__select__columns_from_table() {
+fn mysql__select__columns_from_table__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a, b FROM t",
@@ -42,7 +42,7 @@ fn mysql__select__columns_from_table() {
 
 /// SELECT with WHERE clause
 #[test]
-fn mysql__select__where_clause() {
+fn mysql__select__where_clause__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT id FROM t WHERE id = 1",

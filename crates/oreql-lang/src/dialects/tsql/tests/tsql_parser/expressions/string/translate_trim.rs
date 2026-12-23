@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__translate__should_parse() {
+fn tsql__translate__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRANSLATE('abc', 'ab', '12')",
@@ -23,7 +23,7 @@ fn tsql__expressions__translate__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__trim_from__should_parse() {
+fn tsql__trim_from__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRIM('x' FROM s)",

@@ -17,7 +17,7 @@ fn oracle__create_table__identity_and_virtual_column__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER"))
+      (KeywordNumber "NUMBER"))
     (GeneratedIdentityConstraint
       (Whitespace " ")
       (KeywordGenerated "GENERATED")
@@ -38,7 +38,7 @@ fn oracle__create_table__identity_and_virtual_column__should_parse() {
     (Identifier "c")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER"))
+      (KeywordNumber "NUMBER"))
     (GeneratedExpressionConstraint
       (Whitespace " ")
       (KeywordGenerated "GENERATED")
@@ -81,7 +81,7 @@ fn oracle__create_table__partition_by_range__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER")))
+      (KeywordNumber "NUMBER")))
   (RParen ")")
   (PartitionByProperty
     (Whitespace " ")
@@ -129,7 +129,7 @@ fn oracle__create_table__generated_by_default_on_null_as_identity__should_parse(
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER"))
+      (KeywordNumber "NUMBER"))
     (GeneratedIdentityConstraint
       (Whitespace " ")
       (KeywordGenerated "GENERATED")

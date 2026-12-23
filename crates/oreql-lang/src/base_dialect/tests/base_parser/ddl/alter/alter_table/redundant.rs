@@ -11,19 +11,20 @@ fn base__alter_table__redundant_trailing_tokens__should_emit_error() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (ColumnDefinition
+  (AlterTableAddColumnClause
     (Whitespace " ")
-    (Identifier "a")
-    (DataType
+    (KeywordAdd "ADD")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (ColumnDefinition
       (Whitespace " ")
-      (KeywordInt "INT")))
-  (ErrorNode
-    (Whitespace " ")
-    (Identifier "FOO")))"#,
+      (Identifier "a")
+      (DataType
+        (Whitespace " ")
+        (KeywordInt "INT")))
+    (ErrorNode
+      (Whitespace " ")
+      (Identifier "FOO"))))"#,
     vec![OreqlDiagnosticKind::UnexpectedToken]
   );
 }

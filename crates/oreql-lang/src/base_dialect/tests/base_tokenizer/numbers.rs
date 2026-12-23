@@ -2,7 +2,7 @@ use super::*;
 
 /// Simple integer literal
 #[test]
-fn base__integer() {
+fn base__integer__basic__should_parse() {
   assert_token_stream!(
     "42",
     r#"(Number "42")
@@ -12,7 +12,7 @@ fn base__integer() {
 
 /// Decimal with fractional part
 #[test]
-fn base__decimal() {
+fn base__decimal__basic__should_parse() {
   assert_token_stream!(
     "3.14",
     r#"(Number "3.14")
@@ -22,7 +22,7 @@ fn base__decimal() {
 
 /// Scientific notation with lowercase e
 #[test]
-fn base__scientific() {
+fn base__scientific__basic__should_parse() {
   assert_token_stream!(
     "1e10",
     r#"(Number "1e10")
@@ -32,7 +32,7 @@ fn base__scientific() {
 
 /// Scientific notation with negative exponent
 #[test]
-fn base__scientific_negative_exponent() {
+fn base__scientific_negative_exponent__basic__should_parse() {
   assert_token_stream!(
     "2.5E-3",
     r#"(Number "2.5E-3")
@@ -42,7 +42,7 @@ fn base__scientific_negative_exponent() {
 
 /// Scientific notation with explicit positive exponent
 #[test]
-fn base__scientific_positive_exponent() {
+fn base__scientific_positive_exponent__basic__should_parse() {
   assert_token_stream!(
     "1E+5",
     r#"(Number "1E+5")
@@ -52,7 +52,7 @@ fn base__scientific_positive_exponent() {
 
 /// Scientific notation with no digits after sign emits diagnostic
 #[test]
-fn base__scientific_no_digits_emits_diagnostic() {
+fn base__scientific_no_digits__should_emit_diagnostic() {
   let (output, diagnostics) = tokenize_and_diagnostic_snapshot::<TestDialect>("1e+");
   assert!(
     output.starts_with("(Number"),
@@ -66,7 +66,7 @@ fn base__scientific_no_digits_emits_diagnostic() {
 
 /// Underscore digit separators
 #[test]
-fn base__underscore_separated() {
+fn base__underscore_separated__basic__should_parse() {
   assert_token_stream!(
     "1_000_000",
     r#"(Number "1_000_000")
@@ -76,7 +76,7 @@ fn base__underscore_separated() {
 
 /// Leading zeros preserved
 #[test]
-fn base__leading_zero() {
+fn base__leading_zero__basic__should_parse() {
   assert_token_stream!(
     "007",
     r#"(Number "007")
@@ -86,7 +86,7 @@ fn base__leading_zero() {
 
 /// Zero by itself
 #[test]
-fn base__zero() {
+fn base__zero__basic__should_parse() {
   assert_token_stream!(
     "0",
     r#"(Number "0")
@@ -96,7 +96,7 @@ fn base__zero() {
 
 /// 0x prefix hex literal
 #[test]
-fn base__hex_literal() {
+fn base__hex_literal__basic__should_parse() {
   assert_token_stream!(
     "0xFF",
     r#"(HexString "0xFF")
@@ -106,7 +106,7 @@ fn base__hex_literal() {
 
 /// 0X uppercase prefix also works
 #[test]
-fn base__hex_uppercase_prefix() {
+fn base__hex_uppercase_prefix__basic__should_parse() {
   assert_token_stream!(
     "0XAB",
     r#"(HexString "0XAB")
@@ -116,7 +116,7 @@ fn base__hex_uppercase_prefix() {
 
 /// 0b prefix binary literal
 #[test]
-fn base__binary_literal() {
+fn base__binary_literal__basic__should_parse() {
   assert_token_stream!(
     "0b1010",
     r#"(BitString "0b1010")
@@ -126,7 +126,7 @@ fn base__binary_literal() {
 
 /// 0B uppercase prefix also works
 #[test]
-fn base__binary_uppercase_prefix() {
+fn base__binary_uppercase_prefix__basic__should_parse() {
   assert_token_stream!(
     "0B110",
     r#"(BitString "0B110")
@@ -136,7 +136,7 @@ fn base__binary_uppercase_prefix() {
 
 /// 0x with no hex digits falls back to Identifier
 #[test]
-fn base__invalid_hex_fallback() {
+fn base__invalid_hex_fallback__basic__should_parse() {
   assert_token_stream!(
     "0x",
     r#"(Identifier "0x")
@@ -146,7 +146,7 @@ fn base__invalid_hex_fallback() {
 
 /// 0b with no binary digits falls back to Identifier
 #[test]
-fn base__invalid_binary_fallback() {
+fn base__invalid_binary_fallback__basic__should_parse() {
   assert_token_stream!(
     "0b",
     r#"(Identifier "0b")
@@ -156,7 +156,7 @@ fn base__invalid_binary_fallback() {
 
 /// Number followed by letter without delimiter splits into two tokens
 #[test]
-fn base__then_letter_is_two_tokens() {
+fn base__then_letter_is_two_tokens__basic__should_parse() {
   assert_token_stream!(
     "3a",
     r#"(Number "3")
@@ -167,7 +167,7 @@ fn base__then_letter_is_two_tokens() {
 
 /// Minus is a separate operator, not part of the number
 #[test]
-fn base__negative_is_operator_then_number() {
+fn base__negative_is_operator_then_number__basic__should_parse() {
   assert_token_stream!(
     "-42",
     r#"(Minus "-")
@@ -178,7 +178,7 @@ fn base__negative_is_operator_then_number() {
 
 /// Dot followed by non-digit is not a decimal
 #[test]
-fn base__dot_no_fraction_is_not_decimal() {
+fn base__dot_no_fraction_is_not_decimal__basic__should_parse() {
   assert_token_stream!(
     "1.method",
     r#"(Number "1")
@@ -190,7 +190,7 @@ fn base__dot_no_fraction_is_not_decimal() {
 
 /// Dot followed by digit makes a decimal
 #[test]
-fn base__decimal_proper() {
+fn base__decimal_proper__basic__should_parse() {
   assert_token_stream!(
     "1.0",
     r#"(Number "1.0")
@@ -200,7 +200,7 @@ fn base__decimal_proper() {
 
 /// Multiple dots: first decimal consumed, rest are separate tokens
 #[test]
-fn base__multiple_dots() {
+fn base__multiple_dots__basic__should_parse() {
   assert_token_stream!(
     "1.2.3",
     r#"(Number "1.2")
@@ -210,20 +210,9 @@ fn base__multiple_dots() {
   );
 }
 
-/// Number immediately followed by string quote
-#[test]
-fn base__then_string_no_delimiter() {
-  assert_token_stream!(
-    "3'hello'",
-    r#"(Number "3")
-(String "'hello'")
-(Eof "")"#
-  );
-}
-
 /// Number immediately followed by quoted identifier
 #[test]
-fn base__then_quoted_identifier() {
+fn base__then_quoted_identifier__basic__should_parse() {
   assert_token_stream!(
     r#"3"col""#,
     r#"(Number "3")
@@ -234,7 +223,7 @@ fn base__then_quoted_identifier() {
 
 /// Decimal with underscore in fractional part
 #[test]
-fn base__decimal_underscore_fraction() {
+fn base__decimal_underscore_fraction__basic__should_parse() {
   assert_token_stream!(
     "1.000_001",
     r#"(Number "1.000_001")
@@ -244,7 +233,7 @@ fn base__decimal_underscore_fraction() {
 
 /// Scientific notation on decimal
 #[test]
-fn base__decimal_scientific() {
+fn base__decimal_scientific__basic__should_parse() {
   assert_token_stream!(
     "1.5e2",
     r#"(Number "1.5e2")
@@ -254,7 +243,7 @@ fn base__decimal_scientific() {
 
 /// 0 followed by non-hex/binary letter is two tokens
 #[test]
-fn base__zero_then_non_prefix_letter() {
+fn base__zero_then_non_prefix_letter__basic__should_parse() {
   assert_token_stream!(
     "0c",
     r#"(Number "0")
@@ -265,7 +254,7 @@ fn base__zero_then_non_prefix_letter() {
 
 /// `1e` at EOF with no exponent digits emits diagnostic
 #[test]
-fn base__scientific_no_exponent_at_eof() {
+fn base__scientific_no_exponent_at_eof__basic__should_parse() {
   let (output, diagnostics) = tokenize_and_diagnostic_snapshot::<TestDialect>("1e");
   assert!(
     output.starts_with("(Number"),

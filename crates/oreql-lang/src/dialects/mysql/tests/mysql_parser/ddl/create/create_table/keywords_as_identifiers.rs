@@ -2,7 +2,7 @@ use super::*;
 
 /// Keywords fail, abort, each usable as table and column names in CREATE TABLE
 #[test]
-fn mysql__create_table__keywords_as_identifiers() {
+fn mysql__create_table__keywords_as_identifiers__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE fail (abort INT, each TEXT)",

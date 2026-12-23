@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__number_literal__should_parse() {
+fn oracle__number_literal__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "42",
@@ -11,7 +11,7 @@ fn oracle__number_literal__should_parse() {
 }
 
 #[test]
-fn oracle__float_literal__should_parse() {
+fn oracle__float_literal__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "3.14",
@@ -21,7 +21,7 @@ fn oracle__float_literal__should_parse() {
 }
 
 #[test]
-fn oracle__string_literal__should_parse() {
+fn oracle__string_literal__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "'hello'",

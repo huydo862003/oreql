@@ -4,7 +4,7 @@ use super::*;
 
 /// UNION combining two SELECT statements
 #[test]
-fn sqlite__union_operation() {
+fn sqlite__select__union__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT 1 UNION SELECT 2",
@@ -31,7 +31,7 @@ fn sqlite__union_operation() {
 
 /// UNION ALL combining two SELECT statements without deduplication
 #[test]
-fn sqlite__union_all_operation() {
+fn sqlite__select__union_all__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT 1 UNION ALL SELECT 2",
@@ -63,7 +63,7 @@ fn sqlite__union_all_operation() {
 
 /// INTERSECT combining two SELECT statements
 #[test]
-fn sqlite__intersect_operation() {
+fn sqlite__select__intersect__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT 1 INTERSECT SELECT 2",
@@ -92,7 +92,7 @@ fn sqlite__intersect_operation() {
 
 /// EXCEPT combining two SELECT statements
 #[test]
-fn sqlite__except_operation() {
+fn sqlite__select__except__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT 1 EXCEPT SELECT 2",

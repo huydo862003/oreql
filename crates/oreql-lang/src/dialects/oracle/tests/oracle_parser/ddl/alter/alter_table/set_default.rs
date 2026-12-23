@@ -11,18 +11,20 @@ fn oracle__alter_table__set_default__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (KeywordA "a")
-  (Whitespace " ")
-  (KeywordSet "SET")
-  (Whitespace " ")
-  (KeywordDefault "DEFAULT")
-  (NumberLiteral
+  (AlterTableAlterColumnClause
     (Whitespace " ")
-    (Number "0")))"#
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (KeywordA "a")
+    (AlterColumnSetDefault
+      (Whitespace " ")
+      (KeywordSet "SET")
+      (Whitespace " ")
+      (KeywordDefault "DEFAULT")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "0")))))"#
   );
 }

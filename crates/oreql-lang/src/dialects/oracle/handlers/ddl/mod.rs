@@ -1,13 +1,9 @@
-mod alter_session;
-mod alter_table;
+mod alter;
 mod create;
-mod index;
-mod materialized_view;
-mod triggers;
+mod drop;
+mod truncate;
 
-pub use alter_session::*;
-pub use alter_table::*;
+pub use alter::*;
 pub use create::*;
-pub use index::*;
-pub use materialized_view::*;
-pub use triggers::*;
+pub use drop::*;
+pub use truncate::*;

@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that TRUE is tokenized as KeywordTrue
 #[test]
-fn sqlite__true_literal() {
+fn sqlite__true_literal__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "TRUE",
@@ -13,7 +13,7 @@ fn sqlite__true_literal() {
 
 /// Tests that FALSE is tokenized as KeywordFalse
 #[test]
-fn sqlite__false_literal() {
+fn sqlite__false_literal__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "FALSE",
@@ -24,7 +24,7 @@ fn sqlite__false_literal() {
 
 /// Tests that boolean keywords are case insensitive
 #[test]
-fn sqlite__case_insensitive() {
+fn sqlite__case_insensitive__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "true",

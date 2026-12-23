@@ -2,7 +2,7 @@ use super::*;
 
 /// NOW function call with no arguments
 #[test]
-fn mysql__function_calls__with_now__should_parse() {
+fn mysql__with_now__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "NOW()",
@@ -17,7 +17,7 @@ fn mysql__function_calls__with_now__should_parse() {
 
 /// DATE function call with one argument
 #[test]
-fn mysql__function_calls__with_date__should_parse() {
+fn mysql__with_date__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "DATE('2024-01-01')",
@@ -34,7 +34,7 @@ fn mysql__function_calls__with_date__should_parse() {
 
 /// CURDATE function with no arguments
 #[test]
-fn mysql__function_calls__curdate__should_parse() {
+fn mysql__curdate__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CURDATE()",
@@ -49,7 +49,7 @@ fn mysql__function_calls__curdate__should_parse() {
 
 /// UNIX_TIMESTAMP function with no arguments
 #[test]
-fn mysql__function_calls__unix_timestamp__should_parse() {
+fn mysql__unix_timestamp__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "UNIX_TIMESTAMP()",
@@ -63,7 +63,7 @@ fn mysql__function_calls__unix_timestamp__should_parse() {
 /* UUID */
 
 #[test]
-fn mysql__date_add__should_parse() {
+fn mysql__date_add__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "DATE_ADD(d, INTERVAL 1 DAY)",
@@ -85,7 +85,7 @@ fn mysql__date_add__should_parse() {
 }
 
 #[test]
-fn mysql__date_sub__should_parse() {
+fn mysql__date_sub__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "DATE_SUB(d, INTERVAL 1 MONTH)",
@@ -107,7 +107,7 @@ fn mysql__date_sub__should_parse() {
 }
 
 #[test]
-fn mysql__datediff__should_parse() {
+fn mysql__datediff__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "DATEDIFF(d1, d2)",
@@ -123,7 +123,7 @@ fn mysql__datediff__should_parse() {
 }
 
 #[test]
-fn mysql__format__should_parse() {
+fn mysql__format__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "FORMAT(salary, 2)",
@@ -140,7 +140,7 @@ fn mysql__format__should_parse() {
 }
 
 #[test]
-fn mysql__to_char__should_parse() {
+fn mysql__to_char__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "TO_CHAR(sysdate, 'YYYY-MM-DD')",
@@ -156,7 +156,7 @@ fn mysql__to_char__should_parse() {
   );
 }
 #[test]
-fn mysql__convert_to_int__should_parse() {
+fn mysql__convert_to_int__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CONVERT('123', INT)",
@@ -175,7 +175,7 @@ fn mysql__convert_to_int__should_parse() {
 }
 
 #[test]
-fn mysql__convert_using__should_parse() {
+fn mysql__convert_using__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CONVERT('text' USING utf8)",
@@ -194,7 +194,7 @@ fn mysql__convert_using__should_parse() {
 }
 
 #[test]
-fn mysql__timestampadd__should_parse() {
+fn mysql__timestampadd__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "TIMESTAMPADD(MONTH, 1, NOW())",
@@ -217,7 +217,7 @@ fn mysql__timestampadd__should_parse() {
 }
 
 #[test]
-fn mysql__timestampdiff__should_parse() {
+fn mysql__timestampdiff__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "TIMESTAMPDIFF(DAY, start_date, end_date)",
@@ -236,7 +236,7 @@ fn mysql__timestampdiff__should_parse() {
 }
 
 #[test]
-fn mysql__str_to_date__should_parse() {
+fn mysql__str_to_date__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "STR_TO_DATE('2024-01-01', '%Y-%m-%d')",

@@ -9,7 +9,7 @@ fn sqlite__create_view_statement__with_temp_modifier__should_parse() {
     r#"(CreateViewStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
-  (KeywordTemporary "TEMP")
+  (KeywordTemp "TEMP")
   (Whitespace " ")
   (KeywordView "VIEW")
   (Whitespace " ")

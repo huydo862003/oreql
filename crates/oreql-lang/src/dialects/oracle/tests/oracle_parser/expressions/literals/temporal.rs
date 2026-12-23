@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__expression__sysdate__should_parse() {
+fn oracle__sysdate__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "SYSDATE",
@@ -10,7 +10,7 @@ fn oracle__expression__sysdate__should_parse() {
 }
 
 #[test]
-fn oracle__expression__systimestamp__should_parse() {
+fn oracle__systimestamp__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "SYSTIMESTAMP",
@@ -19,7 +19,7 @@ fn oracle__expression__systimestamp__should_parse() {
 }
 
 #[test]
-fn oracle__expression__current_timestamp__should_parse() {
+fn oracle__current_timestamp__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "CURRENT_TIMESTAMP",
@@ -29,7 +29,7 @@ fn oracle__expression__current_timestamp__should_parse() {
 }
 
 #[test]
-fn oracle__current_date__should_parse() {
+fn oracle__current_date__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "CURRENT_DATE",
@@ -39,7 +39,7 @@ fn oracle__current_date__should_parse() {
 }
 
 #[test]
-fn oracle__current_time__should_parse() {
+fn oracle__current_time__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "CURRENT_TIME",

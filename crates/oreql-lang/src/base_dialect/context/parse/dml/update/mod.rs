@@ -6,6 +6,7 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 #[derive(Clone, Copy)]
 pub struct UpdateConfig<'a> {
   pub modifiers: &'a SyntaxDispatchTable,
+  pub post_table_clauses: &'a SyntaxDispatchTable,
   pub post_set_clauses: &'a SyntaxDispatchTable,
 }
 
@@ -16,6 +17,7 @@ impl UpdateConfig<'static> {
     let config = D::parser_config();
     Self {
       modifiers: &config.update_modifiers,
+      post_table_clauses: &config.update_post_table_clauses,
       post_set_clauses: &config.update_post_set_clauses,
     }
   }
@@ -43,6 +45,9 @@ impl ParserContext<'_> {
 
     // Target table expression (supports aliases and MySQL multi-table JOINs)
     D::parse_from_tables(self);
+
+    // Post-table clauses before SET, e.g SQLite `INDEXED BY idx`
+    self.parse_dispatch::<D>(config.post_table_clauses);
 
     // Recover any redundant tokens before SET
     if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet)

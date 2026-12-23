@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expression__equality__should_parse() {
+fn tsql__equality__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a = b",
@@ -16,7 +16,7 @@ fn tsql__expression__equality__should_parse() {
 }
 
 #[test]
-fn tsql__expression__less_than__should_parse() {
+fn tsql__less_than__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a < b",
@@ -31,7 +31,7 @@ fn tsql__expression__less_than__should_parse() {
 }
 
 #[test]
-fn tsql__expression__greater_than__should_parse() {
+fn tsql__greater_than__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a > b",
@@ -46,7 +46,7 @@ fn tsql__expression__greater_than__should_parse() {
 }
 
 #[test]
-fn tsql__expression__less_or_equal__should_parse() {
+fn tsql__less_or_equal__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a <= b",
@@ -61,7 +61,7 @@ fn tsql__expression__less_or_equal__should_parse() {
 }
 
 #[test]
-fn tsql__expression__greater_or_equal__should_parse() {
+fn tsql__greater_or_equal__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a >= b",
@@ -76,7 +76,7 @@ fn tsql__expression__greater_or_equal__should_parse() {
 }
 
 #[test]
-fn tsql__expression__not_equal__should_parse() {
+fn tsql__not_equal__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a <> b",

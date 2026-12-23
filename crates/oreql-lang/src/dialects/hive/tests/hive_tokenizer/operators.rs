@@ -1,6 +1,18 @@
 use super::*;
 
 #[test]
+fn hive__tokenizer__colon__should_tokenize() {
+  assert_token_stream!(
+    HiveDialect,
+    "city:STRING",
+    r#"(Identifier "city")
+(Colon ":")
+(KeywordString "STRING")
+(Eof "")"#
+  );
+}
+
+#[test]
 fn hive__tokenizer__arithmetic_operators__should_tokenize() {
   assert_token_stream!(
     HiveDialect,

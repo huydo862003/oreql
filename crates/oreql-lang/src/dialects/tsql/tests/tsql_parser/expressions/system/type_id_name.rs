@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__type_id__should_parse() {
+fn tsql__type_id__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TYPE_ID('sys.varchar')",
@@ -15,7 +15,7 @@ fn tsql__expressions__type_id__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__type_name__should_parse() {
+fn tsql__type_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TYPE_NAME(167)",

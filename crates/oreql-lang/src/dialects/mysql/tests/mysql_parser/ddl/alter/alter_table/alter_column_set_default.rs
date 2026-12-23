@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER TABLE ALTER COLUMN SET DEFAULT sets a column default
 #[test]
-fn mysql__alter_table__alter_column_set_default() {
+fn mysql__alter_table__alter_column_set_default__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER TABLE t ALTER COLUMN c SET DEFAULT 0",
@@ -12,18 +12,20 @@ fn mysql__alter_table__alter_column_set_default() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "c")
-  (Whitespace " ")
-  (KeywordSet "SET")
-  (Whitespace " ")
-  (KeywordDefault "DEFAULT")
-  (NumberLiteral
+  (AlterTableAlterColumnClause
     (Whitespace " ")
-    (Number "0")))"#
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "c")
+    (AlterColumnSetDefault
+      (Whitespace " ")
+      (KeywordSet "SET")
+      (Whitespace " ")
+      (KeywordDefault "DEFAULT")
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "0")))))"#
   );
 }

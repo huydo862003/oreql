@@ -4,7 +4,7 @@ use super::*;
 
 /// EXPLAIN QUERY PLAN wrapping a SELECT statement
 #[test]
-fn sqlite__explain_query_plan_select() {
+fn sqlite__explain__query_plan_select__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN QUERY PLAN SELECT 1",
@@ -27,7 +27,7 @@ fn sqlite__explain_query_plan_select() {
 
 /// EXPLAIN QUERY PLAN wrapping a SELECT with FROM clause
 #[test]
-fn sqlite__explain_query_plan_select_from() {
+fn sqlite__explain__query_plan_select_from__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN QUERY PLAN SELECT * FROM t",
@@ -56,7 +56,7 @@ fn sqlite__explain_query_plan_select_from() {
 
 /// EXPLAIN QUERY PLAN wrapping an INSERT statement
 #[test]
-fn sqlite__explain_query_plan_insert() {
+fn sqlite__explain__query_plan_insert__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN QUERY PLAN INSERT INTO t VALUES (1)",
@@ -88,7 +88,7 @@ fn sqlite__explain_query_plan_insert() {
 
 /// EXPLAIN QUERY PLAN wrapping an UPDATE statement
 #[test]
-fn sqlite__explain_query_plan_update() {
+fn sqlite__explain__query_plan_update__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN QUERY PLAN UPDATE t SET a = 1",
@@ -121,7 +121,7 @@ fn sqlite__explain_query_plan_update() {
 
 /// EXPLAIN QUERY PLAN wrapping a DELETE statement
 #[test]
-fn sqlite__explain_query_plan_delete() {
+fn sqlite__explain__query_plan_delete__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN QUERY PLAN DELETE FROM t",

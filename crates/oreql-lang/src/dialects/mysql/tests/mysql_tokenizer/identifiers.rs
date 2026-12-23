@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that a bare identifier is tokenized as Identifier
 #[test]
-fn mysql__bare_identifier() {
+fn mysql__bare_identifier__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "my_col",
@@ -13,7 +13,7 @@ fn mysql__bare_identifier() {
 
 /// Tests that a double quoted identifier is tokenized as Identifier
 #[test]
-fn mysql__double_quoted() {
+fn mysql__double_quoted__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     r#""quoted""#,
@@ -24,7 +24,7 @@ fn mysql__double_quoted() {
 
 /// Tests that a backtick quoted identifier is tokenized as Identifier
 #[test]
-fn mysql__backtick_quoted() {
+fn mysql__backtick_quoted__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "`backtick`",
@@ -35,7 +35,7 @@ fn mysql__backtick_quoted() {
 
 /// Tests that a backtick quoted identifier with spaces is tokenized as Identifier
 #[test]
-fn mysql__backtick_quoted_with_spaces() {
+fn mysql__backtick_quoted_with_spaces__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "`my column`",

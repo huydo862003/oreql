@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE INDEX with expression column
 #[test]
-fn mysql__create_index__expression() {
+fn mysql__create_index__expression__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE INDEX idx ON t ((a + b))",

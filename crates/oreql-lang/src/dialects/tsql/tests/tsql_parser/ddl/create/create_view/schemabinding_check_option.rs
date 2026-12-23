@@ -49,7 +49,7 @@ fn tsql__create_view__schemabinding_and_check_option__should_parse() {
 }
 
 #[test]
-fn tsql__create_or_replace_view__should_parse() {
+fn tsql__create_view__or_replace__should_parse() {
   assert_tree!(
     TsqlDialect,
     "CREATE OR REPLACE VIEW v AS SELECT 1",

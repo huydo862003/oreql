@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__soundex__should_parse() {
+fn tsql__soundex__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SOUNDEX('Smith')",
@@ -15,7 +15,7 @@ fn tsql__expressions__soundex__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__difference__should_parse() {
+fn tsql__difference__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DIFFERENCE('Smith', 'Smythe')",

@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER TABLE ALTER COLUMN SET NOT NULL adds not-null constraint
 #[test]
-fn mysql__alter_table__alter_column_set_not_null() {
+fn mysql__alter_table__alter_column_set_not_null__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER TABLE t ALTER COLUMN c SET NOT NULL",
@@ -12,17 +12,19 @@ fn mysql__alter_table__alter_column_set_not_null() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "c")
-  (Whitespace " ")
-  (KeywordSet "SET")
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordNull "NULL"))"#
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "c")
+    (AlterColumnSetNotNull
+      (Whitespace " ")
+      (KeywordSet "SET")
+      (Whitespace " ")
+      (KeywordNot "NOT")
+      (Whitespace " ")
+      (KeywordNull "NULL"))))"#
   );
 }

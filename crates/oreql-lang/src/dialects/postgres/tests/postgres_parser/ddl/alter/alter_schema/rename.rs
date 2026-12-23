@@ -11,11 +11,12 @@ fn postgres__alter_schema__rename__should_parse() {
   (KeywordSchema "SCHEMA")
   (Whitespace " ")
   (Identifier "myschema")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "newschema"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "newschema")))"#
   );
 }

@@ -171,11 +171,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn create_sequence() {
+  fn create_sequence__should_parse() {
     assert_tree!(
       "CREATE SEQUENCE seq START WITH 1",
       r#"(CreateSequenceStatement
@@ -193,7 +194,7 @@ mod tests {
   }
 
   #[test]
-  fn create_sequence_full() {
+  fn create_sequence_full__should_parse() {
     assert_tree!(
       "CREATE SEQUENCE seq INCREMENT BY 10 START WITH 100 MINVALUE 1 MAXVALUE 1000 CYCLE",
       r#"(CreateSequenceStatement
@@ -230,7 +231,7 @@ mod tests {
   }
 
   #[test]
-  fn create_sequence_cache() {
+  fn create_sequence_cache__should_parse() {
     assert_tree!(
       "CREATE SEQUENCE seq CACHE 20",
       r#"(CreateSequenceStatement
@@ -248,7 +249,7 @@ mod tests {
   }
 
   #[test]
-  fn create_sequence_if_not_exists() {
+  fn create_sequence_if_not_exists__should_parse() {
     assert_tree!(
       "CREATE SEQUENCE IF NOT EXISTS seq",
       r#"(CreateSequenceStatement
@@ -268,7 +269,7 @@ mod tests {
   }
 
   #[test]
-  fn create_unlogged_sequence_as_bigint() {
+  fn create_unlogged_sequence_as_bigint__should_parse() {
     assert_tree!(
       "CREATE UNLOGGED SEQUENCE IF NOT EXISTS s AS BIGINT START WITH 1 INCREMENT = 2",
       r#"(CreateSequenceStatement

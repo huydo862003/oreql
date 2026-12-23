@@ -2,14 +2,14 @@ use super::*;
 
 /// CREATE TEMP TABLE for temporary table creation
 #[test]
-fn sqlite__temp_table() {
+fn sqlite__create_table__temp_table__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TEMP TABLE t (a INTEGER)",
     r#"(CreateTableStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
-  (KeywordTemporary "TEMP")
+  (KeywordTemp "TEMP")
   (Whitespace " ")
   (KeywordTable "TABLE")
   (Whitespace " ")
@@ -20,7 +20,7 @@ fn sqlite__temp_table() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }

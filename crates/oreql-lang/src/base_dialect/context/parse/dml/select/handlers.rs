@@ -1,4 +1,4 @@
-//! Dispatch-table handlers for `SELECT` clause modifiers (`DISTINCT [ON]`, `ALL`, `TOP`) and star-item modifiers (`EXCEPT`, `EXCLUDE`, `REPLACE`).
+//! Dispatch-table handlers for `SELECT` clause modifiers (`DISTINCT [ON]`, `ALL`, `TOP`) and star-item modifiers (`EXCEPT`, `EXCLUDE`, `REPLACE`)
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
@@ -102,7 +102,9 @@ impl ParserContext<'_> {
     self.eat_next_significant_token::<D>(); // INTO
     if matches!(
       self.next_significant_kind::<D>(),
-      OreqlSyntaxKind::KeywordTemporary | OreqlSyntaxKind::KeywordUnlogged
+      OreqlSyntaxKind::KeywordTemporary
+        | OreqlSyntaxKind::KeywordTemp
+        | OreqlSyntaxKind::KeywordUnlogged
     ) {
       self.eat_next_significant_token::<D>();
     }

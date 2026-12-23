@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn base__insert__keyword_cursor_as_table_name() {
+fn base__insert__keyword_cursor_as_table_name__should_parse() {
   assert_tree!(
     "INSERT INTO cursor (plan) VALUES (1)",
     r#"(InsertStatement

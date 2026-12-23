@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__create_package__should_parse() {
+fn oracle__create_package__basic__should_parse() {
   assert_tree!(
     OracleDialect,
     "CREATE OR REPLACE PACKAGE pkg_emp AS PROCEDURE hire(id NUMBER); END pkg_emp;",
@@ -27,7 +27,7 @@ fn oracle__create_package__should_parse() {
       (Identifier "id")
       (DataType
         (Whitespace " ")
-        (KeywordDecimal "NUMBER")))
+        (KeywordNumber "NUMBER")))
     (RParen ")")
     (Semicolon ";"))
   (Whitespace " ")

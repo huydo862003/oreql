@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__if_else_begin_end__should_parse() {
+fn tsql__if__begin_end__should_parse() {
   assert_tree!(
     TsqlDialect,
     "IF @x > 0 BEGIN SELECT 1 END ELSE BEGIN SELECT 0 END",

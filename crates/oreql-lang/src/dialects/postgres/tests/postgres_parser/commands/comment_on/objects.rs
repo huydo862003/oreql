@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__comment_on_view__should_parse() {
+fn postgres__comment_on__view__should_parse() {
   assert_tree!(
     PostgresDialect,
     "COMMENT ON VIEW emp_view IS 'v'",
@@ -22,7 +22,7 @@ fn postgres__comment_on_view__should_parse() {
 }
 
 #[test]
-fn postgres__comment_on_index__should_parse() {
+fn postgres__comment_on__index__should_parse() {
   assert_tree!(
     PostgresDialect,
     "COMMENT ON INDEX idx_emp IS 'i'",
@@ -43,7 +43,7 @@ fn postgres__comment_on_index__should_parse() {
 }
 
 #[test]
-fn postgres__comment_on_function__should_parse() {
+fn postgres__comment_on__function__should_parse() {
   assert_tree!(
     PostgresDialect,
     "COMMENT ON FUNCTION fn_calc IS 'f'",
@@ -64,7 +64,7 @@ fn postgres__comment_on_function__should_parse() {
 }
 
 #[test]
-fn postgres__comment_on_database__should_parse() {
+fn postgres__comment_on__database__should_parse() {
   assert_tree!(
     PostgresDialect,
     "COMMENT ON DATABASE app_db IS 'd'",

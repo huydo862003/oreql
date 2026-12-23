@@ -76,7 +76,7 @@ fn oracle__select__union_all__should_parse() {
 }
 
 #[test]
-fn oracle__intersect__should_parse() {
+fn oracle__select__intersect__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT a FROM t1 INTERSECT SELECT a FROM t2",
@@ -112,7 +112,7 @@ fn oracle__intersect__should_parse() {
 }
 
 #[test]
-fn oracle__except__should_parse() {
+fn oracle__select__except__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT a FROM t1 EXCEPT SELECT a FROM t2",
@@ -148,7 +148,7 @@ fn oracle__except__should_parse() {
 }
 
 #[test]
-fn oracle__tablesample__should_parse() {
+fn oracle__select__tablesample__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT * FROM t TABLESAMPLE(10)",

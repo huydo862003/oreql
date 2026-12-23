@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with GENERATED ALWAYS AS VIRTUAL column constraint
 #[test]
-fn sqlite__generated_column_virtual() {
+fn sqlite__create_table__generated_column_virtual__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, b INTEGER GENERATED ALWAYS AS (a * 2) VIRTUAL)",
@@ -18,14 +18,14 @@ fn sqlite__generated_column_virtual() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
     (Identifier "b")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (GeneratedExpressionConstraint
       (Whitespace " ")
       (KeywordGenerated "GENERATED")
@@ -55,7 +55,7 @@ fn sqlite__generated_column_virtual() {
 
 /// CREATE TABLE with AS shorthand for generated column
 #[test]
-fn sqlite__generated_column_shorthand_as() {
+fn sqlite__create_table__generated_column_shorthand_as__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, b INTEGER AS (a * 2))",
@@ -71,14 +71,14 @@ fn sqlite__generated_column_shorthand_as() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
     (Identifier "b")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (GeneratedExpressionConstraint
       (Whitespace " ")
       (KeywordAs "AS")
@@ -102,7 +102,7 @@ fn sqlite__generated_column_shorthand_as() {
 
 /// CREATE TABLE with GENERATED ALWAYS AS column constraint
 #[test]
-fn sqlite__generated_column() {
+fn sqlite__create_table__generated_column__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a TEXT GENERATED ALWAYS AS (upper(b)) STORED)",

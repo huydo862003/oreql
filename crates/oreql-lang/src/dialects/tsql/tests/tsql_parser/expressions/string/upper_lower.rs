@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__upper__should_parse() {
+fn tsql__upper__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "UPPER(name)",
@@ -14,7 +14,7 @@ fn tsql__expressions__upper__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__lower__should_parse() {
+fn tsql__lower__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LOWER(name)",

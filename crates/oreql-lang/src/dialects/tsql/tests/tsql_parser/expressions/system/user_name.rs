@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__user_name__should_parse() {
+fn tsql__user_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "USER_NAME()",
@@ -13,7 +13,7 @@ fn tsql__expressions__user_name__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__current_user__should_parse() {
+fn tsql__current_user__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CURRENT_USER",

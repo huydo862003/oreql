@@ -14,12 +14,13 @@ fn tsql__alter_sequence__restart__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "seq1"))
-  (Whitespace " ")
-  (KeywordRestart "RESTART")
-  (Whitespace " ")
-  (KeywordWith "WITH")
-  (NumberLiteral
+  (AlterSequenceRestartClause
     (Whitespace " ")
-    (Number "1")))"#
+    (KeywordRestart "RESTART")
+    (Whitespace " ")
+    (KeywordWith "WITH")
+    (NumberLiteral
+      (Whitespace " ")
+      (Number "1"))))"#
   );
 }

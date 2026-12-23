@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__create_procedure__should_parse() {
+fn oracle__create_procedure__basic__should_parse() {
   assert_tree!(
     OracleDialect,
     "CREATE OR REPLACE PROCEDURE p1 (x IN NUMBER) AS BEGIN NULL; END;",
@@ -23,7 +23,7 @@ fn oracle__create_procedure__should_parse() {
     (KeywordIn "IN")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER")))
+      (KeywordNumber "NUMBER")))
   (RParen ")")
   (Whitespace " ")
   (KeywordAs "AS")

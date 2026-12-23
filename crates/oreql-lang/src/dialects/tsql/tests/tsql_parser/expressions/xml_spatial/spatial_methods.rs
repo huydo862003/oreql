@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__spatial_stdistance__should_parse() {
+fn tsql__spatial_stdistance__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "geom.STDistance(@pt)",
@@ -18,7 +18,7 @@ fn tsql__expressions__spatial_stdistance__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__spatial_starea__should_parse() {
+fn tsql__spatial_starea__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "geom.STArea()",

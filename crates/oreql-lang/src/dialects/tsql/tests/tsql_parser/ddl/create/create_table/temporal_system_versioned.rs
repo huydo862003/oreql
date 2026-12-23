@@ -30,7 +30,7 @@ fn tsql__create_table__temporal_system_versioned__should_parse() {
     (Identifier "ValidFrom")
     (DataType
       (Whitespace " ")
-      (Identifier "DATETIME2"))
+      (KeywordDatetime2 "DATETIME2"))
     (GeneratedRowEventConstraint
       (Whitespace " ")
       (KeywordGenerated "GENERATED")
@@ -41,7 +41,7 @@ fn tsql__create_table__temporal_system_versioned__should_parse() {
       (Whitespace " ")
       (KeywordRow "ROW")
       (Whitespace " ")
-      (Identifier "START"))
+      (KeywordStart "START"))
     (NotNullConstraint
       (Whitespace " ")
       (KeywordNot "NOT")
@@ -53,7 +53,7 @@ fn tsql__create_table__temporal_system_versioned__should_parse() {
     (Identifier "ValidTo")
     (DataType
       (Whitespace " ")
-      (Identifier "DATETIME2"))
+      (KeywordDatetime2 "DATETIME2"))
     (GeneratedRowEventConstraint
       (Whitespace " ")
       (KeywordGenerated "GENERATED")

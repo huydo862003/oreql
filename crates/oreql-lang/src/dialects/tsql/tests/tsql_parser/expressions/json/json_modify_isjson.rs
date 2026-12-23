@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__json_modify__should_parse() {
+fn tsql__json_modify__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_MODIFY(doc, '$.a', 1)",
@@ -22,7 +22,7 @@ fn tsql__expressions__json_modify__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__isjson__should_parse() {
+fn tsql__isjson__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ISJSON(doc)",

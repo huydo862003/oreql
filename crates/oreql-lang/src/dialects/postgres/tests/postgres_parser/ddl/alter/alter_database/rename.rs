@@ -11,11 +11,12 @@ fn postgres__alter_database__rename__should_parse() {
   (KeywordDatabase "DATABASE")
   (Whitespace " ")
   (Identifier "mydb")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "newdb"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "newdb")))"#
   );
 }

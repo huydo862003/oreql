@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__expression__posix_match__should_parse() {
+fn postgres__posix_match__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "s ~ 'pattern'",
@@ -17,7 +17,7 @@ fn postgres__expression__posix_match__should_parse() {
 }
 
 #[test]
-fn postgres__expression__posix_match_case_insensitive__should_parse() {
+fn postgres__posix_match_case_insensitive__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "s ~* 'pattern'",
@@ -33,7 +33,7 @@ fn postgres__expression__posix_match_case_insensitive__should_parse() {
 }
 
 #[test]
-fn postgres__expression__array_contains__should_parse() {
+fn postgres__array_contains__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "ARRAY[1,2,3] @> ARRAY[1]",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__declare_cursor__should_parse() {
+fn postgres__cursor__declare__should_parse() {
   assert_tree!(
     PostgresDialect,
     "DECLARE c1 CURSOR FOR SELECT 1",
@@ -25,7 +25,7 @@ fn postgres__declare_cursor__should_parse() {
 }
 
 #[test]
-fn postgres__fetch_cursor__should_parse() {
+fn postgres__cursor__fetch__should_parse() {
   assert_tree!(
     PostgresDialect,
     "FETCH NEXT FROM c1",
@@ -41,7 +41,7 @@ fn postgres__fetch_cursor__should_parse() {
 }
 
 #[test]
-fn postgres__execute_prepared__should_parse() {
+fn postgres__execute__prepared__should_parse() {
   assert_tree!(
     PostgresDialect,
     "EXECUTE my_plan(1, 2)",

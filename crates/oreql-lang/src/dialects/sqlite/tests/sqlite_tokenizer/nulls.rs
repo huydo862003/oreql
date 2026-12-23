@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that NULL is tokenized as KeywordNull
 #[test]
-fn sqlite__null_literal() {
+fn sqlite__null_literal__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "NULL",
@@ -13,7 +13,7 @@ fn sqlite__null_literal() {
 
 /// Tests that null keyword is case insensitive
 #[test]
-fn sqlite__null_case_insensitive() {
+fn sqlite__null_case_insensitive__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "null",

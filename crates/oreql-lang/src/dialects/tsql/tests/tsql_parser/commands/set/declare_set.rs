@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__declare_and_set_variable__should_parse() {
+fn tsql__declare__and_set_variable__should_parse() {
   assert_tree!(
     TsqlDialect,
     "DECLARE @x INT = 1",

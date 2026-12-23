@@ -1,8 +1,9 @@
 use super::*;
 mod basic;
+mod column_features;
 mod computed_column;
 mod constraints;
-mod filetable_and_columns;
+mod filetable;
 mod graph_node_edge;
 mod identity;
 mod memory_optimized;

@@ -2,7 +2,7 @@ use super::*;
 
 /// ALL subquery in WHERE clause
 #[test]
-fn sqlite__all_subquery__should_parse() {
+fn sqlite__select__all_subquery__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t WHERE x > ALL (SELECT y FROM s)",
@@ -52,7 +52,7 @@ fn sqlite__all_subquery__should_parse() {
 
 /// ANY subquery in WHERE clause
 #[test]
-fn sqlite__any_subquery__should_parse() {
+fn sqlite__select__any_subquery__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t WHERE x > ANY (SELECT x FROM u)",
@@ -102,7 +102,7 @@ fn sqlite__any_subquery__should_parse() {
 
 /// IN subquery in WHERE clause
 #[test]
-fn sqlite__in_subquery() {
+fn sqlite__select__in_subquery__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t WHERE a IN (SELECT a FROM s)",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__round_truncate__should_parse() {
+fn tsql__round_truncate__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ROUND(val, 2, 1)",

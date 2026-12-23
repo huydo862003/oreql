@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__rowcount_var__should_parse() {
+fn tsql__rowcount_var__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "@@ROWCOUNT",
@@ -11,7 +11,7 @@ fn tsql__expressions__rowcount_var__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__identity_var__should_parse() {
+fn tsql__identity_var__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "@@IDENTITY",
@@ -21,7 +21,7 @@ fn tsql__expressions__identity_var__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__fetch_status_var__should_parse() {
+fn tsql__fetch_status_var__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "@@FETCH_STATUS",

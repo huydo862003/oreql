@@ -117,7 +117,19 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
           }),
         ),
         (
+          &[KeywordRegexp],
+          InfixOperator::handler(50, |context, config| {
+            context.parse_rlike_expression::<SqliteDialect>(config)
+          }),
+        ),
+        (
           &[KeywordNot, KeywordRlike],
+          InfixOperator::handler(50, |context, config| {
+            context.parse_rlike_expression::<SqliteDialect>(config)
+          }),
+        ),
+        (
+          &[KeywordNot, KeywordRegexp],
           InfixOperator::handler(50, |context, config| {
             context.parse_rlike_expression::<SqliteDialect>(config)
           }),
@@ -210,8 +222,10 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
           }),
         ),
         (
-          &[KeywordAtTimeZone],
-          InfixOperator::left(110),
+          &[KeywordAt, KeywordTime, KeywordZone],
+          InfixOperator::handler(110, |context, config| {
+            context.parse_at_time_zone_expression::<SqliteDialect>(config)
+          }),
         ),
       ]))
       // Postfix operators: add ISNULL, NOTNULL
@@ -369,6 +383,12 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
         ),
         (
           &[KeywordSubstring],
+          crate::types::PrefixOperator::handler(0, |context, config| {
+            context.parse_substring_expression::<SqliteDialect>(config)
+          }),
+        ),
+        (
+          &[KeywordSubstr],
           crate::types::PrefixOperator::handler(0, |context, config| {
             context.parse_substring_expression::<SqliteDialect>(config)
           }),
@@ -621,13 +641,53 @@ pub static SQLITE_PARSER_CONFIG: LazyLock<DialectParserConfig<SqliteDialect>> =
           context.builder.finish_node(UsingProperty);
         }),
       )])
-      // INDEXED BY idx / NOT INDEXED - consume as keywords after table expression
-      .extend_select_post_from_clauses(&[(
-        &[KeywordIndexedBy],
-        SyntaxDispatchEntry::handler(5, |context| {
-          context.eat_next_significant_token::<SqliteDialect>(); // INDEXED BY
-          SqliteDialect::parse_identifier(context); // index name
-        }),
-      )])
+      // INDEXED BY idx / NOT INDEXED - consume after FROM clause in SELECT
+      .extend_select_post_from_clauses(&[
+        (
+          &[KeywordIndexedBy],
+          SyntaxDispatchEntry::handler(5, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // INDEXED BY
+            SqliteDialect::parse_identifier(context); // index name
+          }),
+        ),
+        (
+          &[KeywordNotIndexed],
+          SyntaxDispatchEntry::handler(5, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // NOT INDEXED
+          }),
+        ),
+      ])
+      // INDEXED BY idx / NOT INDEXED - consume after table in UPDATE (before SET)
+      .extend_update_post_table_clauses(&[
+        (
+          &[KeywordIndexedBy],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // INDEXED BY
+            SqliteDialect::parse_identifier(context); // index name
+          }),
+        ),
+        (
+          &[KeywordNotIndexed],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // NOT INDEXED
+          }),
+        ),
+      ])
+      // INDEXED BY idx / NOT INDEXED - consume after FROM clause in DELETE
+      .extend_delete_post_from_clauses(&[
+        (
+          &[KeywordIndexedBy],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // INDEXED BY
+            SqliteDialect::parse_identifier(context); // index name
+          }),
+        ),
+        (
+          &[KeywordNotIndexed],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.eat_next_significant_token::<SqliteDialect>(); // NOT INDEXED
+          }),
+        ),
+      ])
       .build()
   });

@@ -2,7 +2,7 @@ use super::*;
 
 /// SET user variable
 #[test]
-fn mysql__set__user_variable() {
+fn mysql__set__user_variable__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SET @var = 1",
@@ -21,7 +21,7 @@ fn mysql__set__user_variable() {
 
 /// SET NAMES charset
 #[test]
-fn mysql__set__names() {
+fn mysql__set__names__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SET NAMES utf8",

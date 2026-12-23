@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER SCHEMA RENAME TO for renaming a schema
 #[test]
-fn mysql__alter_schema__rename() {
+fn mysql__alter_schema__rename__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER SCHEMA myschema RENAME TO newschema",
@@ -12,11 +12,12 @@ fn mysql__alter_schema__rename() {
   (KeywordSchema "SCHEMA")
   (Whitespace " ")
   (Identifier "myschema")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "newschema"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "newschema")))"#
   );
 }

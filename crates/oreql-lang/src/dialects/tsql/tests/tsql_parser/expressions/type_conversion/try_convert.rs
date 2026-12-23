@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__try_convert__should_parse() {
+fn tsql__try_convert__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRY_CONVERT(INT, '123')",

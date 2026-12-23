@@ -11,11 +11,12 @@ fn oracle__alter_schema__rename__should_parse() {
   (KeywordSchema "SCHEMA")
   (Whitespace " ")
   (Identifier "s")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "s2"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "s2")))"#
   );
 }

@@ -11,16 +11,18 @@ fn postgres__alter_table__alter_column_drop_default_and_not_null__should_parse()
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "c")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordDefault "DEFAULT"))"#
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "c")
+    (AlterColumnDropDefault
+      (Whitespace " ")
+      (KeywordDrop "DROP")
+      (Whitespace " ")
+      (KeywordDefault "DEFAULT"))))"#
   );
   assert_tree!(
     PostgresDialect,
@@ -31,17 +33,19 @@ fn postgres__alter_table__alter_column_drop_default_and_not_null__should_parse()
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "c")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordNull "NULL"))"#
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "c")
+    (AlterColumnDropNotNull
+      (Whitespace " ")
+      (KeywordDrop "DROP")
+      (Whitespace " ")
+      (KeywordNot "NOT")
+      (Whitespace " ")
+      (KeywordNull "NULL"))))"#
   );
 }

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__sql_variant_property__should_parse() {
+fn tsql__sql_variant_property__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SQL_VARIANT_PROPERTY(val, 'BaseType')",
@@ -18,7 +18,7 @@ fn tsql__expressions__sql_variant_property__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__datalength__should_parse() {
+fn tsql__datalength__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATALENGTH(val)",

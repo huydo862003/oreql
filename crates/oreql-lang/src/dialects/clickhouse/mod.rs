@@ -17,3 +17,6 @@ impl DialectParser for ClickhouseDialect {
     &CONFIG
   }
 }
+
+#[cfg(test)]
+mod tests;

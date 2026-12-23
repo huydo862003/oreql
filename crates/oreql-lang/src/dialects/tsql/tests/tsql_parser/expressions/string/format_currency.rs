@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__format_currency__should_parse() {
+fn tsql__format_currency__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "FORMAT(1234.5, 'C', 'en-US')",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__asin__should_parse() {
+fn tsql__asin__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ASIN(x)",
@@ -14,7 +14,7 @@ fn tsql__expressions__asin__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__acos__should_parse() {
+fn tsql__acos__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ACOS(x)",
@@ -27,7 +27,7 @@ fn tsql__expressions__acos__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__cot__should_parse() {
+fn tsql__cot__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COT(x)",

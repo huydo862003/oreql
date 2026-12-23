@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that EXCLUSIVE is tokenized as KeywordExclusive
 #[test]
-fn sqlite__exclusive_is_keyword() {
+fn sqlite__exclusive_is_keyword__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "EXCLUSIVE",
@@ -15,7 +15,7 @@ fn sqlite__exclusive_is_keyword() {
 
 /// Tests that SAVEPOINT is tokenized as KeywordSavepoint
 #[test]
-fn sqlite__keyword_savepoint() {
+fn sqlite__keyword_savepoint__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "SAVEPOINT",
@@ -26,7 +26,7 @@ fn sqlite__keyword_savepoint() {
 
 /// Tests that RELEASE is tokenized as KeywordRelease
 #[test]
-fn sqlite__keyword_release() {
+fn sqlite__keyword_release__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "RELEASE",
@@ -37,7 +37,7 @@ fn sqlite__keyword_release() {
 
 /// Tests that DEFERRED is tokenized as KeywordDeferred
 #[test]
-fn sqlite__keyword_deferred() {
+fn sqlite__keyword_deferred__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "DEFERRED",
@@ -48,7 +48,7 @@ fn sqlite__keyword_deferred() {
 
 /// Tests that IMMEDIATE is tokenized as KeywordImmediate
 #[test]
-fn sqlite__keyword_immediate() {
+fn sqlite__keyword_immediate__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "IMMEDIATE",

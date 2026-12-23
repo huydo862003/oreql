@@ -12,7 +12,7 @@ fn tsql__commands__set_transaction_isolation_level__should_parse() {
   (Whitespace " ")
   (Identifier "ISOLATION")
   (Whitespace " ")
-  (Identifier "LEVEL")
+  (KeywordLevel "LEVEL")
   (Whitespace " ")
   (Identifier "READ")
   (Whitespace " ")

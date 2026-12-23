@@ -2,7 +2,7 @@ use super::*;
 
 /// EXPLAIN wrapping an UPDATE statement
 #[test]
-fn sqlite__explain_update() {
+fn sqlite__explain__update__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN UPDATE t SET a = 1",

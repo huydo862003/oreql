@@ -43,7 +43,7 @@ fn oracle__select__json_table__should_parse() {
             (Identifier "name")
             (DataType
               (Whitespace " ")
-              (KeywordVarchar "VARCHAR2")
+              (KeywordVarchar2 "VARCHAR2")
               (DataTypeParameter
                 (LParen "(")
                 (NumberLiteral

@@ -10,7 +10,7 @@ fn postgres__typecast__column_to_type__should_parse() {
   (Identifier "x")
   (DColon "::")
   (DataType
-    (KeywordInt "INTEGER")))"#
+    (KeywordInteger "INTEGER")))"#
   );
 }
 

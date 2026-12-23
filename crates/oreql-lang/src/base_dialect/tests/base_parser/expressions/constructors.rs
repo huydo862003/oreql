@@ -104,6 +104,50 @@ fn base__constructors__row_value_tuple__should_parse() {
   );
 }
 
+/// MAP constructor with paren syntax (key, value, key, value)
+#[test]
+fn base__constructors__map_paren__should_parse() {
+  assert_expression!(
+    "MAP('a', 1, 'b', 2)",
+    r#"(MapExpression
+  (KeywordMap "MAP")
+  (LParen "(")
+  (StringLiteral
+    (String "'a'"))
+  (Comma ",")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "1"))
+  (Comma ",")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'b'"))
+  (Comma ",")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "2"))
+  (RParen ")"))"#
+  );
+}
+
+/// STRUCT constructor
+#[test]
+fn base__constructors__struct__should_parse() {
+  assert_expression!(
+    "STRUCT(1, 'text')",
+    r#"(StructExpression
+  (KeywordStruct "STRUCT")
+  (LParen "(")
+  (NumberLiteral
+    (Number "1"))
+  (Comma ",")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'text'"))
+  (RParen ")"))"#
+  );
+}
+
 /// ARRAY without bracket or paren emits a diagnostic
 #[test]
 fn base__constructors__array_missing_delimiter__should_parse() {

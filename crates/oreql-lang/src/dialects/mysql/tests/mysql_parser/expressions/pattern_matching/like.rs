@@ -35,7 +35,7 @@ fn mysql__like__not_like__should_parse() {
 }
 
 #[test]
-fn mysql__like_escape__should_parse() {
+fn mysql__like_escape__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "name LIKE '%!_%' ESCAPE '!'",

@@ -109,7 +109,7 @@ pub fn define_multi_arena_impl(input: TokenStream) -> TokenStream {
       /// # Safety
       ///
       /// Contents are uninitialized. Caller must initialize before
-      /// calling set_len to include these entries.
+      /// calling set_len to include these entries
       #[inline]
       #visibility unsafe fn #spare_slice_mut_name(&mut self) -> &mut [::core::mem::MaybeUninit<#field_type>] {
         let start = self.length as usize;

@@ -12,11 +12,12 @@ fn postgres__alter_table__drop_constraint__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "pk"))"#
+  (AlterTableDropConstraintClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordConstraint "CONSTRAINT")
+    (Whitespace " ")
+    (Identifier "pk")))"#
   );
 }

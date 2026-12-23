@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that AUTO_INCREMENT is tokenized as KeywordAutoIncrement
 #[test]
-fn mysql__keyword_auto_increment() {
+fn mysql__keyword_auto_increment__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "AUTO_INCREMENT",
@@ -13,7 +13,7 @@ fn mysql__keyword_auto_increment() {
 
 /// Tests that ENGINE is tokenized as KeywordEngine
 #[test]
-fn mysql__keyword_engine() {
+fn mysql__keyword_engine__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "ENGINE",
@@ -24,7 +24,7 @@ fn mysql__keyword_engine() {
 
 /// Tests that CHARSET is tokenized as KeywordCharset
 #[test]
-fn mysql__keyword_charset() {
+fn mysql__keyword_charset__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "CHARSET",
@@ -35,7 +35,7 @@ fn mysql__keyword_charset() {
 
 /// Tests that COLLATE is tokenized as KeywordCollate
 #[test]
-fn mysql__keyword_collate() {
+fn mysql__keyword_collate__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "COLLATE",
@@ -46,11 +46,11 @@ fn mysql__keyword_collate() {
 
 /// Tests that ROW_FORMAT is tokenized as KeywordRowFormat
 #[test]
-fn mysql__keyword_row_format() {
+fn mysql__keyword_row_format__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "ROW_FORMAT",
-    r#"(KeywordRowFormat "ROW_FORMAT")
+    r#"(KeywordRowFormatUnderscore "ROW_FORMAT")
 (Eof "")"#
   );
 }
@@ -59,7 +59,7 @@ fn mysql__keyword_row_format() {
 
 /// Tests that VISIBLE is tokenized as KeywordVisible
 #[test]
-fn mysql__keyword_visible() {
+fn mysql__keyword_visible__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "VISIBLE",
@@ -70,7 +70,7 @@ fn mysql__keyword_visible() {
 
 /// Tests that INVISIBLE is tokenized as KeywordInvisible
 #[test]
-fn mysql__keyword_invisible() {
+fn mysql__keyword_invisible__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "INVISIBLE",

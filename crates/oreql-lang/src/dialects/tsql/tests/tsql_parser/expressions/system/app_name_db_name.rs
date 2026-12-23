@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__app_name__should_parse() {
+fn tsql__app_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "APP_NAME()",
@@ -13,7 +13,7 @@ fn tsql__expressions__app_name__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__db_name__should_parse() {
+fn tsql__db_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DB_NAME()",
@@ -25,7 +25,7 @@ fn tsql__expressions__db_name__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__suser_sname__should_parse() {
+fn tsql__suser_sname__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SUSER_SNAME()",

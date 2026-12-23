@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__insert__keywords_as_identifiers() {
+fn postgres__insert__keywords_as_identifiers__should_parse() {
   assert_tree!(
     PostgresDialect,
     "INSERT INTO exclusive (share, mode) VALUES (1, 2)",

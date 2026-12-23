@@ -29,7 +29,7 @@ fn tsql__select__for_json_auto_include_nulls__should_parse() {
     (Whitespace " ")
     (KeywordJson "JSON")
     (Whitespace " ")
-    (Identifier "AUTO")
+    (KeywordAuto "AUTO")
     (Comma ",")
     (Whitespace " ")
     (Identifier "INCLUDE_NULL_VALUES")))"#

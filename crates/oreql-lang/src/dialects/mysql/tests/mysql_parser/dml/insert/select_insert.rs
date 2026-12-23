@@ -2,7 +2,7 @@ use super::*;
 
 /// INSERT INTO ... SELECT inserts rows from a query result
 #[test]
-fn mysql__insert__select() {
+fn mysql__insert__select__should_parse() {
   assert_tree!(
     MysqlDialect,
     "INSERT INTO t SELECT a FROM src",
@@ -31,7 +31,7 @@ fn mysql__insert__select() {
 
 /// INSERT INTO with column list followed by SELECT
 #[test]
-fn mysql__insert__select_with_columns() {
+fn mysql__insert__select_with_columns__should_parse() {
   assert_tree!(
     MysqlDialect,
     "INSERT INTO t (a, b) SELECT a, b FROM src",

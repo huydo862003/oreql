@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with BEFORE INSERT and FOR EACH ROW
 #[test]
-fn mysql__create_trigger__basic() {
+fn mysql__create_trigger__basic__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TRIGGER trg BEFORE INSERT ON t FOR EACH ROW BEGIN SELECT 1; END",

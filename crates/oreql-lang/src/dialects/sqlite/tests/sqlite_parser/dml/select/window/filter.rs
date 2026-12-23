@@ -51,7 +51,7 @@ fn sqlite__select__window_function_filter__should_parse() {
 
 /// Window function with FILTER clause and OVER with PARTITION BY
 #[test]
-fn sqlite__window_function_filter_clause() {
+fn sqlite__select__window_filter_clause__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT COUNT(*) FILTER (WHERE a > 0) OVER (PARTITION BY b) FROM t",

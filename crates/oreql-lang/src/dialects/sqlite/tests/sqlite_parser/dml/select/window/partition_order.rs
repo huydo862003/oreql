@@ -46,7 +46,7 @@ fn sqlite__select__window_function_partition_order__should_parse() {
 
 /// SELECT with window function using OVER and PARTITION BY
 #[test]
-fn sqlite__window_function_partition_by() {
+fn sqlite__select__window_partition_by__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT count(*) OVER (PARTITION BY a) FROM t",
@@ -83,7 +83,7 @@ fn sqlite__window_function_partition_by() {
 
 /// SELECT with window function using ORDER BY in window specification
 #[test]
-fn sqlite__window_function_order_by() {
+fn sqlite__select__window_order_by__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a, row_number() OVER (ORDER BY a) FROM t",

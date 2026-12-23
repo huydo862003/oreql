@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__explain_insert__should_parse() {
+fn mysql__explain__insert__should_parse() {
   assert_tree!(
     MysqlDialect,
     "EXPLAIN INSERT INTO users (id) VALUES (1)",

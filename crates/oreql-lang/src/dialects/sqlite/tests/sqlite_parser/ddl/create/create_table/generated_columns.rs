@@ -17,7 +17,7 @@ fn sqlite__create_table__generated_always_virtual__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (PrimaryKeyConstraint
       (Whitespace " ")
       (KeywordPrimaryKey "PRIMARY KEY")))
@@ -70,7 +70,7 @@ fn sqlite__create_table__as_shorthand_virtual__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (PrimaryKeyConstraint
       (Whitespace " ")
       (KeywordPrimaryKey "PRIMARY KEY")))

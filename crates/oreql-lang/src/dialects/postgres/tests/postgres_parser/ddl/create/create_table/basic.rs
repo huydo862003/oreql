@@ -18,7 +18,7 @@ fn postgres__create_table__basic__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")

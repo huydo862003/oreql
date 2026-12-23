@@ -24,7 +24,7 @@ fn hive__create_table__basic__should_parse() {
     (Identifier "name")
     (DataType
       (Whitespace " ")
-      (KeywordText "STRING")))
+      (KeywordString "STRING")))
   (RParen ")"))"#
   );
 }

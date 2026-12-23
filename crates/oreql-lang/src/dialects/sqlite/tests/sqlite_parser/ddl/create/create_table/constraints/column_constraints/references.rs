@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with REFERENCES column constraint
 #[test]
-fn sqlite__references_constraint() {
+fn sqlite__create_table__references_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER REFERENCES other(id))",
@@ -18,7 +18,7 @@ fn sqlite__references_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")

@@ -2,7 +2,7 @@ use super::*;
 
 /// DELETE FROM with WHERE clause
 #[test]
-fn sqlite__delete_where() {
+fn sqlite__delete__where__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DELETE FROM t WHERE a = 1",
@@ -33,7 +33,7 @@ fn sqlite__delete_where() {
 
 /// DELETE FROM without WHERE clause to delete all rows
 #[test]
-fn sqlite__delete_all_rows() {
+fn sqlite__delete__all_rows__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DELETE FROM t",

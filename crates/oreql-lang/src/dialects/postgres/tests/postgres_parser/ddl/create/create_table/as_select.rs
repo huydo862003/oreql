@@ -52,7 +52,8 @@ fn postgres__create_table__as_select_with_columns__should_parse() {
     (FromClause
       (Whitespace " ")
       (KeywordFrom "FROM")
-      (Whitespace " ")
-      (Identifier "s"))))"#
+      (TableExpression
+        (Whitespace " ")
+        (Identifier "s")))))"#
   );
 }

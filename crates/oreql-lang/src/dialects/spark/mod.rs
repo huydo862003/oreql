@@ -17,3 +17,6 @@ impl DialectParser for SparkDialect {
     &CONFIG
   }
 }
+
+#[cfg(test)]
+mod tests;

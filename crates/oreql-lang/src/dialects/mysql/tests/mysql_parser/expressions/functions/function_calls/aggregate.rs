@@ -2,7 +2,7 @@ use super::*;
 
 /// GROUP_CONCAT with separator argument
 #[test]
-fn mysql__function_calls__group_concat__should_parse() {
+fn mysql__group_concat__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "GROUP_CONCAT(x, ',')",
@@ -21,7 +21,7 @@ fn mysql__function_calls__group_concat__should_parse() {
 /* SUBSTR */
 
 #[test]
-fn mysql__count_distinct__should_parse() {
+fn mysql__count_distinct__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "COUNT(DISTINCT col)",
@@ -37,7 +37,7 @@ fn mysql__count_distinct__should_parse() {
 }
 
 #[test]
-fn mysql__filter_over__should_parse() {
+fn mysql__filter_over__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "SUM(x) FILTER (WHERE x > 0) OVER ()",
@@ -73,7 +73,7 @@ fn mysql__filter_over__should_parse() {
 }
 
 #[test]
-fn mysql__stddev__should_parse() {
+fn mysql__stddev__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "STDDEV(salary)",
@@ -86,7 +86,7 @@ fn mysql__stddev__should_parse() {
 }
 
 #[test]
-fn mysql__variance__should_parse() {
+fn mysql__variance__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "VARIANCE(salary)",
@@ -99,7 +99,7 @@ fn mysql__variance__should_parse() {
 }
 
 #[test]
-fn mysql__percentile_cont__should_parse() {
+fn mysql__percentile_cont__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY salary)",

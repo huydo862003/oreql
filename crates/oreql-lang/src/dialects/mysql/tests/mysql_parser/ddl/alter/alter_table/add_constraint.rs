@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER TABLE ADD CONSTRAINT with PRIMARY KEY
 #[test]
-fn mysql__alter_table__add_constraint() {
+fn mysql__alter_table__add_constraint__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER TABLE t ADD CONSTRAINT pk PRIMARY KEY (id)",
@@ -14,24 +14,24 @@ fn mysql__alter_table__add_constraint() {
   (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "pk")
-  (PrimaryKeyConstraint
+  (AlterTableAddConstraintClause
     (Whitespace " ")
-    (KeywordPrimaryKey "PRIMARY KEY")
+    (KeywordConstraint "CONSTRAINT")
     (Whitespace " ")
-    (LParen "(")
-    (OrderedExpression
-      (Identifier "id"))
-    (RParen ")")))"#
+    (Identifier "pk")
+    (PrimaryKeyConstraint
+      (Whitespace " ")
+      (KeywordPrimaryKey "PRIMARY KEY")
+      (Whitespace " ")
+      (LParen "(")
+      (OrderedExpression
+        (Identifier "id"))
+      (RParen ")"))))"#
   );
 }
 
-/// ALTER TABLE ADD UNIQUE INDEX (MySQL-specific, currently produces error node)
 #[test]
-fn mysql__alter_table__add_unique_index() {
+fn mysql__alter_table__add_unique_index__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER TABLE t ADD UNIQUE INDEX idx (a)",
@@ -41,18 +41,19 @@ fn mysql__alter_table__add_unique_index() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordUnique "UNIQUE")
-  (Whitespace " ")
-  (KeywordIndex "INDEX")
-  (Whitespace " ")
-  (Identifier "idx")
-  (Whitespace " ")
-  (LParen "(")
-  (Identifier "a")
-  (RParen ")"))"#
+  (MysqlAlterAddIndexClause
+    (Whitespace " ")
+    (KeywordAdd "ADD")
+    (Whitespace " ")
+    (KeywordUnique "UNIQUE")
+    (Whitespace " ")
+    (KeywordIndex "INDEX")
+    (Whitespace " ")
+    (Identifier "idx")
+    (Whitespace " ")
+    (LParen "(")
+    (Identifier "a")
+    (RParen ")")))"#
   );
 }
 
@@ -67,15 +68,16 @@ fn mysql__alter_table__add_index__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordIndex "INDEX")
-  (Whitespace " ")
-  (Identifier "idx_name")
-  (Whitespace " ")
-  (LParen "(")
-  (Identifier "name")
-  (RParen ")"))"#
+  (MysqlAlterAddIndexClause
+    (Whitespace " ")
+    (KeywordAdd "ADD")
+    (Whitespace " ")
+    (KeywordIndex "INDEX")
+    (Whitespace " ")
+    (Identifier "idx_name")
+    (Whitespace " ")
+    (LParen "(")
+    (Identifier "name")
+    (RParen ")")))"#
   );
 }

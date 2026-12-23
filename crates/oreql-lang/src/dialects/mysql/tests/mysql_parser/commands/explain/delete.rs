@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__explain_delete__should_parse() {
+fn mysql__explain__delete__should_parse() {
   assert_tree!(
     MysqlDialect,
     "EXPLAIN DELETE FROM users WHERE id = 1",

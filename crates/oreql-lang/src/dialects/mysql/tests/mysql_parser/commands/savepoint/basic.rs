@@ -15,7 +15,7 @@ fn mysql__savepoint__with_name__should_parse() {
 
 /// RELEASE SAVEPOINT removes a named savepoint
 #[test]
-fn mysql__release_savepoint__should_parse() {
+fn mysql__savepoint__release__should_parse() {
   assert_tree!(
     MysqlDialect,
     "RELEASE SAVEPOINT sp1",
@@ -30,7 +30,7 @@ fn mysql__release_savepoint__should_parse() {
 
 /// ROLLBACK TO SAVEPOINT
 #[test]
-fn mysql__rollback_to_savepoint__should_parse() {
+fn mysql__savepoint__rollback_to__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ROLLBACK TO SAVEPOINT sp1",

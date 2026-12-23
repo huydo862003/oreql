@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__create_trigger__update_of_columns__should_parse() {
+fn sqlite__create_trigger__create_trigger__update_of_columns__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr_upd BEFORE UPDATE OF name, email ON users FOR EACH ROW BEGIN SELECT 1; END",

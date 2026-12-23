@@ -2,7 +2,7 @@ use super::*;
 
 /// DROP VIEW removes a view
 #[test]
-fn mysql__drop_view() {
+fn mysql__drop_view__basic__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP VIEW v",
@@ -19,7 +19,7 @@ fn mysql__drop_view() {
 
 /// DROP VIEW with IF EXISTS
 #[test]
-fn mysql__drop_view_if_exists() {
+fn mysql__drop_view__if_exists__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP VIEW IF EXISTS v",

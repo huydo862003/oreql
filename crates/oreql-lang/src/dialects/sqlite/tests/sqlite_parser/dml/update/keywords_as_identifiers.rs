@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__update__keywords_as_identifiers() {
+fn sqlite__update__keywords_as_identifiers__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE absolute SET relative = 1, program = 2",

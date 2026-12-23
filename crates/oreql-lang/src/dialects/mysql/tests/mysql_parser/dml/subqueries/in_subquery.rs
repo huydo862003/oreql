@@ -2,7 +2,7 @@ use super::*;
 
 /// ANY subquery in WHERE clause
 #[test]
-fn mysql__any_subquery__should_parse() {
+fn mysql__select__any_subquery__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT * FROM t WHERE x > ANY (SELECT y FROM s)",
@@ -52,7 +52,7 @@ fn mysql__any_subquery__should_parse() {
 
 /// ALL subquery in WHERE clause
 #[test]
-fn mysql__all_subquery__should_parse() {
+fn mysql__select__all_subquery__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT * FROM t WHERE x > ALL (SELECT y FROM s)",
@@ -102,7 +102,7 @@ fn mysql__all_subquery__should_parse() {
 
 /// IN subquery in WHERE clause
 #[test]
-fn mysql__in_subquery() {
+fn mysql__select__in_subquery__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT * FROM t WHERE a IN (SELECT a FROM s)",

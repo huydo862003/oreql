@@ -137,7 +137,7 @@ fn postgres__copy__where_clause__should_parse() {
 }
 
 #[test]
-fn postgres__copy__unclosed_options_emits_diagnostic() {
+fn postgres__copy__unclosed_options__should_emit_diagnostic() {
   let pool = OreqlStringPool::new("COPY users FROM STDIN WITH (FORMAT csv");
   let mut context = ParserContext::new(&pool);
   PostgresDialect::parse_statement(&mut context);

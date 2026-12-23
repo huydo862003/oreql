@@ -2,7 +2,10 @@
 //!
 //! Every public method here corresponds to an overrideable hook on [`DialectParser`](crate::base_dialect::DialectParser)
 
+mod domain;
 mod handlers;
+mod sequence;
+mod user;
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
@@ -148,5 +151,17 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_alter_object_actions<D: DialectParser>(&mut self, actions: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(actions);
+  }
+
+  /// [Dispatch handler] Parse `ALTER SEQUENCE [IF EXISTS] name ...` body
+  #[inline]
+  pub fn parse_alter_sequence<D: DialectParser>(&mut self, actions: &SyntaxDispatchTable) {
+    self.eat_next_significant_token::<D>(); // SEQUENCE
+    D::parse_alter_object_postfix_modifier(self);
+    D::parse_name_reference(self);
+    self.parse_dispatch::<D>(actions);
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::AlterSequenceStatement);
   }
 }

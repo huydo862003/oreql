@@ -108,6 +108,7 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::base_dialect::DialectParser;
   use crate::base_dialect::context::ParserContext;
@@ -115,7 +116,7 @@ mod tests {
   use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
 
   #[test]
-  fn drop_table() {
+  fn drop_table__should_parse() {
     assert_tree!(
       "DROP TABLE t",
       r#"(DropTableStatement
@@ -128,7 +129,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_table_if_exists_cascade() {
+  fn drop_table_if_exists_cascade__should_parse() {
     assert_tree!(
       "DROP TABLE IF EXISTS t CASCADE",
       r#"(DropTableStatement
@@ -149,7 +150,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_materialized_view() {
+  fn drop_materialized_view__should_parse() {
     assert_tree!(
       "DROP MATERIALIZED VIEW IF EXISTS mv1",
       r#"(DropViewStatement
@@ -169,7 +170,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_multiple_tables() {
+  fn drop_multiple_tables__should_parse() {
     assert_tree!(
       "DROP TABLE t1, t2",
       r#"(DropTableStatement
@@ -185,7 +186,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_database() {
+  fn drop_database__should_parse() {
     assert_tree!(
       "DROP DATABASE mydb",
       r#"(DropDatabaseStatement
@@ -198,7 +199,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_function() {
+  fn drop_function__should_parse() {
     assert_tree!(
       "DROP FUNCTION my_func",
       r#"(DropFunctionStatement
@@ -211,7 +212,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_unknown_object_emits_diagnostic() {
+  fn drop_unknown_object__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("DROP FOOBAR t");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
@@ -228,7 +229,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_index_on_table() {
+  fn drop_index_on_table__should_parse() {
     assert_tree!(
       "DROP INDEX idx ON t CASCADE",
       r#"(DropIndexStatement
@@ -248,7 +249,7 @@ mod tests {
   }
 
   #[test]
-  fn drop_schema_uses_schema_reference() {
+  fn drop_schema_uses_schema_reference__should_parse() {
     assert_tree!(
       "DROP SCHEMA IF EXISTS s CASCADE",
       r#"(DropSchemaStatement

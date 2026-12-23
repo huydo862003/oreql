@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__parsename__should_parse() {
+fn tsql__parsename__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PARSENAME('server.db.dbo.t', 1)",

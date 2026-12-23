@@ -14,12 +14,13 @@ fn tsql__alter_table__drop_constraint__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "fk_t_user"))"#
+  (AlterTableDropConstraintClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordConstraint "CONSTRAINT")
+    (Whitespace " ")
+    (Identifier "fk_t_user")))"#
   );
 }
 
@@ -37,16 +38,17 @@ fn tsql__alter_table__drop_constraint_if_exists__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (IfExistsClause
+  (AlterTableDropConstraintClause
     (Whitespace " ")
-    (KeywordIf "IF")
+    (KeywordDrop "DROP")
     (Whitespace " ")
-    (KeywordExists "EXISTS"))
-  (Whitespace " ")
-  (Identifier "df_status"))"#
+    (KeywordConstraint "CONSTRAINT")
+    (IfExistsClause
+      (Whitespace " ")
+      (KeywordIf "IF")
+      (Whitespace " ")
+      (KeywordExists "EXISTS"))
+    (Whitespace " ")
+    (Identifier "df_status")))"#
   );
 }

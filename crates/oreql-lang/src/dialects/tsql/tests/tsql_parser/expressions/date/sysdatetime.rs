@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__sysdatetime__should_parse() {
+fn tsql__sysdatetime__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SYSDATETIME()",
@@ -13,7 +13,7 @@ fn tsql__expressions__sysdatetime__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__getutcdate__should_parse() {
+fn tsql__getutcdate__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "GETUTCDATE()",
@@ -25,7 +25,7 @@ fn tsql__expressions__getutcdate__should_parse() {
 }
 
 #[test]
-fn tsql__current_date__should_parse() {
+fn tsql__current_date__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CURRENT_DATE",
@@ -35,7 +35,7 @@ fn tsql__current_date__should_parse() {
 }
 
 #[test]
-fn tsql__current_time__should_parse() {
+fn tsql__current_time__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CURRENT_TIME",

@@ -52,7 +52,7 @@ fn duckdb__tokenizer__operators__double_colon_cast__should_tokenize() {
     "expr::INTEGER",
     r#"(Identifier "expr")
 (DColon "::")
-(KeywordInt "INTEGER")
+(KeywordInteger "INTEGER")
 (Eof "")"#
   );
 }

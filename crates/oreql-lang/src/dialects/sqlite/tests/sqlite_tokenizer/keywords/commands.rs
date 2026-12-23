@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that PRAGMA is tokenized as KeywordPragma
 #[test]
-fn sqlite__keyword_pragma() {
+fn sqlite__keyword_pragma__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "PRAGMA",
@@ -13,7 +13,7 @@ fn sqlite__keyword_pragma() {
 
 /// Tests that ATTACH is tokenized as KeywordAttach
 #[test]
-fn sqlite__keyword_attach() {
+fn sqlite__keyword_attach__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "ATTACH",
@@ -24,7 +24,7 @@ fn sqlite__keyword_attach() {
 
 /// Tests that DETACH is tokenized as KeywordDetach
 #[test]
-fn sqlite__keyword_detach() {
+fn sqlite__keyword_detach__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "DETACH",
@@ -35,7 +35,7 @@ fn sqlite__keyword_detach() {
 
 /// Tests that VACUUM is tokenized as KeywordVacuum
 #[test]
-fn sqlite__keyword_vacuum() {
+fn sqlite__keyword_vacuum__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "VACUUM",

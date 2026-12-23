@@ -1,8 +1,8 @@
 use super::*;
-mod add_check_and_unique;
 mod add_column;
 mod add_constraint;
 mod add_constraint_default;
+mod add_constraints;
 mod add_period_for_system_time;
 mod alter_column;
 mod alter_column_collate;
@@ -12,6 +12,7 @@ mod change_tracking;
 mod drop_column;
 mod drop_constraint;
 mod rebuild_compression;
-mod trigger_and_rename;
+mod rename;
+mod trigger;
 mod tsql_actions;
 mod with_nocheck_add_fk;

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__try_parse__should_parse() {
+fn tsql__try_parse__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRY_PARSE('2026-01-01' AS DATE USING 'en-US')",

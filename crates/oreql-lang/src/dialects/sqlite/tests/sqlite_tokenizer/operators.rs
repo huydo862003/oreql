@@ -4,7 +4,7 @@ use super::*;
 
 /// Tests that arithmetic operators are tokenized correctly
 #[test]
-fn sqlite__arithmetic_operators() {
+fn sqlite__arithmetic_operators__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "+",
@@ -41,7 +41,7 @@ fn sqlite__arithmetic_operators() {
 
 /// Tests that the string concatenation operator is tokenized as DPipe
 #[test]
-fn sqlite__concatenation() {
+fn sqlite__concatenation__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "||",
@@ -54,7 +54,7 @@ fn sqlite__concatenation() {
 
 /// Tests that comparison operators are tokenized correctly
 #[test]
-fn sqlite__comparison_operators() {
+fn sqlite__comparison_operators__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "=",
@@ -109,7 +109,7 @@ fn sqlite__comparison_operators() {
 
 /// Tests that bitwise shift operators produce two separate tokens
 #[test]
-fn sqlite__bitwise_shift() {
+fn sqlite__bitwise_shift__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "<<",
@@ -128,7 +128,7 @@ fn sqlite__bitwise_shift() {
 
 /// Tests that bitwise operators are tokenized correctly
 #[test]
-fn sqlite__bitwise_operators() {
+fn sqlite__bitwise_operators__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "&",
@@ -153,7 +153,7 @@ fn sqlite__bitwise_operators() {
 
 /// Tests that JSON operators are tokenized correctly
 #[test]
-fn sqlite__json_operators() {
+fn sqlite__json_operators__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "->",

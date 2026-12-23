@@ -29,7 +29,7 @@ fn tsql__select__for_xml_auto_elements__should_parse() {
     (Whitespace " ")
     (KeywordXml "XML")
     (Whitespace " ")
-    (Identifier "AUTO")
+    (KeywordAuto "AUTO")
     (Comma ",")
     (Whitespace " ")
     (Identifier "ELEMENTS")))"#

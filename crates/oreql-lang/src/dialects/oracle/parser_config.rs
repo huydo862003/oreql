@@ -54,16 +54,18 @@ pub static ORACLE_PARSER_CONFIG: LazyLock<DialectParserConfig<OracleDialect>> =
       .with_create_trigger_post_on_properties(
         base.create_trigger_post_on_properties.extend(&[(
           &[KeywordWhen],
-          SyntaxDispatchEntry::handler(20, |context| {
-            super::handlers::parse_oracle_trigger_when(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            20,
+            super::handlers::parse_oracle_trigger_when,
+          ),
         )]),
       )
       .with_returning_post_clauses(base.returning_post_clauses.extend(&[(
         &[KeywordInto],
-        SyntaxDispatchEntry::handler(10, |context| {
-          super::handlers::parse_oracle_returning_into(context)
-        }),
+        SyntaxDispatchEntry::handler(
+          10,
+          super::handlers::parse_oracle_returning_into,
+        ),
       )]))
       .with_create_trigger_prefix_modifiers(
         base.create_trigger_prefix_modifiers.extend(&[(
@@ -83,112 +85,143 @@ pub static ORACLE_PARSER_CONFIG: LazyLock<DialectParserConfig<OracleDialect>> =
         base.table_expression_postfixes.extend(&[
           (
             &[KeywordAs, KeywordOf],
-            SyntaxDispatchEntry::handler(10, |context| {
-              super::handlers::parse_oracle_as_of_postfix(context)
-            }),
+            SyntaxDispatchEntry::handler(
+              10,
+              super::handlers::parse_oracle_as_of_postfix,
+            ),
           ),
           (
             &[KeywordMatchRecognize],
-            SyntaxDispatchEntry::handler(10, |context| {
-              super::handlers::parse_oracle_match_recognize(context)
-            }),
+            SyntaxDispatchEntry::handler(
+              10,
+              super::handlers::parse_oracle_match_recognize,
+            ),
           ),
           (
             &[KeywordVersions, KeywordBetween],
-            SyntaxDispatchEntry::handler(10, |context| {
-              super::handlers::parse_oracle_versions_between(context)
-            }),
+            SyntaxDispatchEntry::handler(
+              10,
+              super::handlers::parse_oracle_versions_between,
+            ),
           ),
         ]),
       )
       .with_statements(base.statements.extend(&[
         (
           &[KeywordFlashback],
-          SyntaxDispatchEntry::handler(1, |context| {
-            super::handlers::parse_oracle_flashback(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_oracle_flashback,
+          ),
         ),
         (
           &[KeywordExplain],
-          SyntaxDispatchEntry::handler(1, |context| {
-            super::handlers::parse_oracle_explain(context)
-          }),
+          SyntaxDispatchEntry::handler(1, super::handlers::parse_oracle_explain),
         ),
         (
           &[KeywordAnalyze],
-          SyntaxDispatchEntry::handler(1, |context| {
-            super::handlers::parse_oracle_analyze(context)
-          }),
+          SyntaxDispatchEntry::handler(1, super::handlers::parse_oracle_analyze),
         ),
         (
           &[KeywordInsert],
-          SyntaxDispatchEntry::handler(1, |context| {
-            super::handlers::parse_oracle_insert(context)
-          }),
+          SyntaxDispatchEntry::handler(1, super::handlers::parse_oracle_insert),
         ),
         (
           &[KeywordNull],
-          SyntaxDispatchEntry::handler(1, |context| {
-            context.eat_next_significant_token::<OracleDialect>();
-          }),
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_oracle_null_statement,
+          ),
+        ),
+      ]))
+      .with_create_type_as_forms(base.create_type_as_forms.extend(&[
+        (
+          &[KeywordObject],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_oracle_create_type_as_object,
+          ),
+        ),
+        (
+          &[KeywordTable, KeywordOf],
+          SyntaxDispatchEntry::handler(
+            2,
+            super::handlers::parse_oracle_create_type_as_table_of,
+          ),
+        ),
+        (
+          &[Identifier],
+          // VARRAY(n) OF type
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_oracle_create_type_as_varray,
+          ),
         ),
       ]))
       .with_creatable_objects(base.creatable_objects.extend(&[
         (
           &[KeywordProcedure],
-          SyntaxDispatchEntry::handler(1, |context| {
-            super::handlers::parse_oracle_create_procedure(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_oracle_create_procedure,
+          ),
         ),
         (
           &[KeywordDatabase, KeywordLink],
-          SyntaxDispatchEntry::handler(2, |context| {
-            super::handlers::parse_oracle_create_database_link(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            2,
+            super::handlers::parse_oracle_create_database_link,
+          ),
         ),
         (
           &[KeywordSynonym],
-          SyntaxDispatchEntry::handler(1, |context| {
-            super::handlers::parse_oracle_create_synonym(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_oracle_create_synonym,
+          ),
         ),
       ]))
       .with_alter_table_actions(base.alter_table_actions.extend(&[
         (
           &[KeywordModify],
-          SyntaxDispatchEntry::handler(10, |context| {
-            super::handlers::parse_oracle_alter_table_modify(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            10,
+            super::handlers::parse_oracle_alter_table_modify,
+          ),
         ),
         (
           &[KeywordEnable],
-          SyntaxDispatchEntry::handler(10, |context| {
-            super::handlers::parse_oracle_enable_disable_constraint(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            10,
+            super::handlers::parse_oracle_enable_constraint,
+          ),
         ),
         (
           &[KeywordDisable],
-          SyntaxDispatchEntry::handler(10, |context| {
-            super::handlers::parse_oracle_enable_disable_constraint(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            10,
+            super::handlers::parse_oracle_disable_constraint,
+          ),
         ),
         (
           &[KeywordRename, KeywordConstraint],
           SyntaxDispatchEntry::handler(20, |context| {
-            super::handlers::parse_oracle_alter_table_rename_constraint(context)
+            context.parse_alter_table_rename_constraint::<OracleDialect>()
           }),
         ),
         (
           &[KeywordAdd, LParen],
-          SyntaxDispatchEntry::handler(20, |context| {
-            super::handlers::parse_oracle_alter_table_add_parens(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            20,
+            super::handlers::parse_oracle_alter_table_add_parens,
+          ),
         ),
         (
           &[KeywordDrop, LParen],
-          SyntaxDispatchEntry::handler(20, |context| {
-            super::handlers::parse_oracle_alter_table_drop_parens(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            20,
+            super::handlers::parse_oracle_alter_table_drop_parens,
+          ),
         ),
       ]))
       .with_drop_post_name_properties(base.drop_post_name_properties.extend(&[
@@ -216,59 +249,63 @@ pub static ORACLE_PARSER_CONFIG: LazyLock<DialectParserConfig<OracleDialect>> =
       .with_infix_operators(base.infix_operators.extend(&[
         (
           &[OuterJoinPlus],
-          InfixOperator::handler(120, |context, _| {
-            context.eat_next_significant_token::<OracleDialect>();
-            context.builder.finish_node(UnaryExpression);
-          }),
+          InfixOperator::handler(
+            120,
+            super::handlers::parse_oracle_outer_join_plus,
+          ),
         ),
         (
           &[KeywordIs],
-          InfixOperator::handler(50, |context, config| {
-            super::handlers::parse_oracle_is_expression(context, config)
-          }),
+          InfixOperator::handler(
+            50,
+            super::handlers::parse_oracle_is_expression,
+          ),
         ),
         (
           &[KeywordMultiset, KeywordUnion],
-          InfixOperator::handler(50, |context, config| {
-            super::handlers::parse_oracle_multiset_expression(context, config)
-          }),
+          InfixOperator::handler(
+            50,
+            super::handlers::parse_oracle_multiset_expression,
+          ),
         ),
         (
           &[KeywordMultiset, KeywordIntersect],
-          InfixOperator::handler(50, |context, config| {
-            super::handlers::parse_oracle_multiset_expression(context, config)
-          }),
+          InfixOperator::handler(
+            50,
+            super::handlers::parse_oracle_multiset_expression,
+          ),
         ),
         (
           &[KeywordMultiset, KeywordExcept],
-          InfixOperator::handler(50, |context, config| {
-            super::handlers::parse_oracle_multiset_expression(context, config)
-          }),
+          InfixOperator::handler(
+            50,
+            super::handlers::parse_oracle_multiset_expression,
+          ),
         ),
       ]))
       .with_expression_prefix_atoms(base.expression_prefix_atoms.extend(&[
         (
           &[KeywordPrior],
-          PrefixOperator::handler(90, |context, config| {
-            super::handlers::parse_oracle_prefix_unary(context, config)
-          }),
+          PrefixOperator::handler(
+            90,
+            super::handlers::parse_oracle_prefix_unary,
+          ),
         ),
         (
           &[KeywordConnectByRoot],
-          PrefixOperator::handler(90, |context, config| {
-            super::handlers::parse_oracle_prefix_unary(context, config)
-          }),
+          PrefixOperator::handler(
+            90,
+            super::handlers::parse_oracle_prefix_unary,
+          ),
         ),
       ]))
       .with_truncate_post_name_properties(
         base.truncate_post_name_properties.extend(&[(
           &[KeywordDrop],
-          SyntaxDispatchEntry::handler(10, |context| {
-            context.eat_next_significant_token::<OracleDialect>(); // DROP
-            if context.next_significant_kind::<OracleDialect>() == Identifier {
-              context.eat_next_significant_token::<OracleDialect>(); // STORAGE
-            }
-          }),
+          SyntaxDispatchEntry::handler(
+            10,
+            super::handlers::parse_oracle_truncate_drop_storage,
+          ),
         )]),
       )
       .extend_cte_post_query_clauses(&[
@@ -287,10 +324,62 @@ pub static ORACLE_PARSER_CONFIG: LazyLock<DialectParserConfig<OracleDialect>> =
       ])
       .extend_alter_objects(&[(
         &[KeywordSession],
-        SyntaxDispatchEntry::handler(1, |context| {
-          super::handlers::parse_oracle_alter_session(context)
-        }),
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_oracle_alter_session,
+        ),
       )])
+      .extend_alter_object_actions(&[
+        (
+          &[KeywordCompile],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.parse_alter_compile::<OracleDialect>()
+          }),
+        ),
+        (
+          &[KeywordEnable],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.parse_alter_enable::<OracleDialect>()
+          }),
+        ),
+        (
+          &[KeywordDisable],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.parse_alter_disable::<OracleDialect>()
+          }),
+        ),
+      ])
+      // Oracle-specific DROP: SYNONYM, DATABASE LINK
+      .with_drop_objects(base.drop_objects.extend(&[
+        (
+          &[KeywordSynonym],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_oracle_drop_synonym,
+          ),
+        ),
+        (
+          &[KeywordPublic, KeywordSynonym],
+          SyntaxDispatchEntry::handler(
+            2,
+            super::handlers::parse_oracle_drop_public_synonym,
+          ),
+        ),
+        (
+          &[KeywordDatabase, KeywordLink],
+          SyntaxDispatchEntry::handler(
+            2,
+            super::handlers::parse_oracle_drop_database_link,
+          ),
+        ),
+        (
+          &[KeywordPublic, KeywordDatabase, KeywordLink],
+          SyntaxDispatchEntry::handler(
+            3,
+            super::handlers::parse_oracle_drop_public_database_link,
+          ),
+        ),
+      ]))
       .extend_column_constraints(&[(
         &[
           KeywordGenerated,
@@ -322,9 +411,10 @@ pub static ORACLE_PARSER_CONFIG: LazyLock<DialectParserConfig<OracleDialect>> =
         ),
         (
           &[KeywordTablespace],
-          SyntaxDispatchEntry::handler(40, |context| {
-            super::handlers::parse_oracle_index_tablespace_or_parallel(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            40,
+            super::handlers::parse_oracle_index_tablespace_or_parallel,
+          ),
         ),
         (
           &[KeywordOnline],
@@ -332,40 +422,46 @@ pub static ORACLE_PARSER_CONFIG: LazyLock<DialectParserConfig<OracleDialect>> =
         ),
         (
           &[KeywordParallel],
-          SyntaxDispatchEntry::handler(40, |context| {
-            super::handlers::parse_oracle_index_tablespace_or_parallel(context)
-          }),
+          SyntaxDispatchEntry::handler(
+            40,
+            super::handlers::parse_oracle_index_tablespace_or_parallel,
+          ),
         ),
       ])
       .extend_create_view_post_name_properties(&[(
         &[KeywordRefresh],
-        SyntaxDispatchEntry::handler(10, |context| {
-          super::handlers::parse_oracle_mview_refresh(context)
-        }),
+        SyntaxDispatchEntry::handler(
+          10,
+          super::handlers::parse_oracle_mview_refresh,
+        ),
       )])
       .extend_create_table_post_schema_properties(&[(
         &[KeywordPartitionBy],
-        SyntaxDispatchEntry::handler(1, |context| {
-          super::handlers::parse_oracle_partition_by_property(context)
-        }),
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_oracle_partition_by_property,
+        ),
       )])
       .extend_create_table_post_body_properties(&[(
         &[KeywordPartitionBy],
-        SyntaxDispatchEntry::handler(1, |context| {
-          super::handlers::parse_oracle_partition_by_property(context)
-        }),
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_oracle_partition_by_property,
+        ),
       )])
       .extend_insert_post_body_clauses(&[(
         &[KeywordLog],
-        SyntaxDispatchEntry::handler(10, |context| {
-          super::handlers::parse_oracle_insert_log_errors(context)
-        }),
+        SyntaxDispatchEntry::handler(
+          10,
+          super::handlers::parse_oracle_insert_log_errors,
+        ),
       )])
       .extend_merge_when_actions(&[(
         &[KeywordUpdate],
-        SyntaxDispatchEntry::handler(10, |context| {
-          super::handlers::parse_oracle_merge_update(context)
-        }),
+        SyntaxDispatchEntry::handler(
+          10,
+          super::handlers::parse_oracle_merge_update,
+        ),
       )])
       .with_postfix_operator_precedence({
         let mut map = base.postfix_operator_precedence.clone();

@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that an integer is tokenized as Number
 #[test]
-fn mysql__integer() {
+fn mysql__integer__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "42",
@@ -13,7 +13,7 @@ fn mysql__integer() {
 
 /// Tests that a decimal number is tokenized as Number
 #[test]
-fn mysql__decimal() {
+fn mysql__decimal__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "3.14",
@@ -24,7 +24,7 @@ fn mysql__decimal() {
 
 /// Tests that scientific notation is tokenized as Number
 #[test]
-fn mysql__scientific_notation() {
+fn mysql__scientific_notation__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "1e10",
@@ -35,7 +35,7 @@ fn mysql__scientific_notation() {
 
 /// Tests that hex integer literals are tokenized as HexString
 #[test]
-fn mysql__hex_integer() {
+fn mysql__hex_integer__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "0x1A2B",
@@ -46,7 +46,7 @@ fn mysql__hex_integer() {
 
 /// Tests that hex integer with lowercase prefix is tokenized as HexString
 #[test]
-fn mysql__hex_integer_lowercase() {
+fn mysql__hex_integer_lowercase__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "0xFF",

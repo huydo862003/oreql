@@ -1,13 +1,20 @@
+mod assertion;
+mod cast;
+mod character_set;
 mod database;
+mod domain;
 mod function;
 mod index;
+mod ordering;
 mod package;
 mod procedure;
+mod property_graph;
 mod schema;
 mod sequence;
 mod table;
 mod trigger;
 mod r#type;
+mod user;
 mod view;
 pub use table::{
   ColumnConstraintConfig, ColumnConstraintValue, ColumnGeneratedConstraintConfig,

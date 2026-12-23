@@ -24,7 +24,7 @@ fn base__create_function__with_or_replace__should_parse() {
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")
-  (Identifier "RETURN")
+  (KeywordReturn "RETURN")
   (Whitespace " ")
   (Number "1")
   (Semicolon ";")

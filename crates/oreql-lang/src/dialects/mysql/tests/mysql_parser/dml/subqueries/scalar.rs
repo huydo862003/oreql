@@ -2,7 +2,7 @@ use super::*;
 
 /// Scalar subquery in SELECT clause
 #[test]
-fn mysql__scalar_subquery() {
+fn mysql__select__scalar_subquery__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT (SELECT count(*) FROM t)",
@@ -36,7 +36,7 @@ fn mysql__scalar_subquery() {
 
 /// Scalar subquery alongside a column in SELECT clause
 #[test]
-fn mysql__scalar_subquery_with_column() {
+fn mysql__select__scalar_subquery_with_column__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a, (SELECT max(b) FROM s) FROM t",

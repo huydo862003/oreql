@@ -152,7 +152,7 @@ fn postgres__select__except__should_parse() {
 }
 
 #[test]
-fn postgres__except_all__should_parse() {
+fn postgres__select__except_all__should_parse() {
   assert_tree!(
     PostgresDialect,
     "SELECT x FROM a EXCEPT ALL SELECT x FROM b",
@@ -191,7 +191,7 @@ fn postgres__except_all__should_parse() {
 }
 
 #[test]
-fn postgres__intersect_all__should_parse() {
+fn postgres__select__intersect_all__should_parse() {
   assert_tree!(
     PostgresDialect,
     "SELECT x FROM a INTERSECT ALL SELECT x FROM b",

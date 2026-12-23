@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with named PRIMARY KEY constraint
 #[test]
-fn mysql__named_primary_key_constraint() {
+fn mysql__create_table__named_primary_key_constraint__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (CONSTRAINT pk PRIMARY KEY (id))",
@@ -32,7 +32,7 @@ fn mysql__named_primary_key_constraint() {
 
 /// CREATE TABLE with named UNIQUE constraint
 #[test]
-fn mysql__named_unique_constraint() {
+fn mysql__create_table__named_unique_constraint__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (a INT, CONSTRAINT uq UNIQUE (a))",

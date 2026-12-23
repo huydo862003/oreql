@@ -2,7 +2,7 @@ use super::*;
 
 /// MySQL DELIMITER ;; custom delimiter
 #[test]
-fn mysql__delimiter__double_semicolon() {
+fn mysql__delimiter__double_semicolon__should_parse() {
   assert_token_stream_custom_delimiter!(
     MysqlDialect,
     "DELIMITER ;;\nSELECT 1;;\nDELIMITER ;\nSELECT 2;",
@@ -26,7 +26,7 @@ fn mysql__delimiter__double_semicolon() {
 
 /// MySQL DELIMITER // custom delimiter
 #[test]
-fn mysql__delimiter__double_slash() {
+fn mysql__delimiter__double_slash__should_parse() {
   assert_token_stream_custom_delimiter!(
     MysqlDialect,
     "DELIMITER //\nSELECT 1; //\nDELIMITER ;\nSELECT 2;",
@@ -52,7 +52,7 @@ fn mysql__delimiter__double_slash() {
 
 /// MySQL DELIMITER used with stored procedure body
 #[test]
-fn mysql__delimiter__with_procedure_body() {
+fn mysql__delimiter__with_procedure_body__should_parse() {
   assert_token_stream_custom_delimiter!(
     MysqlDialect,
     "DELIMITER $$\nSELECT 1; SELECT 2;$$\nDELIMITER ;",
@@ -77,7 +77,7 @@ fn mysql__delimiter__with_procedure_body() {
 
 /// MySQL DELIMITER directive enabled in default MysqlDialect tokenizer config
 #[test]
-fn mysql__delimiter__dialect_config() {
+fn mysql__delimiter__dialect_config__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "DELIMITER //\nSELECT 1//\nDELIMITER ;\nSELECT 2;",
@@ -100,7 +100,7 @@ fn mysql__delimiter__dialect_config() {
 
 /// Identifier starting with DELIMITER does not trigger delimiter directive
 #[test]
-fn mysql__delimiter__identifier_boundary() {
+fn mysql__delimiter__identifier_boundary__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "SELECT delimiter_col",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__explain_update__should_parse() {
+fn mysql__explain__update__should_parse() {
   assert_tree!(
     MysqlDialect,
     "EXPLAIN UPDATE users SET a = 1",

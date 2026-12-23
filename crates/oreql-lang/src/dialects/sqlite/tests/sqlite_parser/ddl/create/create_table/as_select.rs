@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE AS SELECT to create a table from a query
 #[test]
-fn sqlite__as_select() {
+fn sqlite__create_table__as_select__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t AS SELECT 1",

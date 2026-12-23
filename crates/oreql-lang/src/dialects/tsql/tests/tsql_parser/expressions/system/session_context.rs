@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__session_context__should_parse() {
+fn tsql__session_context__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SESSION_CONTEXT(N'user_id')",
@@ -15,7 +15,7 @@ fn tsql__expressions__session_context__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__host_name__should_parse() {
+fn tsql__host_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "HOST_NAME()",

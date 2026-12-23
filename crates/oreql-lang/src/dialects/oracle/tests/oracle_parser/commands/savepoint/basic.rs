@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__savepoint__should_parse() {
+fn oracle__savepoint__basic__should_parse() {
   assert_tree!(
     OracleDialect,
     "SAVEPOINT sp1",
@@ -13,7 +13,7 @@ fn oracle__savepoint__should_parse() {
 }
 
 #[test]
-fn oracle__rollback_to_savepoint__should_parse() {
+fn oracle__savepoint__rollback_to__should_parse() {
   assert_tree!(
     OracleDialect,
     "ROLLBACK TO SAVEPOINT sp1",

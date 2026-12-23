@@ -1,5 +1,42 @@
 use super::*;
 
+/// INSERT SET form - MySQL style key=value insert
+#[test]
+fn base__insert__set_form__should_parse() {
+  assert_tree!(
+    "INSERT INTO t SET a = 1, b = 'x'",
+    r#"(InsertStatement
+  (KeywordInsert "INSERT")
+  (IntoClause
+    (Whitespace " ")
+    (KeywordInto "INTO")
+    (Whitespace " ")
+    (Identifier "t"))
+  (SetClause
+    (Whitespace " ")
+    (KeywordSet "SET")
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "a")
+      (Operator
+        (Whitespace " ")
+        (Eq "="))
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))
+    (Comma ",")
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "b")
+      (Operator
+        (Whitespace " ")
+        (Eq "="))
+      (StringLiteral
+        (Whitespace " ")
+        (String "'x'")))))"#
+  );
+}
+
 /// INSERT with multiple value tuples
 #[test]
 fn base__insert__multi_values__should_parse() {
@@ -71,7 +108,7 @@ fn base__insert__default_values__should_parse() {
 }
 
 #[test]
-fn base__insert_values_tree_snapshot() {
+fn base__insert__values_tree_snapshot__should_parse() {
   assert_tree!(
     "INSERT INTO users (id, name) VALUES (1, 'alice')",
     r#"(InsertStatement

@@ -2,13 +2,13 @@ use super::*;
 
 /// Empty input produces only EOF
 #[test]
-fn base__empty_source() {
+fn base__empty_source__basic__should_parse() {
   assert_token_stream!("", r#"(Eof "")"#);
 }
 
 /// Only whitespace
 #[test]
-fn base__only_whitespace() {
+fn base__only_whitespace__basic__should_parse() {
   assert_token_stream!(
     "   ",
     r#"(Whitespace "   ")
@@ -18,7 +18,7 @@ fn base__only_whitespace() {
 
 /// Only a line comment
 #[test]
-fn base__only_line_comment() {
+fn base__only_line_comment__basic__should_parse() {
   assert_token_stream!(
     "-- just a comment",
     r#"(LineComment "-- just a comment")
@@ -28,7 +28,7 @@ fn base__only_line_comment() {
 
 /// Only a block comment
 #[test]
-fn base__only_block_comment() {
+fn base__only_block_comment__basic__should_parse() {
   assert_token_stream!(
     "/* only this */",
     r#"(BlockComment "/* only this */")
@@ -38,7 +38,7 @@ fn base__only_block_comment() {
 
 /// Two statements separated by semicolon
 #[test]
-fn base__multiple_statements() {
+fn base__multiple_statements__basic__should_parse() {
   assert_token_stream!(
     "SELECT 1; SELECT 2",
     r#"(KeywordSelect "SELECT")
@@ -55,7 +55,7 @@ fn base__multiple_statements() {
 
 /// Full SELECT statement
 #[test]
-fn base__select_statement() {
+fn base__select_statement__basic__should_parse() {
   assert_token_stream!(
     "SELECT a, b FROM t",
     r#"(KeywordSelect "SELECT")
@@ -74,7 +74,7 @@ fn base__select_statement() {
 
 /// WHERE clause with comparison
 #[test]
-fn base__where_clause() {
+fn base__where_clause__basic__should_parse() {
   assert_token_stream!(
     "WHERE x > 1",
     r#"(KeywordWhere "WHERE")

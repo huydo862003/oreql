@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TEMPORARY VIEW
 #[test]
-fn mysql__create_temporary_view() {
+fn mysql__create_view__temporary__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TEMPORARY VIEW v AS SELECT 1",

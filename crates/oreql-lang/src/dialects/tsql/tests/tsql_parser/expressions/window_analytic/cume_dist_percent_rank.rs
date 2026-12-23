@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__rank__should_parse() {
+fn tsql__rank__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "RANK() OVER (ORDER BY sal DESC)",
@@ -28,7 +28,7 @@ fn tsql__expressions__rank__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__ntile__should_parse() {
+fn tsql__ntile__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NTILE(4) OVER (PARTITION BY dept ORDER BY sal)",
@@ -59,7 +59,7 @@ fn tsql__expressions__ntile__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__cume_dist__should_parse() {
+fn tsql__cume_dist__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CUME_DIST() OVER (ORDER BY score)",
@@ -83,7 +83,7 @@ fn tsql__expressions__cume_dist__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__percent_rank__should_parse() {
+fn tsql__percent_rank__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PERCENT_RANK() OVER (ORDER BY score)",

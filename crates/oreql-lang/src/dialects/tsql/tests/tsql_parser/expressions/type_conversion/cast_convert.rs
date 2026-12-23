@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__try_cast__should_parse() {
+fn tsql__try_cast__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRY_CAST(x AS INT)",
@@ -20,26 +20,85 @@ fn tsql__expressions__try_cast__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__convert__should_parse() {
+fn tsql__convert__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CONVERT(VARCHAR(10), d, 120)",
     r#"(CallExpression
-  (Identifier "CONVERT")
+  (KeywordConvert "CONVERT")
   (LParen "(")
-  (CallExpression
-    (KeywordVarchar "VARCHAR")
-    (LParen "(")
+  (ConvertArgumentSpecialForm
+    (CallExpression
+      (KeywordVarchar "VARCHAR")
+      (LParen "(")
+      (NumberLiteral
+        (Number "10"))
+      (RParen ")"))
+    (Comma ",")
+    (DataType
+      (Whitespace " ")
+      (Identifier "d"))
+    (Comma ",")
     (NumberLiteral
-      (Number "10"))
-    (RParen ")"))
-  (Comma ",")
-  (Whitespace " ")
-  (Identifier "d")
-  (Comma ",")
-  (NumberLiteral
+      (Whitespace " ")
+      (Number "120")))
+  (RParen ")"))"#
+  );
+}
+
+#[test]
+fn tsql__cast__as_bigint__should_parse() {
+  assert_expression!(
+    TsqlDialect,
+    "CAST(x AS BIGINT)",
+    r#"(CallExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (CastArgumentSpecialForm
+    (Identifier "x")
     (Whitespace " ")
-    (Number "120"))
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordBigint "BIGINT")))
+  (RParen ")"))"#
+  );
+}
+
+#[test]
+fn tsql__cast__as_date__should_parse() {
+  assert_expression!(
+    TsqlDialect,
+    "CAST(x AS DATE)",
+    r#"(CallExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (CastArgumentSpecialForm
+    (Identifier "x")
+    (Whitespace " ")
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordDate "DATE")))
+  (RParen ")"))"#
+  );
+}
+
+#[test]
+fn tsql__cast__as_boolean__should_parse() {
+  assert_expression!(
+    TsqlDialect,
+    "CAST(x AS BOOLEAN)",
+    r#"(CallExpression
+  (KeywordCast "CAST")
+  (LParen "(")
+  (CastArgumentSpecialForm
+    (Identifier "x")
+    (Whitespace " ")
+    (KeywordAs "AS")
+    (DataType
+      (Whitespace " ")
+      (KeywordBoolean "BOOLEAN")))
   (RParen ")"))"#
   );
 }

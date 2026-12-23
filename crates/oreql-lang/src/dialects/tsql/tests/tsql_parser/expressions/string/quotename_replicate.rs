@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__quotename__should_parse() {
+fn tsql__quotename__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "QUOTENAME('my col', '[')",
@@ -19,7 +19,7 @@ fn tsql__expressions__quotename__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__replicate__should_parse() {
+fn tsql__replicate__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "REPLICATE('*', 5)",

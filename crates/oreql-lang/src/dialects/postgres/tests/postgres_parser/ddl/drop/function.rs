@@ -35,7 +35,7 @@ fn postgres__drop_function__if_exists_with_params__should_parse() {
   (Whitespace " ")
   (Identifier "f")
   (LParen "(")
-  (KeywordInt "INTEGER")
+  (KeywordInteger "INTEGER")
   (Comma ",")
   (Whitespace " ")
   (KeywordText "TEXT")

@@ -2,7 +2,7 @@ use super::*;
 
 /// INSERT OR REPLACE with conflict resolution
 #[test]
-fn sqlite__insert_or_replace() {
+fn sqlite__insert__or_replace__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT OR REPLACE INTO t VALUES (1)",
@@ -33,7 +33,7 @@ fn sqlite__insert_or_replace() {
 
 /// INSERT OR IGNORE with conflict resolution
 #[test]
-fn sqlite__insert_or_ignore() {
+fn sqlite__insert__or_ignore__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT OR IGNORE INTO t VALUES (1)",
@@ -64,7 +64,7 @@ fn sqlite__insert_or_ignore() {
 
 /// INSERT OR ABORT with conflict resolution
 #[test]
-fn sqlite__insert_or_abort() {
+fn sqlite__insert__or_abort__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT OR ABORT INTO t VALUES (1)",
@@ -95,7 +95,7 @@ fn sqlite__insert_or_abort() {
 
 /// INSERT OR ROLLBACK with conflict resolution
 #[test]
-fn sqlite__insert_or_rollback() {
+fn sqlite__insert__or_rollback__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT OR ROLLBACK INTO t VALUES (1)",
@@ -126,7 +126,7 @@ fn sqlite__insert_or_rollback() {
 
 /// INSERT OR FAIL with conflict resolution
 #[test]
-fn sqlite__insert_or_fail() {
+fn sqlite__insert__or_fail__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT OR FAIL INTO t VALUES (1)",

@@ -39,7 +39,7 @@ fn mysql__interval__add__should_parse() {
 }
 
 #[test]
-fn mysql__current_date__should_parse() {
+fn mysql__current_date__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CURRENT_DATE",
@@ -49,7 +49,7 @@ fn mysql__current_date__should_parse() {
 }
 
 #[test]
-fn mysql__current_time__should_parse() {
+fn mysql__current_time__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CURRENT_TIME",

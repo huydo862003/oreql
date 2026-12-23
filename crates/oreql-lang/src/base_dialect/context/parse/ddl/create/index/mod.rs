@@ -224,11 +224,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn create_index() {
+  fn create_index__should_parse() {
     assert_tree!(
       "CREATE INDEX idx ON t (col)",
       r#"(CreateIndexStatement
@@ -250,7 +251,7 @@ mod tests {
   }
 
   #[test]
-  fn create_index_with_where() {
+  fn create_index_with_where__should_parse() {
     assert_tree!(
       "CREATE INDEX idx ON t (col) WHERE active = true",
       r#"(CreateIndexStatement
@@ -284,7 +285,7 @@ mod tests {
   }
 
   #[test]
-  fn create_unique_index_multiple_cols() {
+  fn create_unique_index_multiple_cols__should_parse() {
     assert_tree!(
       "CREATE UNIQUE INDEX idx ON t (a ASC, b DESC)",
       r#"(CreateIndexStatement
@@ -316,7 +317,7 @@ mod tests {
   }
 
   #[test]
-  fn create_unique_index() {
+  fn create_unique_index__should_parse() {
     assert_tree!(
       "CREATE UNIQUE INDEX idx ON t (a, b DESC)",
       r#"(CreateIndexStatement

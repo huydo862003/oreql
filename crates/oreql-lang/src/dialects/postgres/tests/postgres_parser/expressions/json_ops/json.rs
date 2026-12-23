@@ -1,7 +1,7 @@
 use super::*;
 
 // Note: JSON path operators #> and #>> are skipped here because the token names
-// contain sequences that conflict with Rust raw string literal delimiters.
+// contain sequences that conflict with Rust raw string literal delimiters
 
 /// JSON field access operator -> - parsed as LambdaExpression with Arrow token
 #[test]

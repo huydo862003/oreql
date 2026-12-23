@@ -213,3 +213,50 @@ fn base__merge__with_multi_branch__should_parse() {
         (RParen ")")))))"#
   );
 }
+
+/// MERGE WHEN MATCHED THEN DO NOTHING - ISO SQL T175 no-op merge branch
+#[test]
+fn base__merge__when_matched_do_nothing__should_parse() {
+  assert_tree!(
+    "MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN DO NOTHING",
+    r#"(MergeStatement
+  (KeywordMerge "MERGE")
+  (Whitespace " ")
+  (KeywordInto "INTO")
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (KeywordUsing "USING")
+  (TableExpression
+    (Whitespace " ")
+    (Identifier "s"))
+  (JoinOnClause
+    (Whitespace " ")
+    (KeywordOn "ON")
+    (BinaryExpression
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "t")
+        (Dot ".")
+        (Identifier "id"))
+      (Operator
+        (Whitespace " ")
+        (Eq "="))
+      (DotExpression
+        (Whitespace " ")
+        (Identifier "s")
+        (Dot ".")
+        (Identifier "id"))))
+  (MergeWhenClause
+    (Whitespace " ")
+    (KeywordWhen "WHEN")
+    (Whitespace " ")
+    (KeywordMatched "MATCHED")
+    (Whitespace " ")
+    (KeywordThen "THEN")
+    (Whitespace " ")
+    (KeywordDo "DO")
+    (Whitespace " ")
+    (KeywordNothing "NOTHING")))"#
+  );
+}

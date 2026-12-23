@@ -17,7 +17,7 @@ fn oracle__create_table__named_pk_and_not_null__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER"))
+      (KeywordNumber "NUMBER"))
     (NotNullConstraint
       (Whitespace " ")
       (KeywordNot "NOT")
@@ -58,7 +58,7 @@ fn oracle__create_table__named_check_constraint__should_parse() {
     (Identifier "sal")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER")))
+      (KeywordNumber "NUMBER")))
   (Comma ",")
   (CheckConstraint
     (ConstraintName
@@ -101,7 +101,7 @@ fn oracle__create_table__inline_named_column_constraints__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER"))
+      (KeywordNumber "NUMBER"))
     (PrimaryKeyConstraint
       (ConstraintName
         (Whitespace " ")
@@ -116,7 +116,7 @@ fn oracle__create_table__inline_named_column_constraints__should_parse() {
     (Identifier "email")
     (DataType
       (Whitespace " ")
-      (KeywordVarchar "VARCHAR2")
+      (KeywordVarchar2 "VARCHAR2")
       (DataTypeParameter
         (LParen "(")
         (NumberLiteral
@@ -136,7 +136,7 @@ fn oracle__create_table__inline_named_column_constraints__should_parse() {
     (Identifier "sal")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER"))
+      (KeywordNumber "NUMBER"))
     (NotNullConstraint
       (ConstraintName
         (Whitespace " ")
@@ -168,7 +168,7 @@ fn oracle__create_table__deferrable_constraint__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER")))
+      (KeywordNumber "NUMBER")))
   (Comma ",")
   (PrimaryKeyConstraint
     (ConstraintName

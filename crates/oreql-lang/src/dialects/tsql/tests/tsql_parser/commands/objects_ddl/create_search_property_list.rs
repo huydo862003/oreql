@@ -10,7 +10,7 @@ fn tsql__commands__create_search_property_list__should_parse() {
   (Whitespace " ")
   (KeywordSearch "SEARCH")
   (Whitespace " ")
-  (Identifier "PROPERTY")
+  (KeywordProperty "PROPERTY")
   (Whitespace " ")
   (Identifier "LIST")
   (Whitespace " ")

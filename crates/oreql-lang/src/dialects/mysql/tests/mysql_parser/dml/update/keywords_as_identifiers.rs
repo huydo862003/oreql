@@ -2,7 +2,7 @@ use super::*;
 
 /// Keywords absolute, relative, program usable as table and column names in UPDATE
 #[test]
-fn mysql__update__keywords_as_identifiers() {
+fn mysql__update__keywords_as_identifiers__should_parse() {
   assert_tree!(
     MysqlDialect,
     "UPDATE absolute SET relative = 1, program = 2",

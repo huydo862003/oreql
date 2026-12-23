@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__checksum_star__should_parse() {
+fn tsql__checksum_star__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CHECKSUM(*)",
@@ -15,7 +15,7 @@ fn tsql__expressions__checksum_star__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__binary_checksum__should_parse() {
+fn tsql__binary_checksum__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "BINARY_CHECKSUM(a, b)",

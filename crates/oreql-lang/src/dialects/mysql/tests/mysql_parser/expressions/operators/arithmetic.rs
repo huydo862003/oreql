@@ -49,7 +49,7 @@ fn mysql__arithmetic__with_multiplication__should_parse() {
 }
 
 #[test]
-fn mysql__expression__div_operator__should_parse() {
+fn mysql__div_operator__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "10 DIV 3",
@@ -66,7 +66,7 @@ fn mysql__expression__div_operator__should_parse() {
 }
 
 #[test]
-fn mysql__expression__mod_operator__should_parse() {
+fn mysql__mod_operator__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "10 MOD 3",
@@ -83,7 +83,7 @@ fn mysql__expression__mod_operator__should_parse() {
 }
 
 #[test]
-fn mysql__arithmetic_precedence__should_parse() {
+fn mysql__arithmetic_precedence__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "a + b * c - d / e",

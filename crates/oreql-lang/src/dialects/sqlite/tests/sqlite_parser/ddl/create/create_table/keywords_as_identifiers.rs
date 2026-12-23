@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__create_table__keywords_as_identifiers() {
+fn sqlite__create_table__keywords_as_identifiers__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE fail (abort INT, each TEXT)",

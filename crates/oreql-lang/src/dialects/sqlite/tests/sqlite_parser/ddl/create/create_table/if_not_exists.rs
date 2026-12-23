@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with IF NOT EXISTS guard
 #[test]
-fn sqlite__if_not_exists() {
+fn sqlite__create_table__if_not_exists__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE IF NOT EXISTS t (a INTEGER)",
@@ -25,7 +25,7 @@ fn sqlite__if_not_exists() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }

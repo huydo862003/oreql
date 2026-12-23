@@ -2,7 +2,7 @@ use super::*;
 
 /// BETWEEN expression with numeric bounds
 #[test]
-fn sqlite__between_expression() {
+fn sqlite__between_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "x BETWEEN 1 AND 10",
@@ -23,7 +23,7 @@ fn sqlite__between_expression() {
 
 /// NOT BETWEEN expression with numeric bounds
 #[test]
-fn sqlite__not_between_expression() {
+fn sqlite__not_between_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "x NOT BETWEEN 1 AND 10",
@@ -45,7 +45,7 @@ fn sqlite__not_between_expression() {
 }
 
 #[test]
-fn sqlite__between_and_compound__should_parse() {
+fn sqlite__between_and_compound__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "x BETWEEN 1 AND 10 AND y > 0",

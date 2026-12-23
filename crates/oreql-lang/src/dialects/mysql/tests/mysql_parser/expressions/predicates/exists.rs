@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__expression__exists__should_parse() {
+fn mysql__exists__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "EXISTS (SELECT 1 FROM t)",
@@ -28,7 +28,7 @@ fn mysql__expression__exists__should_parse() {
 }
 
 #[test]
-fn mysql__expression__not_exists__should_parse() {
+fn mysql__not_exists__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "NOT EXISTS (SELECT 1 FROM t WHERE id = 1)",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__percentile_cont__should_parse() {
+fn tsql__percentile_cont__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY val) OVER (PARTITION BY grp)",
@@ -37,7 +37,7 @@ fn tsql__expressions__percentile_cont__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__percentile_disc__should_parse() {
+fn tsql__percentile_disc__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY val) OVER (PARTITION BY grp)",

@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that a line comment followed by content is tokenized correctly
 #[test]
-fn sqlite__line_comment() {
+fn sqlite__line_comment__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "-- line comment\n42",
@@ -15,7 +15,7 @@ fn sqlite__line_comment() {
 
 /// Tests that a block comment followed by content is tokenized correctly
 #[test]
-fn sqlite__block_comment() {
+fn sqlite__block_comment__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "/* block */ 42",

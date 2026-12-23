@@ -2,14 +2,14 @@ use super::*;
 
 mod aggregate_filter;
 mod basic;
-mod distinct_on;
-mod fetch_and_locking;
+mod fetch;
 mod from;
 mod group_by;
 mod having;
 mod join;
 mod keywords_as_identifiers;
 mod limit_offset;
+mod locking;
 mod order_by;
 mod order_by_using;
 mod recursive;

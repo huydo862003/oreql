@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__delete__keywords_as_identifiers() {
+fn sqlite__delete__keywords_as_identifiers__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DELETE FROM wait WHERE others = 1",

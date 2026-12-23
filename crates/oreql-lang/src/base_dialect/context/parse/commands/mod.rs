@@ -7,6 +7,7 @@
 mod introspection;
 mod io;
 mod maintenance;
+mod psm;
 mod session;
 
 pub use introspection::{CommentConfig, ShowConfig};

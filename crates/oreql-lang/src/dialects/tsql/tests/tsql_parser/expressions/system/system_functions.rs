@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__system_variables__should_parse() {
+fn tsql__system_variables__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "@@TRANCOUNT + @@ERROR",
@@ -18,7 +18,7 @@ fn tsql__expressions__system_variables__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__object_id__should_parse() {
+fn tsql__object_id__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "OBJECT_ID('dbo.t', 'U')",

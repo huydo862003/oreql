@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with BEFORE DELETE event
 #[test]
-fn mysql__create_trigger__before_delete() {
+fn mysql__create_trigger__before_delete__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TRIGGER trg BEFORE DELETE ON t FOR EACH ROW BEGIN SELECT 1; END",

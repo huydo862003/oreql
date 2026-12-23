@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that NULL is tokenized as KeywordNull
 #[test]
-fn mysql__null_literal() {
+fn mysql__null_literal__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "NULL",
@@ -13,7 +13,7 @@ fn mysql__null_literal() {
 
 /// Tests that null keyword is case insensitive
 #[test]
-fn mysql__null_case_insensitive() {
+fn mysql__null_case_insensitive__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "null",

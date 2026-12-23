@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__datepart__should_parse() {
+fn tsql__datepart__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATEPART(year, dt)",
@@ -17,7 +17,7 @@ fn tsql__expressions__datepart__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__datename__should_parse() {
+fn tsql__datename__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATENAME(month, dt)",

@@ -1,12 +1,12 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__json_value__should_parse() {
+fn tsql__json_value__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_VALUE(doc, '$.user.name')",
-    r#"(CallExpression
-  (Identifier "JSON_VALUE")
+    r#"(JsonValueExpression
+  (KeywordJsonValue "JSON_VALUE")
   (LParen "(")
   (Identifier "doc")
   (Comma ",")
@@ -18,12 +18,12 @@ fn tsql__expressions__json_value__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__json_query__should_parse() {
+fn tsql__json_query__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_QUERY(doc, '$.items')",
-    r#"(CallExpression
-  (Identifier "JSON_QUERY")
+    r#"(JsonQueryExpression
+  (KeywordJsonQuery "JSON_QUERY")
   (LParen "(")
   (Identifier "doc")
   (Comma ",")

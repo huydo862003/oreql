@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__xml_value_method__should_parse() {
+fn tsql__xml_value_method__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "doc.value('(/Root/Item/@id)[1]', 'INT')",
@@ -22,7 +22,7 @@ fn tsql__expressions__xml_value_method__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__xml_exist_method__should_parse() {
+fn tsql__xml_exist_method__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "doc.exist('/Root/Item')",

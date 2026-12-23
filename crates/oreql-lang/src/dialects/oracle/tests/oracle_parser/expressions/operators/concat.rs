@@ -5,7 +5,14 @@ fn oracle__concat__dpipe__should_parse() {
   assert_expression!(
     OracleDialect,
     "'a' || 'b'",
-    r#"(StringLiteral
-  (String "'a'"))"#
+    r#"(BinaryExpression
+  (StringLiteral
+    (String "'a'"))
+  (Operator
+    (Whitespace " ")
+    (DPipe "||"))
+  (StringLiteral
+    (Whitespace " ")
+    (String "'b'")))"#
   );
 }

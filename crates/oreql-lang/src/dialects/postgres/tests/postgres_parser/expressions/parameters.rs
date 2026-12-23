@@ -22,7 +22,7 @@ fn postgres__parameters__dollar_param_with_typecast__should_parse() {
     (Parameter "$1"))
   (DColon "::")
   (DataType
-    (KeywordInt "INTEGER")))"#
+    (KeywordInteger "INTEGER")))"#
   );
 }
 

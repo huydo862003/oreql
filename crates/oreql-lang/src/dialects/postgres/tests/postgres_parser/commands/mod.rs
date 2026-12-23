@@ -1,16 +1,20 @@
 use super::*;
 
+mod alter_default_privileges;
 mod analyze;
+mod call;
 mod comment_on;
 mod copy;
 mod cursor;
 mod do_block;
 mod explain;
-mod grant_revoke;
+mod grant;
 mod listen_notify;
 mod lock;
 mod refresh;
+mod revoke;
 mod set;
 mod show;
 mod transactions;
+mod unsupported;
 mod vacuum;

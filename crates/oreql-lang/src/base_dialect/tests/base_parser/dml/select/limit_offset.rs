@@ -3,7 +3,7 @@ use crate::OreqlDiagnosticKind;
 
 /// SELECT with ORDER BY, LIMIT, OFFSET
 #[test]
-fn base__select_order_limit_offset() {
+fn base__select__order_limit_offset__should_parse() {
   assert_tree!(
     "SELECT a FROM t ORDER BY a DESC LIMIT 10 OFFSET 5",
     r#"(SelectStatement
@@ -44,7 +44,7 @@ fn base__select_order_limit_offset() {
 
 /// LIMIT with MySQL comma syntax: `LIMIT offset, count`
 #[test]
-fn base__select_limit_comma_offset() {
+fn base__select__limit_comma_offset__should_parse() {
   assert_tree!(
     "SELECT a FROM t LIMIT 10, 20",
     r#"(SelectStatement
@@ -74,7 +74,7 @@ fn base__select_limit_comma_offset() {
 
 /// OFFSET before LIMIT wraps LIMIT in ErrorNode (strict clause ordering)
 #[test]
-fn base__select_offset_before_limit_produces_error() {
+fn base__select__offset_before_limit_produces_error__should_parse() {
   assert_tree!(
     "SELECT a FROM t OFFSET 5 LIMIT 10",
     r#"(SelectStatement
@@ -106,7 +106,7 @@ fn base__select_offset_before_limit_produces_error() {
 
 /// FETCH FIRST n ROWS ONLY clause
 #[test]
-fn base__select_fetch_first_rows_only() {
+fn base__select__fetch_first_rows_only__should_parse() {
   assert_tree!(
     "SELECT a FROM t FETCH FIRST 5 ROWS ONLY",
     r#"(SelectStatement
@@ -137,7 +137,7 @@ fn base__select_fetch_first_rows_only() {
 }
 
 #[test]
-fn base__fetch_clause_sql2008_variants_and_diagnostics() {
+fn base__select__fetch_clause_sql2008_variants__should_parse() {
   assert_tree!(
     "SELECT a FROM t FETCH FIRST ROW ONLY",
     r#"(SelectStatement

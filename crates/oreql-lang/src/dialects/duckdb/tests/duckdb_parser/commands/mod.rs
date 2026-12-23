@@ -1,9 +1,24 @@
 use super::*;
 
+mod attach;
+mod call;
+mod checkpoint;
+mod comment_on;
 mod copy;
 mod describe;
-mod export_import;
-mod install_load;
+mod detach;
+mod execute;
+mod explain;
+mod export;
+mod grant;
+mod import;
+mod install;
+mod load;
+mod maintenance;
+mod reset;
+mod revoke;
 mod set;
+mod show;
 mod transactions;
+mod truncate;
 mod use_db;

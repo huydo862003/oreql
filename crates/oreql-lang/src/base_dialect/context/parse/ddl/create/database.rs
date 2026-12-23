@@ -94,11 +94,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn create_database() {
+  fn create_database__should_parse() {
     assert_tree!(
       "CREATE DATABASE mydb",
       r#"(CreateDatabaseStatement
@@ -111,7 +112,7 @@ mod tests {
   }
 
   #[test]
-  fn create_database_if_not_exists() {
+  fn create_database_if_not_exists__should_parse() {
     assert_tree!(
       "CREATE DATABASE IF NOT EXISTS mydb",
       r#"(CreateDatabaseStatement
@@ -131,7 +132,7 @@ mod tests {
   }
 
   #[test]
-  fn create_database_with_properties() {
+  fn create_database_with_properties__should_parse() {
     assert_tree!(
       "CREATE TRANSIENT DATABASE IF NOT EXISTS db COMMENT = 'test' LOCATION '/data'",
       r#"(CreateDatabaseStatement

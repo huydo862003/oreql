@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__ceiling__should_parse() {
+fn tsql__ceiling__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CEILING(val)",
@@ -14,7 +14,7 @@ fn tsql__expressions__ceiling__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__floor__should_parse() {
+fn tsql__floor__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "FLOOR(val)",

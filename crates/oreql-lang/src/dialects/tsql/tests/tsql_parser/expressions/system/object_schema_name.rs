@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__object_name__should_parse() {
+fn tsql__object_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "OBJECT_NAME(123)",
@@ -15,7 +15,7 @@ fn tsql__expressions__object_name__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__schema_name__should_parse() {
+fn tsql__schema_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SCHEMA_NAME()",

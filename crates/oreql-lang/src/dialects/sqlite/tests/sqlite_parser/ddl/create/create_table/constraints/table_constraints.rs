@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with composite PRIMARY KEY table constraint
 #[test]
-fn sqlite__composite_primary_key() {
+fn sqlite__create_table__composite_primary_key__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, b INTEGER, PRIMARY KEY (a, b))",
@@ -18,14 +18,14 @@ fn sqlite__composite_primary_key() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
     (Identifier "b")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (PrimaryKeyConstraint
     (Whitespace " ")
@@ -47,7 +47,7 @@ fn sqlite__composite_primary_key() {
 
 /// CREATE TABLE with UNIQUE table constraint
 #[test]
-fn sqlite__unique_table_constraint() {
+fn sqlite__create_table__unique_table_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, UNIQUE (a))",
@@ -63,7 +63,7 @@ fn sqlite__unique_table_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (UniqueConstraint
     (Whitespace " ")
@@ -81,7 +81,7 @@ fn sqlite__unique_table_constraint() {
 
 /// CREATE TABLE with CHECK table constraint
 #[test]
-fn sqlite__check_table_constraint() {
+fn sqlite__create_table__check_table_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, CHECK (a > 0))",
@@ -97,7 +97,7 @@ fn sqlite__check_table_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (CheckConstraint
     (Whitespace " ")
@@ -122,7 +122,7 @@ fn sqlite__check_table_constraint() {
 
 /// CREATE TABLE with FOREIGN KEY table constraint
 #[test]
-fn sqlite__foreign_key_constraint() {
+fn sqlite__create_table__foreign_key_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, b INTEGER, FOREIGN KEY (a) REFERENCES other(id))",
@@ -138,14 +138,14 @@ fn sqlite__foreign_key_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
     (Identifier "b")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ForeignKeyConstraint
     (Whitespace " ")
@@ -172,7 +172,7 @@ fn sqlite__foreign_key_constraint() {
 
 /// CREATE TABLE with FOREIGN KEY including ON DELETE CASCADE and ON UPDATE SET NULL
 #[test]
-fn sqlite__foreign_key_with_actions() {
+fn sqlite__create_table__foreign_key_with_actions__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, FOREIGN KEY (a) REFERENCES other(id) ON DELETE CASCADE ON UPDATE SET NULL)",
@@ -188,7 +188,7 @@ fn sqlite__foreign_key_with_actions() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ForeignKeyConstraint
     (Whitespace " ")
@@ -231,7 +231,7 @@ fn sqlite__foreign_key_with_actions() {
 
 /// CREATE TABLE with named CONSTRAINT on PRIMARY KEY
 #[test]
-fn sqlite__named_constraint() {
+fn sqlite__create_table__named_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, CONSTRAINT pk PRIMARY KEY (a))",
@@ -247,7 +247,7 @@ fn sqlite__named_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (PrimaryKeyConstraint
     (ConstraintName

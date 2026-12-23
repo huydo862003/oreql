@@ -5,7 +5,7 @@ fn hive__tokenizer__keyword_partitioned_by__should_tokenize() {
   assert_token_stream!(
     HiveDialect,
     r#"PARTITIONED BY"#,
-    r#"(KeywordPartitionBy "PARTITIONED BY")
+    r#"(KeywordPartitionedBy "PARTITIONED BY")
 (Eof "")"#
   );
 }
@@ -35,7 +35,7 @@ fn hive__tokenizer__keyword_sorted_by__should_tokenize() {
   assert_token_stream!(
     HiveDialect,
     r#"SORTED BY"#,
-    r#"(KeywordSortBy "SORTED BY")
+    r#"(KeywordSortedBy "SORTED BY")
 (Eof "")"#
   );
 }

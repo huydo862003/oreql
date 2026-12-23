@@ -18,7 +18,7 @@ fn postgres__create_table__named_column_primary_key__should_parse() {
     (Identifier "\"id\"")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (NotNullConstraint
       (Whitespace " ")
       (KeywordNot "NOT")
@@ -88,7 +88,7 @@ fn postgres__create_table__named_primary_key_table_constraint__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (PrimaryKeyConstraint
     (ConstraintName
@@ -125,7 +125,7 @@ fn postgres__create_table__named_unique_table_constraint__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (UniqueConstraint
     (ConstraintName
@@ -162,7 +162,7 @@ fn postgres__create_table__named_check_table_constraint__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (CheckConstraint
     (ConstraintName

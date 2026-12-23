@@ -4,7 +4,7 @@ use super::*;
 
 /// DROP TABLE removes a table
 #[test]
-fn mysql__drop_table() {
+fn mysql__drop_table__basic__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP TABLE t",
@@ -21,7 +21,7 @@ fn mysql__drop_table() {
 
 /// DROP TABLE IF EXISTS with existence guard
 #[test]
-fn mysql__drop_table_if_exists() {
+fn mysql__drop_table__if_exists__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP TABLE IF EXISTS t",

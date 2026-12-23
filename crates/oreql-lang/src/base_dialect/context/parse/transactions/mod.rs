@@ -105,11 +105,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn begin_work() {
+  fn begin_work__should_parse() {
     assert_tree!(
       "BEGIN WORK",
       r#"(BeginStatement
@@ -120,7 +121,7 @@ mod tests {
   }
 
   #[test]
-  fn rollback_to() {
+  fn rollback_to__should_parse() {
     assert_tree!(
       "ROLLBACK TO mysavepoint",
       r#"(RollbackStatement
@@ -133,7 +134,7 @@ mod tests {
   }
 
   #[test]
-  fn rollback_work_to_savepoint() {
+  fn rollback_work_to_savepoint__should_parse() {
     assert_tree!(
       "ROLLBACK WORK TO SAVEPOINT sp1",
       r#"(RollbackStatement
@@ -150,7 +151,7 @@ mod tests {
   }
 
   #[test]
-  fn begin_transaction() {
+  fn begin_transaction__should_parse() {
     assert_tree!(
       "BEGIN TRANSACTION",
       r#"(BeginStatement
@@ -161,7 +162,7 @@ mod tests {
   }
 
   #[test]
-  fn commit_plain() {
+  fn commit_plain__should_parse() {
     assert_tree!(
       "COMMIT",
       r#"(CommitStatement
@@ -170,7 +171,7 @@ mod tests {
   }
 
   #[test]
-  fn rollback_to_savepoint() {
+  fn rollback_to_savepoint__should_parse() {
     assert_tree!(
       "ROLLBACK TO SAVEPOINT sp1",
       r#"(RollbackStatement

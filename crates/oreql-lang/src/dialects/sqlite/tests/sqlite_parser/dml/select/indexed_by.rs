@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with INDEXED BY hints the query planner to use a specific index
 #[test]
-fn sqlite__select_indexed_by() {
+fn sqlite__select__indexed_by__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t INDEXED BY idx WHERE a = 1",
@@ -41,7 +41,7 @@ fn sqlite__select_indexed_by() {
 
 /// SELECT with NOT INDEXED prevents the query planner from using any index
 #[test]
-fn sqlite__select_not_indexed() {
+fn sqlite__select__not_indexed__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t NOT INDEXED",
@@ -58,10 +58,7 @@ fn sqlite__select_not_indexed() {
     (TableExpression
       (Whitespace " ")
       (Identifier "t")))
-  (ErrorNode
-    (Whitespace " ")
-    (KeywordNot "NOT")
-    (Whitespace " ")
-    (Identifier "INDEXED")))"#
+  (Whitespace " ")
+  (KeywordNotIndexed "NOT INDEXED"))"#
   );
 }

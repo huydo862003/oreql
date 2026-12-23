@@ -44,7 +44,7 @@ fn mysql__create_table__properties__should_parse() {
       (String "'users'")))
   (RowFormatProperty
     (Whitespace " ")
-    (KeywordRowFormat "ROW_FORMAT")
+    (KeywordRowFormatUnderscore "ROW_FORMAT")
     (Whitespace " ")
     (Eq "=")
     (Whitespace " ")

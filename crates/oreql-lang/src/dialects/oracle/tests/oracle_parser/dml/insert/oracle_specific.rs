@@ -2,7 +2,7 @@ use super::*;
 
 /// Oracle INSERT ALL - multi-table insert
 #[test]
-fn oracle__insert_all__should_parse() {
+fn oracle__insert__all__should_parse() {
   assert_tree!(
     OracleDialect,
     "INSERT ALL INTO t1 (a) VALUES (1) INTO t2 (b) VALUES (2) SELECT * FROM DUAL",

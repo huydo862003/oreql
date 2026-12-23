@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER TABLE DROP CONSTRAINT
 #[test]
-fn mysql__alter_table__drop_constraint() {
+fn mysql__alter_table__drop_constraint__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER TABLE t DROP CONSTRAINT pk",
@@ -12,18 +12,19 @@ fn mysql__alter_table__drop_constraint() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "pk"))"#
+  (AlterTableDropConstraintClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordConstraint "CONSTRAINT")
+    (Whitespace " ")
+    (Identifier "pk")))"#
   );
 }
 
 /// ALTER TABLE DROP INDEX (MySQL-specific)
 #[test]
-fn mysql__alter_table__drop_index() {
+fn mysql__alter_table__drop_index__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER TABLE t DROP INDEX idx",
@@ -33,11 +34,12 @@ fn mysql__alter_table__drop_index() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordIndex "INDEX")
-  (Whitespace " ")
-  (Identifier "idx"))"#
+  (MysqlAlterDropIndexClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordIndex "INDEX")
+    (Whitespace " ")
+    (Identifier "idx")))"#
   );
 }

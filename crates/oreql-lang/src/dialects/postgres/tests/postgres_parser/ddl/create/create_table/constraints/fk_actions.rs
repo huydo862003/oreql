@@ -166,7 +166,7 @@ fn postgres__create_table__inline_references_on_update_cascade__should_parse() {
     (Identifier "mgr_id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (NotNullConstraint
       (Whitespace " ")
       (KeywordNot "NOT")

@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with WITH clause defining a common table expression
 #[test]
-fn sqlite__with_cte() {
+fn sqlite__select__with_cte__should_parse() {
   assert_tree!(
     SqliteDialect,
     "WITH cte AS (SELECT 1) SELECT * FROM cte",
@@ -42,7 +42,7 @@ fn sqlite__with_cte() {
 
 /// WITH RECURSIVE clause defining a recursive common table expression
 #[test]
-fn sqlite__with_recursive_cte() {
+fn sqlite__select__with_recursive_cte__should_parse() {
   assert_tree!(
     SqliteDialect,
     "WITH RECURSIVE cte(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM cte WHERE n < 10) SELECT * FROM cte",
@@ -122,7 +122,7 @@ fn sqlite__with_recursive_cte() {
 }
 
 #[test]
-fn sqlite__multi_cte__should_parse() {
+fn sqlite__select__multi_cte__should_parse() {
   assert_tree!(
     SqliteDialect,
     "WITH a AS (SELECT 1), b AS (SELECT 2) SELECT * FROM a, b",

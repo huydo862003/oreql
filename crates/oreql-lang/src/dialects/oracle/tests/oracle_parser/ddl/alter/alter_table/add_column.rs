@@ -11,27 +11,28 @@ fn oracle__alter_table__add_virtual_column__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (Whitespace " ")
-  (LParen "(")
-  (ColumnDefinition
-    (Identifier "total_price")
-    (GeneratedExpressionConstraint
-      (Whitespace " ")
-      (KeywordAs "AS")
-      (ParenExpression
+  (AlterTableAddColumnClause
+    (Whitespace " ")
+    (KeywordAdd "ADD")
+    (Whitespace " ")
+    (LParen "(")
+    (ColumnDefinition
+      (Identifier "total_price")
+      (GeneratedExpressionConstraint
         (Whitespace " ")
-        (LParen "(")
-        (BinaryExpression
-          (Identifier "qty")
-          (Operator
-            (Whitespace " ")
-            (Star "*"))
+        (KeywordAs "AS")
+        (ParenExpression
           (Whitespace " ")
-          (Identifier "price"))
-        (RParen ")"))))
-  (RParen ")"))"#
+          (LParen "(")
+          (BinaryExpression
+            (Identifier "qty")
+            (Operator
+              (Whitespace " ")
+              (Star "*"))
+            (Whitespace " ")
+            (Identifier "price"))
+          (RParen ")"))))
+    (RParen ")")))"#
   );
 }
 
@@ -46,21 +47,22 @@ fn oracle__alter_table__add_column__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (ColumnDefinition
+  (AlterTableAddColumnClause
     (Whitespace " ")
-    (Identifier "name")
-    (DataType
+    (KeywordAdd "ADD")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (ColumnDefinition
       (Whitespace " ")
-      (KeywordVarchar "VARCHAR")
-      (DataTypeParameter
-        (LParen "(")
-        (NumberLiteral
-          (Number "50"))
-        (RParen ")")))))"#
+      (Identifier "name")
+      (DataType
+        (Whitespace " ")
+        (KeywordVarchar "VARCHAR")
+        (DataTypeParameter
+          (LParen "(")
+          (NumberLiteral
+            (Number "50"))
+          (RParen ")"))))))"#
   );
 }
 
@@ -77,17 +79,18 @@ fn oracle__alter_table__add_constraint_pk__should_parse() {
   (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "pk_t")
-  (PrimaryKeyConstraint
+  (AlterTableAddConstraintClause
     (Whitespace " ")
-    (KeywordPrimaryKey "PRIMARY KEY")
+    (KeywordConstraint "CONSTRAINT")
     (Whitespace " ")
-    (LParen "(")
-    (OrderedExpression
-      (Identifier "id"))
-    (RParen ")")))"#
+    (Identifier "pk_t")
+    (PrimaryKeyConstraint
+      (Whitespace " ")
+      (KeywordPrimaryKey "PRIMARY KEY")
+      (Whitespace " ")
+      (LParen "(")
+      (OrderedExpression
+        (Identifier "id"))
+      (RParen ")"))))"#
   );
 }

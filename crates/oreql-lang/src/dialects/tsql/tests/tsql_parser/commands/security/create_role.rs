@@ -32,7 +32,7 @@ fn tsql__commands__alter_role_add_member__should_parse() {
   (Whitespace " ")
   (KeywordAdd "ADD")
   (Whitespace " ")
-  (Identifier "MEMBER")
+  (KeywordMember "MEMBER")
   (Whitespace " ")
   (Identifier "app_user"))"#
   );

@@ -34,7 +34,7 @@ fn postgres__unary__not_prefix__should_parse() {
 }
 
 #[test]
-fn postgres__unary_plus__should_parse() {
+fn postgres__unary_plus__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "+x",
@@ -46,7 +46,7 @@ fn postgres__unary_plus__should_parse() {
 }
 
 #[test]
-fn postgres__or_and_precedence__should_parse() {
+fn postgres__or_and_precedence__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "a OR b AND c",

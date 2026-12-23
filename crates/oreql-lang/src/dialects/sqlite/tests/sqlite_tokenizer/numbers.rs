@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that an integer is tokenized as Number
 #[test]
-fn sqlite__integer() {
+fn sqlite__integer__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "42",
@@ -13,7 +13,7 @@ fn sqlite__integer() {
 
 /// Tests that a decimal number is tokenized as Number
 #[test]
-fn sqlite__decimal() {
+fn sqlite__decimal__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "3.14",
@@ -24,7 +24,7 @@ fn sqlite__decimal() {
 
 /// Tests that scientific notation is tokenized as Number
 #[test]
-fn sqlite__scientific_notation() {
+fn sqlite__scientific_notation__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "1e10",
@@ -35,7 +35,7 @@ fn sqlite__scientific_notation() {
 
 /// Tests that hex integer literals are tokenized as HexString
 #[test]
-fn sqlite__hex_integer() {
+fn sqlite__hex_integer__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "0x1A2B",
@@ -46,7 +46,7 @@ fn sqlite__hex_integer() {
 
 /// Tests that hex integer with lowercase prefix is tokenized as HexString
 #[test]
-fn sqlite__hex_integer_lowercase() {
+fn sqlite__hex_integer_lowercase__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "0xFF",

@@ -1,6 +1,40 @@
 use super::*;
 
 #[test]
+fn postgres__create_table__generated_always_as_identity__should_parse() {
+  assert_tree!(
+    PostgresDialect,
+    "CREATE TABLE t (id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY)",
+    r#"(CreateTableStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (LParen "(")
+  (ColumnDefinition
+    (Identifier "id")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT"))
+    (GeneratedIdentityConstraint
+      (Whitespace " ")
+      (KeywordGenerated "GENERATED")
+      (Whitespace " ")
+      (KeywordAlways "ALWAYS")
+      (Whitespace " ")
+      (KeywordAs "AS")
+      (Whitespace " ")
+      (KeywordIdentity "IDENTITY"))
+    (PrimaryKeyConstraint
+      (Whitespace " ")
+      (KeywordPrimaryKey "PRIMARY KEY")))
+  (RParen ")"))"#
+  );
+}
+
+#[test]
 fn postgres__create_table__generated_by_default_as_identity__should_parse() {
   assert_tree!(
     PostgresDialect,

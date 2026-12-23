@@ -1,0 +1,57 @@
+use super::*;
+
+#[test]
+fn redshift__alter_table__alter_column_set_not_null__should_parse() {
+  assert_tree!(
+    RedshiftDialect,
+    "ALTER TABLE t ALTER COLUMN c SET NOT NULL",
+    r#"(AlterTableStatement
+  (KeywordAlter "ALTER")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "t")
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "c")
+    (AlterColumnSetNotNull
+      (Whitespace " ")
+      (KeywordSet "SET")
+      (Whitespace " ")
+      (KeywordNot "NOT")
+      (Whitespace " ")
+      (KeywordNull "NULL"))))"#
+  );
+}
+
+#[test]
+fn redshift__alter_table__alter_column_drop_not_null__should_parse() {
+  assert_tree!(
+    RedshiftDialect,
+    "ALTER TABLE t ALTER COLUMN c DROP NOT NULL",
+    r#"(AlterTableStatement
+  (KeywordAlter "ALTER")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "t")
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "c")
+    (AlterColumnDropNotNull
+      (Whitespace " ")
+      (KeywordDrop "DROP")
+      (Whitespace " ")
+      (KeywordNot "NOT")
+      (Whitespace " ")
+      (KeywordNull "NULL"))))"#
+  );
+}

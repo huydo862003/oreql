@@ -3,7 +3,7 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::DialectParser;
 use crate::dialects::MysqlDialect;
 
-/// Parse `AUTO_INCREMENT [=] expr` stopping before `COLLATE` (prec 95)
+/// [Dispatch handler] Parse `AUTO_INCREMENT [=] expr` stopping before `COLLATE` (prec 95)
 pub fn parse_auto_increment_property(context: &mut crate::base_dialect::ParserContext<'_>) {
   debug_assert!(
     context.is_at_significant_kind::<MysqlDialect>(OreqlSyntaxKind::KeywordAutoIncrement)
@@ -14,13 +14,13 @@ pub fn parse_auto_increment_property(context: &mut crate::base_dialect::ParserCo
   );
 }
 
-/// Parse `ENGINE [=] expr` stopping before `COLLATE` (prec 95)
+/// [Dispatch handler] Parse `ENGINE [=] expr` stopping before `COLLATE` (prec 95)
 pub fn parse_engine_property(context: &mut crate::base_dialect::ParserContext<'_>) {
   debug_assert!(context.is_at_significant_kind::<MysqlDialect>(OreqlSyntaxKind::KeywordEngine));
   parse_bounded_expr_table_property(context, OreqlSyntaxKind::EngineProperty);
 }
 
-/// Parse `COMMENT [=] expr` stopping before `COLLATE` (prec 95)
+/// [Dispatch handler] Parse `COMMENT [=] expr` stopping before `COLLATE` (prec 95)
 pub fn parse_comment_property(context: &mut crate::base_dialect::ParserContext<'_>) {
   debug_assert!(context.is_at_significant_kind::<MysqlDialect>(OreqlSyntaxKind::KeywordComment));
   parse_bounded_expr_table_property(
@@ -29,7 +29,7 @@ pub fn parse_comment_property(context: &mut crate::base_dialect::ParserContext<'
   );
 }
 
-/// Parse MySQL `PARTITION BY [LINEAR] {RANGE | LIST | HASH | KEY} ... (expr)` table property
+/// [Dispatch handler] Parse MySQL `PARTITION BY [LINEAR] {RANGE | LIST | HASH | KEY} ... (expr)` table property
 pub fn parse_partition_by_property(context: &mut crate::base_dialect::ParserContext<'_>) {
   debug_assert!(
     context.is_at_significant_kind::<MysqlDialect>(OreqlSyntaxKind::KeywordPartitionBy)

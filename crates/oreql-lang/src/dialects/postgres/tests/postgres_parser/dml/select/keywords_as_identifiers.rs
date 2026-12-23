@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__select__keyword_access_share_as_columns() {
+fn postgres__select__keyword_access_share_as_columns__should_parse() {
   assert_tree!(
     PostgresDialect,
     "SELECT access, share, mode FROM t",
@@ -27,7 +27,7 @@ fn postgres__select__keyword_access_share_as_columns() {
 }
 
 #[test]
-fn postgres__select__keyword_transaction_as_table_name() {
+fn postgres__select__keyword_transaction_as_table_name__should_parse() {
   assert_tree!(
     PostgresDialect,
     "SELECT work FROM transaction",
@@ -47,7 +47,7 @@ fn postgres__select__keyword_transaction_as_table_name() {
 }
 
 #[test]
-fn postgres__select__keyword_nowait_as_alias() {
+fn postgres__select__keyword_nowait_as_alias__should_parse() {
   assert_tree!(
     PostgresDialect,
     "SELECT 1 AS nowait",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__inner_join__should_parse() {
+fn oracle__select__inner_join__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT a FROM t INNER JOIN u ON t.id = u.id",
@@ -46,7 +46,7 @@ fn oracle__inner_join__should_parse() {
 }
 
 #[test]
-fn oracle__left_join__should_parse() {
+fn oracle__select__left_join__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT a FROM t LEFT JOIN u ON t.id = u.id",
@@ -91,7 +91,7 @@ fn oracle__left_join__should_parse() {
 }
 
 #[test]
-fn oracle__cross_join__should_parse() {
+fn oracle__select__cross_join__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT a FROM t CROSS JOIN u",
@@ -119,7 +119,7 @@ fn oracle__cross_join__should_parse() {
 }
 
 #[test]
-fn oracle__join_using__should_parse() {
+fn oracle__select__join_using__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT * FROM t1 JOIN t2 USING (id)",
@@ -153,7 +153,7 @@ fn oracle__join_using__should_parse() {
 }
 
 #[test]
-fn oracle__natural_join__should_parse() {
+fn oracle__select__natural_join__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT * FROM t1 NATURAL JOIN t2",
@@ -182,7 +182,7 @@ fn oracle__natural_join__should_parse() {
 }
 
 #[test]
-fn oracle__right_join__should_parse() {
+fn oracle__select__right_join__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT * FROM t1 RIGHT JOIN t2 ON t1.id = t2.id",
@@ -228,7 +228,7 @@ fn oracle__right_join__should_parse() {
 }
 
 #[test]
-fn oracle__full_outer_join__should_parse() {
+fn oracle__select__full_outer_join__should_parse() {
   assert_tree!(
     OracleDialect,
     "SELECT * FROM t1 FULL OUTER JOIN t2 ON t1.id = t2.id",

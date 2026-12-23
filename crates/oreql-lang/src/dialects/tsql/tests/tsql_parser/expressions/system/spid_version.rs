@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__spid__should_parse() {
+fn tsql__spid__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "@@SPID",
@@ -11,7 +11,7 @@ fn tsql__expressions__spid__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__version__should_parse() {
+fn tsql__version__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "@@VERSION",

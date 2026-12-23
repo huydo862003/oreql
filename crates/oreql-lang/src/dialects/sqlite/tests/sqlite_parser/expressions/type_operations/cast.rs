@@ -2,7 +2,7 @@ use super::*;
 
 /// CAST expression with INTEGER data type
 #[test]
-fn sqlite__cast_as_integer() {
+fn sqlite__cast_as_integer__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "CAST(x AS INTEGER)",
@@ -15,13 +15,13 @@ fn sqlite__cast_as_integer() {
     (KeywordAs "AS")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }
 
 #[test]
-fn sqlite__cast_as_bigint__should_parse() {
+fn sqlite__cast_as_bigint__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "CAST(x AS BIGINT)",
@@ -40,7 +40,7 @@ fn sqlite__cast_as_bigint__should_parse() {
 }
 
 #[test]
-fn sqlite__cast_as_date__should_parse() {
+fn sqlite__cast_as_date__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "CAST(x AS DATE)",
@@ -53,13 +53,13 @@ fn sqlite__cast_as_date__should_parse() {
     (KeywordAs "AS")
     (DataType
       (Whitespace " ")
-      (Identifier "DATE")))
+      (KeywordDate "DATE")))
   (RParen ")"))"#
   );
 }
 
 #[test]
-fn sqlite__cast_as_boolean__should_parse() {
+fn sqlite__cast_as_boolean__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "CAST(x AS BOOLEAN)",

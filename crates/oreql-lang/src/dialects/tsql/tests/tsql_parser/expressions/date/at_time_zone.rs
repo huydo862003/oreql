@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__at_time_zone__should_parse() {
+fn tsql__at_time_zone__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "dt AT TIME ZONE 'UTC'",
@@ -13,8 +13,9 @@ fn tsql__expressions__at_time_zone__should_parse() {
   (KeywordTime "TIME")
   (Whitespace " ")
   (KeywordZone "ZONE")
-  (StringLiteral
-    (Whitespace " ")
-    (String "'UTC'")))"#
+  (TimeZoneSpecification
+    (StringLiteral
+      (Whitespace " ")
+      (String "'UTC'"))))"#
   );
 }

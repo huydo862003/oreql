@@ -29,7 +29,7 @@ fn tsql__select__for_json_path_root__should_parse() {
     (Whitespace " ")
     (KeywordJson "JSON")
     (Whitespace " ")
-    (Identifier "PATH")
+    (KeywordPath "PATH")
     (Comma ",")
     (Whitespace " ")
     (Identifier "ROOT")

@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with WITH clause defining a common table expression
 #[test]
-fn mysql__with_cte() {
+fn mysql__select__with_cte__should_parse() {
   assert_tree!(
     MysqlDialect,
     "WITH cte AS (SELECT 1) SELECT * FROM cte",
@@ -42,7 +42,7 @@ fn mysql__with_cte() {
 
 /// WITH RECURSIVE clause defining a recursive common table expression
 #[test]
-fn mysql__with_recursive_cte() {
+fn mysql__select__with_recursive_cte__should_parse() {
   assert_tree!(
     MysqlDialect,
     "WITH RECURSIVE cte(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM cte WHERE n < 10) SELECT * FROM cte",
@@ -121,7 +121,7 @@ fn mysql__with_recursive_cte() {
   );
 }
 #[test]
-fn mysql__multi_cte__should_parse() {
+fn mysql__select__multi_cte__should_parse() {
   assert_tree!(
     MysqlDialect,
     "WITH a AS (SELECT 1), b AS (SELECT 2) SELECT * FROM a, b",

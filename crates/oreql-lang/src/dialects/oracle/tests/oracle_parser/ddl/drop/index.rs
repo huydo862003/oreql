@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__drop_index__should_parse() {
+fn oracle__drop_index__basic__should_parse() {
   assert_tree!(
     OracleDialect,
     "DROP INDEX idx_emp_name",

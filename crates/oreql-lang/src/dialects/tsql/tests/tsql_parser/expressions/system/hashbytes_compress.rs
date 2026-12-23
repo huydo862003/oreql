@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__hashbytes__should_parse() {
+fn tsql__hashbytes__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "HASHBYTES('SHA2_256', payload)",
@@ -18,7 +18,7 @@ fn tsql__expressions__hashbytes__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__compress__should_parse() {
+fn tsql__compress__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COMPRESS(payload)",

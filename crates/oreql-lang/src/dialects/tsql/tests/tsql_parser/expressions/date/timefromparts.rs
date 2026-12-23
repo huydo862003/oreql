@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__timefromparts__should_parse() {
+fn tsql__timefromparts__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TIMEFROMPARTS(23, 39, 0, 0, 3)",

@@ -2,7 +2,7 @@ use super::*;
 
 /// GENERATE_SERIES function
 #[test]
-fn postgres__function_calls__generate_series__should_parse() {
+fn postgres__generate_series__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "GENERATE_SERIES(1, 10)",
@@ -21,7 +21,7 @@ fn postgres__function_calls__generate_series__should_parse() {
 
 /// UNNEST function - UNNEST is a recognized keyword so appears as KeywordUnnest
 #[test]
-fn postgres__function_calls__unnest__should_parse() {
+fn postgres__unnest__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "UNNEST(ARRAY[1, 2, 3])",

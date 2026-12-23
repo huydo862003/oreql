@@ -2,7 +2,7 @@ use super::*;
 
 /// IN expression with a list of values
 #[test]
-fn sqlite__in_list_expression() {
+fn sqlite__in_list_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "x IN (1, 2, 3)",
@@ -28,7 +28,7 @@ fn sqlite__in_list_expression() {
 
 /// NOT IN expression with a list of values
 #[test]
-fn sqlite__not_in_list_expression() {
+fn sqlite__not_in_list_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "x NOT IN (1, 2, 3)",

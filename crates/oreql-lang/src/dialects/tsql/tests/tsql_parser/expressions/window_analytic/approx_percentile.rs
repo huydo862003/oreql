@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__approx_percentile_cont__should_parse() {
+fn tsql__approx_percentile_cont__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "APPROX_PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY val)",
@@ -26,7 +26,7 @@ fn tsql__expressions__approx_percentile_cont__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__approx_percentile_disc__should_parse() {
+fn tsql__approx_percentile_disc__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "APPROX_PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY val)",

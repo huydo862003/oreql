@@ -2,7 +2,7 @@ use super::*;
 
 /// VERSION function call with no arguments
 #[test]
-fn mysql__function_calls__with_version__should_parse() {
+fn mysql__with_version__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "VERSION()",
@@ -17,7 +17,7 @@ fn mysql__function_calls__with_version__should_parse() {
 
 /// LAST_INSERT_ID function call with no arguments
 #[test]
-fn mysql__function_calls__with_last_insert_id__should_parse() {
+fn mysql__with_last_insert_id__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "LAST_INSERT_ID()",
@@ -32,7 +32,7 @@ fn mysql__function_calls__with_last_insert_id__should_parse() {
 
 /// UUID function with no arguments
 #[test]
-fn mysql__function_calls__uuid__should_parse() {
+fn mysql__uuid__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "UUID()",

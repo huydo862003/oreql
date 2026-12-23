@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__comment_on_table__should_parse() {
+fn oracle__comment_on__table__should_parse() {
   assert_tree!(
     OracleDialect,
     "COMMENT ON TABLE emp IS 'Employee table'",

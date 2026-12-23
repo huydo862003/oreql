@@ -2,17 +2,19 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
 use crate::dialects::TsqlDialect;
 
-/// Parse T-SQL `SET TRANSACTION ISOLATION LEVEL ...`
+/// [Dispatch handler] Parse T-SQL `SET TRANSACTION ISOLATION LEVEL ...`
+/// (wired via `set_post_keyword_clauses`)
 #[inline]
 pub fn parse_tsql_set_transaction(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // TRANSACTION
   // ISOLATION LEVEL <level>
-  while context.is_at_significant_kind::<TsqlDialect>(OreqlSyntaxKind::Identifier) {
-    TsqlDialect::parse_identifier(context);
+  while !context.is_at_statement_end::<TsqlDialect>() {
+    context.eat_next_significant_token::<TsqlDialect>();
   }
 }
 
-/// Parse T-SQL `SET <OPT> <ON|OFF|val>`
+/// [Dispatch handler] Parse T-SQL `SET <OPT> <ON|OFF|val>`
+/// (wired via `set_post_keyword_clauses`)
 #[inline]
 pub fn parse_tsql_set_option(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // option keyword
@@ -25,7 +27,8 @@ pub fn parse_tsql_set_option(context: &mut ParserContext<'_>) {
   }
 }
 
-/// Parse T-SQL `SET STATISTICS <IO|TIME|...> <ON|OFF>`
+/// [Dispatch handler] Parse T-SQL `SET STATISTICS <IO|TIME|...> <ON|OFF>`
+/// (wired via `set_post_keyword_clauses`)
 #[inline]
 pub fn parse_tsql_set_statistics(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // STATISTICS
@@ -33,7 +36,8 @@ pub fn parse_tsql_set_statistics(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // ON | OFF
 }
 
-/// Parse T-SQL `SET IDENTITY_INSERT tbl <ON|OFF>`
+/// [Dispatch handler] Parse T-SQL `SET IDENTITY_INSERT tbl <ON|OFF>`
+/// (wired via `set_post_keyword_clauses`)
 #[inline]
 pub fn parse_tsql_set_identity_insert(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // IDENTITY_INSERT

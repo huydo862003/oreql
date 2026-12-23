@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with STRICT property
 #[test]
-fn sqlite__strict() {
+fn sqlite__create_table__strict__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER) STRICT",
@@ -18,7 +18,7 @@ fn sqlite__strict() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")")
   (StrictProperty
     (Whitespace " ")

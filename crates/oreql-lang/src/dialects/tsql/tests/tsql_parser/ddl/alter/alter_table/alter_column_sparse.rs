@@ -14,15 +14,16 @@ fn tsql__alter_table__alter_column_add_drop_sparse__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "extra")
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordSparse "SPARSE"))"#
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "extra")
+    (Whitespace " ")
+    (KeywordAdd "ADD")
+    (Whitespace " ")
+    (KeywordSparse "SPARSE")))"#
   );
 }

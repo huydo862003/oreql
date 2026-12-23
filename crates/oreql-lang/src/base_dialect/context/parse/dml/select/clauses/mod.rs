@@ -267,7 +267,10 @@ impl ParserContext<'_> {
   #[inline]
   pub fn parse_order_by_clause<D: DialectParser>(&mut self, post_items: &SyntaxDispatchTable) {
     self.builder.start_node();
-    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOrderBy));
+    debug_assert!(matches!(
+      self.next_significant_kind::<D>(),
+      OreqlSyntaxKind::KeywordOrderBy | OreqlSyntaxKind::KeywordOrderSiblingsBy
+    ));
     self.eat_next_significant_token::<D>(); // ORDER BY
     self.parse_order_by_item::<D>();
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
@@ -503,7 +506,7 @@ impl ParserContext<'_> {
     );
   }
 
-  /// Parse a single identifier in a column list (e.g. `GROUP BY`, `ORDER BY`, `PARTITION BY`)
+  /// Parse a single identifier in a column list (e.g `GROUP BY`, `ORDER BY`, `PARTITION BY`)
   #[inline]
   fn parse_column_reference_item<D: DialectParser>(&mut self) {
     D::parse_identifier(self);

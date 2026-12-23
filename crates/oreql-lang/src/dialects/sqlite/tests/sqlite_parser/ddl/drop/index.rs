@@ -2,7 +2,7 @@ use super::*;
 
 /// DROP INDEX removes an index
 #[test]
-fn sqlite__drop_index() {
+fn sqlite__drop_index__basic__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP INDEX idx",
@@ -19,7 +19,7 @@ fn sqlite__drop_index() {
 
 /// DROP INDEX with IF EXISTS
 #[test]
-fn sqlite__if_exists() {
+fn sqlite__drop_index__if_exists__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP INDEX IF EXISTS idx",

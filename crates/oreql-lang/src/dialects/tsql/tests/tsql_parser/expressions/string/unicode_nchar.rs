@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__unicode__should_parse() {
+fn tsql__unicode__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "UNICODE(N'A')",
@@ -15,7 +15,7 @@ fn tsql__expressions__unicode__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__nchar__should_parse() {
+fn tsql__nchar__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NCHAR(65)",

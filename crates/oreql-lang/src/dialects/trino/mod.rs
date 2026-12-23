@@ -17,3 +17,6 @@ impl DialectParser for TrinoDialect {
     &CONFIG
   }
 }
+
+#[cfg(test)]
+mod tests;

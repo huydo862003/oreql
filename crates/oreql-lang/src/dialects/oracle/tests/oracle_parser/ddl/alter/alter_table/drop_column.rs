@@ -11,11 +11,12 @@ fn oracle__alter_table__drop_column__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "name"))"#
+  (AlterTableDropColumnClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "name")))"#
   );
 }

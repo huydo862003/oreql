@@ -9,7 +9,7 @@ fn postgres__create_table__temporary__should_parse() {
     r#"(CreateTableStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
-  (KeywordTemporary "TEMP")
+  (KeywordTemp "TEMP")
   (Whitespace " ")
   (KeywordTable "TABLE")
   (Whitespace " ")
@@ -20,7 +20,7 @@ fn postgres__create_table__temporary__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }

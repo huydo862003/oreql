@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__sin__should_parse() {
+fn tsql__sin__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SIN(x)",
@@ -14,7 +14,7 @@ fn tsql__expressions__sin__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__cos__should_parse() {
+fn tsql__cos__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COS(x)",
@@ -27,7 +27,7 @@ fn tsql__expressions__cos__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__radians__should_parse() {
+fn tsql__radians__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "RADIANS(180)",

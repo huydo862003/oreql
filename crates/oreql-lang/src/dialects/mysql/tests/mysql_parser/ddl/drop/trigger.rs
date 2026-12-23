@@ -2,7 +2,7 @@ use super::*;
 
 /// DROP TRIGGER removes a trigger
 #[test]
-fn mysql__drop_trigger() {
+fn mysql__drop_trigger__basic__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP TRIGGER trg",
@@ -17,7 +17,7 @@ fn mysql__drop_trigger() {
 
 /// DROP TRIGGER IF EXISTS with existence guard
 #[test]
-fn mysql__drop_trigger__if_exists() {
+fn mysql__drop_trigger__if_exists__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP TRIGGER IF EXISTS trg",

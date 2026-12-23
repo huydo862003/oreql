@@ -121,15 +121,19 @@ impl ParserContext<'_> {
             | OreqlSyntaxKind::KeywordUnion
             | OreqlSyntaxKind::KeywordIntersect
             | OreqlSyntaxKind::KeywordExcept
+            | OreqlSyntaxKind::KeywordMinus
             | OreqlSyntaxKind::KeywordReturning
             | OreqlSyntaxKind::KeywordOn
+            // ISO SQL PSM: DO terminates the cursor SELECT in FOR ... AS select DO ...
+            | OreqlSyntaxKind::KeywordDo
         )
     };
     let next_kind = self.next_significant_kind::<D>();
     if should_stop(next_kind) {
       return;
     }
-    // Leave `CREATE [MATERIALIZED] VIEW ... AS SELECT ... WITH [NO] DATA / WITH CHECK OPTION` for the view parser
+    // Leave `CREATE [MATERIALIZED] VIEW ... AS SELECT ... WITH [NO] DATA / WITH CHECK OPTION /
+    // WITH [NO] SCHEMA BINDING` for the view parser
     if next_kind == OreqlSyntaxKind::KeywordWith {
       let after_with = self.get_token_index_of_nth_significant::<D>(1);
       if matches!(
@@ -139,6 +143,7 @@ impl ParserContext<'_> {
           | OreqlSyntaxKind::KeywordNo
           | OreqlSyntaxKind::KeywordLocal
           | OreqlSyntaxKind::KeywordCascaded
+          | OreqlSyntaxKind::KeywordSchema
       ) {
         return;
       }

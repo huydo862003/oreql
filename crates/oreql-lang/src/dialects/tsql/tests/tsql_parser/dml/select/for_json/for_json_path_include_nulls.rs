@@ -29,7 +29,7 @@ fn tsql__select__for_json_path_include_nulls__should_parse() {
     (Whitespace " ")
     (KeywordJson "JSON")
     (Whitespace " ")
-    (Identifier "PATH")
+    (KeywordPath "PATH")
     (Comma ",")
     (Whitespace " ")
     (Identifier "INCLUDE_NULL_VALUES")))"#

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__replace_into__should_parse() {
+fn mysql__insert__replace_into__should_parse() {
   assert_tree!(
     MysqlDialect,
     "REPLACE INTO users (id, name) VALUES (1, 'alice')",

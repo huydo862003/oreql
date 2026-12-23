@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__replace__should_parse() {
+fn tsql__replace__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "REPLACE(s, 'a', 'b')",
@@ -22,7 +22,7 @@ fn tsql__expressions__replace__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__ltrim_rtrim__should_parse() {
+fn tsql__ltrim_rtrim__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LTRIM(RTRIM(s))",

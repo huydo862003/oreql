@@ -11,24 +11,25 @@ fn hive__alter_table__replace_columns__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordReplace "REPLACE")
-  (Whitespace " ")
-  (KeywordColumn "COLUMNS")
-  (Whitespace " ")
-  (LParen "(")
-  (ColumnDefinition
-    (Identifier "id")
-    (DataType
-      (Whitespace " ")
-      (KeywordInt "INT")))
-  (Comma ",")
-  (ColumnDefinition
+  (AlterReplaceColumnsClause
     (Whitespace " ")
-    (Identifier "name")
-    (DataType
+    (KeywordReplace "REPLACE")
+    (Whitespace " ")
+    (KeywordColumns "COLUMNS")
+    (Whitespace " ")
+    (LParen "(")
+    (ColumnDefinition
+      (Identifier "id")
+      (DataType
+        (Whitespace " ")
+        (KeywordInt "INT")))
+    (Comma ",")
+    (ColumnDefinition
       (Whitespace " ")
-      (KeywordText "STRING")))
-  (RParen ")"))"#
+      (Identifier "name")
+      (DataType
+        (Whitespace " ")
+        (KeywordString "STRING")))
+    (RParen ")")))"#
   );
 }

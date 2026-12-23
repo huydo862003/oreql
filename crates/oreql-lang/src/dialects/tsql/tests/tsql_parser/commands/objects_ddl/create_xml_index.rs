@@ -8,7 +8,7 @@ fn tsql__commands__create_primary_xml_index__should_parse() {
     r#"(CreateObjectStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
-  (Identifier "PRIMARY")
+  (KeywordPrimary "PRIMARY")
   (DataType
     (Whitespace " ")
     (KeywordXml "XML"))

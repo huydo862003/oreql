@@ -58,7 +58,7 @@ fn sqlite__select__window_exclude_ties__should_parse() {
 
 /// Window function with EXCLUDE CURRENT ROW clause
 #[test]
-fn sqlite__window_function_exclude_current_row() {
+fn sqlite__select__window_exclude_current_row__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT ROW_NUMBER() OVER (ORDER BY a ROWS UNBOUNDED PRECEDING EXCLUDE CURRENT ROW) FROM t",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__insert__keywords_as_identifiers() {
+fn sqlite__insert__keywords_as_identifiers__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT INTO cursor (plan, query) VALUES (1, 2)",

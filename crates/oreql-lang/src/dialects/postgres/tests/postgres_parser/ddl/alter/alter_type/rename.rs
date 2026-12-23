@@ -11,11 +11,12 @@ fn postgres__alter_type__rename__should_parse() {
   (KeywordType "TYPE")
   (Whitespace " ")
   (Identifier "mytype")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "newtype"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "newtype")))"#
   );
 }

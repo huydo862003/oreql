@@ -52,7 +52,7 @@ fn sqlite__select__window_function_named_window__should_parse() {
 
 /// SELECT with named window definition using WINDOW clause
 #[test]
-fn sqlite__named_window() {
+fn sqlite__select__named_window__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT count(*) OVER w FROM t WINDOW w AS (PARTITION BY a)",
@@ -99,7 +99,7 @@ fn sqlite__named_window() {
 
 /// Window function with named window reference (bare identifier after OVER)
 #[test]
-fn sqlite__window_function_named_window_reference() {
+fn sqlite__select__window_named_window_reference__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT ROW_NUMBER() OVER w FROM t WINDOW w AS (ORDER BY a)",

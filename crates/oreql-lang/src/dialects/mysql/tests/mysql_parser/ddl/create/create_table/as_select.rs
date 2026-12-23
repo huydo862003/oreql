@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE AS SELECT
 #[test]
-fn mysql__create_table__as_select() {
+fn mysql__create_table__as_select__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t AS SELECT 1",

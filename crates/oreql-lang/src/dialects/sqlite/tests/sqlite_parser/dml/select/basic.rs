@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with a single literal
 #[test]
-fn sqlite__select_literal() {
+fn sqlite__select__literal__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT 1",
@@ -18,7 +18,7 @@ fn sqlite__select_literal() {
 
 /// SELECT with column list from a table
 #[test]
-fn sqlite__select_columns_from_table() {
+fn sqlite__select__columns_from_table__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a, b FROM t",
@@ -42,7 +42,7 @@ fn sqlite__select_columns_from_table() {
 
 /// SELECT with star expression selecting all columns
 #[test]
-fn sqlite__select_star() {
+fn sqlite__select__star__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t",

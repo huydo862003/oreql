@@ -1,5 +1,42 @@
 use super::*;
 
+/// CONVERT with USING - ISO SQL character set conversion
+#[test]
+fn base__cast__convert_using__should_parse() {
+  assert_expression!(
+    "CONVERT(name USING utf8)",
+    r#"(CallExpression
+  (KeywordConvert "CONVERT")
+  (LParen "(")
+  (ConvertArgumentSpecialForm
+    (Identifier "name")
+    (Whitespace " ")
+    (KeywordUsing "USING")
+    (Whitespace " ")
+    (Identifier "utf8"))
+  (RParen ")"))"#
+  );
+}
+
+/// CONVERT with type - T-SQL/MySQL variant with comma syntax
+#[test]
+fn base__cast__convert_as_type__should_parse() {
+  assert_expression!(
+    "CONVERT(42, BIGINT)",
+    r#"(CallExpression
+  (KeywordConvert "CONVERT")
+  (LParen "(")
+  (ConvertArgumentSpecialForm
+    (NumberLiteral
+      (Number "42"))
+    (Comma ",")
+    (DataType
+      (Whitespace " ")
+      (KeywordBigint "BIGINT")))
+  (RParen ")"))"#
+  );
+}
+
 /// CAST expression
 #[test]
 fn base__cast__cast_expression__should_parse() {
@@ -79,7 +116,7 @@ fn base__cast__cast_and_try_cast_with_format__should_parse() {
     (KeywordAs "AS")
     (DataType
       (Whitespace " ")
-      (KeywordText "STRING"))
+      (KeywordString "STRING"))
     (FormatClause
       (Whitespace " ")
       (KeywordFormat "FORMAT")

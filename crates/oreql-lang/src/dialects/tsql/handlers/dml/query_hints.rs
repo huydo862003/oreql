@@ -2,7 +2,8 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
 use crate::dialects::TsqlDialect;
 
-/// Parse T-SQL `OPTION (query_hint, ...)`
+/// [Dispatch handler] Parse T-SQL `OPTION (query_hint, ...)`
+/// (wired via `select_post_from_clauses`)
 #[inline]
 pub fn parse_tsql_option_clause(context: &mut ParserContext<'_>) {
   context.builder.start_node();
@@ -34,7 +35,8 @@ pub fn parse_tsql_option_clause(context: &mut ParserContext<'_>) {
   context.builder.finish_node(OreqlSyntaxKind::OptionClause);
 }
 
-/// Parse T-SQL `WITH (table_hint, ...)` or `WITH (col_def, ...)` table expression postfix
+/// [Dispatch handler] Parse T-SQL `WITH (table_hint, ...)` or `WITH (col_def, ...)` table expression postfix
+/// (wired via `table_expression_postfix_clauses`)
 #[inline]
 pub fn parse_tsql_table_with_clause(context: &mut ParserContext<'_>) {
   context.builder.start_node();

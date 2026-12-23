@@ -2,7 +2,7 @@ use super::*;
 
 /// DROP INDEX removes an index
 #[test]
-fn mysql__drop_index() {
+fn mysql__drop_index__basic__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP INDEX idx",
@@ -19,7 +19,7 @@ fn mysql__drop_index() {
 
 /// DROP INDEX with IF EXISTS
 #[test]
-fn mysql__drop_index_if_exists() {
+fn mysql__drop_index__if_exists__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP INDEX IF EXISTS idx",

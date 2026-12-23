@@ -17,7 +17,7 @@ fn oracle__create_table__tablespace__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER")))
+      (KeywordNumber "NUMBER")))
   (RParen ")")
   (TablespaceProperty
     (Whitespace " ")
@@ -48,7 +48,7 @@ fn oracle__create_table__global_temporary_on_commit_preserve__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER")))
+      (KeywordNumber "NUMBER")))
   (RParen ")")
   (OnCommitProperty
     (Whitespace " ")

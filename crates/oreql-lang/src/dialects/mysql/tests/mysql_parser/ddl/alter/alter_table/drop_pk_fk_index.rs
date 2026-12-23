@@ -11,23 +11,26 @@ fn mysql__alter_table__drop_pk_fk_index__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordPrimaryKey "PRIMARY KEY")
+  (MysqlAlterDropPrimaryKeyClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordPrimaryKey "PRIMARY KEY"))
   (Comma ",")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordForeignKey "FOREIGN KEY")
-  (Whitespace " ")
-  (Identifier "fk_c")
+  (MysqlAlterDropForeignKeyClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordForeignKey "FOREIGN KEY")
+    (Whitespace " ")
+    (Identifier "fk_c"))
   (Comma ",")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordIndex "INDEX")
-  (Whitespace " ")
-  (Identifier "idx_a"))"#
+  (MysqlAlterDropIndexClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordIndex "INDEX")
+    (Whitespace " ")
+    (Identifier "idx_a")))"#
   );
 }

@@ -11,21 +11,23 @@ fn oracle__alter_table__alter_column_type__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "name")
-  (Whitespace " ")
-  (KeywordType "TYPE")
-  (DataType
+  (AlterTableAlterColumnClause
     (Whitespace " ")
-    (KeywordVarchar "VARCHAR")
-    (DataTypeParameter
-      (LParen "(")
-      (NumberLiteral
-        (Number "200"))
-      (RParen ")"))))"#
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "name")
+    (AlterColumnType
+      (Whitespace " ")
+      (KeywordType "TYPE")
+      (DataType
+        (Whitespace " ")
+        (KeywordVarchar "VARCHAR")
+        (DataTypeParameter
+          (LParen "(")
+          (NumberLiteral
+            (Number "200"))
+          (RParen ")"))))))"#
   );
 }

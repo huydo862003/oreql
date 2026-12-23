@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__rand__should_parse() {
+fn tsql__rand__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "RAND(42)",
@@ -15,7 +15,7 @@ fn tsql__expressions__rand__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__pi__should_parse() {
+fn tsql__pi__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PI()",

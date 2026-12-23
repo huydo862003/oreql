@@ -3,7 +3,7 @@ use super::*;
 mod delete;
 mod insert;
 mod lateral_view;
-mod load;
+mod load_data;
 mod merge;
 mod query_clauses;
 mod select;

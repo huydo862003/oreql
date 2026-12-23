@@ -10,7 +10,7 @@ fn tsql__commands__create_fulltext_catalog__should_parse() {
   (Whitespace " ")
   (KeywordFulltext "FULLTEXT")
   (Whitespace " ")
-  (Identifier "CATALOG")
+  (KeywordCatalog "CATALOG")
   (Whitespace " ")
   (Identifier "ft_cat")
   (Whitespace " ")

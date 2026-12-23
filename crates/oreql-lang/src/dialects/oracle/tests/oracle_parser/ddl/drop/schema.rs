@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__drop_schema__should_parse() {
+fn oracle__drop_schema__basic__should_parse() {
   assert_tree!(
     OracleDialect,
     "DROP SCHEMA hr CASCADE",

@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with GROUP BY and HAVING clauses
 #[test]
-fn sqlite__select_group_by_having() {
+fn sqlite__select__group_by_having__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t GROUP BY a HAVING count(*) > 1",

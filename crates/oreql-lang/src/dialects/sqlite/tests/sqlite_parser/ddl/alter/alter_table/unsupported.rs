@@ -4,7 +4,7 @@ use super::*;
 
 /// ALTER TABLE ADD CONSTRAINT is not supported in SQLite
 #[test]
-fn sqlite__add_constraint() {
+fn sqlite__alter_table__add_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "ALTER TABLE t ADD CONSTRAINT ck CHECK (a > 0)",
@@ -16,25 +16,26 @@ fn sqlite__add_constraint() {
   (Identifier "t")
   (Whitespace " ")
   (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "ck")
-  (CheckConstraint
+  (AlterTableAddConstraintClause
     (Whitespace " ")
-    (KeywordCheck "CHECK")
-    (ParenExpression
+    (KeywordConstraint "CONSTRAINT")
+    (Whitespace " ")
+    (Identifier "ck")
+    (CheckConstraint
       (Whitespace " ")
-      (LParen "(")
-      (BinaryExpression
-        (Identifier "a")
-        (Operator
-          (Whitespace " ")
-          (Gt ">"))
-        (NumberLiteral
-          (Whitespace " ")
-          (Number "0")))
-      (RParen ")"))))"#
+      (KeywordCheck "CHECK")
+      (ParenExpression
+        (Whitespace " ")
+        (LParen "(")
+        (BinaryExpression
+          (Identifier "a")
+          (Operator
+            (Whitespace " ")
+            (Gt ">"))
+          (NumberLiteral
+            (Whitespace " ")
+            (Number "0")))
+        (RParen ")")))))"#
   );
 }
 
@@ -42,7 +43,7 @@ fn sqlite__add_constraint() {
 
 /// ALTER TABLE DROP CONSTRAINT is not supported in SQLite
 #[test]
-fn sqlite__drop_constraint() {
+fn sqlite__alter_table__drop_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "ALTER TABLE t DROP CONSTRAINT ck",
@@ -52,12 +53,13 @@ fn sqlite__drop_constraint() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "ck"))"#
+  (AlterTableDropConstraintClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordConstraint "CONSTRAINT")
+    (Whitespace " ")
+    (Identifier "ck")))"#
   );
 }
 
@@ -65,7 +67,7 @@ fn sqlite__drop_constraint() {
 
 /// ALTER TABLE ALTER COLUMN is not supported in SQLite
 #[test]
-fn sqlite__alter_column() {
+fn sqlite__alter_table__alter_column__should_parse() {
   assert_tree!(
     SqliteDialect,
     "ALTER TABLE t ALTER COLUMN a SET NOT NULL",
@@ -75,17 +77,19 @@ fn sqlite__alter_column() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "a")
-  (Whitespace " ")
-  (KeywordSet "SET")
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordNull "NULL"))"#
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "a")
+    (AlterColumnSetNotNull
+      (Whitespace " ")
+      (KeywordSet "SET")
+      (Whitespace " ")
+      (KeywordNot "NOT")
+      (Whitespace " ")
+      (KeywordNull "NULL"))))"#
   );
 }

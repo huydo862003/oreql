@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that TRUE is tokenized as KeywordTrue
 #[test]
-fn mysql__true_literal() {
+fn mysql__true_literal__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "TRUE",
@@ -13,7 +13,7 @@ fn mysql__true_literal() {
 
 /// Tests that FALSE is tokenized as KeywordFalse
 #[test]
-fn mysql__false_literal() {
+fn mysql__false_literal__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "FALSE",
@@ -24,7 +24,7 @@ fn mysql__false_literal() {
 
 /// Tests that boolean keywords are case insensitive
 #[test]
-fn mysql__case_insensitive() {
+fn mysql__case_insensitive__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "true",

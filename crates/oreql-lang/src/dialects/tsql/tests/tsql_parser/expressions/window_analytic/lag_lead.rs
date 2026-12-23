@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__lag_over__should_parse() {
+fn tsql__lag_over__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LAG(val, 1, 0) OVER (ORDER BY id)",
@@ -34,7 +34,7 @@ fn tsql__expressions__lag_over__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__lead_over__should_parse() {
+fn tsql__lead_over__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LEAD(val, 1, 0) OVER (ORDER BY id)",

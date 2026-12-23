@@ -12,7 +12,7 @@ fn postgres__create_table__schema_qualified__should_parse() {
   (KeywordTable "TABLE")
   (DotExpression
     (Whitespace " ")
-    (Identifier "public")
+    (KeywordPublic "public")
     (Dot ".")
     (Identifier "t"))
   (Whitespace " ")
@@ -21,7 +21,7 @@ fn postgres__create_table__schema_qualified__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }

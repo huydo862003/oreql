@@ -114,7 +114,7 @@ fn tsql__create_table__on_filegroup__should_parse() {
 }
 
 #[test]
-fn tsql__create_table_if_not_exists__should_parse() {
+fn tsql__create_table__if_not_exists__should_parse() {
   assert_tree!(
     TsqlDialect,
     "CREATE TABLE IF NOT EXISTS t (id INT)",
@@ -143,14 +143,14 @@ fn tsql__create_table_if_not_exists__should_parse() {
 }
 
 #[test]
-fn tsql__create_temp_table__should_parse() {
+fn tsql__create_table__temp__should_parse() {
   assert_tree!(
     TsqlDialect,
     "CREATE TEMP TABLE t (id INT)",
     r#"(CreateTableStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
-  (KeywordTemporary "TEMP")
+  (KeywordTemp "TEMP")
   (Whitespace " ")
   (KeywordTable "TABLE")
   (Whitespace " ")

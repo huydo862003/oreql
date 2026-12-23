@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__eventdata__should_parse() {
+fn tsql__eventdata__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "EVENTDATA()",

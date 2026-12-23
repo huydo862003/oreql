@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__create_table__keywords_as_identifiers() {
+fn postgres__create_table__keywords_as_identifiers__should_parse() {
   assert_tree!(
     PostgresDialect,
     "CREATE TABLE nowait (cursor INT, work TEXT)",

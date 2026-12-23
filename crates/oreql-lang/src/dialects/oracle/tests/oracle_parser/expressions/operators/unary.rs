@@ -27,7 +27,7 @@ fn oracle__unary__not__should_parse() {
 }
 
 #[test]
-fn oracle__expression__connect_by_root__should_parse() {
+fn oracle__connect_by_root__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "CONNECT_BY_ROOT name",
@@ -40,7 +40,7 @@ fn oracle__expression__connect_by_root__should_parse() {
 }
 
 #[test]
-fn oracle__expression__prior__should_parse() {
+fn oracle__prior__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "PRIOR id",
@@ -53,7 +53,7 @@ fn oracle__expression__prior__should_parse() {
 }
 
 #[test]
-fn oracle__expression__outer_join_plus__should_parse() {
+fn oracle__outer_join_plus__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "t1.id(+)",
@@ -67,7 +67,7 @@ fn oracle__expression__outer_join_plus__should_parse() {
 }
 
 #[test]
-fn oracle__unary_plus__should_parse() {
+fn oracle__unary_plus__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "+x",
@@ -79,7 +79,7 @@ fn oracle__unary_plus__should_parse() {
 }
 
 #[test]
-fn oracle__or_and_precedence__should_parse() {
+fn oracle__or_and_precedence__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "a OR b AND c",

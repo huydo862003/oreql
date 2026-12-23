@@ -13,17 +13,18 @@ fn tsql__alter_table__add_pk_constraint__should_parse() {
   (Identifier "emp")
   (Whitespace " ")
   (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (Whitespace " ")
-  (Identifier "pk_emp")
-  (PrimaryKeyConstraint
+  (AlterTableAddConstraintClause
     (Whitespace " ")
-    (KeywordPrimaryKey "PRIMARY KEY")
+    (KeywordConstraint "CONSTRAINT")
     (Whitespace " ")
-    (LParen "(")
-    (OrderedExpression
-      (Identifier "id"))
-    (RParen ")")))"#
+    (Identifier "pk_emp")
+    (PrimaryKeyConstraint
+      (Whitespace " ")
+      (KeywordPrimaryKey "PRIMARY KEY")
+      (Whitespace " ")
+      (LParen "(")
+      (OrderedExpression
+        (Identifier "id"))
+      (RParen ")"))))"#
   );
 }

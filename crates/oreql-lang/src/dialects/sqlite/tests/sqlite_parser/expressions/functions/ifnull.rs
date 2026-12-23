@@ -39,7 +39,7 @@ fn sqlite__ifnull__with_nullif_function__should_parse() {
 }
 
 #[test]
-fn sqlite__ifnull__should_parse() {
+fn sqlite__ifnull__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "IFNULL(a, 0)",
@@ -55,7 +55,7 @@ fn sqlite__ifnull__should_parse() {
   );
 }
 #[test]
-fn sqlite__iif__should_parse() {
+fn sqlite__iif__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "IIF(a > 0, 1, 0)",

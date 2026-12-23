@@ -153,7 +153,7 @@ fn sqlite__create_table_statement__with_inline_reference_on_delete_cascade__shou
     (Identifier "mgr_id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (NotNullConstraint
       (Whitespace " ")
       (KeywordNot "NOT")

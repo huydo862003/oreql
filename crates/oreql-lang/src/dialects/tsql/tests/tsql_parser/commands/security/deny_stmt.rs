@@ -24,6 +24,6 @@ fn tsql__commands__deny_select__should_parse() {
   (GranteeList
     (Grantee
       (Whitespace " ")
-      (Identifier "public"))))"#
+      (KeywordPublic "public"))))"#
   );
 }

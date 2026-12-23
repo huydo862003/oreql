@@ -1,7 +1,7 @@
 use super::*;
 
 mod basic;
-mod collate_and_sort;
+mod collate;
 mod composite_partial;
 mod expression;
 mod if_not_exists;

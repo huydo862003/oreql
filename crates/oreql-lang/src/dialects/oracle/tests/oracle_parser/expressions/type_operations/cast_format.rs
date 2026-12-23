@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__cast_with_format__should_parse() {
+fn oracle__cast_with_format__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "CAST(x AS VARCHAR2(20) FORMAT '999')",
@@ -14,7 +14,7 @@ fn oracle__cast_with_format__should_parse() {
     (KeywordAs "AS")
     (DataType
       (Whitespace " ")
-      (KeywordVarchar "VARCHAR2")
+      (KeywordVarchar2 "VARCHAR2")
       (DataTypeParameter
         (LParen "(")
         (NumberLiteral

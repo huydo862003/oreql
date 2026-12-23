@@ -11,20 +11,21 @@ fn hive__alter_table__set_tblproperties__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordSet "SET")
-  (Whitespace " ")
-  (KeywordTblproperties "TBLPROPERTIES")
-  (ParenExpression
+  (AlterSetTblpropertiesClause
     (Whitespace " ")
-    (LParen "(")
-    (BinaryExpression
-      (StringLiteral
-        (String "'transactional'"))
-      (Operator
-        (Eq "="))
-      (StringLiteral
-        (String "'true'")))
-    (RParen ")")))"#
+    (KeywordSet "SET")
+    (Whitespace " ")
+    (KeywordTblproperties "TBLPROPERTIES")
+    (ParenExpression
+      (Whitespace " ")
+      (LParen "(")
+      (BinaryExpression
+        (StringLiteral
+          (String "'transactional'"))
+        (Operator
+          (Eq "="))
+        (StringLiteral
+          (String "'true'")))
+      (RParen ")"))))"#
   );
 }

@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with AUTOINCREMENT on INTEGER PRIMARY KEY
 #[test]
-fn sqlite__autoincrement() {
+fn sqlite__create_table__autoincrement__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER PRIMARY KEY AUTOINCREMENT)",
@@ -18,13 +18,13 @@ fn sqlite__autoincrement() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (PrimaryKeyConstraint
       (Whitespace " ")
       (KeywordPrimaryKey "PRIMARY KEY"))
     (AutoIncrementConstraint
       (Whitespace " ")
-      (KeywordAutoIncrement "AUTOINCREMENT")))
+      (KeywordAutoincrement "AUTOINCREMENT")))
   (RParen ")"))"#
   );
 }

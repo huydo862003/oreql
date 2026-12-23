@@ -1,7 +1,23 @@
 use super::*;
 
+/// REGEXP - Hive regex match operator (alias for RLIKE)
 #[test]
-fn hive__not_rlike__should_parse() {
+fn hive__regexp__basic__should_parse() {
+  assert_expression!(
+    HiveDialect,
+    "col REGEXP '^[a-z]+'",
+    r#"(RlikeExpression
+  (Identifier "col")
+  (Whitespace " ")
+  (KeywordRegexp "REGEXP")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'^[a-z]+'")))"#
+  );
+}
+
+#[test]
+fn hive__not_rlike__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "col NOT RLIKE '^[0-9]+'",
@@ -18,7 +34,7 @@ fn hive__not_rlike__should_parse() {
 }
 
 #[test]
-fn hive__not_regexp__should_parse() {
+fn hive__not_regexp__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "col NOT REGEXP '^[a-z]'",
@@ -27,7 +43,7 @@ fn hive__not_regexp__should_parse() {
   (Whitespace " ")
   (KeywordNot "NOT")
   (Whitespace " ")
-  (KeywordRlike "REGEXP")
+  (KeywordRegexp "REGEXP")
   (StringLiteral
     (Whitespace " ")
     (String "'^[a-z]'")))"#
@@ -35,7 +51,7 @@ fn hive__not_regexp__should_parse() {
 }
 
 #[test]
-fn hive__like_escape__should_parse() {
+fn hive__like_escape__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "name LIKE '%!_%' ESCAPE '!'",

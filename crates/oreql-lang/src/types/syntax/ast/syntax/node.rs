@@ -302,13 +302,14 @@ oreql_macros::define_multi_arena! {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use super::super::SyntaxTreeBuilder;
   use super::*;
 
   /// Flat tree: root with 3 token children
   #[test]
-  fn flat_children() {
+  fn flat_children__should_parse() {
     let mut builder = SyntaxTreeBuilder::new();
     builder.start_node();
     builder.push_token(
@@ -356,7 +357,7 @@ mod tests {
 
   /// Nested tree: root -> statement -> token
   #[test]
-  fn nested_children() {
+  fn nested_children__should_parse() {
     let mut builder = SyntaxTreeBuilder::new();
     builder.start_node();
     builder.start_node();
@@ -398,7 +399,7 @@ mod tests {
 
   /// Text span of internal node spans its children
   #[test]
-  fn internal_node_text_span() {
+  fn internal_node_text_span__should_parse() {
     let mut builder = SyntaxTreeBuilder::new();
     builder.start_node();
     builder.push_token(
@@ -425,7 +426,7 @@ mod tests {
 
   /// first_child_of_kind finds correct child
   #[test]
-  fn find_child_of_kind() {
+  fn find_child_of_kind__should_parse() {
     let mut builder = SyntaxTreeBuilder::new();
     builder.start_node();
     builder.push_token(

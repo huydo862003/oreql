@@ -149,7 +149,7 @@ impl<K: Copy + Ord, V: Copy> TrieMap<K, V> {
     unsafe { self.nodes.get_unchecked(node_index) }.value
   }
 
-  /// Collect all `(key, value)` entries in this `TrieMap`.
+  /// Collect all `(key, value)` entries in this `TrieMap`
   pub fn entries(&self) -> Vec<(Vec<K>, V)> {
     let mut entries = Vec::new();
     let mut prefix = Vec::new();

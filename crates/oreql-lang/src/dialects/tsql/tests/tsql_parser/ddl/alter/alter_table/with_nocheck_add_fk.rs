@@ -14,36 +14,37 @@ fn tsql__alter_table__with_nocheck_add_fk__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (TsqlAlterTableAction
+  (TsqlAlterWithCheckClause
     (Whitespace " ")
     (KeywordWith "WITH")
     (Whitespace " ")
     (KeywordNocheck "NOCHECK")
     (Whitespace " ")
     (KeywordAdd "ADD")
-    (Whitespace " ")
-    (KeywordConstraint "CONSTRAINT")
-    (Whitespace " ")
-    (Identifier "fk_t_u")
-    (ForeignKeyConstraint
+    (AlterTableAddConstraintClause
       (Whitespace " ")
-      (KeywordForeignKey "FOREIGN KEY")
+      (KeywordConstraint "CONSTRAINT")
       (Whitespace " ")
-      (LParen "(")
-      (OrderedExpression
-        (Identifier "uid"))
-      (RParen ")")
-      (ReferencesConstraint
+      (Identifier "fk_t_u")
+      (ForeignKeyConstraint
         (Whitespace " ")
-        (KeywordReferences "REFERENCES")
-        (DotExpression
-          (Whitespace " ")
-          (Identifier "dbo")
-          (Dot ".")
-          (Identifier "users"))
+        (KeywordForeignKey "FOREIGN KEY")
+        (Whitespace " ")
         (LParen "(")
         (OrderedExpression
-          (Identifier "id"))
-        (RParen ")")))))"#
+          (Identifier "uid"))
+        (RParen ")")
+        (ReferencesConstraint
+          (Whitespace " ")
+          (KeywordReferences "REFERENCES")
+          (DotExpression
+            (Whitespace " ")
+            (Identifier "dbo")
+            (Dot ".")
+            (Identifier "users"))
+          (LParen "(")
+          (OrderedExpression
+            (Identifier "id"))
+          (RParen ")"))))))"#
   );
 }

@@ -2,7 +2,7 @@ use super::*;
 
 /// UPDATE OR REPLACE conflict resolution
 #[test]
-fn sqlite__update_or_replace() {
+fn sqlite__update__or_replace__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE OR REPLACE t SET a = 1",
@@ -32,7 +32,7 @@ fn sqlite__update_or_replace() {
 
 /// UPDATE OR IGNORE conflict resolution
 #[test]
-fn sqlite__update_or_ignore() {
+fn sqlite__update__or_ignore__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE OR IGNORE t SET a = 1",
@@ -62,7 +62,7 @@ fn sqlite__update_or_ignore() {
 
 /// UPDATE OR ABORT conflict resolution
 #[test]
-fn sqlite__update_or_abort() {
+fn sqlite__update__or_abort__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE OR ABORT t SET a = 1",
@@ -92,7 +92,7 @@ fn sqlite__update_or_abort() {
 
 /// UPDATE OR ROLLBACK conflict resolution
 #[test]
-fn sqlite__update_or_rollback() {
+fn sqlite__update__or_rollback__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE OR ROLLBACK t SET a = 1",
@@ -122,7 +122,7 @@ fn sqlite__update_or_rollback() {
 
 /// UPDATE OR FAIL conflict resolution
 #[test]
-fn sqlite__update_or_fail() {
+fn sqlite__update__or_fail__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE OR FAIL t SET a = 1",

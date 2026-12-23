@@ -35,7 +35,7 @@ fn hive__tokenizer__keyword_string__should_tokenize() {
   assert_token_stream!(
     HiveDialect,
     r#"STRING"#,
-    r#"(KeywordText "STRING")
+    r#"(KeywordString "STRING")
 (Eof "")"#
   );
 }

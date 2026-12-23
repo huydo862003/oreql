@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with AFTER DELETE event
 #[test]
-fn sqlite__after_delete() {
+fn sqlite__create_trigger__after_delete__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr AFTER DELETE ON t BEGIN SELECT 1; END",
@@ -38,7 +38,7 @@ fn sqlite__after_delete() {
 
 /// CREATE TRIGGER with BEFORE UPDATE event
 #[test]
-fn sqlite__before_update() {
+fn sqlite__create_trigger__before_update__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr BEFORE UPDATE ON t BEGIN SELECT 1; END",
@@ -74,7 +74,7 @@ fn sqlite__before_update() {
 
 /// CREATE TRIGGER with BEFORE DELETE event
 #[test]
-fn sqlite__before_delete() {
+fn sqlite__create_trigger__before_delete__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr BEFORE DELETE ON t BEGIN SELECT 1; END",
@@ -110,7 +110,7 @@ fn sqlite__before_delete() {
 
 /// CREATE TRIGGER with AFTER UPDATE event
 #[test]
-fn sqlite__after_update() {
+fn sqlite__create_trigger__after_update__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr AFTER UPDATE ON t BEGIN SELECT 1; END",
@@ -146,7 +146,7 @@ fn sqlite__after_update() {
 
 /// CREATE TRIGGER with AFTER UPDATE OF specific columns
 #[test]
-fn sqlite__after_update_of_columns() {
+fn sqlite__create_trigger__after_update_of_columns__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr AFTER UPDATE OF a, b ON t BEGIN SELECT 1; END",

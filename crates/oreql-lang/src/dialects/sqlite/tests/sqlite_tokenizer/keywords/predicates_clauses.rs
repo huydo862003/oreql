@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that GLOB is tokenized as KeywordGlob
 #[test]
-fn sqlite__keyword_glob() {
+fn sqlite__keyword_glob__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "GLOB",
@@ -13,7 +13,7 @@ fn sqlite__keyword_glob() {
 
 /// Tests that ISNULL is tokenized as KeywordIsnull
 #[test]
-fn sqlite__keyword_isnull() {
+fn sqlite__keyword_isnull__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "ISNULL",
@@ -24,7 +24,7 @@ fn sqlite__keyword_isnull() {
 
 /// Tests that NOTNULL is tokenized as KeywordNotnull
 #[test]
-fn sqlite__keyword_notnull() {
+fn sqlite__keyword_notnull__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "NOTNULL",
@@ -35,7 +35,7 @@ fn sqlite__keyword_notnull() {
 
 /// Tests that INDEXED BY is tokenized as a single KeywordIndexedBy token
 #[test]
-fn sqlite__keyword_indexed_by() {
+fn sqlite__keyword_indexed_by__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "INDEXED BY",
@@ -48,7 +48,7 @@ fn sqlite__keyword_indexed_by() {
 
 /// Tests that INSTEAD is tokenized as KeywordInstead
 #[test]
-fn sqlite__keyword_instead() {
+fn sqlite__keyword_instead__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "INSTEAD",

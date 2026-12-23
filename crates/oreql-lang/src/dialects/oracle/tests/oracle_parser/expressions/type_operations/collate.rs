@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__expressions__collate__should_parse() {
+fn oracle__collate__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "name COLLATE BINARY_CI",

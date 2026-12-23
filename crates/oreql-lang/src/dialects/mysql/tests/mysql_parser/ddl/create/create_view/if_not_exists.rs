@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE VIEW IF NOT EXISTS
 #[test]
-fn mysql__create_view__if_not_exists() {
+fn mysql__create_view__if_not_exists__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE VIEW IF NOT EXISTS v AS SELECT 1",

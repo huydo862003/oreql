@@ -9,7 +9,7 @@ fn duckdb__expr__cast_colon__integer__should_parse() {
   (Identifier "expr")
   (DColon "::")
   (DataType
-    (KeywordInt "INTEGER")))"#
+    (KeywordInteger "INTEGER")))"#
   );
 }
 
@@ -40,7 +40,7 @@ fn duckdb__expr__cast_colon__chained__should_parse() {
       (KeywordText "TEXT")))
   (DColon "::")
   (DataType
-    (KeywordInt "INTEGER")))"#
+    (KeywordInteger "INTEGER")))"#
   );
 }
 
@@ -53,7 +53,7 @@ fn duckdb__expr__cast_colon__list_type__should_parse() {
   (Identifier "x")
   (DColon "::")
   (DataType
-    (KeywordInt "INTEGER")
+    (KeywordInteger "INTEGER")
     (LBracket "[")
     (RBracket "]")))"#
   );

@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with two columns of different types
 #[test]
-fn sqlite__create_table_two_columns() {
+fn sqlite__create_table__two_columns__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER, b TEXT)",
@@ -18,7 +18,7 @@ fn sqlite__create_table_two_columns() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")

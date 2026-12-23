@@ -4,7 +4,7 @@ use super::*;
 
 /// DROP SCHEMA parses as DropSchemaStatement in SQLite (inherited from base dialect)
 #[test]
-fn sqlite__drop_schema__should_parse() {
+fn sqlite__drop_schema__unsupported__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP SCHEMA s",
@@ -21,7 +21,7 @@ fn sqlite__drop_schema__should_parse() {
 
 /// DROP SEQUENCE parses as DropSequenceStatement in SQLite (inherited from base dialect)
 #[test]
-fn sqlite__drop_sequence__should_parse() {
+fn sqlite__drop_sequence__unsupported__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP SEQUENCE s",
@@ -38,7 +38,7 @@ fn sqlite__drop_sequence__should_parse() {
 
 /// DROP TYPE parses as DropTypeStatement in SQLite (inherited from base dialect)
 #[test]
-fn sqlite__drop_type__should_parse() {
+fn sqlite__drop_type__unsupported__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP TYPE t",
@@ -55,7 +55,7 @@ fn sqlite__drop_type__should_parse() {
 
 /// DROP FUNCTION parses as DropFunctionStatement in SQLite (inherited from base dialect)
 #[test]
-fn sqlite__drop_function__should_parse() {
+fn sqlite__drop_function__unsupported__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP FUNCTION f",
@@ -72,7 +72,7 @@ fn sqlite__drop_function__should_parse() {
 
 /// DROP DATABASE parses as DropDatabaseStatement in SQLite (inherited from base dialect)
 #[test]
-fn sqlite__drop_database__should_parse() {
+fn sqlite__drop_database__unsupported__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP DATABASE db",

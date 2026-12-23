@@ -14,7 +14,7 @@ fn tsql__alter_table__enable_change_tracking__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (TsqlAlterTableAction
+  (TsqlAlterEnableDisableClause
     (Whitespace " ")
     (KeywordEnable "ENABLE")
     (Whitespace " ")

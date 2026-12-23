@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__update__keywords_as_identifiers() {
+fn postgres__update__keywords_as_identifiers__should_parse() {
   assert_tree!(
     PostgresDialect,
     "UPDATE backward SET forward = 1, wait = 2",

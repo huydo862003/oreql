@@ -29,6 +29,8 @@ impl ParserContext<'_> {
     self.eat_if::<D>(OreqlSyntaxKind::KeywordNot);
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordBetween));
     self.eat_next_significant_token::<D>(); // BETWEEN
+    // BETWEEN SYMMETRIC - ISO SQL T461 symmetric range predicate
+    self.eat_if::<D>(OreqlSyntaxKind::KeywordSymmetric);
     // Parse low bound at higher precedence to avoid binding AND as boolean
     self.parse_expression_binding_power::<D>(config, 51);
     self.expect::<D>(
@@ -144,18 +146,51 @@ impl ParserContext<'_> {
         | OreqlSyntaxKind::KeywordRlike
         | OreqlSyntaxKind::KeywordSimilarTo
         | OreqlSyntaxKind::KeywordGlob
+        | OreqlSyntaxKind::KeywordRegexp
+        | OreqlSyntaxKind::KeywordDTilde
+        | OreqlSyntaxKind::KeywordDTildeStar
+        | OreqlSyntaxKind::KeywordTTilde
     ));
     self.eat_next_significant_token::<D>();
     self.eat_if::<D>(OreqlSyntaxKind::KeywordTo); // SIMILAR TO
     self.parse_expression_binding_power::<D>(config, 51);
   }
 
-  /// [Dispatch handler] Parse `operand IS [NOT] NULL | TRUE | FALSE | DISTINCT FROM expr`
+  /// [Dispatch handler] Parse `operand IS [NOT] NULL | TRUE | FALSE | DISTINCT FROM expr | JSON ...`
   #[inline]
   pub fn parse_is_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIs));
     self.eat_next_significant_token::<D>(); // IS
-    self.eat_if::<D>(OreqlSyntaxKind::KeywordNot);
+    let negated = self.eat_if::<D>(OreqlSyntaxKind::KeywordNot);
+    // IS [NOT] JSON [VALUE|ARRAY|OBJECT|SCALAR] [WITH UNIQUE KEYS] (SQL:2023 T821-T826)
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJson) {
+      self.eat_next_significant_token::<D>(); // JSON
+      // Optional type qualifier: VALUE, ARRAY, OBJECT, SCALAR
+      match self.next_significant_kind::<D>() {
+        OreqlSyntaxKind::KeywordValue
+        | OreqlSyntaxKind::KeywordArray
+        | OreqlSyntaxKind::KeywordObject
+        | OreqlSyntaxKind::KeywordScalar => {
+          self.eat_next_significant_token::<D>();
+        }
+        OreqlSyntaxKind::KeywordUnique => {
+          // IS JSON UNIQUE KEYS (without WITH) - bare form
+          self.eat_next_significant_token::<D>(); // UNIQUE
+          self.eat_if::<D>(OreqlSyntaxKind::KeywordKeys);
+          self.builder.finish_node(OreqlSyntaxKind::IsJsonExpression);
+          return;
+        }
+        _ => {}
+      }
+      // Optional WITH UNIQUE KEYS after type qualifier (SQL:2023 T826)
+      if self.eat_if::<D>(OreqlSyntaxKind::KeywordWith) {
+        self.eat_if::<D>(OreqlSyntaxKind::KeywordUnique);
+        self.eat_if::<D>(OreqlSyntaxKind::KeywordKeys);
+      }
+      self.builder.finish_node(OreqlSyntaxKind::IsJsonExpression);
+      return;
+    }
+    let _ = negated;
     // IS [NOT] DISTINCT FROM expr
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordDistinct) {
       self.expect::<D>(

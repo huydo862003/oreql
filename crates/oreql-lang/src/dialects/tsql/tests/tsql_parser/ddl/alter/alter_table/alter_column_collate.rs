@@ -14,27 +14,28 @@ fn tsql__alter_table__alter_column_collate__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "name")
-  (DataType
+  (AlterTableAlterColumnClause
     (Whitespace " ")
-    (KeywordNvarchar "NVARCHAR")
-    (DataTypeParameter
-      (LParen "(")
-      (NumberLiteral
-        (Number "100"))
-      (RParen ")")))
-  (Whitespace " ")
-  (KeywordCollate "COLLATE")
-  (Whitespace " ")
-  (Identifier "Latin1_General_CI_AS")
-  (Whitespace " ")
-  (KeywordNot "NOT")
-  (Whitespace " ")
-  (KeywordNull "NULL"))"#
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "name")
+    (DataType
+      (Whitespace " ")
+      (KeywordNvarchar "NVARCHAR")
+      (DataTypeParameter
+        (LParen "(")
+        (NumberLiteral
+          (Number "100"))
+        (RParen ")")))
+    (Whitespace " ")
+    (KeywordCollate "COLLATE")
+    (Whitespace " ")
+    (Identifier "Latin1_General_CI_AS")
+    (Whitespace " ")
+    (KeywordNot "NOT")
+    (Whitespace " ")
+    (KeywordNull "NULL")))"#
   );
 }

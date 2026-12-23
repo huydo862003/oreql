@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__explain_select__should_parse() {
+fn mysql__explain__select__should_parse() {
   assert_tree!(
     MysqlDialect,
     "EXPLAIN SELECT * FROM users",

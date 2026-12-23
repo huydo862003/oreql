@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__next_value_for_over__should_parse() {
+fn tsql__next_value_for_over__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NEXT VALUE FOR dbo.seq_id OVER (ORDER BY id)",

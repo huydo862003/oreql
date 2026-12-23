@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__exp__should_parse() {
+fn tsql__exp__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "EXP(1)",
@@ -15,7 +15,7 @@ fn tsql__expressions__exp__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__log_base__should_parse() {
+fn tsql__log_base__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LOG(10, 2)",
@@ -33,7 +33,7 @@ fn tsql__expressions__log_base__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__log10__should_parse() {
+fn tsql__log10__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LOG10(100)",

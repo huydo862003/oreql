@@ -75,7 +75,7 @@ fn oracle__arithmetic__unary_minus__should_parse() {
 }
 
 #[test]
-fn oracle__arithmetic_precedence__should_parse() {
+fn oracle__arithmetic_precedence__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "a + b * c - d / e",

@@ -20,7 +20,7 @@ fn oracle__select__minus__should_parse() {
         (Whitespace " ")
         (Identifier "t1"))))
   (Whitespace " ")
-  (KeywordExcept "MINUS")
+  (KeywordMinus "MINUS")
   (SelectStatement
     (SelectClause
       (Whitespace " ")

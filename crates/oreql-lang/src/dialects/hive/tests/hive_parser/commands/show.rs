@@ -62,7 +62,7 @@ fn hive__show__tables_like__should_parse() {
     r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
-  (KeywordTable "TABLES")
+  (KeywordTables "TABLES")
   (Whitespace " ")
   (KeywordLike "LIKE")
   (StringLiteral
@@ -79,7 +79,7 @@ fn hive__show__schemas__should_parse() {
     r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
-  (KeywordSchema "SCHEMAS"))"#
+  (KeywordSchemas "SCHEMAS"))"#
   );
 }
 
@@ -107,7 +107,7 @@ fn hive__show__columns__from__should_parse() {
     r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
-  (KeywordColumn "COLUMNS")
+  (KeywordColumns "COLUMNS")
   (FromClause
     (Whitespace " ")
     (KeywordFrom "FROM")
@@ -124,7 +124,7 @@ fn hive__show__tables__should_parse() {
     r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
-  (KeywordTable "TABLES"))"#
+  (KeywordTables "TABLES"))"#
   );
 }
 
@@ -136,7 +136,7 @@ fn hive__show__databases__should_parse() {
     r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
-  (KeywordDatabase "DATABASES"))"#
+  (KeywordDatabases "DATABASES"))"#
   );
 }
 
@@ -148,7 +148,7 @@ fn hive__show__partitions__should_parse() {
     r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
-  (KeywordPartition "PARTITIONS")
+  (KeywordPartitions "PARTITIONS")
   (Whitespace " ")
   (Identifier "t"))"#
   );
@@ -220,7 +220,7 @@ fn hive__show__partitions_where__should_parse() {
     r#"(ShowStatement
   (KeywordShow "SHOW")
   (Whitespace " ")
-  (KeywordPartition "PARTITIONS")
+  (KeywordPartitions "PARTITIONS")
   (Whitespace " ")
   (Identifier "t")
   (WhereClause
@@ -235,6 +235,28 @@ fn hive__show__partitions_where__should_parse() {
       (StringLiteral
         (Whitespace " ")
         (String "'2024-01-01'")))))"#
+  );
+}
+
+#[test]
+fn hive__show__partitions_with_spec__should_parse() {
+  assert_tree!(
+    HiveDialect,
+    "SHOW PARTITIONS t PARTITION (dt='2024-01-01')",
+    r#"(ShowStatement
+  (KeywordShow "SHOW")
+  (Whitespace " ")
+  (KeywordPartitions "PARTITIONS")
+  (Whitespace " ")
+  (Identifier "t")
+  (Whitespace " ")
+  (KeywordPartition "PARTITION")
+  (Whitespace " ")
+  (LParen "(")
+  (Identifier "dt")
+  (Eq "=")
+  (String "'2024-01-01'")
+  (RParen ")"))"#
   );
 }
 

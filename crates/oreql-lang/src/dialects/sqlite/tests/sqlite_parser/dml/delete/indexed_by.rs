@@ -2,7 +2,7 @@ use super::*;
 
 /// DELETE with INDEXED BY hints the query planner to use a specific index
 #[test]
-fn sqlite__delete_indexed_by() {
+fn sqlite__delete__indexed_by__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DELETE FROM t INDEXED BY idx WHERE a = 1",
@@ -14,18 +14,21 @@ fn sqlite__delete_indexed_by() {
     (TableExpression
       (Whitespace " ")
       (Identifier "t")))
-  (ErrorNode
-    (Whitespace " ")
-    (KeywordIndexedBy "INDEXED BY")
-    (Whitespace " ")
-    (Identifier "idx")
+  (Whitespace " ")
+  (KeywordIndexedBy "INDEXED BY")
+  (Whitespace " ")
+  (Identifier "idx")
+  (WhereClause
     (Whitespace " ")
     (KeywordWhere "WHERE")
-    (Whitespace " ")
-    (Identifier "a")
-    (Whitespace " ")
-    (Eq "=")
-    (Whitespace " ")
-    (Number "1")))"#
+    (BinaryExpression
+      (Whitespace " ")
+      (Identifier "a")
+      (Operator
+        (Whitespace " ")
+        (Eq "="))
+      (NumberLiteral
+        (Whitespace " ")
+        (Number "1")))))"#
   );
 }

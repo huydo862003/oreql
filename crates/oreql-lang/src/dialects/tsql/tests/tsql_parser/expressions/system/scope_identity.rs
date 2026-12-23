@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__scope_identity__should_parse() {
+fn tsql__scope_identity__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SCOPE_IDENTITY()",
@@ -13,7 +13,7 @@ fn tsql__expressions__scope_identity__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__newid__should_parse() {
+fn tsql__newid__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NEWID()",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__json_array__should_parse() {
+fn tsql__json_array__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_ARRAY(1, 'a', NULL NULL ON NULL)",

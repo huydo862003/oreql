@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expression__addition__should_parse() {
+fn tsql__addition__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "1 + 2",
@@ -18,7 +18,7 @@ fn tsql__expression__addition__should_parse() {
 }
 
 #[test]
-fn tsql__expression__subtraction__should_parse() {
+fn tsql__subtraction__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "x - y",
@@ -33,7 +33,7 @@ fn tsql__expression__subtraction__should_parse() {
 }
 
 #[test]
-fn tsql__expression__multiplication__should_parse() {
+fn tsql__multiplication__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "x * y",
@@ -48,7 +48,7 @@ fn tsql__expression__multiplication__should_parse() {
 }
 
 #[test]
-fn tsql__expression__division__should_parse() {
+fn tsql__division__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "x / y",
@@ -63,7 +63,7 @@ fn tsql__expression__division__should_parse() {
 }
 
 #[test]
-fn tsql__arithmetic_precedence__should_parse() {
+fn tsql__arithmetic_precedence__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a + b * c - d / e",

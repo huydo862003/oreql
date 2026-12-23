@@ -156,7 +156,7 @@ fn oracle__recursive_cte__subquery_factoring_search_cycle__should_parse() {
 }
 
 #[test]
-fn oracle__recursive_cte__should_parse() {
+fn oracle__select__recursive_cte__should_parse() {
   assert_tree!(
     OracleDialect,
     "WITH RECURSIVE t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t WHERE n < 5) SELECT * FROM t",

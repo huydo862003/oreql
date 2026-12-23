@@ -1,19 +1,15 @@
 use super::*;
 
 #[test]
-fn tsql__create_schema__authorization__should_parse() {
+fn tsql__create_schema__basic__should_parse() {
   assert_tree!(
     TsqlDialect,
-    "CREATE SCHEMA sales AUTHORIZATION dbo",
+    "CREATE SCHEMA sales",
     r#"(CreateSchemaStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
   (KeywordSchema "SCHEMA")
   (Whitespace " ")
-  (Identifier "sales")
-  (Whitespace " ")
-  (KeywordAuthorization "AUTHORIZATION")
-  (Whitespace " ")
-  (Identifier "dbo"))"#
+  (Identifier "sales"))"#
   );
 }

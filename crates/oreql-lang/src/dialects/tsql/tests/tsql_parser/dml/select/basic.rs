@@ -55,3 +55,26 @@ fn tsql__select__with_alias__should_parse() {
       (Identifier "users"))))"#
   );
 }
+
+#[test]
+fn tsql__select__distinct__should_parse() {
+  assert_tree!(
+    TsqlDialect,
+    "SELECT DISTINCT col FROM t",
+    r#"(SelectStatement
+  (SelectClause
+    (KeywordSelect "SELECT")
+    (SetQuantifier
+      (Whitespace " ")
+      (KeywordDistinct "DISTINCT"))
+    (SelectExpressionList
+      (Whitespace " ")
+      (Identifier "col")))
+  (FromClause
+    (Whitespace " ")
+    (KeywordFrom "FROM")
+    (TableExpression
+      (Whitespace " ")
+      (Identifier "t"))))"#
+  );
+}

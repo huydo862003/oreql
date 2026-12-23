@@ -7,4 +7,3 @@ mod for_json_path;
 mod for_json_path_include_nulls;
 mod for_json_path_root_nulls;
 mod for_json_root;
-mod for_json_xml;

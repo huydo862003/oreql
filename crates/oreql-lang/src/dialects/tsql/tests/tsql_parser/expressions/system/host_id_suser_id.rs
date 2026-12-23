@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__host_id__should_parse() {
+fn tsql__host_id__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "HOST_ID()",
@@ -13,7 +13,7 @@ fn tsql__expressions__host_id__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__suser_id__should_parse() {
+fn tsql__suser_id__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SUSER_ID()",

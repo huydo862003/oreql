@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn base__select__keyword_plan_as_column() {
+fn base__select__keyword_plan_as_column__should_parse() {
   assert_tree!(
     "SELECT plan FROM t",
     r#"(SelectStatement
@@ -20,7 +20,7 @@ fn base__select__keyword_plan_as_column() {
 }
 
 #[test]
-fn base__select__keyword_query_as_alias() {
+fn base__select__keyword_query_as_alias__should_parse() {
   assert_tree!(
     "SELECT 1 AS query",
     r#"(SelectStatement
@@ -39,7 +39,7 @@ fn base__select__keyword_query_as_alias() {
 }
 
 #[test]
-fn base__select__keyword_each_as_table_alias() {
+fn base__select__keyword_each_as_table_alias__should_parse() {
   assert_tree!(
     "SELECT each.id FROM t each",
     r#"(SelectStatement
@@ -64,7 +64,7 @@ fn base__select__keyword_each_as_table_alias() {
 }
 
 #[test]
-fn base__select__keyword_wait_others_placing_program_as_columns() {
+fn base__select__keyword_wait_others_placing_program_as_columns__should_parse() {
   assert_tree!(
     "SELECT wait, others, placing, program FROM t",
     r#"(SelectStatement

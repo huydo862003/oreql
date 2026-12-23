@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expression__logical_and__should_parse() {
+fn tsql__logical_and__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a AND b",
@@ -16,7 +16,7 @@ fn tsql__expression__logical_and__should_parse() {
 }
 
 #[test]
-fn tsql__expression__logical_or__should_parse() {
+fn tsql__logical_or__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a OR b",
@@ -31,7 +31,7 @@ fn tsql__expression__logical_or__should_parse() {
 }
 
 #[test]
-fn tsql__expression__logical_not__should_parse() {
+fn tsql__logical_not__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NOT flag",
@@ -44,7 +44,7 @@ fn tsql__expression__logical_not__should_parse() {
 }
 
 #[test]
-fn tsql__unary_plus__should_parse() {
+fn tsql__unary_plus__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "+x",
@@ -56,7 +56,7 @@ fn tsql__unary_plus__should_parse() {
 }
 
 #[test]
-fn tsql__or_and_precedence__should_parse() {
+fn tsql__or_and_precedence__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a OR b AND c",

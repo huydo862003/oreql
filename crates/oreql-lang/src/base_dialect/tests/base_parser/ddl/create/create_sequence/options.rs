@@ -31,3 +31,30 @@ fn base__create_sequence__with_options__should_parse() {
   (KeywordCycle "CYCLE"))"#
   );
 }
+
+#[test]
+fn base__create_sequence__with_start_cache__should_parse() {
+  assert_tree!(
+    "CREATE SEQUENCE s START WITH 100 CACHE 10 NO CYCLE",
+    r#"(CreateSequenceStatement
+  (KeywordCreate "CREATE")
+  (Whitespace " ")
+  (KeywordSequence "SEQUENCE")
+  (Whitespace " ")
+  (Identifier "s")
+  (Whitespace " ")
+  (KeywordStartWith "START WITH")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "100"))
+  (Whitespace " ")
+  (KeywordCache "CACHE")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "10"))
+  (Whitespace " ")
+  (KeywordNo "NO")
+  (Whitespace " ")
+  (KeywordCycle "CYCLE"))"#
+  );
+}

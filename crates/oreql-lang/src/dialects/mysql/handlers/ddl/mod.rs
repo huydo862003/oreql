@@ -1,14 +1,10 @@
-mod alter_table;
-mod create_event;
-mod create_index;
-mod create_view;
+mod alter;
+mod create;
 mod properties;
 mod rename;
 
-pub use alter_table::*;
-pub use create_event::*;
-pub use create_index::*;
-pub use create_view::*;
+pub use alter::*;
+pub use create::*;
 pub use properties::*;
 pub use rename::*;
 

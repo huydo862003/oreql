@@ -74,25 +74,26 @@ impl<'a> OreqlStringPool<'a> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use super::*;
 
   #[test]
-  fn source_ref_slices_source() {
+  fn source_ref_slices_source__should_parse() {
     let pool = OreqlStringPool::new("let x = 42;");
     let name = pool.create_string(4, 5);
     assert_eq!(name.get(&pool), b"x");
   }
 
   #[test]
-  fn extra_ref_for_decoded_strings() {
+  fn extra_ref_for_decoded_strings__should_parse() {
     let mut pool = OreqlStringPool::new(r#"let x = "a\nb";"#);
     let decoded = pool.create_extra_string(b"a\nb");
     assert_eq!(decoded.get(&pool), b"a\nb");
   }
 
   #[test]
-  fn source_and_extra_coexist() {
+  fn source_and_extra_coexist__should_parse() {
     let mut pool = OreqlStringPool::new("hello world");
     let src = pool.create_string(0, 5);
     let extra = pool.create_extra_string(b"decoded");
@@ -102,14 +103,14 @@ mod tests {
   }
 
   #[test]
-  fn get_str_works() {
+  fn get_str_works__should_parse() {
     let pool = OreqlStringPool::new("let foo = 1;");
     let name = pool.create_string(4, 7);
     assert_eq!(unsafe { name.get_str(&pool) }, "foo");
   }
 
   #[test]
-  fn multiple_extras() {
+  fn multiple_extras__should_parse() {
     let mut pool = OreqlStringPool::new("src");
     let first = pool.create_extra_string(b"abc");
     let second = pool.create_extra_string(b"def");

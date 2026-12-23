@@ -297,8 +297,8 @@ macro_rules! assert_tree {
   };
 }
 
-/// Generate a local dialect with `dynamic_delimiter_directive` configured, then run parse snapshot.
-/// The local dialect uses base dialect defaults for all config; the directive is the only override.
+/// Generate a local dialect with `dynamic_delimiter_directive` configured, then run parse snapshot
+/// The local dialect uses base dialect defaults for all config; the directive is the only override
 #[macro_export]
 macro_rules! assert_tree_custom_delimiter {
   ($dialect:ty, $input:expr, $directive:expr, $expected:expr) => {{

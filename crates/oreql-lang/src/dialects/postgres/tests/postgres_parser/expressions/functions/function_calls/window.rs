@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__expression__window_rank__should_parse() {
+fn postgres__window_rank__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "RANK() OVER (PARTITION BY dept ORDER BY sal DESC)",
@@ -33,7 +33,7 @@ fn postgres__expression__window_rank__should_parse() {
 }
 
 #[test]
-fn postgres__lag__should_parse() {
+fn postgres__lag__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "LAG(sal, 1) OVER (ORDER BY hire_date)",
@@ -62,7 +62,7 @@ fn postgres__lag__should_parse() {
 }
 
 #[test]
-fn postgres__lead__should_parse() {
+fn postgres__lead__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "LEAD(sal, 1) OVER (ORDER BY hire_date)",
@@ -91,7 +91,7 @@ fn postgres__lead__should_parse() {
 }
 
 #[test]
-fn postgres__first_value__should_parse() {
+fn postgres__first_value__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "FIRST_VALUE(col) OVER (PARTITION BY grp ORDER BY ord)",
@@ -121,7 +121,7 @@ fn postgres__first_value__should_parse() {
 }
 
 #[test]
-fn postgres__nth_value__should_parse() {
+fn postgres__nth_value__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "NTH_VALUE(col, 2) OVER (ORDER BY ord)",
@@ -150,7 +150,7 @@ fn postgres__nth_value__should_parse() {
 }
 
 #[test]
-fn postgres__last_value__should_parse() {
+fn postgres__last_value__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "LAST_VALUE(col) OVER (PARTITION BY grp ORDER BY ord)",
@@ -180,7 +180,7 @@ fn postgres__last_value__should_parse() {
 }
 
 #[test]
-fn postgres__range_between__should_parse() {
+fn postgres__range_between__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "SUM(x) OVER (PARTITION BY dept ORDER BY sal RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
@@ -225,7 +225,7 @@ fn postgres__range_between__should_parse() {
 }
 
 #[test]
-fn postgres__cume_dist__should_parse() {
+fn postgres__cume_dist__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "CUME_DIST() OVER (ORDER BY sal)",
@@ -249,7 +249,7 @@ fn postgres__cume_dist__should_parse() {
 }
 
 #[test]
-fn postgres__percent_rank__should_parse() {
+fn postgres__percent_rank__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "PERCENT_RANK() OVER (ORDER BY sal)",

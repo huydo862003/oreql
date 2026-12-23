@@ -58,7 +58,7 @@ fn sqlite__select__window_function_rows_between__should_parse() {
 
 /// Window function with GROUPS frame type
 #[test]
-fn sqlite__window_function_groups_frame_type() {
+fn sqlite__select__window_groups_frame_type__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT ROW_NUMBER() OVER (ORDER BY a GROUPS UNBOUNDED PRECEDING) FROM t",
@@ -101,7 +101,7 @@ fn sqlite__window_function_groups_frame_type() {
 }
 
 #[test]
-fn sqlite__window_function_frame_spec() {
+fn sqlite__select__window_frame_spec__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a, sum(b) OVER (ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM t",

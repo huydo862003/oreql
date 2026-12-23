@@ -11,11 +11,12 @@ fn sqlite__alter_view__rename__should_parse() {
   (KeywordView "VIEW")
   (Whitespace " ")
   (Identifier "myview")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "newview"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "newview")))"#
   );
 }

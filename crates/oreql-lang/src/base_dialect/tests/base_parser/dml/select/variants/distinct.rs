@@ -31,7 +31,7 @@ fn base__select__distinct_on__should_parse() {
 
 /// SELECT DISTINCT
 #[test]
-fn base__select_distinct() {
+fn base__select__distinct__should_parse() {
   assert_tree!(
     "SELECT DISTINCT a FROM t",
     r#"(SelectStatement

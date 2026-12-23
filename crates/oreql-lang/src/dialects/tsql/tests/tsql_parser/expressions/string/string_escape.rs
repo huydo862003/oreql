@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__string_escape__should_parse() {
+fn tsql__string_escape__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "STRING_ESCAPE(txt, 'json')",

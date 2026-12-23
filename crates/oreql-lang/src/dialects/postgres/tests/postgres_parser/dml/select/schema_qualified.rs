@@ -18,7 +18,7 @@ fn postgres__select__schema_qualified_table__should_parse() {
     (TableExpression
       (DotExpression
         (Whitespace " ")
-        (Identifier "public")
+        (KeywordPublic "public")
         (Dot ".")
         (Identifier "t")))))"#
   );

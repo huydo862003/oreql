@@ -57,7 +57,7 @@ fn sqlite__boolean__with_false_literal__should_parse() {
 }
 
 #[test]
-fn sqlite__expression__not_exists__should_parse() {
+fn sqlite__not_exists__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "NOT EXISTS (SELECT 1 FROM t WHERE id = 1)",

@@ -9,4 +9,5 @@ mod create_schema;
 mod create_sequence;
 mod create_table;
 mod create_trigger;
+mod create_user;
 mod create_view;

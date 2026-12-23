@@ -30,7 +30,7 @@ fn tsql__select__predict__should_parse() {
             (Whitespace " ")
             (KeywordPredict "PREDICT")
             (LParen "(")
-            (Identifier "MODEL")
+            (KeywordModel "MODEL")
             (Whitespace " ")
             (Eq "=")
             (PositionalParameter

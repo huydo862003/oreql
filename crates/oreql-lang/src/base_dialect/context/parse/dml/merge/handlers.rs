@@ -1,4 +1,4 @@
-//! Dispatch-table handlers for `MERGE ... WHEN ... THEN` actions (`UPDATE`, `INSERT`).
+//! Dispatch-table handlers for `MERGE ... WHEN ... THEN` actions (`UPDATE`, `INSERT`)
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;

@@ -2,7 +2,7 @@ use super::*;
 
 /// Comparison operators
 #[test]
-fn base__comparison_operators() {
+fn base__comparison_operators__basic__should_parse() {
   assert_token_stream!(
     ">=",
     r#"(Gte ">=")
@@ -27,7 +27,7 @@ fn base__comparison_operators() {
 
 /// Arrow operators
 #[test]
-fn base__arrow_operators() {
+fn base__arrow_operators__basic__should_parse() {
   assert_token_stream!(
     "->",
     r#"(Arrow "->")
@@ -47,7 +47,7 @@ fn base__arrow_operators() {
 
 /// Double pipe concatenation
 #[test]
-fn base__pipe_operators() {
+fn base__pipe_operators__basic__should_parse() {
   assert_token_stream!(
     "||",
     r#"(DPipe "||")
@@ -57,7 +57,7 @@ fn base__pipe_operators() {
 
 /// Trie picks the longest matching operator
 #[test]
-fn base__longest_match_operator() {
+fn base__longest_match_operator__basic__should_parse() {
   assert_token_stream!(
     "->>",
     r#"(DArrow "->>")
@@ -67,7 +67,7 @@ fn base__longest_match_operator() {
 
 /// Two operators back to back without space
 #[test]
-fn base__consecutive_operators() {
+fn base__consecutive_operators__basic__should_parse() {
   assert_token_stream!(
     ">=<=",
     r#"(Gte ">=")
@@ -78,7 +78,7 @@ fn base__consecutive_operators() {
 
 /// Plus operator before number
 #[test]
-fn base__plus_before_number() {
+fn base__plus_before_number__basic__should_parse() {
   assert_token_stream!(
     "+42",
     r#"(Plus "+")

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn base__merge_tree_snapshot() {
+fn base__merge__tree_snapshot__should_parse() {
   assert_tree!(
     "MERGE INTO t USING s ON t.id = s.id WHEN MATCHED THEN DELETE",
     r#"(MergeStatement

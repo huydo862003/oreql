@@ -18,7 +18,7 @@ fn postgres__expr__is_distinct_from__should_parse() {
 }
 
 #[test]
-fn postgres__expression__is_not_distinct_from__should_parse() {
+fn postgres__is_not_distinct_from__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "a IS NOT DISTINCT FROM b",

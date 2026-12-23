@@ -14,7 +14,7 @@ fn tsql__alter_table__rebuild_data_compression__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (TsqlAlterTableAction
+  (TsqlAlterRebuildClause
     (Whitespace " ")
     (KeywordRebuild "REBUILD")
     (Whitespace " ")

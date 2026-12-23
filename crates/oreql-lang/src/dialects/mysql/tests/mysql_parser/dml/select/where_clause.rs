@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with WHERE filtering on equality
 #[test]
-fn mysql__select_statement__with_equality_in_where__should_parse() {
+fn mysql__select__with_equality_in_where__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM t WHERE a = 1",
@@ -35,7 +35,7 @@ fn mysql__select_statement__with_equality_in_where__should_parse() {
 
 /// SELECT with WHERE using AND to combine conditions
 #[test]
-fn mysql__select_statement__with_and_condition_in_where__should_parse() {
+fn mysql__select__with_and_condition_in_where__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM t WHERE a = 1 AND b = 2",

@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER TABLE DROP COLUMN to remove a column
 #[test]
-fn mysql__drop_column() {
+fn mysql__alter_table__drop_column__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER TABLE t DROP COLUMN c",
@@ -12,11 +12,12 @@ fn mysql__drop_column() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "c"))"#
+  (AlterTableDropColumnClause
+    (Whitespace " ")
+    (KeywordDrop "DROP")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "c")))"#
   );
 }

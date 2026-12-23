@@ -1,9 +1,10 @@
 use super::*;
 
+/// CREATE TRIGGER with EXECUTE FUNCTION body - Postgres style
 #[test]
-fn base__create_trigger__with_after_insert__should_parse() {
+fn base__create_trigger__execute_function__should_parse() {
   assert_tree!(
-    "CREATE TRIGGER trg AFTER INSERT ON t BEGIN SELECT 1; END",
+    "CREATE TRIGGER trg BEFORE UPDATE ON t FOR EACH ROW EXECUTE FUNCTION audit_log()",
     r#"(CreateTriggerStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
@@ -12,22 +13,28 @@ fn base__create_trigger__with_after_insert__should_parse() {
   (Identifier "trg")
   (TriggerTiming
     (Whitespace " ")
-    (KeywordAfter "AFTER"))
+    (KeywordBefore "BEFORE"))
   (TriggerEvent
     (Whitespace " ")
-    (KeywordInsert "INSERT"))
+    (KeywordUpdate "UPDATE"))
   (Whitespace " ")
   (KeywordOn "ON")
   (Whitespace " ")
   (Identifier "t")
+  (GranularityClause
+    (Whitespace " ")
+    (KeywordFor "FOR")
+    (Whitespace " ")
+    (KeywordEach "EACH")
+    (Whitespace " ")
+    (KeywordRow "ROW"))
   (Whitespace " ")
-  (KeywordBegin "BEGIN")
+  (KeywordExecute "EXECUTE")
   (Whitespace " ")
-  (KeywordSelect "SELECT")
+  (KeywordFunction "FUNCTION")
   (Whitespace " ")
-  (Number "1")
-  (Semicolon ";")
-  (Whitespace " ")
-  (KeywordEnd "END"))"#
+  (Identifier "audit_log")
+  (LParen "(")
+  (RParen ")"))"#
   );
 }

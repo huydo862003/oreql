@@ -21,7 +21,7 @@ fn tsql__insert__default_values__should_parse() {
 }
 
 #[test]
-fn tsql__insert_on_conflict_do_nothing__should_parse() {
+fn tsql__insert__on_conflict_do_nothing__should_parse() {
   assert_tree!(
     TsqlDialect,
     "INSERT INTO t (id) VALUES (1) ON CONFLICT DO NOTHING",

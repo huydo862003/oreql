@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with NOT NULL and DEFAULT column constraints
 #[test]
-fn sqlite__not_null_and_default() {
+fn sqlite__create_table__not_null_and_default__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER NOT NULL, b TEXT DEFAULT 'x')",
@@ -18,7 +18,7 @@ fn sqlite__not_null_and_default() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (NotNullConstraint
       (Whitespace " ")
       (KeywordNot "NOT")
@@ -45,7 +45,7 @@ fn sqlite__not_null_and_default() {
 
 /// CREATE TABLE with DEFAULT using parenthesized expression
 #[test]
-fn sqlite__default_expression() {
+fn sqlite__create_table__default_expression__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER DEFAULT (1 + 2))",
@@ -61,7 +61,7 @@ fn sqlite__default_expression() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (DefaultConstraint
       (Whitespace " ")
       (KeywordDefault "DEFAULT")
@@ -86,7 +86,7 @@ fn sqlite__default_expression() {
 
 /// CREATE TABLE with NOT NULL and ON CONFLICT REPLACE clause
 #[test]
-fn sqlite__not_null_on_conflict() {
+fn sqlite__create_table__not_null_on_conflict__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER NOT NULL ON CONFLICT REPLACE)",
@@ -102,7 +102,7 @@ fn sqlite__not_null_on_conflict() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (NotNullConstraint
       (Whitespace " ")
       (KeywordNot "NOT")

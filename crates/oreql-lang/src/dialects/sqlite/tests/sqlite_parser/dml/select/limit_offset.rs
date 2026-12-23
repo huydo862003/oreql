@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with LIMIT clause
 #[test]
-fn sqlite__select_limit() {
+fn sqlite__select__limit__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t LIMIT 10",
@@ -29,7 +29,7 @@ fn sqlite__select_limit() {
 
 /// SELECT with LIMIT and OFFSET clauses
 #[test]
-fn sqlite__select_limit_offset() {
+fn sqlite__select__limit_offset__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t LIMIT 10 OFFSET 5",

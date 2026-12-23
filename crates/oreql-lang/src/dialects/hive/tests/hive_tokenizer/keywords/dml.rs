@@ -55,7 +55,7 @@ fn hive__tokenizer__keyword_regexp_alias__should_tokenize() {
   assert_token_stream!(
     HiveDialect,
     r#"REGEXP"#,
-    r#"(KeywordRlike "REGEXP")
+    r#"(KeywordRegexp "REGEXP")
 (Eof "")"#
   );
 }

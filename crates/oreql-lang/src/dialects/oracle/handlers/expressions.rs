@@ -2,7 +2,16 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ExpressionConfig, ParserContext};
 use crate::dialects::OracleDialect;
 
-/// Parse Oracle `expr IS [NOT] A SET`, or delegate to base `IS` expression
+/// [Dispatch handler] Parse Oracle `expr(+)` outer join postfix operator
+#[inline]
+pub fn parse_oracle_outer_join_plus(context: &mut ParserContext<'_>, _config: &ExpressionConfig) {
+  context.eat_next_significant_token::<OracleDialect>(); // (+)
+  context
+    .builder
+    .finish_node(OreqlSyntaxKind::UnaryExpression);
+}
+
+/// [Dispatch handler] Parse Oracle `expr IS [NOT] A SET`, or delegate to base `IS` expression
 #[inline]
 pub fn parse_oracle_is_expression(context: &mut ParserContext<'_>, config: &ExpressionConfig) {
   let mut lookahead = 1usize;
@@ -29,7 +38,7 @@ pub fn parse_oracle_is_expression(context: &mut ParserContext<'_>, config: &Expr
   }
 }
 
-/// Parse Oracle `expr MULTISET {UNION | INTERSECT | EXCEPT} [ALL | DISTINCT] expr`
+/// [Dispatch handler] Parse Oracle `expr MULTISET {UNION | INTERSECT | EXCEPT} [ALL | DISTINCT] expr`
 #[inline]
 pub fn parse_oracle_multiset_expression(
   context: &mut ParserContext<'_>,
@@ -49,7 +58,7 @@ pub fn parse_oracle_multiset_expression(
     .finish_node(OreqlSyntaxKind::MultisetExpression);
 }
 
-/// Parse Oracle prefix unary operator (`PRIOR`, `CONNECT_BY_ROOT`)
+/// [Dispatch handler] Parse Oracle prefix unary operator (`PRIOR`, `CONNECT_BY_ROOT`)
 #[inline]
 pub fn parse_oracle_prefix_unary(context: &mut ParserContext<'_>, config: &ExpressionConfig) {
   context.builder.start_node();
@@ -62,7 +71,7 @@ pub fn parse_oracle_prefix_unary(context: &mut ParserContext<'_>, config: &Expre
     .finish_node(OreqlSyntaxKind::UnaryExpression);
 }
 
-/// Parse Oracle `KEEP (DENSE_RANK {FIRST|LAST} ORDER BY ...)` postfix operator
+/// [Dispatch handler] Parse Oracle `KEEP (DENSE_RANK {FIRST|LAST} ORDER BY ...)` postfix operator
 #[inline]
 pub fn parse_oracle_keep_expression(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<OracleDialect>(); // KEEP
@@ -87,17 +96,17 @@ pub fn parse_oracle_keep_expression(context: &mut ParserContext<'_>) {
   context.builder.finish_node(OreqlSyntaxKind::KeepExpression);
 }
 
-/// Parse Oracle `MATCH_RECOGNIZE (...)` table expression postfix
+/// [Dispatch handler] Parse Oracle `MATCH_RECOGNIZE (...)` table expression postfix
 #[inline]
 pub fn parse_oracle_match_recognize(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<OracleDialect>(); // MATCH_RECOGNIZE
   if context.eat_if::<OracleDialect>(OreqlSyntaxKind::LParen) {
     let mut depth = 1usize;
     while depth > 0 && context.next_significant_kind::<OracleDialect>() != OreqlSyntaxKind::Eof {
-      let k = context.next_significant_kind::<OracleDialect>();
-      if k == OreqlSyntaxKind::LParen {
+      let next_kind = context.next_significant_kind::<OracleDialect>();
+      if next_kind == OreqlSyntaxKind::LParen {
         depth += 1;
-      } else if k == OreqlSyntaxKind::RParen {
+      } else if next_kind == OreqlSyntaxKind::RParen {
         depth -= 1;
       }
       context.eat_next_significant_token::<OracleDialect>();
@@ -108,7 +117,7 @@ pub fn parse_oracle_match_recognize(context: &mut ParserContext<'_>) {
     .finish_node(OreqlSyntaxKind::MatchRecognizeExpression);
 }
 
-/// Parse Oracle `VERSIONS BETWEEN {SCN | TIMESTAMP} expr AND expr` table expression postfix
+/// [Dispatch handler] Parse Oracle `VERSIONS BETWEEN {SCN | TIMESTAMP} expr AND expr` table expression postfix
 #[inline]
 pub fn parse_oracle_versions_between(context: &mut ParserContext<'_>) {
   context.eat_next_significant_token::<OracleDialect>(); // VERSIONS

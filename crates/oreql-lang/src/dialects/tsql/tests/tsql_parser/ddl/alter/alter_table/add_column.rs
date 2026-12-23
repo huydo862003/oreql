@@ -11,13 +11,14 @@ fn tsql__alter_table__add_column__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (ColumnDefinition
+  (AlterTableAddColumnClause
     (Whitespace " ")
-    (Identifier "c")
-    (DataType
+    (KeywordAdd "ADD")
+    (ColumnDefinition
       (Whitespace " ")
-      (KeywordInt "INT"))))"#
+      (Identifier "c")
+      (DataType
+        (Whitespace " ")
+        (KeywordInt "INT")))))"#
   );
 }

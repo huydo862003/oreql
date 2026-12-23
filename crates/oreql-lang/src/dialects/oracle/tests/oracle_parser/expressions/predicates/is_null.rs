@@ -33,7 +33,7 @@ fn oracle__is_null__not_null__should_parse() {
 }
 
 #[test]
-fn oracle__expression__is_distinct_from__should_parse() {
+fn oracle__is_distinct_from__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "a IS DISTINCT FROM b",

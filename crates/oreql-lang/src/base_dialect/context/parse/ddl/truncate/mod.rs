@@ -54,11 +54,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn truncate_table() {
+  fn truncate_table__should_parse() {
     assert_tree!(
       "TRUNCATE TABLE t",
       r#"(TruncateTableStatement
@@ -71,7 +72,7 @@ mod tests {
   }
 
   #[test]
-  fn truncate_multiple() {
+  fn truncate_multiple__should_parse() {
     assert_tree!(
       "TRUNCATE t, u",
       r#"(TruncateTableStatement
@@ -85,7 +86,7 @@ mod tests {
   }
 
   #[test]
-  fn truncate_keyword_as_table_name() {
+  fn truncate_keyword_as_table_name__should_parse() {
     assert_tree!(
       "TRUNCATE TABLE access",
       r#"(TruncateTableStatement
@@ -98,7 +99,7 @@ mod tests {
   }
 
   #[test]
-  fn truncate_keyword_forward_as_table_name() {
+  fn truncate_keyword_forward_as_table_name__should_parse() {
     assert_tree!(
       "TRUNCATE forward, backward",
       r#"(TruncateTableStatement

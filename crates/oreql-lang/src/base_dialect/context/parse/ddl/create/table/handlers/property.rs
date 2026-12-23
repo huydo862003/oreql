@@ -1,4 +1,4 @@
-//! Dispatch-table handlers for `CREATE TABLE` properties (`ENGINE`, `PARTITION BY`, `OPTIONS`, `WITH`, etc.).
+//! Dispatch-table handlers for `CREATE TABLE` properties (`ENGINE`, `PARTITION BY`, `OPTIONS`, `WITH`, etc)
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;

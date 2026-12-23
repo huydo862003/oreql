@@ -2,7 +2,7 @@ use super::*;
 
 /// DROP TRIGGER removes a trigger
 #[test]
-fn sqlite__drop_trigger() {
+fn sqlite__drop_trigger__basic__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP TRIGGER tr",
@@ -19,7 +19,7 @@ fn sqlite__drop_trigger() {
 
 /// DROP TRIGGER with IF EXISTS
 #[test]
-fn sqlite__if_exists() {
+fn sqlite__drop_trigger__if_exists__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP TRIGGER IF EXISTS tr",

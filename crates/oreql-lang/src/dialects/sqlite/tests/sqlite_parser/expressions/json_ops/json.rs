@@ -4,7 +4,7 @@ use super::*;
 
 /// json_extract function call with path argument
 #[test]
-fn sqlite__json_extract_function() {
+fn sqlite__json_extract_function__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "json_extract(data, '$.name')",
@@ -24,7 +24,7 @@ fn sqlite__json_extract_function() {
 
 /// Arrow operator for JSON path extraction
 #[test]
-fn sqlite__json_arrow_operator() {
+fn sqlite__json_arrow_operator__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "data -> '$.name'",
@@ -42,7 +42,7 @@ fn sqlite__json_arrow_operator() {
 
 /// Double arrow JSON extraction operator
 #[test]
-fn sqlite__json_double_arrow_operator() {
+fn sqlite__json_double_arrow_operator__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "data ->> '$.name'",

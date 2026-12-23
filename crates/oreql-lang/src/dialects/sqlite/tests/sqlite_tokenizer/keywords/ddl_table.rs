@@ -2,18 +2,18 @@ use super::*;
 
 /// Tests that AUTOINCREMENT is tokenized as KeywordAutoIncrement
 #[test]
-fn sqlite__keyword_autoincrement() {
+fn sqlite__keyword_autoincrement__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "AUTOINCREMENT",
-    r#"(KeywordAutoIncrement "AUTOINCREMENT")
+    r#"(KeywordAutoincrement "AUTOINCREMENT")
 (Eof "")"#
   );
 }
 
 /// Tests that ROWID is tokenized as KeywordRowid
 #[test]
-fn sqlite__keyword_rowid() {
+fn sqlite__keyword_rowid__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "ROWID",
@@ -24,7 +24,7 @@ fn sqlite__keyword_rowid() {
 
 /// Tests that STRICT is tokenized as KeywordStrict
 #[test]
-fn sqlite__keyword_strict() {
+fn sqlite__keyword_strict__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "STRICT",
@@ -35,7 +35,7 @@ fn sqlite__keyword_strict() {
 
 /// Tests that WITHOUT is tokenized as KeywordWithout
 #[test]
-fn sqlite__keyword_without() {
+fn sqlite__keyword_without__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "WITHOUT",
@@ -46,7 +46,7 @@ fn sqlite__keyword_without() {
 
 /// Tests that VIRTUAL is tokenized as KeywordVirtual
 #[test]
-fn sqlite__keyword_virtual() {
+fn sqlite__keyword_virtual__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "VIRTUAL",

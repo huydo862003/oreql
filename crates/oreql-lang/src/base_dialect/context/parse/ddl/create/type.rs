@@ -43,11 +43,17 @@ impl ParserContext<'_> {
             self.eat_next_significant_token::<D>();
           }
         }
+      } else if D::parser_config()
+        .data_type_keywords
+        .contains(self.next_significant_kind::<D>())
+      {
+        // ISO SQL distinct type: CREATE TYPE name AS base_data_type (SQL:1999 UDT)
+        D::parse_data_type(self);
       } else {
         let range = self.peek_next_significant_token::<D>().string;
         self.emit_error(
           OreqlDiagnosticKind::ExpectedOneOf {
-            expected: "ENUM, RANGE, or (",
+            expected: "ENUM, RANGE, (, or data type",
           },
           range.start_byte_offset,
           range.end_byte_offset,
@@ -196,6 +202,7 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::base_dialect::DialectParser;
   use crate::base_dialect::context::ParserContext;
@@ -203,7 +210,7 @@ mod tests {
   use crate::{OreqlDiagnosticKind, OreqlStringPool, assert_tree};
 
   #[test]
-  fn create_type_composite() {
+  fn create_type_composite__should_parse() {
     assert_tree!(
       "CREATE TYPE point AS (x FLOAT, y FLOAT)",
       r#"(CreateTypeStatement
@@ -233,7 +240,7 @@ mod tests {
   }
 
   #[test]
-  fn create_type_range() {
+  fn create_type_range__should_parse() {
     assert_tree!(
       "CREATE TYPE floatrange AS RANGE (SUBTYPE = FLOAT)",
       r#"(CreateTypeStatement
@@ -258,7 +265,7 @@ mod tests {
   }
 
   #[test]
-  fn create_type_enum() {
+  fn create_type_enum__should_parse() {
     assert_tree!(
       "CREATE TYPE mood AS ENUM ('sad', 'happy')",
       r#"(CreateTypeStatement
@@ -282,7 +289,7 @@ mod tests {
   }
 
   #[test]
-  fn create_type_enum_unclosed_paren_emits_diagnostic() {
+  fn create_type_enum_unclosed_paren__should_emit_diagnostic() {
     let pool = OreqlStringPool::new("CREATE TYPE mood AS ENUM ('sad'");
     let mut ctx = ParserContext::new(&pool);
     TestBaseDialect::parse_statement(&mut ctx);
@@ -297,7 +304,7 @@ mod tests {
   }
 
   #[test]
-  fn create_type_tsql_alias() {
+  fn create_type_tsql_alias__should_parse() {
     assert_tree!(
       "CREATE TYPE ssn FROM VARCHAR(11) NOT NULL",
       r#"(CreateTypeStatement

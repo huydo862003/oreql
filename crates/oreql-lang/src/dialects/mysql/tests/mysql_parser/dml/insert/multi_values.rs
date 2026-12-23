@@ -2,7 +2,7 @@ use super::*;
 
 /// INSERT INTO with multiple value tuples
 #[test]
-fn mysql__insert__multi_values() {
+fn mysql__insert__multi_values__should_parse() {
   assert_tree!(
     MysqlDialect,
     "INSERT INTO t VALUES (1), (2), (3)",

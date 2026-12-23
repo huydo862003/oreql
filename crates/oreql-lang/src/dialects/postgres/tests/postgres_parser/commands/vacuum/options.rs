@@ -48,7 +48,7 @@ fn postgres__vacuum__parenthesized_options_no_table__should_parse() {
 }
 
 #[test]
-fn postgres__vacuum__unclosed_options_emits_diagnostic() {
+fn postgres__vacuum__unclosed_options__should_emit_diagnostic() {
   let pool = OreqlStringPool::new("VACUUM (FULL");
   let mut context = ParserContext::new(&pool);
   PostgresDialect::parse_statement(&mut context);

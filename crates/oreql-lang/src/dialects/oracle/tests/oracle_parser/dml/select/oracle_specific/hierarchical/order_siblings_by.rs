@@ -49,7 +49,7 @@ fn oracle__select__order_siblings_by__should_parse() {
       (Identifier "manager_id")))
   (OrderByClause
     (Whitespace " ")
-    (KeywordOrderBy "ORDER SIBLINGS BY")
+    (KeywordOrderSiblingsBy "ORDER SIBLINGS BY")
     (OrderedExpression
       (Whitespace " ")
       (Identifier "name"))))"#

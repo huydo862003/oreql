@@ -1,8 +1,10 @@
 use super::*;
 
-mod cross_and_natural;
+mod cross_join;
 mod inner_join;
 mod join_using;
-mod lateral_and_ordinality;
+mod lateral;
 mod lateral_join;
+mod natural_join;
+mod ordinality;
 mod outer_joins;

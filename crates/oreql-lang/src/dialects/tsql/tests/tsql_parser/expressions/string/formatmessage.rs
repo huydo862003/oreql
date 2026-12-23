@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__formatmessage__should_parse() {
+fn tsql__formatmessage__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "FORMATMESSAGE('Error %d: %s', 50001, 'bad')",

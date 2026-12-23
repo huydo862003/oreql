@@ -14,7 +14,7 @@ fn tsql__alter_table__nocheck_constraint__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (TsqlAlterTableAction
+  (TsqlAlterNocheckConstraintClause
     (Whitespace " ")
     (KeywordNocheck "NOCHECK")
     (Whitespace " ")
@@ -38,7 +38,7 @@ fn tsql__alter_table__with_check_check_constraint__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (TsqlAlterTableAction
+  (TsqlAlterWithCheckClause
     (Whitespace " ")
     (KeywordWith "WITH")
     (Whitespace " ")
@@ -66,7 +66,7 @@ fn tsql__alter_table__switch_partition__should_parse() {
     (Identifier "dbo")
     (Dot ".")
     (Identifier "t"))
-  (TsqlAlterTableAction
+  (TsqlAlterSwitchPartitionClause
     (Whitespace " ")
     (KeywordSwitch "SWITCH")
     (Whitespace " ")

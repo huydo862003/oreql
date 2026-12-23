@@ -29,6 +29,10 @@ impl ParserContext<'_> {
       self.builder.start_node();
       self.eat_next_significant_token::<D>(); // WHEN
       D::parse_expression(self);
+      // F263: comma-separated predicates in WHEN clause - `CASE x WHEN 1, 2 THEN ...`
+      while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
+        D::parse_expression(self);
+      }
       self.expect::<D>(
         OreqlSyntaxKind::KeywordThen,
         OreqlDiagnosticKind::ExpectedToken { expected: "THEN" },

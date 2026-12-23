@@ -2,7 +2,7 @@ use super::*;
 
 /// UPDATE with SET clause assigning a value
 #[test]
-fn sqlite__update_set() {
+fn sqlite__update__set__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE t SET a = 1",

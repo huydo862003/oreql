@@ -169,7 +169,32 @@ impl ParserContext<'_> {
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing) {
       D::parse_identifier(self);
     }
-    D::parse_expression(self);
+    // Parse (elem WITH op [, elem WITH op]*) as a flat paren group
+    if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
+      self.builder.start_node();
+      self.eat_next_significant_token::<D>(); // (
+      let mut depth: usize = 1;
+      while depth > 0 {
+        let kind = self.next_significant_kind::<D>();
+        match kind {
+          OreqlSyntaxKind::LParen => {
+            depth += 1;
+            self.eat_next_significant_token::<D>();
+          }
+          OreqlSyntaxKind::RParen => {
+            depth -= 1;
+            self.eat_next_significant_token::<D>();
+          }
+          OreqlSyntaxKind::Eof
+          | OreqlSyntaxKind::Semicolon
+          | OreqlSyntaxKind::CustomStatementDelimiter => break,
+          _ => {
+            self.eat_next_significant_token::<D>();
+          }
+        }
+      }
+      self.builder.finish_node(OreqlSyntaxKind::ParenExpression);
+    }
     self.parse_constraint_modifiers::<D>(constraint_modifiers);
     self.builder.finish_node(OreqlSyntaxKind::ExcludeConstraint);
   }
@@ -379,6 +404,24 @@ impl ParserContext<'_> {
       OreqlSyntaxKind::RParen,
       OreqlDiagnosticKind::ExpectedToken { expected: ")" },
     );
+  }
+
+  /// [Dispatch handler] Parse `PERIOD FOR SYSTEM_TIME (begin_col, end_col)` - ISO SQL T151
+  #[inline]
+  pub fn parse_period_for_system_time<D: DialectParser>(&mut self) {
+    self.builder.start_node();
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPeriod));
+    self.eat_next_significant_token::<D>(); // PERIOD
+    self.eat_next_significant_token::<D>(); // FOR
+    // Name: SYSTEM_TIME or user-defined period name
+    D::parse_identifier(self);
+    // Optional column list: (begin_col, end_col)
+    if self.next_significant_kind::<D>() == OreqlSyntaxKind::LParen {
+      self.parse_parenthesized_identifier_list::<D>();
+    }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::PeriodForSystemTimeClause);
   }
 
   /// Synchronize past unexpected tokens inside a parenthesized column list until `,` or `)`

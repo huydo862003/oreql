@@ -1,0 +1,26 @@
+use super::*;
+
+#[test]
+fn bigquery__alter_table__add_column__should_parse() {
+  assert_tree!(
+    BigqueryDialect,
+    "ALTER TABLE t ADD COLUMN c INTEGER",
+    r#"(AlterTableStatement
+  (KeywordAlter "ALTER")
+  (Whitespace " ")
+  (KeywordTable "TABLE")
+  (Whitespace " ")
+  (Identifier "t")
+  (AlterTableAddColumnClause
+    (Whitespace " ")
+    (KeywordAdd "ADD")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (ColumnDefinition
+      (Whitespace " ")
+      (Identifier "c")
+      (DataType
+        (Whitespace " ")
+        (KeywordInteger "INTEGER")))))"#
+  );
+}

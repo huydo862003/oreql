@@ -94,7 +94,7 @@ fn postgres__arithmetic__unary_negation__should_parse() {
 }
 
 #[test]
-fn postgres__arithmetic_precedence__should_parse() {
+fn postgres__arithmetic_precedence__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "a + b * c - d / e",

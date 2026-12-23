@@ -2,7 +2,7 @@ use super::*;
 
 /// Derived table subquery in FROM clause with alias
 #[test]
-fn sqlite__derived_table() {
+fn sqlite__select__derived_table__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM (SELECT 1) AS sub",

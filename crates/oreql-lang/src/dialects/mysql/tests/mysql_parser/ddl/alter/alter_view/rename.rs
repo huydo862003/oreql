@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER VIEW RENAME TO renames a view
 #[test]
-fn mysql__alter_view__rename() {
+fn mysql__alter_view__rename__should_parse() {
   assert_tree!(
     MysqlDialect,
     "ALTER VIEW v RENAME TO v2",
@@ -12,11 +12,12 @@ fn mysql__alter_view__rename() {
   (KeywordView "VIEW")
   (Whitespace " ")
   (Identifier "v")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "v2"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "v2")))"#
   );
 }

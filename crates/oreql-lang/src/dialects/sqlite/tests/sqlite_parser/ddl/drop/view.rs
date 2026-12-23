@@ -2,7 +2,7 @@ use super::*;
 
 /// DROP VIEW removes a view
 #[test]
-fn sqlite__drop_view() {
+fn sqlite__drop_view__basic__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP VIEW v",
@@ -19,7 +19,7 @@ fn sqlite__drop_view() {
 
 /// DROP VIEW with IF EXISTS
 #[test]
-fn sqlite__if_exists() {
+fn sqlite__drop_view__if_exists__should_parse() {
   assert_tree!(
     SqliteDialect,
     "DROP VIEW IF EXISTS v",

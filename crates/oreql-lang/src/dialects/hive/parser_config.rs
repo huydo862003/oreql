@@ -102,6 +102,18 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
         }),
       ),
       (
+        &[KeywordRegexp],
+        InfixOperator::handler(50, |context, config| {
+          context.parse_rlike_expression::<HiveDialect>(config)
+        }),
+      ),
+      (
+        &[KeywordNot, KeywordRegexp],
+        InfixOperator::handler(50, |context, config| {
+          context.parse_rlike_expression::<HiveDialect>(config)
+        }),
+      ),
+      (
         &[KeywordIs],
         InfixOperator::handler(50, |context, config| {
           context.parse_is_expression::<HiveDialect>(config)
@@ -269,6 +281,12 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
           context.parse_substring_expression::<HiveDialect>(config)
         }),
       ),
+      (
+        &[KeywordSubstr],
+        PrefixOperator::handler(0, |context, config| {
+          context.parse_substring_expression::<HiveDialect>(config)
+        }),
+      ),
     ]))
     // SELECT post-FROM clauses: standard + Hive-specific DISTRIBUTE BY / SORT BY / CLUSTER BY
     .with_select_post_from_clauses(SyntaxDispatchTable::from_entries(&[
@@ -334,6 +352,20 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
           ),
         ),
         (
+          &[KeywordPartitionedBy],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_partitioned_by_property,
+          ),
+        ),
+        (
+          &[KeywordPartitionedByUnderscore],
+          SyntaxDispatchEntry::handler(
+            1,
+            super::handlers::parse_partitioned_by_property,
+          ),
+        ),
+        (
           &[KeywordClusteredBy],
           SyntaxDispatchEntry::handler(
             1,
@@ -346,6 +378,17 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
             context.parse_table_property::<HiveDialect>(&TablePropertyConfig {
               node_kind: SortByProperty,
               prefix: &[KeywordSortBy],
+              eq: PropertyEqMode::None,
+              value: PropertyValueKind::ExpressionList,
+            })
+          }),
+        ),
+        (
+          &[KeywordSortedBy],
+          SyntaxDispatchEntry::handler(1, |context| {
+            context.parse_table_property::<HiveDialect>(&TablePropertyConfig {
+              node_kind: SortByProperty,
+              prefix: &[KeywordSortedBy],
               eq: PropertyEqMode::None,
               value: PropertyValueKind::ExpressionList,
             })
@@ -428,6 +471,20 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
         ),
       ),
       (
+        &[KeywordPartitionedBy],
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_partitioned_by_property,
+        ),
+      ),
+      (
+        &[KeywordPartitionedByUnderscore],
+        SyntaxDispatchEntry::handler(
+          1,
+          super::handlers::parse_partitioned_by_property,
+        ),
+      ),
+      (
         &[KeywordClusterBy],
         SyntaxDispatchEntry::handler(1, |context| {
           context.parse_table_property::<HiveDialect>(&TablePropertyConfig {
@@ -444,6 +501,17 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
           context.parse_table_property::<HiveDialect>(&TablePropertyConfig {
             node_kind: SortByProperty,
             prefix: &[KeywordSortBy],
+            eq: PropertyEqMode::None,
+            value: PropertyValueKind::ExpressionList,
+          })
+        }),
+      ),
+      (
+        &[KeywordSortedBy],
+        SyntaxDispatchEntry::handler(1, |context| {
+          context.parse_table_property::<HiveDialect>(&TablePropertyConfig {
+            node_kind: SortByProperty,
+            prefix: &[KeywordSortedBy],
             eq: PropertyEqMode::None,
             value: PropertyValueKind::ExpressionList,
           })
@@ -588,6 +656,13 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
         ),
       ),
       (
+        &[KeywordAdd, KeywordColumns],
+        SyntaxDispatchEntry::handler(
+          2,
+          super::handlers::parse_alter_table_add_columns,
+        ),
+      ),
+      (
         &[KeywordAdd],
         SyntaxDispatchEntry::handler(
           1,
@@ -617,11 +692,10 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
       ),
       (
         &[KeywordSet, KeywordTblproperties],
-        SyntaxDispatchEntry::handler(1, |context| {
-          context.eat_next_significant_token::<HiveDialect>(); // SET
-          context.eat_if::<HiveDialect>(OreqlSyntaxKind::KeywordTblproperties);
-          HiveDialect::parse_atom(context);
-        }),
+        SyntaxDispatchEntry::handler(
+          2,
+          super::handlers::parse_alter_table_set_tblproperties,
+        ),
       ),
       (
         &[KeywordSet, KeywordLocation],
@@ -646,11 +720,10 @@ pub static HIVE_PARSER_CONFIG: LazyLock<DialectParserConfig<HiveDialect>> = Lazy
       ),
       (
         &[KeywordSet, KeywordSerdeproperties],
-        SyntaxDispatchEntry::handler(2, |context| {
-          context.eat_next_significant_token::<HiveDialect>(); // SET
-          context.eat_if::<HiveDialect>(OreqlSyntaxKind::KeywordSerdeproperties);
-          HiveDialect::parse_atom(context); // ('key'='val', ...)
-        }),
+        SyntaxDispatchEntry::handler(
+          2,
+          super::handlers::parse_alter_table_set_serdeproperties,
+        ),
       ),
       (
         &[KeywordTouch],

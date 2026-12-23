@@ -18,14 +18,14 @@ fn oracle__create_table__oracle_types__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER")))
+      (KeywordNumber "NUMBER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
     (Identifier "name")
     (DataType
       (Whitespace " ")
-      (KeywordVarchar "VARCHAR2")
+      (KeywordVarchar2 "VARCHAR2")
       (DataTypeParameter
         (LParen "(")
         (NumberLiteral

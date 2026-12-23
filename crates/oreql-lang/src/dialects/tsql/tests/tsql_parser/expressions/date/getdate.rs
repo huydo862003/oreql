@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__getdate__should_parse() {
+fn tsql__getdate__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "GETDATE()",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__switchoffset__should_parse() {
+fn tsql__switchoffset__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SWITCHOFFSET(dt, '+07:00')",
@@ -18,7 +18,7 @@ fn tsql__expressions__switchoffset__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__todatetimeoffset__should_parse() {
+fn tsql__todatetimeoffset__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TODATETIMEOFFSET(dt, '-05:00')",

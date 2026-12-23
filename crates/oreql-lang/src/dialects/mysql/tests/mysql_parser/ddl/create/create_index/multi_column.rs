@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE INDEX on multiple columns
 #[test]
-fn mysql__create_index__multi_column() {
+fn mysql__create_index__multi_column__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE INDEX idx ON t (a, b)",

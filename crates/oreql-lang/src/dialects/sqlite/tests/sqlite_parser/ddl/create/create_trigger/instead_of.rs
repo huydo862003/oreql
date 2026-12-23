@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__create_trigger__instead_of_insert__should_parse() {
+fn sqlite__create_trigger__create_trigger__instead_of_insert__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr_instead INSTEAD OF INSERT ON v_t BEGIN INSERT INTO t VALUES (NEW.id); END",

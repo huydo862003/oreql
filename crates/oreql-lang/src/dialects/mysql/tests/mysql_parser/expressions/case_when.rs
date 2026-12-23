@@ -74,7 +74,7 @@ fn mysql__case_when__simple_with_multiple_when_clauses__should_parse() {
 }
 
 #[test]
-fn mysql__expression__simple_case__should_parse() {
+fn mysql__simple_case__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CASE x WHEN 1 THEN 'a' ELSE 'b' END",

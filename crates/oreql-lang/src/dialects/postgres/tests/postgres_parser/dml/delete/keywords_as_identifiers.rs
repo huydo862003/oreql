@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn postgres__delete__keywords_as_identifiers() {
+fn postgres__delete__keywords_as_identifiers__should_parse() {
   assert_tree!(
     PostgresDialect,
     "DELETE FROM placing WHERE plan = 1",

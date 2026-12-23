@@ -1,4 +1,4 @@
-//! Dispatch-table handlers for table expression prefixes (`LATERAL`, `UNNEST`) and postfixes (`TABLESAMPLE`, `PIVOT`, `UNPIVOT`).
+//! Dispatch-table handlers for table expression prefixes (`LATERAL`, `UNNEST`) and postfixes (`TABLESAMPLE`, `PIVOT`, `UNPIVOT`)
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;
@@ -176,6 +176,59 @@ impl ParserContext<'_> {
     self.builder.finish_node(expression_kind);
   }
 
+  /* ISO SQL temporal table queries */
+
+  /// [Dispatch handler] Parse `FOR SYSTEM_TIME {AS OF expr | FROM e1 TO e2 | BETWEEN e1 AND e2 | ALL}` - ISO SQL T002/T003/T004
+  #[inline]
+  pub fn parse_for_system_time_clause<D: DialectParser>(&mut self) {
+    debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFor));
+    self.builder.start_node();
+    self.eat_next_significant_token::<D>(); // FOR
+    self.eat_next_significant_token::<D>(); // SYSTEM_TIME
+    match self.next_significant_kind::<D>() {
+      OreqlSyntaxKind::KeywordAs => {
+        // FOR SYSTEM_TIME AS OF expr - point-in-time query (ISO SQL T002)
+        self.eat_next_significant_token::<D>(); // AS
+        self.expect::<D>(
+          OreqlSyntaxKind::KeywordOf,
+          OreqlDiagnosticKind::ExpectedToken { expected: "OF" },
+        );
+        D::parse_expression(self);
+      }
+      OreqlSyntaxKind::KeywordFrom => {
+        // FOR SYSTEM_TIME FROM e1 TO e2 - half-open range (ISO SQL T003)
+        self.eat_next_significant_token::<D>(); // FROM
+        D::parse_expression(self);
+        self.expect::<D>(
+          OreqlSyntaxKind::KeywordTo,
+          OreqlDiagnosticKind::ExpectedToken { expected: "TO" },
+        );
+        D::parse_expression(self);
+      }
+      OreqlSyntaxKind::KeywordBetween => {
+        // FOR SYSTEM_TIME BETWEEN e1 AND e2 - closed range (ISO SQL T003)
+        self.eat_next_significant_token::<D>(); // BETWEEN
+        D::parse_expression(self);
+        self.expect::<D>(
+          OreqlSyntaxKind::KeywordAnd,
+          OreqlDiagnosticKind::ExpectedToken { expected: "AND" },
+        );
+        D::parse_expression(self);
+      }
+      OreqlSyntaxKind::KeywordAll => {
+        // FOR SYSTEM_TIME ALL - all history (ISO SQL T004)
+        self.eat_next_significant_token::<D>();
+      }
+      _ => {}
+    }
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::ForSystemTimeClause);
+    self
+      .builder
+      .finish_node(OreqlSyntaxKind::ForSystemTimeExpression);
+  }
+
   /* JSON table */
 
   /// [Dispatch handler] Parse `JSON_TABLE(doc_expr, path_expr [ON EMPTY|ERROR]* COLUMNS (col DataType [PATH path] ...))`
@@ -192,7 +245,7 @@ impl ParserContext<'_> {
     if self.eat_if::<D>(OreqlSyntaxKind::Comma) {
       D::parse_expression(self); // Row path expression
     }
-    // Optional pre-COLUMNS clauses (e.g. ERROR ON ERROR / NULL ON EMPTY)
+    // Optional pre-COLUMNS clauses (e.g ERROR ON ERROR / NULL ON EMPTY)
     while !matches!(
       self.next_significant_kind::<D>(),
       OreqlSyntaxKind::KeywordColumns | OreqlSyntaxKind::RParen | OreqlSyntaxKind::Eof

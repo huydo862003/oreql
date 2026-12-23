@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with LIMIT clause
 #[test]
-fn mysql__select_limit() {
+fn mysql__select__limit__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM t LIMIT 10",
@@ -29,7 +29,7 @@ fn mysql__select_limit() {
 
 /// SELECT with LIMIT and OFFSET clauses
 #[test]
-fn mysql__select_limit_offset() {
+fn mysql__select__limit_offset__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM t LIMIT 10 OFFSET 5",

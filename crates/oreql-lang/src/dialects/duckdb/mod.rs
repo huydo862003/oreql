@@ -27,7 +27,7 @@ impl DialectParser for DuckdbDialect {
   ) -> Option<(OreqlSyntaxKind, OreqlString)> {
     let open_len = config.open.len();
     let after_open = &context.source_bytes()[context.byte_offset() + open_len..];
-    // $digits or $identifier → Variable token (parameter/named placeholder)
+    // $digits or $identifier -> Variable token (parameter/named placeholder)
     let var_len = after_open
       .iter()
       .take_while(|&&b| b.is_ascii_alphanumeric() || b == b'_')

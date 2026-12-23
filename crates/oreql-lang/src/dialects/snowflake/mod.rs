@@ -17,3 +17,6 @@ impl DialectParser for SnowflakeDialect {
     &CONFIG
   }
 }
+
+#[cfg(test)]
+mod tests;

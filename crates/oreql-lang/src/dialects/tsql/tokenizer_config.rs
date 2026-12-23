@@ -16,8 +16,6 @@ pub static TSQL_TOKENIZER_CONFIG: LazyLock<DialectTokenizerConfig<TsqlDialect>> 
         (b"ZONE", KeywordZone),
         (b"PARSE", KeywordParse),
         (b"TRY_PARSE", KeywordTryParse),
-        (b"JSON_ARRAY", KeywordJsonArray),
-        (b"JSON_OBJECT", KeywordJsonObject),
         (b"EXEC", KeywordExec),
         (b"SYSTEM_TIME", KeywordSystemTime),
         (b"REPEATABLE", KeywordRepeatable),
@@ -106,6 +104,27 @@ pub static TSQL_TOKENIZER_CONFIG: LazyLock<DialectTokenizerConfig<TsqlDialect>> 
         (b"TRANSFER", KeywordTransfer),
         (b"RESTART", KeywordRestart),
         (b"RETURN", KeywordReturn),
+        // T-SQL contextual keywords
+        (b"PUBLIC", KeywordPublic),
+        (b"USAGE", KeywordUsage),
+        (b"AUTO", KeywordAuto),
+        (b"MEMBER", KeywordMember),
+        (b"ONLINE", KeywordOnline),
+        (b"LEVEL", KeywordLevel),
+        (b"PRIMARY", KeywordPrimary),
+        // T-SQL data types not in the base tokenizer
+        (b"DATETIME2", KeywordDatetime2),
+        (b"SMALLDATETIME", KeywordSmalldatetime),
+        (b"DATETIMEOFFSET", KeywordDatetimeoffset),
+        (b"SMALLMONEY", KeywordSmallmoney),
+        (b"ROWVERSION", KeywordRowversion),
+        (b"IMAGE", KeywordImage),
+        (
+          b"UNIQUEIDENTIFIER",
+          KeywordUniqueidentifier,
+        ),
+        (b"HIERARCHYID", KeywordHierarchyid),
+        (b"NTEXT", KeywordNtext),
       ]))
       .build()
   });

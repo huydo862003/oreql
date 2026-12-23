@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__pragma_table_info__should_parse() {
+fn sqlite__pragma__table_info__should_parse() {
   assert_tree!(
     SqliteDialect,
     "PRAGMA table_info('users')",

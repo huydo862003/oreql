@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT DISTINCT
 #[test]
-fn mysql__select__distinct() {
+fn mysql__select__distinct__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT DISTINCT a FROM t",

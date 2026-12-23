@@ -17,3 +17,6 @@ impl DialectParser for BigqueryDialect {
     &CONFIG
   }
 }
+
+#[cfg(test)]
+mod tests;

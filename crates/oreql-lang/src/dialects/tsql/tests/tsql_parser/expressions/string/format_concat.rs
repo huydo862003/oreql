@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__format__should_parse() {
+fn tsql__format__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "FORMAT(d, 'yyyy-MM-dd', 'en-US')",
@@ -22,7 +22,7 @@ fn tsql__expressions__format__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__concat_ws__should_parse() {
+fn tsql__concat_ws__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CONCAT_WS(',', a, b, c)",

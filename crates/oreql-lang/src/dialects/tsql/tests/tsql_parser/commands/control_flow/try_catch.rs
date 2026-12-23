@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__begin_try_catch__should_parse() {
+fn tsql__try_catch__begin__should_parse() {
   assert_tree!(
     TsqlDialect,
     "BEGIN TRY SELECT 1 END TRY BEGIN CATCH SELECT 0 END CATCH",

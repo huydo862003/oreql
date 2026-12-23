@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that SELECT is tokenized as KeywordSelect
 #[test]
-fn mysql__keyword_select() {
+fn mysql__keyword_select__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "SELECT",
@@ -13,7 +13,7 @@ fn mysql__keyword_select() {
 
 /// Tests that RETURNING is tokenized as KeywordReturning
 #[test]
-fn mysql__keyword_returning() {
+fn mysql__keyword_returning__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "RETURNING",
@@ -24,7 +24,7 @@ fn mysql__keyword_returning() {
 
 /// Tests that DUPLICATE is tokenized as KeywordDuplicate
 #[test]
-fn mysql__keyword_duplicate() {
+fn mysql__keyword_duplicate__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "DUPLICATE",

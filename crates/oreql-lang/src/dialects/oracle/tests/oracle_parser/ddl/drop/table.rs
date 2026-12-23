@@ -20,7 +20,7 @@ fn oracle__drop_table__if_exists__should_parse() {
 }
 
 #[test]
-fn oracle__drop_table__should_parse() {
+fn oracle__drop_table__basic__should_parse() {
   assert_tree!(
     OracleDialect,
     "DROP TABLE t",

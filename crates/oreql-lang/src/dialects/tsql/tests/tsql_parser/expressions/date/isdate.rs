@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__isdate__should_parse() {
+fn tsql__isdate__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ISDATE('2026-12-17')",

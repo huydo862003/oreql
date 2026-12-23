@@ -13,6 +13,6 @@ fn sqlite__set_statement__when_used__should_produce_error_node() {
   (Whitespace " ")
   (Eq "=")
   (Whitespace " ")
-  (Identifier "public"))"#
+  (KeywordPublic "public"))"#
   );
 }

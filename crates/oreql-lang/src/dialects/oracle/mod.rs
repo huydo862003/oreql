@@ -116,7 +116,7 @@ impl DialectParser for OracleDialect {
         Some(b'f' | b'F' | b'd' | b'D')
       ) && !bytes
         .get(offset + len + 1)
-        .is_some_and(|b| b.is_ascii_alphanumeric() || *b == b'_')
+        .is_some_and(|next_byte| next_byte.is_ascii_alphanumeric() || *next_byte == b'_')
       {
         return context.emit_token(OreqlSyntaxKind::Number, len + 1);
       }
@@ -125,40 +125,6 @@ impl DialectParser for OracleDialect {
   }
 
   fn parse_insert(context: &mut ParserContext<'_>) {
-    let second_idx = context.get_token_index_of_nth_significant::<Self>(1);
-    if context.peek_nth_token::<Self>(second_idx).kind == OreqlSyntaxKind::KeywordAll {
-      context.builder.start_node();
-      context.eat_next_significant_token::<Self>(); // INSERT
-      context.eat_next_significant_token::<Self>(); // ALL
-      while context.is_at_significant_kind::<Self>(OreqlSyntaxKind::KeywordInto) {
-        context.builder.start_node();
-        context.eat_next_significant_token::<Self>(); // INTO
-        Self::parse_table_expression(context);
-        if context.is_at_significant_kind::<Self>(OreqlSyntaxKind::LParen) {
-          context.eat_next_significant_token::<Self>(); // (
-          if !context.is_at_significant_kind::<Self>(OreqlSyntaxKind::RParen) {
-            loop {
-              Self::parse_identifier(context);
-              if !context.eat_if::<Self>(OreqlSyntaxKind::Comma) {
-                break;
-              }
-            }
-          }
-          context.eat_if::<Self>(OreqlSyntaxKind::RParen);
-        }
-        context.builder.finish_node(OreqlSyntaxKind::IntoClause);
-        if context.is_at_significant_kind::<Self>(OreqlSyntaxKind::KeywordValues) {
-          Self::parse_values_clause(context);
-        }
-      }
-      if context.is_at_significant_kind::<Self>(OreqlSyntaxKind::KeywordSelect) {
-        Self::parse_dml_query_statement(context);
-      }
-      context
-        .builder
-        .finish_node(OreqlSyntaxKind::InsertStatement);
-      return;
-    }
-    context.parse_insert::<Self>(&crate::base_dialect::InsertConfig::from_dialect::<Self>());
+    handlers::parse_oracle_insert(context);
   }
 }

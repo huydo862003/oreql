@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__tan__should_parse() {
+fn tsql__tan__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TAN(x)",
@@ -14,7 +14,7 @@ fn tsql__expressions__tan__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__atan__should_parse() {
+fn tsql__atan__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ATAN(x)",
@@ -27,7 +27,7 @@ fn tsql__expressions__atan__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__atn2__should_parse() {
+fn tsql__atn2__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ATN2(y, x)",

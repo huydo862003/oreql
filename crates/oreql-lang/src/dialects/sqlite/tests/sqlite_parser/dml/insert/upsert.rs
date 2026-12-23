@@ -2,7 +2,7 @@ use super::*;
 
 /// INSERT with ON CONFLICT DO NOTHING upsert clause
 #[test]
-fn sqlite__insert_on_conflict_do_nothing() {
+fn sqlite__insert__on_conflict_do_nothing__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT INTO t VALUES (1) ON CONFLICT DO NOTHING",
@@ -38,7 +38,7 @@ fn sqlite__insert_on_conflict_do_nothing() {
 
 /// INSERT with ON CONFLICT targeting a column and DO UPDATE SET
 #[test]
-fn sqlite__insert_on_conflict_do_update() {
+fn sqlite__insert__on_conflict_do_update__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT INTO t VALUES (1) ON CONFLICT (a) DO UPDATE SET b = excluded.b",
@@ -92,7 +92,7 @@ fn sqlite__insert_on_conflict_do_update() {
 
 /// INSERT with ON CONFLICT with conflict WHERE and update WHERE clauses
 #[test]
-fn sqlite__insert_on_conflict_do_update_with_where() {
+fn sqlite__insert__on_conflict_do_update_with_where__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT INTO t VALUES (1) ON CONFLICT (a) WHERE a > 0 DO UPDATE SET b = 1 WHERE b < 10",

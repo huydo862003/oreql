@@ -2,7 +2,7 @@ use super::*;
 
 /// EXPLAIN wrapping a SELECT statement
 #[test]
-fn sqlite__explain_select() {
+fn sqlite__explain__select__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN SELECT 1",
@@ -21,7 +21,7 @@ fn sqlite__explain_select() {
 
 /// EXPLAIN wrapping a SELECT with FROM clause
 #[test]
-fn sqlite__explain_select_from() {
+fn sqlite__explain__select_from__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN SELECT * FROM t",
@@ -46,7 +46,7 @@ fn sqlite__explain_select_from() {
 
 /// EXPLAIN wrapping a SELECT with WHERE clause
 #[test]
-fn sqlite__explain_select_where() {
+fn sqlite__explain__select_where__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN SELECT a FROM t WHERE a > 1",

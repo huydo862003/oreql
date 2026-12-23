@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__create_or_alter_view__should_parse() {
+fn tsql__create_view__or_alter__should_parse() {
   assert_tree!(
     TsqlDialect,
     "CREATE OR ALTER VIEW dbo.v AS SELECT 1",

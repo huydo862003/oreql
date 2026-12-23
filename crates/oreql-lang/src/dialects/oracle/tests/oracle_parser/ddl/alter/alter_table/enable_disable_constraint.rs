@@ -11,13 +11,14 @@ fn oracle__alter_table__enable_disable_constraint__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordEnable "ENABLE")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (ConstraintName
+  (AlterEnableConstraintClause
     (Whitespace " ")
-    (Identifier "ck_a")))"#
+    (KeywordEnable "ENABLE")
+    (Whitespace " ")
+    (KeywordConstraint "CONSTRAINT")
+    (ConstraintName
+      (Whitespace " ")
+      (Identifier "ck_a"))))"#
   );
   assert_tree!(
     OracleDialect,
@@ -28,12 +29,13 @@ fn oracle__alter_table__enable_disable_constraint__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordDisable "DISABLE")
-  (Whitespace " ")
-  (KeywordConstraint "CONSTRAINT")
-  (ConstraintName
+  (AlterDisableConstraintClause
     (Whitespace " ")
-    (Identifier "ck_a")))"#
+    (KeywordDisable "DISABLE")
+    (Whitespace " ")
+    (KeywordConstraint "CONSTRAINT")
+    (ConstraintName
+      (Whitespace " ")
+      (Identifier "ck_a"))))"#
   );
 }

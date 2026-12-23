@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__bitwise_left_shift__should_parse() {
+fn tsql__bitwise_left_shift__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a << 2",
@@ -17,7 +17,7 @@ fn tsql__expressions__bitwise_left_shift__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__bitwise_right_shift__should_parse() {
+fn tsql__bitwise_right_shift__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "a >> 2",

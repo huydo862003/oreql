@@ -2,7 +2,7 @@ use super::*;
 
 /// UPDATE with WHERE clause filtering rows
 #[test]
-fn sqlite__update_with_where() {
+fn sqlite__update__with_where__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE t SET a = 1 WHERE b > 0",

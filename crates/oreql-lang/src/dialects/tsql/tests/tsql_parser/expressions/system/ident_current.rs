@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__ident_current__should_parse() {
+fn tsql__ident_current__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "IDENT_CURRENT('dbo.t')",
@@ -15,7 +15,7 @@ fn tsql__expressions__ident_current__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__ident_seed__should_parse() {
+fn tsql__ident_seed__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "IDENT_SEED('dbo.t')",

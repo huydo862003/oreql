@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with ORDER BY clause
 #[test]
-fn mysql__select_order_by() {
+fn mysql__select__order_by__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM t ORDER BY a",
@@ -29,7 +29,7 @@ fn mysql__select_order_by() {
 
 /// SELECT with ORDER BY ascending
 #[test]
-fn mysql__select_order_by_asc() {
+fn mysql__select__order_by_asc__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM t ORDER BY a ASC",
@@ -59,7 +59,7 @@ fn mysql__select_order_by_asc() {
 
 /// SELECT with ORDER BY descending
 #[test]
-fn mysql__select_order_by_desc() {
+fn mysql__select__order_by_desc__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM t ORDER BY a DESC",

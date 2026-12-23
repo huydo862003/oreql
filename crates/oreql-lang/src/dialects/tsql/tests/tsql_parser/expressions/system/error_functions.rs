@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__error_number__should_parse() {
+fn tsql__error_number__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ERROR_NUMBER()",
@@ -13,7 +13,7 @@ fn tsql__expressions__error_number__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__error_message__should_parse() {
+fn tsql__error_message__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ERROR_MESSAGE()",

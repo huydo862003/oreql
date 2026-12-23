@@ -124,7 +124,9 @@ impl ParserContext<'_> {
       D::parse_name_reference(self);
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
         self.parse_parenthesized_expression_list::<D>();
-      } else if !Self::is_at_command_end(self.next_significant_kind::<D>()) {
+      }
+      // MySQL-style: EXECUTE stmt USING @var [, @var2]
+      if self.eat_if::<D>(OreqlSyntaxKind::KeywordUsing) {
         self.parse_comma_separated_expressions::<D>();
       }
     }

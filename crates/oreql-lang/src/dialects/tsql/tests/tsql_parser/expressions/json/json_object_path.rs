@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__json_path_exists__should_parse() {
+fn tsql__json_path_exists__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_PATH_EXISTS(doc, '$.a.b')",
@@ -18,7 +18,7 @@ fn tsql__expressions__json_path_exists__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__json_object__should_parse() {
+fn tsql__json_object__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "JSON_OBJECT('id': id, 'name': name)",

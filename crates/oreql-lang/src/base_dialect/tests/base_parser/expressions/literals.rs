@@ -91,6 +91,82 @@ fn base__literals__date_literal__should_parse() {
   );
 }
 
+/// TIME literal (SQL standard F051-02)
+#[test]
+fn base__literals__time_literal__should_parse() {
+  assert_expression!(
+    "TIME '12:30:00'",
+    r#"(TimeLiteral
+  (KeywordTime "TIME")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'12:30:00'")))"#
+  );
+}
+
+/// TIMESTAMP literal (SQL standard F051-04)
+#[test]
+fn base__literals__timestamp_literal__should_parse() {
+  assert_expression!(
+    "TIMESTAMP '2024-01-15 12:30:00'",
+    r#"(TimestampLiteral
+  (KeywordTimestamp "TIMESTAMP")
+  (StringLiteral
+    (Whitespace " ")
+    (String "'2024-01-15 12:30:00'")))"#
+  );
+}
+
+/// AT TIME ZONE postfix expression (SQL standard F051-08)
+#[test]
+fn base__literals__at_time_zone__should_parse() {
+  assert_expression!(
+    "ts AT TIME ZONE 'UTC'",
+    r#"(AtTimeZoneExpression
+  (Identifier "ts")
+  (Whitespace " ")
+  (KeywordAt "AT")
+  (Whitespace " ")
+  (KeywordTime "TIME")
+  (Whitespace " ")
+  (KeywordZone "ZONE")
+  (TimeZoneSpecification
+    (StringLiteral
+      (Whitespace " ")
+      (String "'UTC'"))))"#
+  );
+}
+
+/// Hex literal in expression context - ISO SQL T661
+#[test]
+fn base__literals__hex_literal__should_parse() {
+  assert_expression!(
+    "0xFF",
+    r#"(NumberLiteral
+  (HexString "0xFF"))"#
+  );
+}
+
+/// Binary literal in expression context - ISO SQL T661
+#[test]
+fn base__literals__binary_literal__should_parse() {
+  assert_expression!(
+    "0b1010",
+    r#"(NumberLiteral
+  (BitString "0b1010"))"#
+  );
+}
+
+/// Underscore in numeric literal - ISO SQL T662
+#[test]
+fn base__literals__underscore_separator__should_parse() {
+  assert_expression!(
+    "1_000_000",
+    r#"(NumberLiteral
+  (Number "1_000_000"))"#
+  );
+}
+
 /// DATE without string literal emits a diagnostic
 #[test]
 fn base__literals__date_missing_string__should_parse() {

@@ -12,3 +12,6 @@ mod create_synonym;
 mod create_table;
 mod create_trigger;
 mod create_view;
+
+mod create_type;
+mod create_user;

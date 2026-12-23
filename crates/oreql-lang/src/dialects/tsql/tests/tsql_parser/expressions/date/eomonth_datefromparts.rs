@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__eomonth__should_parse() {
+fn tsql__eomonth__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "EOMONTH(GETDATE(), 1)",
@@ -21,7 +21,7 @@ fn tsql__expressions__eomonth__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__datefromparts__should_parse() {
+fn tsql__datefromparts__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATEFROMPARTS(2026, 12, 17)",

@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE INDEX IF NOT EXISTS
 #[test]
-fn mysql__create_index__if_not_exists() {
+fn mysql__create_index__if_not_exists__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE INDEX IF NOT EXISTS idx ON t (a)",

@@ -40,7 +40,7 @@ fn hive__select__union_all__should_parse() {
 }
 
 #[test]
-fn hive__intersect__should_parse() {
+fn hive__select__intersect__should_parse() {
   assert_tree!(
     HiveDialect,
     "SELECT a FROM t1 INTERSECT SELECT a FROM t2",
@@ -76,7 +76,7 @@ fn hive__intersect__should_parse() {
 }
 
 #[test]
-fn hive__except__should_parse() {
+fn hive__select__except__should_parse() {
   assert_tree!(
     HiveDialect,
     "SELECT a FROM t1 EXCEPT SELECT a FROM t2",

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn mysql__load_data_infile__should_parse() {
+fn mysql__load_data__infile__should_parse() {
   assert_tree!(
     MysqlDialect,
     "LOAD DATA INFILE 'data.csv' INTO TABLE users",
@@ -25,7 +25,7 @@ fn mysql__load_data_infile__should_parse() {
 }
 
 #[test]
-fn mysql__load_data_local_options__should_parse() {
+fn mysql__load_data__local_options__should_parse() {
   assert_tree!(
     MysqlDialect,
     "LOAD DATA LOCAL INFILE 'data.csv' REPLACE INTO TABLE users FIELDS TERMINATED BY ','",

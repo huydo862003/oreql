@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with WITHOUT ROWID property
 #[test]
-fn sqlite__without_rowid() {
+fn sqlite__create_table__without_rowid__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER PRIMARY KEY) WITHOUT ROWID",
@@ -18,7 +18,7 @@ fn sqlite__without_rowid() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (PrimaryKeyConstraint
       (Whitespace " ")
       (KeywordPrimaryKey "PRIMARY KEY")))

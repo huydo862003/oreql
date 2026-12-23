@@ -1,4 +1,4 @@
-//! Dispatch-table handlers for `INSERT` body and post-body clauses (`(SELECT ...)`, `ON CONFLICT`, `ON DUPLICATE KEY UPDATE`).
+//! Dispatch-table handlers for `INSERT` body and post-body clauses (`(SELECT ...)`, `ON CONFLICT`, `ON DUPLICATE KEY UPDATE`)
 
 use crate::base_dialect::DialectParser;
 use crate::base_dialect::context::ParserContext;

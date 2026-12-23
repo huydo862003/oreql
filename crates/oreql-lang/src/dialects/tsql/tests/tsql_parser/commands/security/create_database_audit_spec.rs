@@ -37,7 +37,7 @@ fn tsql__commands__create_database_audit_specification__should_parse() {
   (Whitespace " ")
   (KeywordBy "BY")
   (Whitespace " ")
-  (Identifier "public")
+  (KeywordPublic "public")
   (RParen ")"))"#
   );
 }

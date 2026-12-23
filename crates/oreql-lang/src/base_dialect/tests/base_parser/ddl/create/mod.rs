@@ -1,11 +1,20 @@
 use super::*;
 
+mod create_assertion;
+mod create_cast;
+mod create_character_set;
+mod create_collation;
 mod create_database;
+mod create_domain;
 mod create_function;
 mod create_index;
+mod create_ordering;
+mod create_property_graph;
+mod create_role;
 mod create_schema;
 mod create_sequence;
 mod create_table;
 mod create_trigger;
 mod create_type;
+mod create_user;
 mod create_view;

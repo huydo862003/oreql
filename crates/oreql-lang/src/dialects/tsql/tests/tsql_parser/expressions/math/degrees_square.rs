@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__degrees__should_parse() {
+fn tsql__degrees__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DEGREES(PI())",
@@ -17,7 +17,7 @@ fn tsql__expressions__degrees__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__square__should_parse() {
+fn tsql__square__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SQUARE(5)",

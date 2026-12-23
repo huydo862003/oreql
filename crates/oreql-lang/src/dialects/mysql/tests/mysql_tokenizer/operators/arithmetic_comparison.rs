@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that arithmetic operators are tokenized correctly
 #[test]
-fn mysql__arithmetic_operators() {
+fn mysql__arithmetic_operators__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "+",
@@ -39,7 +39,7 @@ fn mysql__arithmetic_operators() {
 
 /// Tests that comparison operators are tokenized correctly
 #[test]
-fn mysql__comparison_operators() {
+fn mysql__comparison_operators__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "=",
@@ -88,7 +88,7 @@ fn mysql__comparison_operators() {
 
 /// Tests that the null-safe equality operator is tokenized as NullSafeEq
 #[test]
-fn mysql__null_safe_eq() {
+fn mysql__null_safe_eq__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "<=>",

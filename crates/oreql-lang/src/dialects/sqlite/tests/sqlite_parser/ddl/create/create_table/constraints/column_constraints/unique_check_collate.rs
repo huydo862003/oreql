@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with UNIQUE column constraint
 #[test]
-fn sqlite__unique_constraint() {
+fn sqlite__create_table__unique_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER UNIQUE)",
@@ -18,7 +18,7 @@ fn sqlite__unique_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (UniqueConstraint
       (Whitespace " ")
       (KeywordUnique "UNIQUE")))
@@ -30,7 +30,7 @@ fn sqlite__unique_constraint() {
 
 /// CREATE TABLE with CHECK column constraint
 #[test]
-fn sqlite__check_constraint() {
+fn sqlite__create_table__check_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a INTEGER CHECK(a > 0))",
@@ -46,7 +46,7 @@ fn sqlite__check_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (CheckConstraint
       (Whitespace " ")
       (KeywordCheck "CHECK")
@@ -69,7 +69,7 @@ fn sqlite__check_constraint() {
 
 /// CREATE TABLE with COLLATE column constraint
 #[test]
-fn sqlite__collate_constraint() {
+fn sqlite__create_table__collate_constraint__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TABLE t (a TEXT COLLATE NOCASE)",

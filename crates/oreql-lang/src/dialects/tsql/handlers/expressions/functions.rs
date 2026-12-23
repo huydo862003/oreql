@@ -2,7 +2,7 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ExpressionConfig, ParserContext};
 use crate::dialects::TsqlDialect;
 
-/// Parse T-SQL `NEXT VALUE FOR seq_name [OVER (ORDER BY ...)]`
+/// [Dispatch handler] Parse T-SQL `NEXT VALUE FOR seq_name [OVER (ORDER BY ...)]`
 #[inline]
 pub fn parse_tsql_next_value_for(context: &mut ParserContext<'_>) {
   context.builder.start_node();
@@ -18,7 +18,7 @@ pub fn parse_tsql_next_value_for(context: &mut ParserContext<'_>) {
     .finish_node(OreqlSyntaxKind::NextValueForExpression);
 }
 
-/// Parse T-SQL `PARSE(expr AS data_type [USING culture])` or `TRY_PARSE(...)`
+/// [Dispatch handler] Parse T-SQL `PARSE(expr AS data_type [USING culture])` or `TRY_PARSE(...)`
 #[inline]
 pub fn parse_tsql_parse_fn(context: &mut ParserContext<'_>) {
   context.builder.start_node();
@@ -43,19 +43,23 @@ pub fn parse_tsql_parse_fn(context: &mut ParserContext<'_>) {
   context.builder.finish_node(OreqlSyntaxKind::CallExpression);
 }
 
-/// Parse T-SQL `expr AT TIME ZONE zone_expr`
+/// [Dispatch handler] Parse T-SQL `expr AT TIME ZONE zone_expr`
 #[inline]
 pub fn parse_tsql_at_time_zone(context: &mut ParserContext<'_>, config: &ExpressionConfig<'_>) {
   context.eat_next_significant_token::<TsqlDialect>(); // AT
   context.eat_next_significant_token::<TsqlDialect>(); // TIME
   context.eat_next_significant_token::<TsqlDialect>(); // ZONE
+  context.builder.start_node();
   context.parse_expression_binding_power::<TsqlDialect>(config, 91);
+  context
+    .builder
+    .finish_node(OreqlSyntaxKind::TimeZoneSpecification);
   context
     .builder
     .finish_node(OreqlSyntaxKind::AtTimeZoneExpression);
 }
 
-/// Parse T-SQL `MATCH(graph_pattern)` expression
+/// [Dispatch handler] Parse T-SQL `MATCH(graph_pattern)` expression
 #[inline]
 pub fn parse_tsql_match_expression(context: &mut ParserContext<'_>) {
   context.builder.start_node();

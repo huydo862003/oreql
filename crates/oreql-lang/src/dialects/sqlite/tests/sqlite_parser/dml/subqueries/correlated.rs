@@ -2,7 +2,7 @@ use super::*;
 
 /// Correlated subquery referencing outer table in WHERE clause
 #[test]
-fn sqlite__correlated_subquery() {
+fn sqlite__select__correlated_subquery__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t WHERE a = (SELECT max(a) FROM s WHERE s.id = t.id)",

@@ -7,4 +7,5 @@ mod schema;
 mod sequence;
 mod table;
 mod trigger;
+mod user;
 mod view;

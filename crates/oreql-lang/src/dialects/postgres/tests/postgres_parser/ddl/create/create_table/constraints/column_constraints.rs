@@ -18,7 +18,7 @@ fn postgres__create_table__column_not_null__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (NotNullConstraint
       (Whitespace " ")
       (KeywordNot "NOT")
@@ -46,7 +46,7 @@ fn postgres__create_table__column_default_literal__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (DefaultConstraint
       (Whitespace " ")
       (KeywordDefault "DEFAULT")
@@ -75,7 +75,7 @@ fn postgres__create_table__column_unique__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (UniqueConstraint
       (Whitespace " ")
       (KeywordUnique "UNIQUE")))
@@ -101,7 +101,7 @@ fn postgres__create_table__column_primary_key__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (PrimaryKeyConstraint
       (Whitespace " ")
       (KeywordPrimaryKey "PRIMARY KEY")))
@@ -127,7 +127,7 @@ fn postgres__create_table__column_check__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (CheckConstraint
       (Whitespace " ")
       (KeywordCheck "CHECK")
@@ -165,7 +165,7 @@ fn postgres__create_table__column_references__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
@@ -197,7 +197,7 @@ fn postgres__create_table__column_generated_always_as_identity__should_parse() {
     (Identifier "id")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER"))
+      (KeywordInteger "INTEGER"))
     (GeneratedIdentityConstraint
       (Whitespace " ")
       (KeywordGenerated "GENERATED")

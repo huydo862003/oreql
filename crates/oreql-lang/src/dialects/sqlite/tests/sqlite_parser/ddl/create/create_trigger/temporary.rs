@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TEMPORARY TRIGGER using the full TEMPORARY keyword
 #[test]
-fn sqlite__temporary_trigger() {
+fn sqlite__create_trigger__temporary_trigger__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TEMPORARY TRIGGER tr AFTER INSERT ON t BEGIN SELECT 1; END",
@@ -38,14 +38,14 @@ fn sqlite__temporary_trigger() {
 
 /// CREATE TEMP TRIGGER for temporary trigger creation
 #[test]
-fn sqlite__temp_trigger() {
+fn sqlite__create_trigger__temp_trigger__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TEMP TRIGGER tr BEFORE INSERT ON t BEGIN SELECT 1; END",
     r#"(CreateTriggerStatement
   (KeywordCreate "CREATE")
   (Whitespace " ")
-  (KeywordTemporary "TEMP")
+  (KeywordTemp "TEMP")
   (Whitespace " ")
   (KeywordTrigger "TRIGGER")
   (Whitespace " ")

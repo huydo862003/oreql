@@ -45,7 +45,7 @@ fn postgres__between__not_between__should_parse() {
 }
 
 #[test]
-fn postgres__between_and_compound__should_parse() {
+fn postgres__between_and_compound__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "x BETWEEN 1 AND 10 AND y > 0",

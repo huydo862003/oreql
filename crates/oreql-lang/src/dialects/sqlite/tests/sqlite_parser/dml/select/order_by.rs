@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with ORDER BY clause
 #[test]
-fn sqlite__select_order_by() {
+fn sqlite__select__order_by__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t ORDER BY a",
@@ -29,7 +29,7 @@ fn sqlite__select_order_by() {
 
 /// SELECT with ORDER BY ascending
 #[test]
-fn sqlite__select_order_by_asc() {
+fn sqlite__select__order_by_asc__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t ORDER BY a ASC",
@@ -59,7 +59,7 @@ fn sqlite__select_order_by_asc() {
 
 /// SELECT with ORDER BY descending
 #[test]
-fn sqlite__select_order_by_desc() {
+fn sqlite__select__order_by_desc__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t ORDER BY a DESC",
@@ -89,7 +89,7 @@ fn sqlite__select_order_by_desc() {
 
 /// SELECT with ORDER BY nulls first
 #[test]
-fn sqlite__select_order_by_nulls_first() {
+fn sqlite__select__order_by_nulls_first__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t ORDER BY a NULLS FIRST",
@@ -121,7 +121,7 @@ fn sqlite__select_order_by_nulls_first() {
 
 /// SELECT with ORDER BY nulls last places nulls after non null values
 #[test]
-fn sqlite__select_order_by_nulls_last() {
+fn sqlite__select__order_by_nulls_last__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t ORDER BY a NULLS LAST",

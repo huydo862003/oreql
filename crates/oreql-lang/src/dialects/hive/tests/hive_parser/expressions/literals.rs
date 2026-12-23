@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn hive__expression__interval__should_parse() {
+fn hive__interval__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "INTERVAL '7' DAY",
@@ -16,7 +16,7 @@ fn hive__expression__interval__should_parse() {
 }
 
 #[test]
-fn hive__expression__date_literal__should_parse() {
+fn hive__date_literal__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "DATE '2024-01-01'",
@@ -29,7 +29,7 @@ fn hive__expression__date_literal__should_parse() {
 }
 
 #[test]
-fn hive__expression__timestamp_literal__should_parse() {
+fn hive__timestamp_literal__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "TIMESTAMP '2024-01-01 00:00:00'",
@@ -42,7 +42,7 @@ fn hive__expression__timestamp_literal__should_parse() {
 }
 
 #[test]
-fn hive__expression__current_timestamp__should_parse() {
+fn hive__current_timestamp__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "CURRENT_TIMESTAMP",
@@ -52,7 +52,7 @@ fn hive__expression__current_timestamp__should_parse() {
 }
 
 #[test]
-fn hive__expression__number_literal__should_parse() {
+fn hive__number_literal__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "42",
@@ -62,7 +62,7 @@ fn hive__expression__number_literal__should_parse() {
 }
 
 #[test]
-fn hive__expression__string_literal__should_parse() {
+fn hive__string_literal__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "'hello'",
@@ -72,7 +72,7 @@ fn hive__expression__string_literal__should_parse() {
 }
 
 #[test]
-fn hive__expression__boolean_literal__should_parse() {
+fn hive__boolean_literal__basic__should_parse() {
   assert_expression!(
     HiveDialect,
     "TRUE",

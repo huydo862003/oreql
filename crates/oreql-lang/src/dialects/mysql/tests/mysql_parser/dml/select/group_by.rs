@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT with GROUP BY and HAVING clauses
 #[test]
-fn mysql__select_group_by_having() {
+fn mysql__select__group_by_having__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT a FROM t GROUP BY a HAVING count(*) > 1",

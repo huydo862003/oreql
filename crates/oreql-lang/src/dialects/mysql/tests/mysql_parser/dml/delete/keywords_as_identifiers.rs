@@ -2,7 +2,7 @@ use super::*;
 
 /// Keywords wait, others usable as table and column names in DELETE
 #[test]
-fn mysql__delete__keywords_as_identifiers() {
+fn mysql__delete__keywords_as_identifiers__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DELETE FROM wait WHERE others = 1",

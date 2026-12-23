@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn base__mysql_delimiter_double_slash_and_reset() {
+fn base__mysql_delimiter_double_slash_and_reset__basic__should_parse() {
   assert_token_stream_custom_delimiter!(
     TestDialect,
     "DELIMITER //\nSELECT 1; //\nDELIMITER ;\nSELECT 2;",
@@ -26,7 +26,7 @@ fn base__mysql_delimiter_double_slash_and_reset() {
 }
 
 #[test]
-fn base__mysql_delimiter_double_semicolon_and_at() {
+fn base__mysql_delimiter_double_semicolon_and_at__basic__should_parse() {
   assert_token_stream_custom_delimiter!(
     TestDialect,
     "DELIMITER ;;\nSELECT 1;;\nDELIMITER @@\nSELECT 2@@\nDELIMITER @\nSELECT 3@",
@@ -56,7 +56,7 @@ fn base__mysql_delimiter_double_semicolon_and_at() {
 }
 
 #[test]
-fn base__mysql_delimiter_keyword_like_go_and_end() {
+fn base__mysql_delimiter_keyword_like_go_and_end__basic__should_parse() {
   assert_token_stream_custom_delimiter!(
     TestDialect,
     "DELIMITER GO\nSELECT 1 GO\nDELIMITER END\nSELECT 2 END",
@@ -81,7 +81,7 @@ fn base__mysql_delimiter_keyword_like_go_and_end() {
 }
 
 #[test]
-fn base__delimiter_comment_tokens_double_dash_and_block_comment() {
+fn base__delimiter_comment_tokens_double_dash_and_block_comment__basic__should_parse() {
   assert_token_stream_custom_delimiter!(
     TestDialect,
     "DELIMITER --\nSELECT 1--\nDELIMITER /**/\nSELECT 2/**/",
@@ -104,7 +104,7 @@ fn base__delimiter_comment_tokens_double_dash_and_block_comment() {
 }
 
 #[test]
-fn base__db2_comment_directive_set_terminator() {
+fn base__db2_comment_directive_set_terminator__basic__should_parse() {
   assert_token_stream_custom_delimiter!(
     TestDialect,
     "--#SET TERMINATOR @\nSELECT 1@",
@@ -120,7 +120,7 @@ fn base__db2_comment_directive_set_terminator() {
 }
 
 #[test]
-fn base__db2_non_directive_hash_comment_is_line_comment() {
+fn base__db2_non_directive_hash_comment_is_line_comment__basic__should_parse() {
   assert_token_stream_custom_delimiter!(
     TestDialect,
     "--# just a comment\nSELECT 1;",
@@ -136,7 +136,7 @@ fn base__db2_non_directive_hash_comment_is_line_comment() {
 }
 
 #[test]
-fn base__oracle_set_sqlterminator_and_regular_set() {
+fn base__oracle_set_sqlterminator_and_regular_set__basic__should_parse() {
   assert_token_stream_custom_delimiter!(
     TestDialect,
     "SET sqlterminator !\nSELECT 1!\nSET sqlterminator ;\nSET x = 1;",

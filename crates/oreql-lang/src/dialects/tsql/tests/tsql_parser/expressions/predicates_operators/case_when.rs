@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expression__case_when__searched__should_parse() {
+fn tsql__case_when__searched__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CASE WHEN a = 1 THEN 'one' ELSE 'other' END",
@@ -36,7 +36,7 @@ fn tsql__expression__case_when__searched__should_parse() {
 }
 
 #[test]
-fn tsql__expression__case_when__simple__should_parse() {
+fn tsql__case_when__simple__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CASE x WHEN 1 THEN 'a' ELSE 'b' END",
@@ -67,7 +67,7 @@ fn tsql__expression__case_when__simple__should_parse() {
 }
 
 #[test]
-fn tsql__case_simple__should_parse() {
+fn tsql__case_simple__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CASE x WHEN 1 THEN 'a' WHEN 2 THEN 'b' ELSE 'c' END",
@@ -109,7 +109,7 @@ fn tsql__case_simple__should_parse() {
 }
 
 #[test]
-fn tsql__not_exists__should_parse() {
+fn tsql__not_exists__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "NOT EXISTS (SELECT 1 FROM t WHERE id = 1)",
@@ -152,7 +152,7 @@ fn tsql__not_exists__should_parse() {
 }
 
 #[test]
-fn tsql__in_subquery__should_parse() {
+fn tsql__in_subquery__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "x IN (SELECT id FROM t)",
@@ -180,7 +180,7 @@ fn tsql__in_subquery__should_parse() {
 }
 
 #[test]
-fn tsql__between_and_compound__should_parse() {
+fn tsql__between_and_compound__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "x BETWEEN 1 AND 10 AND y > 0",
@@ -213,7 +213,7 @@ fn tsql__between_and_compound__should_parse() {
 }
 
 #[test]
-fn tsql__filter_over__should_parse() {
+fn tsql__filter_over__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "SUM(x) FILTER (WHERE x > 0) OVER ()",

@@ -1,17 +1,11 @@
 //! DuckDB-specific parse handlers
 
-mod attach_detach;
-mod copy;
-mod create_macro;
-mod expressions;
-mod install;
-mod pivot_unpivot;
-mod sample;
+mod commands;
+mod ddl;
+mod dml;
+pub mod expressions;
 
-pub use attach_detach::*;
-pub use copy::*;
-pub use create_macro::*;
+pub use commands::*;
+pub use ddl::*;
+pub use dml::*;
 pub use expressions::*;
-pub use install::*;
-pub use pivot_unpivot::*;
-pub use sample::*;

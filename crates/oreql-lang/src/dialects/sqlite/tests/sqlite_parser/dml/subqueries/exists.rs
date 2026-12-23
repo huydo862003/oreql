@@ -2,7 +2,7 @@ use super::*;
 
 /// EXISTS subquery in WHERE clause
 #[test]
-fn sqlite__exists_subquery() {
+fn sqlite__select__exists_subquery__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t WHERE EXISTS (SELECT 1)",
@@ -41,7 +41,7 @@ fn sqlite__exists_subquery() {
 
 /// NOT EXISTS subquery with correlated WHERE condition
 #[test]
-fn sqlite__not_exists_subquery() {
+fn sqlite__select__not_exists_subquery__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t WHERE NOT EXISTS (SELECT 1 FROM s WHERE s.id = t.id)",

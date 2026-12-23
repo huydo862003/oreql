@@ -20,7 +20,7 @@ fn hive__create_table__array_type__should_parse() {
       (KeywordArray "ARRAY")
       (Lt "<")
       (DataType
-        (KeywordText "STRING"))
+        (KeywordString "STRING"))
       (Gt ">")))
   (RParen ")"))"#
   );
@@ -46,7 +46,7 @@ fn hive__create_table__map_type__should_parse() {
       (KeywordMap "MAP")
       (Lt "<")
       (DataType
-        (KeywordText "STRING"))
+        (KeywordString "STRING"))
       (Comma ",")
       (DataType
         (Whitespace " ")
@@ -79,7 +79,7 @@ fn hive__create_table__struct_type__should_parse() {
         (Identifier "city")
         (Colon ":")
         (DataType
-          (KeywordText "STRING")))
+          (KeywordString "STRING")))
       (Comma ",")
       (ColumnDefinition
         (Whitespace " ")

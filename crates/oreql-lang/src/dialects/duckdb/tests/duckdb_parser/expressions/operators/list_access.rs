@@ -72,3 +72,19 @@ fn duckdb__expr__struct_access__dot__should_parse() {
   (Identifier "field_name"))"#
   );
 }
+
+/// In DuckDB, `->` is the lambda operator, not JSON access
+/// DuckDB uses json_extract_string(col, 'key') for JSON extraction
+/// The arrow with a string on the right parses as a lambda expression
+#[test]
+fn duckdb__expr__arrow__parses_as_lambda__should_parse() {
+  assert_expression!(
+    DuckdbDialect,
+    "col->'key'",
+    r#"(LambdaExpression
+  (Identifier "col")
+  (Arrow "->")
+  (StringLiteral
+    (String "'key'")))"#
+  );
+}

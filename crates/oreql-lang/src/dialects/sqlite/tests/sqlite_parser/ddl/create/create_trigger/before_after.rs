@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with BEFORE INSERT timing
 #[test]
-fn sqlite__before_insert() {
+fn sqlite__create_trigger__before_insert__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr BEFORE INSERT ON t BEGIN SELECT 1; END",
@@ -38,7 +38,7 @@ fn sqlite__before_insert() {
 
 /// CREATE TRIGGER with INSTEAD OF INSERT timing
 #[test]
-fn sqlite__instead_of_insert() {
+fn sqlite__create_trigger__instead_of_insert__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr INSTEAD OF INSERT ON v BEGIN SELECT 1; END",

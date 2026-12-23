@@ -2,7 +2,7 @@ use super::*;
 
 /// EXPLAIN wrapping a DELETE statement
 #[test]
-fn sqlite__explain_delete() {
+fn sqlite__explain__delete__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN DELETE FROM t",
@@ -22,7 +22,7 @@ fn sqlite__explain_delete() {
 
 /// EXPLAIN wrapping a DELETE with WHERE clause
 #[test]
-fn sqlite__explain_delete_where() {
+fn sqlite__explain__delete_where__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN DELETE FROM t WHERE id = 1",

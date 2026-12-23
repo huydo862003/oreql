@@ -2,7 +2,7 @@ use super::*;
 
 /// MATCH pattern matching operator
 #[test]
-fn sqlite__match_operator() {
+fn sqlite__match_operator__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "t1 MATCH 'lorem'",
@@ -18,14 +18,14 @@ fn sqlite__match_operator() {
 
 /// REGEXP operator uses RlikeExpression node
 #[test]
-fn sqlite__regexp_operator() {
+fn sqlite__regexp_operator__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "x REGEXP 'pattern'",
     r#"(RlikeExpression
   (Identifier "x")
   (Whitespace " ")
-  (KeywordRlike "REGEXP")
+  (KeywordRegexp "REGEXP")
   (StringLiteral
     (Whitespace " ")
     (String "'pattern'")))"#

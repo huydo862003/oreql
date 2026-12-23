@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__object_definition__should_parse() {
+fn tsql__object_definition__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "OBJECT_DEFINITION(OBJECT_ID('dbo.v'))",
@@ -19,7 +19,7 @@ fn tsql__expressions__object_definition__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__object_schema_name__should_parse() {
+fn tsql__object_schema_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "OBJECT_SCHEMA_NAME(123)",

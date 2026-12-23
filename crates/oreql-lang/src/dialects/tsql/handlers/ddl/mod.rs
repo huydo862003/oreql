@@ -1,16 +1,8 @@
-mod alter_other;
-mod alter_table;
-mod constraints;
+mod alter;
 mod create;
-mod routines;
-mod triggers;
 
-pub use alter_other::*;
-pub use alter_table::*;
-pub use constraints::*;
+pub use alter::*;
 pub use create::*;
-pub use routines::*;
-pub use triggers::*;
 
 use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
@@ -52,7 +44,7 @@ pub(super) fn parse_tsql_option_item(context: &mut ParserContext<'_>) {
 
 /// Parse T-SQL `WITH [VALUES] (opt = val, ...)` or `WITH opt, ...` as a `WithProperty` node
 #[inline]
-pub(super) fn parse_tsql_with_clause(context: &mut ParserContext<'_>) {
+pub(in crate::dialects::tsql::handlers) fn parse_tsql_with_clause(context: &mut ParserContext<'_>) {
   context.builder.start_node();
   context.eat_next_significant_token::<TsqlDialect>(); // WITH
   context.eat_if::<TsqlDialect>(OreqlSyntaxKind::KeywordValues);

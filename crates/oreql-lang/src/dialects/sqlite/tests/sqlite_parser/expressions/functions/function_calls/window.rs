@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__expression__window_row_number__should_parse() {
+fn sqlite__window_row_number__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "ROW_NUMBER() OVER (PARTITION BY dept ORDER BY sal)",
@@ -30,7 +30,7 @@ fn sqlite__expression__window_row_number__should_parse() {
 }
 
 #[test]
-fn sqlite__dense_rank__should_parse() {
+fn sqlite__dense_rank__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "DENSE_RANK() OVER (PARTITION BY dept ORDER BY sal DESC)",
@@ -62,7 +62,7 @@ fn sqlite__dense_rank__should_parse() {
 }
 
 #[test]
-fn sqlite__ntile__should_parse() {
+fn sqlite__ntile__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "NTILE(4) OVER (ORDER BY sal)",
@@ -88,7 +88,7 @@ fn sqlite__ntile__should_parse() {
 }
 
 #[test]
-fn sqlite__lag__should_parse() {
+fn sqlite__lag__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "LAG(sal, 1) OVER (ORDER BY hire_date)",
@@ -117,7 +117,7 @@ fn sqlite__lag__should_parse() {
 }
 
 #[test]
-fn sqlite__first_value__should_parse() {
+fn sqlite__first_value__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "FIRST_VALUE(col) OVER (PARTITION BY grp ORDER BY ord)",
@@ -147,7 +147,7 @@ fn sqlite__first_value__should_parse() {
 }
 
 #[test]
-fn sqlite__nth_value__should_parse() {
+fn sqlite__nth_value__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "NTH_VALUE(col, 2) OVER (ORDER BY ord)",
@@ -176,7 +176,7 @@ fn sqlite__nth_value__should_parse() {
 }
 
 #[test]
-fn sqlite__last_value__should_parse() {
+fn sqlite__last_value__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "LAST_VALUE(col) OVER (PARTITION BY grp ORDER BY ord)",
@@ -206,7 +206,7 @@ fn sqlite__last_value__should_parse() {
 }
 
 #[test]
-fn sqlite__range_between__should_parse() {
+fn sqlite__range_between__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "SUM(x) OVER (PARTITION BY dept ORDER BY sal RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)",
@@ -251,7 +251,7 @@ fn sqlite__range_between__should_parse() {
 }
 
 #[test]
-fn sqlite__cume_dist__should_parse() {
+fn sqlite__cume_dist__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "CUME_DIST() OVER (ORDER BY sal)",
@@ -275,7 +275,7 @@ fn sqlite__cume_dist__should_parse() {
 }
 
 #[test]
-fn sqlite__percent_rank__should_parse() {
+fn sqlite__percent_rank__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "PERCENT_RANK() OVER (ORDER BY sal)",

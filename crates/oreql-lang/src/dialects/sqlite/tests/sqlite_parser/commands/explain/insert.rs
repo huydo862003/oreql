@@ -2,7 +2,7 @@ use super::*;
 
 /// EXPLAIN wrapping an INSERT statement
 #[test]
-fn sqlite__explain_insert() {
+fn sqlite__explain__insert__should_parse() {
   assert_tree!(
     SqliteDialect,
     "EXPLAIN INSERT INTO t VALUES (1)",

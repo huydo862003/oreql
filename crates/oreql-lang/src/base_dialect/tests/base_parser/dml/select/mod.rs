@@ -1,15 +1,21 @@
 use super::*;
 
 mod basic;
+mod cte_recursive;
 mod from;
 mod group_by;
 mod having;
+mod into;
 mod join;
 mod keywords_as_identifiers;
 mod limit_offset;
+mod locking;
 mod order_by;
+mod pivot;
 mod redundant;
 mod set_operations;
+mod temporal;
+mod unpivot;
 mod variants;
 mod where_clause;
 mod window;

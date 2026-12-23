@@ -43,7 +43,7 @@ fn postgres__interval__compound_string__should_parse() {
 }
 
 #[test]
-fn postgres__expression__current_timestamp__should_parse() {
+fn postgres__current_timestamp__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "CURRENT_TIMESTAMP",
@@ -53,7 +53,7 @@ fn postgres__expression__current_timestamp__should_parse() {
 }
 
 #[test]
-fn postgres__expression__now__should_parse() {
+fn postgres__now__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "NOW()",
@@ -65,7 +65,7 @@ fn postgres__expression__now__should_parse() {
 }
 
 #[test]
-fn postgres__current_date__should_parse() {
+fn postgres__current_date__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "CURRENT_DATE",
@@ -75,7 +75,7 @@ fn postgres__current_date__should_parse() {
 }
 
 #[test]
-fn postgres__current_time__should_parse() {
+fn postgres__current_time__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "CURRENT_TIME",

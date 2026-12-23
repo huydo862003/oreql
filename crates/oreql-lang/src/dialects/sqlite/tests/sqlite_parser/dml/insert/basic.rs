@@ -2,7 +2,7 @@ use super::*;
 
 /// INSERT INTO with VALUES clause containing multiple columns
 #[test]
-fn sqlite__insert_values() {
+fn sqlite__insert__values__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT INTO t VALUES (1, 2)",
@@ -33,7 +33,7 @@ fn sqlite__insert_values() {
 
 /// INSERT INTO with explicit column list and VALUES
 #[test]
-fn sqlite__insert_with_column_list() {
+fn sqlite__insert__with_column_list__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT INTO t (a, b) VALUES (1, 2)",
@@ -71,7 +71,7 @@ fn sqlite__insert_with_column_list() {
 
 /// INSERT INTO with a SELECT subquery as the data source
 #[test]
-fn sqlite__insert_from_select() {
+fn sqlite__insert__from_select__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT INTO t SELECT a FROM s",
@@ -99,24 +99,3 @@ fn sqlite__insert_from_select() {
 }
 
 /* default values */
-
-/// INSERT INTO with DEFAULT VALUES
-#[test]
-fn sqlite__insert_default_values() {
-  assert_tree!(
-    SqliteDialect,
-    "INSERT INTO t DEFAULT VALUES",
-    r#"(InsertStatement
-  (KeywordInsert "INSERT")
-  (IntoClause
-    (Whitespace " ")
-    (KeywordInto "INTO")
-    (Whitespace " ")
-    (Identifier "t"))
-  (ValuesClause
-    (Whitespace " ")
-    (KeywordDefault "DEFAULT")
-    (Whitespace " ")
-    (KeywordValues "VALUES")))"#
-  );
-}

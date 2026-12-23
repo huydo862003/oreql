@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with two columns
 #[test]
-fn mysql__create_table__two_columns() {
+fn mysql__create_table__two_columns__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (a INTEGER, b TEXT)",
@@ -18,7 +18,7 @@ fn mysql__create_table__two_columns() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")

@@ -1,13 +1,21 @@
 use super::*;
 
 mod analyze;
-mod call_use_describe;
+mod call;
+mod comment_on;
+mod declare;
+mod describe;
+mod execute;
 mod explain;
-mod grant_revoke;
+mod grant;
+mod kill;
 mod load_data;
+mod maintenance;
+mod revoke;
 mod savepoint;
 mod set;
 mod show;
 mod transactions;
 mod unsupported;
+mod use_db;
 mod vacuum;

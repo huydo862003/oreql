@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__rtrim_chars__should_parse() {
+fn tsql__rtrim_chars__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "RTRIM(code, '0')",
@@ -18,7 +18,7 @@ fn tsql__expressions__rtrim_chars__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__trim_trailing_from__should_parse() {
+fn tsql__trim_trailing_from__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRIM(TRAILING '0' FROM code)",
@@ -39,7 +39,7 @@ fn tsql__expressions__trim_trailing_from__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__trim_both_from__should_parse() {
+fn tsql__trim_both_from__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "TRIM(BOTH ' ' FROM code)",

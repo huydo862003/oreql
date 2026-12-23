@@ -17,7 +17,7 @@ fn hive__create_table__location_as_column_name__should_parse() {
     (KeywordLocation "location")
     (DataType
       (Whitespace " ")
-      (KeywordText "STRING")))
+      (KeywordString "STRING")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")

@@ -2,7 +2,10 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
 use crate::dialects::HiveDialect;
 
-/// Parse `LATERAL VIEW [OUTER] expr alias AS col [, col]`
+/* Backbone hook implementations */
+
+/// [Backbone hook] Parse `LATERAL VIEW [OUTER] expr alias AS col [, col]`
+/// (called from `HiveDialect::parse_from_clause`)
 pub fn parse_lateral_view_clause(context: &mut ParserContext<'_>) {
   debug_assert!(context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordLateralView));
   context.builder.start_node();

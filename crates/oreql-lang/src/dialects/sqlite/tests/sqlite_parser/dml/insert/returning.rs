@@ -2,7 +2,7 @@ use super::*;
 
 /// INSERT with RETURNING clause
 #[test]
-fn sqlite__insert_returning() {
+fn sqlite__insert__returning__should_parse() {
   assert_tree!(
     SqliteDialect,
     "INSERT INTO t VALUES (1) RETURNING *",

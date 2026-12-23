@@ -2,7 +2,7 @@ use super::*;
 
 /// Keywords cursor, plan, query usable as table and column names in INSERT
 #[test]
-fn mysql__insert__keywords_as_identifiers() {
+fn mysql__insert__keywords_as_identifiers__should_parse() {
   assert_tree!(
     MysqlDialect,
     "INSERT INTO cursor (plan, query) VALUES (1, 2)",

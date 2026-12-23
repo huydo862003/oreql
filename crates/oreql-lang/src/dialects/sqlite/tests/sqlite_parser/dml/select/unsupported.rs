@@ -4,7 +4,7 @@ use super::*;
 
 /// TABLESAMPLE is not supported in SQLite
 #[test]
-fn sqlite__tablesample() {
+fn sqlite__select__tablesample__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t TABLESAMPLE (10 PERCENT)",
@@ -39,7 +39,7 @@ fn sqlite__tablesample() {
 
 /// LATERAL subquery is not supported in SQLite
 #[test]
-fn sqlite__lateral_subquery() {
+fn sqlite__select__lateral_subquery__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM LATERAL (SELECT 1) AS sub",
@@ -80,7 +80,7 @@ fn sqlite__lateral_subquery() {
 
 /// FOR UPDATE is not supported in SQLite
 #[test]
-fn sqlite__for_update() {
+fn sqlite__select__for_update__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM t FOR UPDATE",
@@ -109,7 +109,7 @@ fn sqlite__for_update() {
 
 /// QUALIFY is not supported in SQLite
 #[test]
-fn sqlite__qualify_clause() {
+fn sqlite__select__qualify_clause__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t QUALIFY row_number() OVER () = 1",
@@ -154,7 +154,7 @@ fn sqlite__qualify_clause() {
 
 /// GROUP BY ROLLUP is not supported in SQLite
 #[test]
-fn sqlite__group_by_rollup() {
+fn sqlite__select__group_by_rollup__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a FROM t GROUP BY ROLLUP (a)",

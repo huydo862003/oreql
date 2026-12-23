@@ -2,49 +2,10 @@ use crate::OreqlSyntaxKind;
 use crate::base_dialect::{DialectParser, ParserContext};
 use crate::dialects::HiveDialect;
 
-/// Parse `DISTRIBUTE BY expr [, expr]`
-pub fn parse_distribute_by_clause(context: &mut ParserContext<'_>) {
-  debug_assert!(
-    context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordDistributeBy)
-  );
-  context.builder.start_node();
-  context.eat_next_significant_token::<HiveDialect>(); // DISTRIBUTE BY
-  HiveDialect::parse_expression(context);
-  while context.eat_if::<HiveDialect>(OreqlSyntaxKind::Comma) {
-    HiveDialect::parse_expression(context);
-  }
-  context
-    .builder
-    .finish_node(OreqlSyntaxKind::DistributeByClause);
-}
+/* Backbone hook implementations */
 
-/// Parse `SORT BY expr [ASC|DESC] [, expr [ASC|DESC]]`
-pub fn parse_sort_by_clause(context: &mut ParserContext<'_>) {
-  debug_assert!(context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordSortBy));
-  context.builder.start_node();
-  context.eat_next_significant_token::<HiveDialect>(); // SORT BY
-  parse_sort_item(context);
-  while context.eat_if::<HiveDialect>(OreqlSyntaxKind::Comma) {
-    parse_sort_item(context);
-  }
-  context.builder.finish_node(OreqlSyntaxKind::SortByClause);
-}
-
-pub fn parse_sort_item(context: &mut ParserContext<'_>) {
-  context.builder.start_node();
-  HiveDialect::parse_expression(context);
-  if matches!(
-    context.next_significant_kind::<HiveDialect>(),
-    OreqlSyntaxKind::KeywordAsc | OreqlSyntaxKind::KeywordDesc
-  ) {
-    context.eat_next_significant_token::<HiveDialect>();
-  }
-  context
-    .builder
-    .finish_node(OreqlSyntaxKind::OrderedExpression);
-}
-
-/// Parse `TRANSFORM(col [, col]) USING 'script' AS (out [, out])` as the select body
+/// [Backbone hook] Parse `TRANSFORM(col [, col]) USING 'script' AS (out [, out])` as the select body
+/// (called from `HiveDialect::parse_select_clause`)
 pub fn parse_transform_clause(context: &mut ParserContext<'_>) {
   debug_assert!(context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordTransform));
   context.builder.start_node();
@@ -83,7 +44,51 @@ pub fn parse_transform_clause(context: &mut ParserContext<'_>) {
     .finish_node(OreqlSyntaxKind::HiveStreamingSelectList);
 }
 
-/// Parse `CLUSTER BY expr [, expr]`
+/* Dispatch handlers */
+
+/// [Dispatch handler] Parse `DISTRIBUTE BY expr [, expr]` (wired via `select_post_from_clauses`)
+pub fn parse_distribute_by_clause(context: &mut ParserContext<'_>) {
+  debug_assert!(
+    context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordDistributeBy)
+  );
+  context.builder.start_node();
+  context.eat_next_significant_token::<HiveDialect>(); // DISTRIBUTE BY
+  HiveDialect::parse_expression(context);
+  while context.eat_if::<HiveDialect>(OreqlSyntaxKind::Comma) {
+    HiveDialect::parse_expression(context);
+  }
+  context
+    .builder
+    .finish_node(OreqlSyntaxKind::DistributeByClause);
+}
+
+/// [Dispatch handler] Parse `SORT BY expr [ASC|DESC] [, expr [ASC|DESC]]` (wired via `select_post_from_clauses`)
+pub fn parse_sort_by_clause(context: &mut ParserContext<'_>) {
+  debug_assert!(context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordSortBy));
+  context.builder.start_node();
+  context.eat_next_significant_token::<HiveDialect>(); // SORT BY
+  parse_sort_item(context);
+  while context.eat_if::<HiveDialect>(OreqlSyntaxKind::Comma) {
+    parse_sort_item(context);
+  }
+  context.builder.finish_node(OreqlSyntaxKind::SortByClause);
+}
+
+pub(crate) fn parse_sort_item(context: &mut ParserContext<'_>) {
+  context.builder.start_node();
+  HiveDialect::parse_expression(context);
+  if matches!(
+    context.next_significant_kind::<HiveDialect>(),
+    OreqlSyntaxKind::KeywordAsc | OreqlSyntaxKind::KeywordDesc
+  ) {
+    context.eat_next_significant_token::<HiveDialect>();
+  }
+  context
+    .builder
+    .finish_node(OreqlSyntaxKind::OrderedExpression);
+}
+
+/// [Dispatch handler] Parse `CLUSTER BY expr [, expr]` (wired via `select_post_from_clauses`)
 pub fn parse_cluster_by_clause(context: &mut ParserContext<'_>) {
   debug_assert!(context.is_at_significant_kind::<HiveDialect>(OreqlSyntaxKind::KeywordClusterBy));
   context.builder.start_node();

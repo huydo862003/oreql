@@ -83,7 +83,7 @@ fn postgres__boolean__false_literal__should_parse() {
 }
 
 #[test]
-fn postgres__expression__not_exists__should_parse() {
+fn postgres__not_exists__basic__should_parse() {
   assert_expression!(
     PostgresDialect,
     "NOT EXISTS (SELECT 1 FROM t WHERE id = 1)",

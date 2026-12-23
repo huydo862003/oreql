@@ -2,7 +2,7 @@ use super::*;
 
 /// ENGINE=InnoDB table option
 #[test]
-fn mysql__create_table__engine_innodb() {
+fn mysql__create_table__engine_innodb__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (id INT) ENGINE=InnoDB",
@@ -30,7 +30,7 @@ fn mysql__create_table__engine_innodb() {
 
 /// ENGINE=MyISAM with DEFAULT CHARSET=utf8mb4
 #[test]
-fn mysql__create_table__engine_myisam_with_charset() {
+fn mysql__create_table__engine_myisam_with_charset__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (id INT) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4",
@@ -65,7 +65,7 @@ fn mysql__create_table__engine_myisam_with_charset() {
 
 /// AUTO_INCREMENT column constraint with PRIMARY KEY table constraint
 #[test]
-fn mysql__create_table__auto_increment_primary_key() {
+fn mysql__create_table__auto_increment_primary_key__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (id INT AUTO_INCREMENT, PRIMARY KEY (id))",

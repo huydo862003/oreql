@@ -1,5 +1,5 @@
-mod alter_table;
-mod create_table;
+mod alter;
+mod create;
 
-pub use alter_table::*;
-pub use create_table::*;
+pub use alter::*;
+pub use create::*;

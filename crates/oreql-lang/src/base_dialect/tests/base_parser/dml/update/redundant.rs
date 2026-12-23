@@ -2,7 +2,7 @@ use super::*;
 use crate::OreqlDiagnosticKind;
 
 #[test]
-fn base__update__redundant_before_set__should_recover_set() {
+fn base__update__redundant_before_set__should_recover_set__should_parse() {
   assert_tree!(
     "UPDATE t AS u FOO SET a = 1",
     r#"(UpdateStatement

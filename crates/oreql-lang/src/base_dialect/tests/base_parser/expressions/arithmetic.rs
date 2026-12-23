@@ -42,6 +42,27 @@ fn base__arithmetic__precedence_mul_over_add__should_parse() {
   );
 }
 
+/// String concatenation with || (SQL standard E021-07)
+#[test]
+fn base__arithmetic__string_concat__should_parse() {
+  assert_expression!(
+    "a || b || c",
+    r#"(BinaryExpression
+  (BinaryExpression
+    (Identifier "a")
+    (Operator
+      (Whitespace " ")
+      (DPipe "||"))
+    (Whitespace " ")
+    (Identifier "b"))
+  (Operator
+    (Whitespace " ")
+    (DPipe "||"))
+  (Whitespace " ")
+  (Identifier "c"))"#
+  );
+}
+
 /// Chained comparison with mixed precedence
 #[test]
 fn base__arithmetic__complex_precedence__should_parse() {

@@ -46,7 +46,7 @@ fn mysql__cast__varchar_with_length__should_parse() {
 }
 
 #[test]
-fn mysql__expression__convert_using__should_parse() {
+fn mysql__convert_using__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CONVERT(x USING utf8)",

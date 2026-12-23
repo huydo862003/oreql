@@ -13,7 +13,7 @@ fn mysql__begin_statement__without_transaction_type__should_parse() {
 
 /// START TRANSACTION
 #[test]
-fn mysql__start_transaction__should_parse() {
+fn mysql__transaction__start__should_parse() {
   assert_tree!(
     MysqlDialect,
     "START TRANSACTION",

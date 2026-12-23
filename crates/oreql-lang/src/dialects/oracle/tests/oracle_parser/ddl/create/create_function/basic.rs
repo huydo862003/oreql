@@ -21,7 +21,7 @@ fn oracle__create_function__basic__should_parse() {
   (Whitespace " ")
   (KeywordBegin "BEGIN")
   (Whitespace " ")
-  (Identifier "RETURN")
+  (KeywordReturn "RETURN")
   (Whitespace " ")
   (Number "1")
   (Semicolon ";")

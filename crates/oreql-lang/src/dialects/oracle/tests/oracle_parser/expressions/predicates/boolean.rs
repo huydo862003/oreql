@@ -11,7 +11,7 @@ fn oracle__boolean__true__should_parse() {
 }
 
 #[test]
-fn oracle__expression__exists__should_parse() {
+fn oracle__exists__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "EXISTS (SELECT 1 FROM t)",
@@ -38,7 +38,7 @@ fn oracle__expression__exists__should_parse() {
 }
 
 #[test]
-fn oracle__expression__scalar_subquery__should_parse() {
+fn oracle__scalar_subquery__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "(SELECT MAX(id) FROM t)",
@@ -65,7 +65,7 @@ fn oracle__expression__scalar_subquery__should_parse() {
 }
 
 #[test]
-fn oracle__expression__not_exists__should_parse() {
+fn oracle__not_exists__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "NOT EXISTS (SELECT 1 FROM t WHERE id = 1)",

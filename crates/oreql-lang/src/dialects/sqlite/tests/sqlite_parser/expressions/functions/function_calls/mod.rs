@@ -1,8 +1,8 @@
 use super::*;
 
-/* GENERATE_SERIES */
-
+mod aggregate;
 mod date_time;
-mod string_hex;
+mod math;
+mod string;
 mod system_meta;
 mod window;

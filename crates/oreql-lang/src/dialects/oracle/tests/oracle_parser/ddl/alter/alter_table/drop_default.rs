@@ -11,15 +11,17 @@ fn oracle__alter_table__drop_default__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAlter "ALTER")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (KeywordA "a")
-  (Whitespace " ")
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordDefault "DEFAULT"))"#
+  (AlterTableAlterColumnClause
+    (Whitespace " ")
+    (KeywordAlter "ALTER")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (KeywordA "a")
+    (AlterColumnDropDefault
+      (Whitespace " ")
+      (KeywordDrop "DROP")
+      (Whitespace " ")
+      (KeywordDefault "DEFAULT"))))"#
   );
 }

@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__stuff__should_parse() {
+fn tsql__stuff__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "STUFF('abcdef', 2, 3, 'XYZ')",
@@ -27,7 +27,7 @@ fn tsql__expressions__stuff__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__patindex__should_parse() {
+fn tsql__patindex__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "PATINDEX('%[0-9]%', code)",

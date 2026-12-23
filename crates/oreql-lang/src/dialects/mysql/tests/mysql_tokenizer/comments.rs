@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that a line comment followed by content is tokenized correctly
 #[test]
-fn mysql__line_comment() {
+fn mysql__line_comment__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "-- line comment\n42",
@@ -15,7 +15,7 @@ fn mysql__line_comment() {
 
 /// Tests that a block comment followed by content is tokenized correctly
 #[test]
-fn mysql__block_comment() {
+fn mysql__block_comment__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "/* block */ 42",
@@ -28,7 +28,7 @@ fn mysql__block_comment() {
 
 /// Tests that a hash inline comment followed by content is tokenized correctly
 #[test]
-fn mysql__hash_comment() {
+fn mysql__hash_comment__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "# hash comment\n42",

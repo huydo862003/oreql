@@ -17,7 +17,7 @@ fn oracle__create_table__fk_on_delete_cascade__should_parse() {
     (Identifier "dept_id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER")))
+      (KeywordNumber "NUMBER")))
   (Comma ",")
   (ForeignKeyConstraint
     (Whitespace " ")
@@ -65,7 +65,7 @@ fn oracle__create_table__fk_on_delete_set_null__should_parse() {
     (Identifier "dept_id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER"))
+      (KeywordNumber "NUMBER"))
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")
@@ -106,7 +106,7 @@ fn oracle__create_table__fk_omit_target_columns__should_parse() {
     (Identifier "dept_id")
     (DataType
       (Whitespace " ")
-      (KeywordDecimal "NUMBER"))
+      (KeywordNumber "NUMBER"))
     (ReferencesConstraint
       (Whitespace " ")
       (KeywordReferences "REFERENCES")

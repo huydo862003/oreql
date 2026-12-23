@@ -10,11 +10,12 @@ fn base__alter_sequence__rename__should_parse() {
   (KeywordSequence "SEQUENCE")
   (Whitespace " ")
   (Identifier "myseq")
-  (Whitespace " ")
-  (KeywordRename "RENAME")
-  (Whitespace " ")
-  (KeywordTo "TO")
-  (Whitespace " ")
-  (Identifier "newseq"))"#
+  (AlterTableRenameClause
+    (Whitespace " ")
+    (KeywordRename "RENAME")
+    (Whitespace " ")
+    (KeywordTo "TO")
+    (Whitespace " ")
+    (Identifier "newseq")))"#
   );
 }

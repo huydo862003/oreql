@@ -34,7 +34,7 @@ fn tsql__commands__open_symmetric_key__should_parse() {
     r#"(OpenStatement
   (KeywordOpen "OPEN")
   (Whitespace " ")
-  (Identifier "SYMMETRIC")
+  (KeywordSymmetric "SYMMETRIC")
   (Whitespace " ")
   (KeywordKey "KEY")
   (Whitespace " ")

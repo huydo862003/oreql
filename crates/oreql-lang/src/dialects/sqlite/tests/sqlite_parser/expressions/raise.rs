@@ -5,7 +5,7 @@ use crate::types::OreqlDiagnosticKind;
 
 /// RAISE with ABORT and error message
 #[test]
-fn sqlite__expressions__raise__abort_with_message__should_parse() {
+fn sqlite__raise__abort_with_message__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "RAISE(ABORT, 'error message')",
@@ -25,7 +25,7 @@ fn sqlite__expressions__raise__abort_with_message__should_parse() {
 
 /// RAISE with FAIL and error message
 #[test]
-fn sqlite__expressions__raise__fail_with_message__should_parse() {
+fn sqlite__raise__fail_with_message__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "RAISE(FAIL, 'message')",
@@ -45,7 +45,7 @@ fn sqlite__expressions__raise__fail_with_message__should_parse() {
 
 /// RAISE with IGNORE - IGNORE is a keyword so the parser cannot parse it as a function argument
 #[test]
-fn sqlite__expressions__raise__ignore__produces_incomplete_call() {
+fn sqlite__raise__ignore__produces_incomplete_call__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "RAISE(IGNORE)",
@@ -63,7 +63,7 @@ fn sqlite__expressions__raise__ignore__produces_incomplete_call() {
 
 /// RAISE with ROLLBACK - ROLLBACK is a keyword so the parser cannot parse it as a function argument
 #[test]
-fn sqlite__expressions__raise__rollback__produces_incomplete_call() {
+fn sqlite__raise__rollback__produces_incomplete_call__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "RAISE(ROLLBACK, 'message')",

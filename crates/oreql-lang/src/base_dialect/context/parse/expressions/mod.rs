@@ -75,7 +75,7 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse a dotted name reference, emitting bare `Identifier` for single-part names
-  /// or `DotExpression` for multi-part names (e.g. `db.schema.table`)
+  /// or `DotExpression` for multi-part names (e.g `db.schema.table`)
   #[inline]
   pub fn parse_name_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
     let allowed = config.allowed_unquoted;
@@ -503,8 +503,18 @@ impl ParserContext<'_> {
   pub fn parse_atom<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     let kind = self.next_significant_kind::<D>();
     match kind {
-      // Numeric literal
+      // Numeric literal (decimal, integer)
       OreqlSyntaxKind::Number => {
+        self.builder.start_node();
+        self.eat_next_significant_token::<D>();
+        self.builder.finish_node(OreqlSyntaxKind::NumberLiteral);
+      }
+      // Hex literal `0xFF` - ISO SQL T661 non-decimal integer literal
+      OreqlSyntaxKind::HexString => {
+        self.parse_hex_literal::<D>();
+      }
+      // Binary literal `0b1010` - ISO SQL T661 non-decimal integer literal
+      OreqlSyntaxKind::BitString => {
         self.builder.start_node();
         self.eat_next_significant_token::<D>();
         self.builder.finish_node(OreqlSyntaxKind::NumberLiteral);

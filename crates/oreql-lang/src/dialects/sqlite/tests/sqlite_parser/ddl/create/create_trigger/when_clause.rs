@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with WHEN condition filters trigger execution
 #[test]
-fn sqlite__create_trigger_statement__with_when_clause__should_parse() {
+fn sqlite__create_trigger__create_trigger_statement__with_when_clause__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER tr BEFORE INSERT ON t WHEN NEW.a > 0 BEGIN SELECT 1; END",

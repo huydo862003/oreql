@@ -129,7 +129,7 @@ fn tsql__recursive_cte__anchor_and_recursive_member__should_parse() {
 }
 
 #[test]
-fn tsql__recursive_cte__should_parse() {
+fn tsql__select__recursive_cte__should_parse() {
   assert_tree!(
     TsqlDialect,
     "WITH t(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM t WHERE n < 5) SELECT * FROM t",

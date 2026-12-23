@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn oracle__create_materialized_view__should_parse() {
+fn oracle__create_materialized_view__basic__should_parse() {
   assert_tree!(
     OracleDialect,
     "CREATE MATERIALIZED VIEW mv AS SELECT * FROM emp",

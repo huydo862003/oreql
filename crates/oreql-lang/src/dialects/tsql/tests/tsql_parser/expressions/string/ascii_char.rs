@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__ascii__should_parse() {
+fn tsql__ascii__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "ASCII('A')",
@@ -15,7 +15,7 @@ fn tsql__expressions__ascii__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__char__should_parse() {
+fn tsql__char__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CHAR(65)",

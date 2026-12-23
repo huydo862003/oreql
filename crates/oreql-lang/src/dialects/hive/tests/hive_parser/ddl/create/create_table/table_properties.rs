@@ -85,14 +85,14 @@ fn hive__create_table__full_properties__should_parse() {
   (RParen ")")
   (PartitionByProperty
     (Whitespace " ")
-    (KeywordPartitionBy "PARTITIONED BY")
+    (KeywordPartitionedBy "PARTITIONED BY")
     (Whitespace " ")
     (LParen "(")
     (ColumnDefinition
       (Identifier "dt")
       (DataType
         (Whitespace " ")
-        (KeywordText "STRING")))
+        (KeywordString "STRING")))
     (RParen ")"))
   (StoredAsProperty
     (Whitespace " ")

@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT DISTINCT with set quantifier
 #[test]
-fn sqlite__select_distinct() {
+fn sqlite__select__distinct__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT DISTINCT a FROM t",
@@ -26,7 +26,7 @@ fn sqlite__select_distinct() {
 
 /// SELECT ALL with set quantifier allowing duplicates
 #[test]
-fn sqlite__select_all() {
+fn sqlite__select__all__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT ALL a FROM t",

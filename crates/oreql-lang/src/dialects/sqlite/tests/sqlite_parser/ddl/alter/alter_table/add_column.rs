@@ -2,7 +2,7 @@ use super::*;
 
 /// ALTER TABLE ADD COLUMN with a data type
 #[test]
-fn sqlite__add_column() {
+fn sqlite__alter_table__add_column__should_parse() {
   assert_tree!(
     SqliteDialect,
     "ALTER TABLE t ADD COLUMN c TEXT",
@@ -12,15 +12,16 @@ fn sqlite__add_column() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordAdd "ADD")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (ColumnDefinition
+  (AlterTableAddColumnClause
     (Whitespace " ")
-    (Identifier "c")
-    (DataType
+    (KeywordAdd "ADD")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (ColumnDefinition
       (Whitespace " ")
-      (KeywordText "TEXT"))))"#
+      (Identifier "c")
+      (DataType
+        (Whitespace " ")
+        (KeywordText "TEXT")))))"#
   );
 }

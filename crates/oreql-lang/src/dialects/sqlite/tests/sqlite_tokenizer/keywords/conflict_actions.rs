@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that NOTHING is tokenized as KeywordNothing
 #[test]
-fn sqlite__keyword_nothing() {
+fn sqlite__keyword_nothing__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "NOTHING",
@@ -13,7 +13,7 @@ fn sqlite__keyword_nothing() {
 
 /// Tests that CONFLICT is tokenized as KeywordConflict
 #[test]
-fn sqlite__keyword_conflict() {
+fn sqlite__keyword_conflict__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "CONFLICT",
@@ -24,7 +24,7 @@ fn sqlite__keyword_conflict() {
 
 /// Tests that REPLACE is tokenized as KeywordReplace
 #[test]
-fn sqlite__keyword_replace() {
+fn sqlite__keyword_replace__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "REPLACE",
@@ -35,7 +35,7 @@ fn sqlite__keyword_replace() {
 
 /// Tests that IGNORE is tokenized as KeywordIgnore
 #[test]
-fn sqlite__keyword_ignore() {
+fn sqlite__keyword_ignore__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "IGNORE",
@@ -46,7 +46,7 @@ fn sqlite__keyword_ignore() {
 
 /// Tests that ABORT is tokenized as KeywordAbort
 #[test]
-fn sqlite__abort_is_keyword() {
+fn sqlite__abort_is_keyword__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "ABORT",
@@ -57,7 +57,7 @@ fn sqlite__abort_is_keyword() {
 
 /// Tests that FAIL is tokenized as KeywordFail
 #[test]
-fn sqlite__fail_is_keyword() {
+fn sqlite__fail_is_keyword__basic__should_parse() {
   assert_token_stream!(
     SqliteDialect,
     "FAIL",

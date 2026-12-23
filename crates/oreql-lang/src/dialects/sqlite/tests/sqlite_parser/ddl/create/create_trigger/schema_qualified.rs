@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TRIGGER with schema-qualified name (schema.trigger_name)
 #[test]
-fn sqlite__create_trigger__schema_qualified__should_parse() {
+fn sqlite__create_trigger__create_trigger__schema_qualified__should_parse() {
   assert_tree!(
     SqliteDialect,
     "CREATE TRIGGER main.tr AFTER INSERT ON t BEGIN SELECT 1; END",

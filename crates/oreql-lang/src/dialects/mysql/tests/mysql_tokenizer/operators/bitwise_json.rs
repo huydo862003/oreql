@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that bitwise operators are tokenized correctly
 #[test]
-fn mysql__bitwise_operators() {
+fn mysql__bitwise_operators__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "&",
@@ -33,7 +33,7 @@ fn mysql__bitwise_operators() {
 
 /// Tests that bitwise shift operators are tokenized as single tokens
 #[test]
-fn mysql__bitwise_shift() {
+fn mysql__bitwise_shift__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "<<",
@@ -52,7 +52,7 @@ fn mysql__bitwise_shift() {
 
 /// Tests that JSON operators are tokenized correctly
 #[test]
-fn mysql__json_operators() {
+fn mysql__json_operators__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "->",

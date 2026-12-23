@@ -2,7 +2,7 @@ use super::*;
 
 /// UPDATE with FROM clause for joining another table
 #[test]
-fn sqlite__update_from() {
+fn sqlite__update__from__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE t SET a = s.a FROM s WHERE t.id = s.id",

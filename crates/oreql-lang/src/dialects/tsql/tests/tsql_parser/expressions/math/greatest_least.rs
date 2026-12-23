@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__greatest__should_parse() {
+fn tsql__greatest__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "GREATEST(a, b, c)",
@@ -20,7 +20,7 @@ fn tsql__expressions__greatest__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__least__should_parse() {
+fn tsql__least__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LEAST(a, b, c)",

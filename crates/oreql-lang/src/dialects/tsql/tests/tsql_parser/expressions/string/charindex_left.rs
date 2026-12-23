@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__charindex__should_parse() {
+fn tsql__charindex__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "CHARINDEX('b', 'abc')",
@@ -19,7 +19,7 @@ fn tsql__expressions__charindex__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__left_right__should_parse() {
+fn tsql__left_right__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "LEFT('hello', 2)",

@@ -2,7 +2,7 @@ use super::*;
 
 /// DROP DATABASE removes a database
 #[test]
-fn mysql__drop_database() {
+fn mysql__drop_database__basic__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP DATABASE mydb",
@@ -17,7 +17,7 @@ fn mysql__drop_database() {
 
 /// DROP DATABASE IF EXISTS with existence guard
 #[test]
-fn mysql__drop_database_if_exists() {
+fn mysql__drop_database__if_exists__should_parse() {
   assert_tree!(
     MysqlDialect,
     "DROP DATABASE IF EXISTS mydb",

@@ -2,7 +2,7 @@ use super::*;
 
 /// UPDATE with INDEXED BY hints the query planner to use a specific index
 #[test]
-fn sqlite__update_indexed_by() {
+fn sqlite__update__indexed_by__should_parse() {
   assert_tree!(
     SqliteDialect,
     "UPDATE t INDEXED BY idx SET a = 1 WHERE a > 0",
@@ -11,11 +11,10 @@ fn sqlite__update_indexed_by() {
   (TableExpression
     (Whitespace " ")
     (Identifier "t"))
-  (ErrorNode
-    (Whitespace " ")
-    (KeywordIndexedBy "INDEXED BY")
-    (Whitespace " ")
-    (Identifier "idx"))
+  (Whitespace " ")
+  (KeywordIndexedBy "INDEXED BY")
+  (Whitespace " ")
+  (Identifier "idx")
   (SetClause
     (Whitespace " ")
     (KeywordSet "SET")

@@ -2,7 +2,7 @@ use super::*;
 
 /// CASE WHEN expression with ELSE clause
 #[test]
-fn sqlite__case_when_with_else() {
+fn sqlite__case_when_with_else__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "CASE WHEN a = 1 THEN 'one' ELSE 'other' END",
@@ -38,7 +38,7 @@ fn sqlite__case_when_with_else() {
 
 /// Simple CASE form with operand and multiple WHEN clauses
 #[test]
-fn sqlite__simple_case_expression() {
+fn sqlite__simple_case_expression__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "CASE x WHEN 1 THEN 'one' WHEN 2 THEN 'two' END",

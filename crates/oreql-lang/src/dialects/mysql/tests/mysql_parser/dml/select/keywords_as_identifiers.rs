@@ -2,7 +2,7 @@ use super::*;
 
 /// Keywords plan, query usable as column names
 #[test]
-fn mysql__select__keyword_plan_query_as_columns() {
+fn mysql__select__keyword_plan_query_as_columns__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT plan, query FROM t",
@@ -26,7 +26,7 @@ fn mysql__select__keyword_plan_query_as_columns() {
 
 /// Keywords wait, program usable as column names
 #[test]
-fn mysql__select__keyword_wait_program_as_columns() {
+fn mysql__select__keyword_wait_program_as_columns__should_parse() {
   assert_tree!(
     MysqlDialect,
     "SELECT wait, program FROM t",

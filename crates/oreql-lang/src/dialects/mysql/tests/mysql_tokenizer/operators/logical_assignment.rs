@@ -2,7 +2,7 @@ use super::*;
 
 /// Tests that logical AND operator is tokenized as DAmp
 #[test]
-fn mysql__logical_and() {
+fn mysql__logical_and__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "&&",
@@ -13,7 +13,7 @@ fn mysql__logical_and() {
 
 /// Tests that logical OR operator is tokenized as DPipe
 #[test]
-fn mysql__logical_or() {
+fn mysql__logical_or__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     "||",
@@ -26,7 +26,7 @@ fn mysql__logical_or() {
 
 /// Tests that the assignment operator is tokenized as ColonEq
 #[test]
-fn mysql__assignment_operator() {
+fn mysql__assignment_operator__basic__should_parse() {
   assert_token_stream!(
     MysqlDialect,
     ":=",

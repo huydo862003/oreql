@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__like_escape__should_parse() {
+fn tsql__like_escape__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "name LIKE '%[_]%' ESCAPE '['",

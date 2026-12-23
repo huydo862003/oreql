@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn base__create_table__keyword_abort_as_table_name() {
+fn base__create_table__keyword_abort_as_table_name__should_parse() {
   assert_tree!(
     "CREATE TABLE abort (id INT)",
     r#"(CreateTableStatement
@@ -22,7 +22,7 @@ fn base__create_table__keyword_abort_as_table_name() {
 }
 
 #[test]
-fn base__create_table__keyword_mode_as_column_name() {
+fn base__create_table__keyword_mode_as_column_name__should_parse() {
   assert_tree!(
     "CREATE TABLE t (mode INT)",
     r#"(CreateTableStatement
@@ -43,7 +43,7 @@ fn base__create_table__keyword_mode_as_column_name() {
 }
 
 #[test]
-fn base__create_table__keyword_exclusive_as_column_name() {
+fn base__create_table__keyword_exclusive_as_column_name__should_parse() {
   assert_tree!(
     "CREATE TABLE t (exclusive INT, share TEXT)",
     r#"(CreateTableStatement
@@ -71,7 +71,7 @@ fn base__create_table__keyword_exclusive_as_column_name() {
 }
 
 #[test]
-fn base__create_table__keyword_transaction_as_table_name() {
+fn base__create_table__keyword_transaction_as_table_name__should_parse() {
   assert_tree!(
     "CREATE TABLE transaction (work INT, cursor TEXT)",
     r#"(CreateTableStatement

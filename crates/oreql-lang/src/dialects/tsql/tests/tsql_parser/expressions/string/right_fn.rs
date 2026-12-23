@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__right__should_parse() {
+fn tsql__right__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "RIGHT('hello', 2)",

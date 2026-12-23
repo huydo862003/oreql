@@ -1,4 +1,4 @@
-//! Dispatch-table handlers for column-level constraints inside `CREATE TABLE (...)`.
+//! Dispatch-table handlers for column-level constraints inside `CREATE TABLE (...)`
 
 use crate::OreqlSyntaxKind;
 use crate::base_dialect::DialectParser;

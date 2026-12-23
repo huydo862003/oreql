@@ -54,7 +54,7 @@ fn mysql__unary__with_plus_expression__should_parse() {
 }
 
 #[test]
-fn mysql__unary_plus__should_parse() {
+fn mysql__unary_plus__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "+x",
@@ -66,7 +66,7 @@ fn mysql__unary_plus__should_parse() {
 }
 
 #[test]
-fn mysql__or_and_precedence__should_parse() {
+fn mysql__or_and_precedence__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "a OR b AND c",

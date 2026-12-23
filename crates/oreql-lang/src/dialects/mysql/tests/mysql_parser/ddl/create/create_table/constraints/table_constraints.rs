@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE TABLE with composite PRIMARY KEY table constraint
 #[test]
-fn mysql__composite_primary_key() {
+fn mysql__create_table__composite_primary_key__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (a INTEGER, b INTEGER, PRIMARY KEY (a, b))",
@@ -18,14 +18,14 @@ fn mysql__composite_primary_key() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
     (Identifier "b")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (PrimaryKeyConstraint
     (Whitespace " ")
@@ -45,7 +45,7 @@ fn mysql__composite_primary_key() {
 
 /// CREATE TABLE with UNIQUE table constraint
 #[test]
-fn mysql__unique_table_constraint() {
+fn mysql__create_table__unique_table_constraint__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (a INTEGER, UNIQUE (a))",
@@ -61,7 +61,7 @@ fn mysql__unique_table_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (UniqueConstraint
     (Whitespace " ")
@@ -77,7 +77,7 @@ fn mysql__unique_table_constraint() {
 
 /// CREATE TABLE with FOREIGN KEY table constraint
 #[test]
-fn mysql__foreign_key_constraint() {
+fn mysql__create_table__foreign_key_constraint__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (a INTEGER, FOREIGN KEY (a) REFERENCES other(id))",
@@ -93,7 +93,7 @@ fn mysql__foreign_key_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ForeignKeyConstraint
     (Whitespace " ")
@@ -118,7 +118,7 @@ fn mysql__foreign_key_constraint() {
 
 /// CREATE TABLE with CHECK table constraint
 #[test]
-fn mysql__check_table_constraint() {
+fn mysql__create_table__check_table_constraint__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE TABLE t (a INTEGER, CHECK (a > 0))",
@@ -134,7 +134,7 @@ fn mysql__check_table_constraint() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (CheckConstraint
     (Whitespace " ")

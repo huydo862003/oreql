@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__col_length__should_parse() {
+fn tsql__col_length__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COL_LENGTH('dbo.t', 'name')",
@@ -19,7 +19,7 @@ fn tsql__expressions__col_length__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__col_name__should_parse() {
+fn tsql__col_name__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "COL_NAME(OBJECT_ID('dbo.t'), 1)",

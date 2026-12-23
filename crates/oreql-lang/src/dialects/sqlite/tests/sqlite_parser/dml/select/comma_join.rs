@@ -2,7 +2,7 @@ use super::*;
 
 /// SELECT from multiple tables using comma join
 #[test]
-fn sqlite__select_comma_join() {
+fn sqlite__select__comma_join__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT a, b FROM t1, t2",

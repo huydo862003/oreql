@@ -71,11 +71,12 @@ impl ParserContext<'_> {
 }
 
 #[cfg(test)]
+#[allow(non_snake_case)]
 mod tests {
   use crate::assert_tree;
 
   #[test]
-  fn explain_select() {
+  fn explain_select__should_parse() {
     assert_tree!(
       "EXPLAIN SELECT 1",
       r#"(ExplainStatement
@@ -92,7 +93,7 @@ mod tests {
   }
 
   #[test]
-  fn explain_format_json() {
+  fn explain_format_json__should_parse() {
     assert_tree!(
       "EXPLAIN FORMAT JSON SELECT 1",
       r#"(ExplainStatement
@@ -113,7 +114,7 @@ mod tests {
   }
 
   #[test]
-  fn explain_analyze() {
+  fn explain_analyze__should_parse() {
     assert_tree!(
       "EXPLAIN ANALYZE SELECT * FROM t",
       r#"(ExplainStatement
@@ -138,7 +139,7 @@ mod tests {
   }
 
   #[test]
-  fn explain_parenthesized_options() {
+  fn explain_parenthesized_options__should_parse() {
     assert_tree!(
       "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT 1",
       r#"(ExplainStatement

@@ -1,5 +1,27 @@
 use super::*;
 
+#[test]
+fn base__in_list__not_in_expression__should_parse() {
+  assert_expression!(
+    "x NOT IN (1, 2)",
+    r#"(InExpression
+  (Identifier "x")
+  (Whitespace " ")
+  (KeywordNot "NOT")
+  (Whitespace " ")
+  (KeywordIn "IN")
+  (Whitespace " ")
+  (LParen "(")
+  (NumberLiteral
+    (Number "1"))
+  (Comma ",")
+  (NumberLiteral
+    (Whitespace " ")
+    (Number "2"))
+  (RParen ")"))"#
+  );
+}
+
 /// IN expression with value list
 #[test]
 fn base__in_list__in_expression__should_parse() {

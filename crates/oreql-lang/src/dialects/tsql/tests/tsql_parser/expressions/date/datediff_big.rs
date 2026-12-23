@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__datediff_big__should_parse() {
+fn tsql__datediff_big__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATEDIFF_BIG(millisecond, start_dt, end_dt)",

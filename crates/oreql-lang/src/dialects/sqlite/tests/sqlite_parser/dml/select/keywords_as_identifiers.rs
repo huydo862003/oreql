@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn sqlite__select__keyword_abort_as_column() {
+fn sqlite__select__keyword_abort_as_column__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT abort, fail, exclusive FROM t",
@@ -27,7 +27,7 @@ fn sqlite__select__keyword_abort_as_column() {
 }
 
 #[test]
-fn sqlite__select__keyword_query_plan_as_table_names() {
+fn sqlite__select__keyword_query_plan_as_table_names__should_parse() {
   assert_tree!(
     SqliteDialect,
     "SELECT * FROM query, plan",

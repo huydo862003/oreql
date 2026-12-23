@@ -15,7 +15,7 @@ fn postgres__cast__integer__should_parse() {
     (KeywordAs "AS")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (RParen ")"))"#
   );
 }

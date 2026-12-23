@@ -2,7 +2,7 @@ use super::*;
 
 /// IFNULL function call with two arguments
 #[test]
-fn mysql__function_calls__with_ifnull__should_parse() {
+fn mysql__with_ifnull__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "IFNULL(a, b)",
@@ -21,7 +21,7 @@ fn mysql__function_calls__with_ifnull__should_parse() {
 
 /// COALESCE with two arguments
 #[test]
-fn mysql__function_calls__coalesce__should_parse() {
+fn mysql__coalesce__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "COALESCE(a, b)",
@@ -40,7 +40,7 @@ fn mysql__function_calls__coalesce__should_parse() {
 
 /// NULLIF with two arguments
 #[test]
-fn mysql__function_calls__nullif__should_parse() {
+fn mysql__nullif__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "NULLIF(a, b)",
@@ -59,7 +59,7 @@ fn mysql__function_calls__nullif__should_parse() {
 
 /// IF function - IF is a recognized keyword
 #[test]
-fn mysql__function_calls__if__should_parse() {
+fn mysql__if__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "IF(cond, a, b)",
@@ -81,7 +81,7 @@ fn mysql__function_calls__if__should_parse() {
 
 /// GREATEST with two arguments
 #[test]
-fn mysql__function_calls__greatest__should_parse() {
+fn mysql__greatest__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "GREATEST(a, b)",
@@ -100,7 +100,7 @@ fn mysql__function_calls__greatest__should_parse() {
 
 /// LEAST with two arguments
 #[test]
-fn mysql__function_calls__least__should_parse() {
+fn mysql__least__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "LEAST(a, b)",
@@ -118,27 +118,7 @@ fn mysql__function_calls__least__should_parse() {
 /* GROUP_CONCAT */
 
 #[test]
-fn mysql__expression__coalesce__should_parse() {
-  assert_expression!(
-    MysqlDialect,
-    "COALESCE(a, b, NULL)",
-    r#"(CallExpression
-  (Identifier "COALESCE")
-  (LParen "(")
-  (Identifier "a")
-  (Comma ",")
-  (Whitespace " ")
-  (Identifier "b")
-  (Comma ",")
-  (NullLiteral
-    (Whitespace " ")
-    (KeywordNull "NULL"))
-  (RParen ")"))"#
-  );
-}
-
-#[test]
-fn mysql__ifnull__should_parse() {
+fn mysql__ifnull__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "IFNULL(a, 0)",
@@ -154,7 +134,7 @@ fn mysql__ifnull__should_parse() {
   );
 }
 #[test]
-fn mysql__if_func__should_parse() {
+fn mysql__if_func__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "IF(a > 0, 'pos', 'neg')",
@@ -182,7 +162,7 @@ fn mysql__if_func__should_parse() {
 }
 
 #[test]
-fn mysql__coalesce_null_first__should_parse() {
+fn mysql__coalesce_null_first__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "COALESCE(NULL, a, b)",
@@ -202,7 +182,7 @@ fn mysql__coalesce_null_first__should_parse() {
 }
 
 #[test]
-fn mysql__cast_as_bigint__should_parse() {
+fn mysql__cast_as_bigint__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CAST(x AS BIGINT)",
@@ -221,7 +201,7 @@ fn mysql__cast_as_bigint__should_parse() {
 }
 
 #[test]
-fn mysql__cast_as_date__should_parse() {
+fn mysql__cast_as_date__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CAST(x AS DATE)",
@@ -240,7 +220,7 @@ fn mysql__cast_as_date__should_parse() {
 }
 
 #[test]
-fn mysql__cast_as_boolean__should_parse() {
+fn mysql__cast_as_boolean__basic__should_parse() {
   assert_expression!(
     MysqlDialect,
     "CAST(x AS BOOLEAN)",

@@ -18,14 +18,14 @@ fn postgres__create_table__table_primary_key__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
     (Identifier "b")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (PrimaryKeyConstraint
     (Whitespace " ")
@@ -61,7 +61,7 @@ fn postgres__create_table__table_unique__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (UniqueConstraint
     (Whitespace " ")
@@ -93,7 +93,7 @@ fn postgres__create_table__table_check__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (CheckConstraint
     (Whitespace " ")
@@ -132,14 +132,14 @@ fn postgres__create_table__table_foreign_key__should_parse() {
     (Identifier "a")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ColumnDefinition
     (Whitespace " ")
     (Identifier "b")
     (DataType
       (Whitespace " ")
-      (KeywordInt "INTEGER")))
+      (KeywordInteger "INTEGER")))
   (Comma ",")
   (ForeignKeyConstraint
     (Whitespace " ")

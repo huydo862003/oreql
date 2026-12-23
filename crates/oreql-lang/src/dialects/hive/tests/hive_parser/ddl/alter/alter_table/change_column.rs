@@ -11,17 +11,18 @@ fn hive__alter_table__change_column__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordChange "CHANGE")
-  (Whitespace " ")
-  (KeywordColumn "COLUMN")
-  (Whitespace " ")
-  (Identifier "old_name")
-  (Whitespace " ")
-  (Identifier "new_name")
-  (DataType
+  (AlterTableChangeColumnClause
     (Whitespace " ")
-    (KeywordText "STRING")))"#
+    (KeywordChange "CHANGE")
+    (Whitespace " ")
+    (KeywordColumn "COLUMN")
+    (Whitespace " ")
+    (Identifier "old_name")
+    (Whitespace " ")
+    (Identifier "new_name")
+    (DataType
+      (Whitespace " ")
+      (KeywordString "STRING"))))"#
   );
 }
 
@@ -36,14 +37,15 @@ fn hive__alter_table__change_column_no_keyword__should_parse() {
   (KeywordTable "TABLE")
   (Whitespace " ")
   (Identifier "t")
-  (Whitespace " ")
-  (KeywordChange "CHANGE")
-  (Whitespace " ")
-  (Identifier "old_name")
-  (Whitespace " ")
-  (Identifier "new_name")
-  (DataType
+  (AlterTableChangeColumnClause
     (Whitespace " ")
-    (KeywordInt "INT")))"#
+    (KeywordChange "CHANGE")
+    (Whitespace " ")
+    (Identifier "old_name")
+    (Whitespace " ")
+    (Identifier "new_name")
+    (DataType
+      (Whitespace " ")
+      (KeywordInt "INT"))))"#
   );
 }

@@ -43,7 +43,7 @@ fn oracle__between__not_between__should_parse() {
 }
 
 #[test]
-fn oracle__between_and_compound__should_parse() {
+fn oracle__between_and_compound__basic__should_parse() {
   assert_expression!(
     OracleDialect,
     "x BETWEEN 1 AND 10 AND y > 0",

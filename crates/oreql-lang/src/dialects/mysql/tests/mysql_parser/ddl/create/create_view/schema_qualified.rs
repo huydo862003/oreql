@@ -2,7 +2,7 @@ use super::*;
 
 /// CREATE VIEW with schema-qualified name
 #[test]
-fn mysql__create_view__schema_qualified() {
+fn mysql__create_view__schema_qualified__should_parse() {
   assert_tree!(
     MysqlDialect,
     "CREATE VIEW mydb.v AS SELECT 1",

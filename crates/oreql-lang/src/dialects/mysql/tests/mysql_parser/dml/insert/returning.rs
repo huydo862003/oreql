@@ -2,7 +2,7 @@ use super::*;
 
 /// INSERT with RETURNING clause
 #[test]
-fn mysql__insert__returning() {
+fn mysql__insert__returning__should_parse() {
   assert_tree!(
     MysqlDialect,
     "INSERT INTO t (a) VALUES (1) RETURNING *",

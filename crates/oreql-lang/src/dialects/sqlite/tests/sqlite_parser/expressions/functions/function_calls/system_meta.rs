@@ -2,7 +2,7 @@ use super::*;
 
 /// GENERATE_SERIES function call with two arguments
 #[test]
-fn sqlite__function_calls__with_generate_series__should_parse() {
+fn sqlite__with_generate_series__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "GENERATE_SERIES(1, 5)",
@@ -23,7 +23,7 @@ fn sqlite__function_calls__with_generate_series__should_parse() {
 
 /// SQLITE_VERSION function call with no arguments
 #[test]
-fn sqlite__function_calls__with_sqlite_version__should_parse() {
+fn sqlite__with_sqlite_version__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "SQLITE_VERSION()",
@@ -38,7 +38,7 @@ fn sqlite__function_calls__with_sqlite_version__should_parse() {
 
 /// TYPEOF function call with one argument
 #[test]
-fn sqlite__function_calls__with_typeof__should_parse() {
+fn sqlite__with_typeof__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "typeof(x)",
@@ -54,7 +54,7 @@ fn sqlite__function_calls__with_typeof__should_parse() {
 
 /// LAST_INSERT_ROWID function call with no arguments
 #[test]
-fn sqlite__function_calls__with_last_insert_rowid__should_parse() {
+fn sqlite__with_last_insert_rowid__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "last_insert_rowid()",
@@ -69,7 +69,7 @@ fn sqlite__function_calls__with_last_insert_rowid__should_parse() {
 
 /// CHANGES function call with no arguments
 #[test]
-fn sqlite__function_calls__with_changes__should_parse() {
+fn sqlite__with_changes__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "changes()",
@@ -83,7 +83,7 @@ fn sqlite__function_calls__with_changes__should_parse() {
 /* DATETIME */
 
 #[test]
-fn sqlite__greatest__should_parse() {
+fn sqlite__greatest__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "GREATEST(a, b, c)",
@@ -102,7 +102,7 @@ fn sqlite__greatest__should_parse() {
 }
 
 #[test]
-fn sqlite__least__should_parse() {
+fn sqlite__least__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "LEAST(a, b, c)",
@@ -121,7 +121,7 @@ fn sqlite__least__should_parse() {
 }
 
 #[test]
-fn sqlite__count_distinct__should_parse() {
+fn sqlite__count_distinct__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "COUNT(DISTINCT col)",
@@ -137,7 +137,7 @@ fn sqlite__count_distinct__should_parse() {
 }
 
 #[test]
-fn sqlite__coalesce_null_first__should_parse() {
+fn sqlite__coalesce_null_first__basic__should_parse() {
   assert_expression!(
     SqliteDialect,
     "COALESCE(NULL, a, b)",

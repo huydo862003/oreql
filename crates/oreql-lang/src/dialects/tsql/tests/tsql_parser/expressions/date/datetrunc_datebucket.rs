@@ -1,7 +1,7 @@
 use super::*;
 
 #[test]
-fn tsql__expressions__datetrunc__should_parse() {
+fn tsql__datetrunc__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATETRUNC(month, dt)",
@@ -17,7 +17,7 @@ fn tsql__expressions__datetrunc__should_parse() {
 }
 
 #[test]
-fn tsql__expressions__date_bucket__should_parse() {
+fn tsql__date_bucket__basic__should_parse() {
   assert_expression!(
     TsqlDialect,
     "DATE_BUCKET(week, 1, dt)",

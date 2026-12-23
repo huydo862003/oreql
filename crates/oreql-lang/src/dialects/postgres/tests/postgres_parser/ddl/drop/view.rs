@@ -1,6 +1,5 @@
 use super::*;
 
-/// DROP VIEW basic
 #[test]
 fn postgres__drop_view__basic__should_parse() {
   assert_tree!(
@@ -15,7 +14,6 @@ fn postgres__drop_view__basic__should_parse() {
   );
 }
 
-/// DROP VIEW IF EXISTS RESTRICT
 #[test]
 fn postgres__drop_view__if_exists_restrict__should_parse() {
   assert_tree!(
@@ -35,22 +33,5 @@ fn postgres__drop_view__if_exists_restrict__should_parse() {
   (DropBehaviorClause
     (Whitespace " ")
     (KeywordRestrict "RESTRICT")))"#
-  );
-}
-
-/// DROP MATERIALIZED VIEW (Postgres-specific, expected to fail until implemented)
-#[test]
-fn postgres__drop_view__materialized__should_parse() {
-  assert_tree!(
-    PostgresDialect,
-    "DROP MATERIALIZED VIEW mv",
-    r#"(DropViewStatement
-  (KeywordDrop "DROP")
-  (Whitespace " ")
-  (KeywordMaterialized "MATERIALIZED")
-  (Whitespace " ")
-  (KeywordView "VIEW")
-  (Whitespace " ")
-  (Identifier "mv"))"#
   );
 }

@@ -146,16 +146,17 @@ fn duckdb__select__tablesample__system__should_parse() {
     (Whitespace " ")
     (KeywordFrom "FROM")
     (TableExpression
-      (Whitespace " ")
-      (Identifier "t")))
-  (TableSampleClause
-    (Whitespace " ")
-    (KeywordTablesample "TABLESAMPLE")
-    (Whitespace " ")
-    (Identifier "system")
-    (LParen "(")
-    (NumberLiteral
-      (Number "10"))
-    (RParen ")")))"#
+      (TableSampleExpression
+        (Whitespace " ")
+        (Identifier "t")
+        (TableSampleClause
+          (Whitespace " ")
+          (KeywordTableSample "TABLESAMPLE")
+          (Whitespace " ")
+          (Identifier "system")
+          (LParen "(")
+          (NumberLiteral
+            (Number "10"))
+          (RParen ")"))))))"#
   );
 }
