@@ -9,7 +9,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers, e.g `OR REPLACE`
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] post-name properties, e.g password options, connection limits
-  #[inline]
   pub fn parse_create_user<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCreate));
@@ -38,7 +37,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse prefix modifiers before `USER`
-  #[inline]
   pub fn parse_create_user_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -47,7 +45,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `USER`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_user_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -56,7 +53,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for `CREATE USER`
-  #[inline]
   pub fn parse_create_user_properties<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -69,7 +65,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers, e.g `OR REPLACE`
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] post-name properties, e.g `EXTERNALID`, authorization options
-  #[inline]
   pub fn parse_create_role<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCreate));
@@ -98,7 +93,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse prefix modifiers before `ROLE`
-  #[inline]
   pub fn parse_create_role_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -107,7 +101,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `ROLE`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_role_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -116,7 +109,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for `CREATE ROLE`
-  #[inline]
   pub fn parse_create_role_properties<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,

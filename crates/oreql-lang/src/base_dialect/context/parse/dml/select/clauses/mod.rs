@@ -17,7 +17,6 @@ pub struct FromTablesConfig<'a> {
 
 impl FromTablesConfig<'static> {
   /// Construct a `FromTablesConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -38,7 +37,6 @@ pub struct WithClauseConfig<'a> {
 
 impl WithClauseConfig<'static> {
   /// Construct a `WithClauseConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -52,7 +50,6 @@ impl WithClauseConfig<'static> {
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `WITH [RECURSIVE] name [(cols)] AS (query) [, ...]`
-  #[inline]
   pub fn parse_with_clause<D: DialectParser>(&mut self, config: &WithClauseConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWith));
@@ -68,7 +65,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a single CTE: `name [(col1, col2)] [AS] (query)`
-  #[inline]
   fn parse_cte<D: DialectParser>(&mut self, config: &WithClauseConfig) {
     self.builder.start_node();
     // CTE name
@@ -120,7 +116,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse optional `FROM table [JOIN ...] [, table ...]`
-  #[inline]
   pub fn parse_from_clause<D: DialectParser>(&mut self) {
     if !self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFrom) {
       return;
@@ -132,7 +127,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse comma-separated table expressions with optional `JOIN`s
-  #[inline]
   pub fn parse_from_tables<D: DialectParser>(&mut self, config: &FromTablesConfig) {
     let join_checkpoint = self.builder.checkpoint();
 
@@ -194,7 +188,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `WHERE condition`
-  #[inline]
   pub fn parse_where_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWhere));
@@ -204,7 +197,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `GROUP BY [ALL|DISTINCT] item [, item] ... [post_items]`
-  #[inline]
   pub fn parse_group_by_clause<D: DialectParser>(&mut self, post_items: &SyntaxDispatchTable) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordGroupBy));
@@ -226,7 +218,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a single `GROUP BY` item: `ROLLUP(...)`, `CUBE(...)`, `GROUPING SETS(...)`, or expression
-  #[inline]
   fn parse_group_by_item<D: DialectParser>(&mut self) {
     match self.next_significant_kind::<D>() {
       OreqlSyntaxKind::KeywordRollup => {
@@ -254,7 +245,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `HAVING condition`
-  #[inline]
   pub fn parse_having_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordHaving));
@@ -264,7 +254,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `ORDER BY expr [ASC|DESC] [NULLS FIRST|LAST] [, ...] [post_items]`
-  #[inline]
   pub fn parse_order_by_clause<D: DialectParser>(&mut self, post_items: &SyntaxDispatchTable) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -281,7 +270,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse `expr [ASC|DESC] [NULLS FIRST|LAST]`
-  #[inline]
   fn parse_order_by_item<D: DialectParser>(&mut self) {
     self.builder.start_node();
     D::parse_expression(self);
@@ -328,7 +316,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `LIMIT count [, offset] [post_modifiers]` or `LIMIT count OFFSET offset`
-  #[inline]
   pub fn parse_limit_clause<D: DialectParser>(&mut self, post_modifiers: &SyntaxDispatchTable) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLimit));
@@ -342,7 +329,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `OFFSET count [ROW|ROWS]`
-  #[inline]
   pub fn parse_offset_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOffset));
@@ -358,7 +344,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `FETCH {FIRST|NEXT} [count [PERCENT]] {ROW|ROWS} {ONLY | WITH TIES}`
-  #[inline]
   pub fn parse_fetch_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFetch));
@@ -429,7 +414,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `QUALIFY condition`
-  #[inline]
   pub fn parse_qualify_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordQualify));
@@ -439,7 +423,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `SET col = expr [, col = expr ...]`
-  #[inline]
   pub fn parse_set_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet));
@@ -449,7 +432,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse comma-separated assignments wrapped in a `SetClause` without a leading `SET` keyword
-  #[inline]
   pub(crate) fn parse_set_assignments_node<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.parse_comma_separated_expressions::<D>();
@@ -457,7 +439,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `VALUES (expr, ...) [, (expr, ...)]` or `DEFAULT VALUES`
-  #[inline]
   pub fn parse_values_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordDefault) {
@@ -474,7 +455,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `RETURNING expr [AS alias] [, ...]`
-  #[inline]
   pub fn parse_returning_clause<D: DialectParser>(&mut self, post_clauses: &SyntaxDispatchTable) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReturning));
@@ -488,7 +468,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a parenthesized comma-separated list of column references `(col1, col2, ...)`
-  #[inline]
   pub(crate) fn parse_parenthesized_column_reference_list<D: DialectParser>(&mut self) {
     self.expect::<D>(
       OreqlSyntaxKind::LParen,
@@ -507,13 +486,11 @@ impl ParserContext<'_> {
   }
 
   /// Parse a single identifier in a column list (e.g `GROUP BY`, `ORDER BY`, `PARTITION BY`)
-  #[inline]
   fn parse_column_reference_item<D: DialectParser>(&mut self) {
     D::parse_identifier(self);
   }
 
   /// [Backbone] Parse CTE `SEARCH { BREADTH | DEPTH } FIRST BY col [, ...] SET seq_col` clause
-  #[inline]
   pub fn parse_cte_search_clause<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSearch));
     self.builder.start_node();
@@ -545,7 +522,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse CTE `CYCLE col [, ...] SET mark_col [TO val DEFAULT val] USING path_col` clause
-  #[inline]
   pub fn parse_cte_cycle_clause<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCycle));
     self.builder.start_node();

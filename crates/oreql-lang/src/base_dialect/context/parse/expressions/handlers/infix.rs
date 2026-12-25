@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `operand.member` member access
-  #[inline]
   pub fn parse_dot_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::Dot));
     self.eat_next_significant_token::<D>(); // .
@@ -24,7 +23,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `operand [NOT] BETWEEN low AND high`
-  #[inline]
   pub fn parse_between_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.eat_if::<D>(OreqlSyntaxKind::KeywordNot);
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordBetween));
@@ -43,7 +41,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `operand [NOT] IN (expr1, expr2, ...)` or `operand [NOT] IN (SELECT ...)`
-  #[inline]
   pub fn parse_in_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.eat_if::<D>(OreqlSyntaxKind::KeywordNot);
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIn));
@@ -78,25 +75,21 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `operand [NOT] LIKE pattern [ESCAPE char]`
-  #[inline]
   pub fn parse_like_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_pattern_with_escape::<D>(config, OreqlSyntaxKind::LikeExpression);
   }
 
   /// [Dispatch handler] Parse `operand [NOT] ILIKE pattern [ESCAPE char]`
-  #[inline]
   pub fn parse_ilike_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_pattern_with_escape::<D>(config, OreqlSyntaxKind::IlikeExpression);
   }
 
   /// [Dispatch handler] Parse `operand [NOT] RLIKE pattern`
-  #[inline]
   pub fn parse_rlike_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_pattern_no_escape::<D>(config, OreqlSyntaxKind::RlikeExpression);
   }
 
   /// [Dispatch handler] Parse `operand [NOT] SIMILAR TO pattern [ESCAPE char]`
-  #[inline]
   pub fn parse_similar_to_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_pattern_with_escape::<D>(
       config,
@@ -105,13 +98,11 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `operand [NOT] GLOB pattern`
-  #[inline]
   pub fn parse_glob_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_pattern_no_escape::<D>(config, OreqlSyntaxKind::GlobExpression);
   }
 
   /// Parse LIKE-family pattern with optional ESCAPE
-  #[inline]
   fn parse_pattern_with_escape<D: DialectParser>(
     &mut self,
     config: &ExpressionConfig,
@@ -125,7 +116,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse LIKE-family pattern without ESCAPE
-  #[inline]
   fn parse_pattern_no_escape<D: DialectParser>(
     &mut self,
     config: &ExpressionConfig,
@@ -136,7 +126,6 @@ impl ParserContext<'_> {
   }
 
   /// Core pattern parsing: eat [NOT] keyword pattern
-  #[inline]
   fn parse_pattern_core<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.eat_if::<D>(OreqlSyntaxKind::KeywordNot);
     debug_assert!(matches!(
@@ -157,7 +146,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `operand IS [NOT] NULL | TRUE | FALSE | DISTINCT FROM expr | JSON ...`
-  #[inline]
   pub fn parse_is_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIs));
     self.eat_next_significant_token::<D>(); // IS
@@ -206,7 +194,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `operand :: type` or `operand .: type`
-  #[inline]
   pub fn parse_type_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -220,7 +207,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `operand OVERLAPS operand`
-  #[inline]
   pub fn parse_overlaps_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOverlaps));
     self.eat_next_significant_token::<D>(); // OVERLAPS

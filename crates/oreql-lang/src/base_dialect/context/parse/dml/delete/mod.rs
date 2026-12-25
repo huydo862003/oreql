@@ -12,7 +12,6 @@ pub struct DeleteConfig<'a> {
 
 impl DeleteConfig<'static> {
   /// Construct a `DeleteConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -25,14 +24,12 @@ impl DeleteConfig<'static> {
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `DELETE [modifiers] [tables] [FROM [ONLY] table ...] [USING ...] [WHERE ...] [ORDER BY ...] [LIMIT ...] [RETURNING ...]`
-  #[inline]
   pub fn parse_delete<D: DialectParser>(&mut self, config: &DeleteConfig) {
     let checkpoint = self.builder.checkpoint();
     self.parse_delete_body_at::<D>(checkpoint, config);
   }
 
   /// Parse the `DELETE ...` body starting at `checkpoint` (supporting leading `WITH` CTEs)
-  #[inline]
   pub(super) fn parse_delete_body_at<D: DialectParser>(
     &mut self,
     checkpoint: usize,
@@ -60,7 +57,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse `FROM [modifiers] table_expr [, ...]` inside a `DELETE` statement
-  #[inline]
   fn parse_delete_from_clause<D: DialectParser>(&mut self, config: &DeleteConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFrom));

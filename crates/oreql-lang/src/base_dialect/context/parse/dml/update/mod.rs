@@ -12,7 +12,6 @@ pub struct UpdateConfig<'a> {
 
 impl UpdateConfig<'static> {
   /// Construct an `UpdateConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -25,14 +24,12 @@ impl UpdateConfig<'static> {
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `UPDATE [modifiers] target SET col = expr [, ...] [FROM ...] [WHERE ...] [ORDER BY ...] [LIMIT ...] [RETURNING ...]`
-  #[inline]
   pub fn parse_update<D: DialectParser>(&mut self, config: &UpdateConfig) {
     let checkpoint = self.builder.checkpoint();
     self.parse_update_body_at::<D>(checkpoint, config);
   }
 
   /// Parse the `UPDATE ...` body starting at `checkpoint` (supporting leading `WITH` CTEs)
-  #[inline]
   pub(super) fn parse_update_body_at<D: DialectParser>(
     &mut self,
     checkpoint: usize,

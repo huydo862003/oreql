@@ -15,7 +15,6 @@ pub struct MergeConfig<'a> {
 
 impl MergeConfig<'static> {
   /// Construct a `MergeConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -29,14 +28,12 @@ impl MergeConfig<'static> {
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `MERGE [INTO] target USING source ON cond WHEN [NOT] MATCHED ... [RETURNING ...]`
-  #[inline]
   pub fn parse_merge<D: DialectParser>(&mut self, config: &MergeConfig) {
     let checkpoint = self.builder.checkpoint();
     self.parse_merge_body_at::<D>(checkpoint, config);
   }
 
   /// Parse the `MERGE ...` body starting at `checkpoint` (supporting leading `WITH` CTEs)
-  #[inline]
   pub(super) fn parse_merge_body_at<D: DialectParser>(
     &mut self,
     checkpoint: usize,
@@ -100,7 +97,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse `WHEN [NOT] MATCHED [BY TARGET|SOURCE] [AND cond] THEN <action>`
-  #[inline]
   fn parse_merge_when_clause<D: DialectParser>(&mut self, config: &MergeConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWhen));

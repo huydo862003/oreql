@@ -16,7 +16,6 @@ pub struct SelectConfig<'a> {
 
 impl SelectConfig<'static> {
   /// Construct a `SelectConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -34,7 +33,6 @@ pub struct SelectItemConfig<'a> {
 
 impl SelectItemConfig<'static> {
   /// Construct a `SelectItemConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -46,7 +44,6 @@ impl SelectItemConfig<'static> {
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `SELECT [modifiers] exprs [INTO ...] [FROM ...] [clauses...]` or `FROM`-first `FROM ... [SELECT ...] [clauses...]`
-  #[inline]
   pub fn parse_select<D: DialectParser>(&mut self, config: &SelectConfig) {
     let checkpoint = self.builder.checkpoint();
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWith) {
@@ -56,7 +53,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse the `SELECT ... [INTO ...] [FROM ...] [clauses...]` or `FROM`-first body starting at `checkpoint`
-  #[inline]
   pub(super) fn parse_select_body_at<D: DialectParser>(
     &mut self,
     checkpoint: usize,
@@ -100,7 +96,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `TABLE table_name [ORDER BY ...] [LIMIT ...] [OFFSET ...] [FETCH ...]`
-  #[inline]
   pub fn parse_table_statement<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTable));
     self.builder.start_node();
@@ -111,7 +106,6 @@ impl ParserContext<'_> {
   }
 
   /// Wrap unexpected trailing tokens inside a `SELECT` statement, stopping at set-operation / subquery / newline-statement boundaries
-  #[inline]
   fn synchronize_select_trailing_tokens<D: DialectParser>(&mut self) {
     let should_stop = |kind: OreqlSyntaxKind| {
       D::parser_config().statement_end_tokens.contains(kind)
@@ -179,7 +173,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `SELECT [DISTINCT|ALL] [TOP n] expr [AS alias], ...`
-  #[inline]
   pub fn parse_select_clause<D: DialectParser>(&mut self, clause_modifiers: &SyntaxDispatchTable) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSelect));
@@ -199,7 +192,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse a single select item: `expr [EXCEPT|EXCLUDE|REPLACE (...)] [AS alias]`
-  #[inline]
   pub fn parse_select_item<D: DialectParser>(&mut self, config: &SelectItemConfig) {
     let item_checkpoint = self.builder.checkpoint();
     let kind = self.next_significant_kind::<D>();

@@ -13,7 +13,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers, e.g `OR REPLACE`
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] post-body properties
-  #[inline]
   pub fn parse_create_type<D: DialectParser>(&mut self, as_forms: &SyntaxDispatchTable) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -86,7 +85,6 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `TYPE`, e.g `OR REPLACE`
-  #[inline]
   pub fn parse_create_type_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -95,7 +93,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `TYPE`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_type_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -104,7 +101,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-body properties for `CREATE TYPE`
-  #[inline]
   pub fn parse_create_type_post_body<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -115,7 +111,6 @@ impl ParserContext<'_> {
   /* Helpers and dispatch handlers */
 
   /// Parse `(key = expr, ...)` option list used by base type and RANGE definitions
-  #[inline]
   pub(crate) fn parse_parenthesized_key_value_options<D: DialectParser>(&mut self) {
     if self.expect::<D>(
       OreqlSyntaxKind::LParen,
@@ -142,7 +137,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ENUM ('val1', 'val2', ...)`
-  #[inline]
   pub fn parse_type_enum<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordEnum));
     self.eat_next_significant_token::<D>(); // ENUM
@@ -171,7 +165,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `RANGE (SUBTYPE = type, ...)`
-  #[inline]
   pub fn parse_type_range<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRange));
     self.eat_next_significant_token::<D>(); // RANGE
@@ -179,7 +172,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse composite type `(field_name type, ...)`
-  #[inline]
   pub fn parse_type_composite<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen));
     self.eat_next_significant_token::<D>(); // (

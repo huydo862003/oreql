@@ -6,7 +6,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `UPDATE SET ...` (wired via `merge_when_actions`)
-  #[inline]
   pub fn parse_merge_update_action<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUpdate));
     self.eat_next_significant_token::<D>(); // UPDATE
@@ -25,7 +24,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `INSERT [(cols)] VALUES (...) | DEFAULT VALUES` (wired via `merge_when_actions`)
-  #[inline]
   pub fn parse_merge_insert_action<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInsert));
     self.eat_next_significant_token::<D>(); // INSERT

@@ -14,7 +14,6 @@ impl ParserContext<'_> {
   /// - [2] postfix modifiers, e.g `BODY`, `IF NOT EXISTS`
   /// - [3] post-name properties, e.g `AUTHID CURRENT_USER`
   /// - [4] package body items via dispatch table
-  #[inline]
   pub fn parse_create_package<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -83,7 +82,6 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `PACKAGE`, e.g `OR REPLACE`
-  #[inline]
   pub fn parse_create_package_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -92,7 +90,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `PACKAGE`, e.g `BODY`, `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_package_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -101,7 +98,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties before `IS | AS`
-  #[inline]
   pub fn parse_create_package_post_name<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -110,7 +106,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `CREATE PACKAGE` body items using dispatch table until `END`
-  #[inline]
   pub fn parse_create_package_body<D: DialectParser>(&mut self, items: &SyntaxDispatchTable) {
     // Loop over package body items until END or EOF
     loop {
@@ -164,7 +159,6 @@ impl ParserContext<'_> {
   /* Dispatch handlers */
 
   /// [Dispatch handler] Parse `PROCEDURE name [(params)] [IS|AS [BEGIN ... END [name]]] [;]` inside a package
-  #[inline]
   pub fn parse_package_procedure_item<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordProcedure));
     self.parse_package_routine_item::<D>(
@@ -174,7 +168,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `FUNCTION name [(params)] [RETURN[S] type] [IS|AS [BEGIN ... END [name]]] [;]` inside a package
-  #[inline]
   pub fn parse_package_function_item<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFunction));
     self.parse_package_routine_item::<D>(

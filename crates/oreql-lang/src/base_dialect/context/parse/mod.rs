@@ -30,7 +30,6 @@ use super::ParserContext;
 
 impl ParserContext<'_> {
   /// Match the longest prefix in `trie` over significant tokens starting at `start_index`, returning `(value, matched_significant_count)`
-  #[inline]
   pub(crate) fn walk_trie_prefix_from<D: DialectParser, V: Copy>(
     &mut self,
     trie: &TrieMap<OreqlSyntaxKind, V>,
@@ -65,7 +64,6 @@ impl ParserContext<'_> {
 
   /// Consume unexpected tokens into an [`OreqlSyntaxKind::ErrorNode`] until `stop` returns `true`
   /// at delimiter depth 0 (or a statement boundary is reached), emitting `diagnostic`
-  #[inline]
   pub(crate) fn synchronize_until<D: DialectParser>(
     &mut self,
     diagnostic: OreqlDiagnosticKind,
@@ -125,7 +123,6 @@ impl ParserContext<'_> {
 
   /// Parse ranked dispatch table entries, respecting per-entry uniqueness
   /// Unique entries require strictly increasing rank, repeatable entries allow same-rank repeats
-  #[inline]
   pub fn parse_dispatch<D: DialectParser>(&mut self, table: &SyntaxDispatchTable) {
     let mut last_rank = 0u8;
 
@@ -151,7 +148,6 @@ impl ParserContext<'_> {
   /// at delimiter depth 0 (or a statement boundary is reached), without emitting an additional diagnostic
   ///
   /// Use this after emitting a specific diagnostic (such as `ExpectedOneOf`) to avoid duplicate errors
-  #[inline]
   pub(crate) fn consume_error_tokens_until<D: DialectParser>(
     &mut self,
     mut stop: impl FnMut(OreqlSyntaxKind) -> bool,
@@ -205,7 +201,6 @@ impl ParserContext<'_> {
   // Shared comma-separated list parsing helpers
 
   /// Parse a comma-separated list of expressions: `expr, expr, ...`
-  #[inline]
   pub fn parse_comma_separated_expressions<D: DialectParser>(&mut self) {
     D::parse_expression(self);
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
@@ -214,7 +209,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a comma-separated list of identifiers: `name, name, ...`
-  #[inline]
   pub fn parse_comma_separated_identifiers<D: DialectParser>(&mut self) {
     D::parse_identifier(self);
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
@@ -223,7 +217,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a comma-separated list of table references: `table, table, ...`
-  #[inline]
   pub fn parse_comma_separated_table_references<D: DialectParser>(&mut self) {
     D::parse_name_reference(self);
     while self.eat_if::<D>(OreqlSyntaxKind::Comma) {
@@ -232,7 +225,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a parenthesized comma-separated expression list: `(expr, expr, ...)` with item-level recovery
-  #[inline]
   pub fn parse_parenthesized_expression_list<D: DialectParser>(&mut self) {
     if !self.expect::<D>(
       OreqlSyntaxKind::LParen,
@@ -274,7 +266,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a parenthesized comma-separated identifier list: `(name, name, ...)` with item-level recovery
-  #[inline]
   pub fn parse_parenthesized_identifier_list<D: DialectParser>(&mut self) {
     if !self.expect::<D>(
       OreqlSyntaxKind::LParen,

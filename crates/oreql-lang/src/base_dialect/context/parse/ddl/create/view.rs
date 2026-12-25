@@ -13,7 +13,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers, e.g `OR REPLACE`, `TEMP`, `MATERIALIZED`
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] post-body properties, e.g `WITH CHECK OPTION`
-  #[inline]
   pub fn parse_create_view<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -104,7 +103,6 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `VIEW`, e.g `OR REPLACE`, `TEMP`
-  #[inline]
   pub fn parse_create_view_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -113,7 +111,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `VIEW`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_view_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -122,7 +119,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name / pre-`AS` properties for `CREATE VIEW`, e.g `WITH (...)`, `OPTIONS (...)`, `COMMENT '...'`
-  #[inline]
   pub fn parse_create_view_post_name<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -131,7 +127,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-body properties after the query, e.g `WITH CHECK OPTION`
-  #[inline]
   pub fn parse_create_view_post_body<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -140,7 +135,6 @@ impl ParserContext<'_> {
   }
 
   /// Synchronize past unexpected tokens inside `CREATE VIEW (...)` column list until `,` or `)`
-  #[inline]
   fn synchronize_view_column_item<D: DialectParser>(&mut self) {
     self.synchronize_until::<D>(
       OreqlDiagnosticKind::UnexpectedToken,

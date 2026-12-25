@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `ALTER DOMAIN name action` using `alter_domain_actions` dispatch table
-  #[inline]
   pub fn parse_alter_domain<D: DialectParser>(&mut self, actions: &SyntaxDispatchTable) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDomain));
     self.eat_next_significant_token::<D>(); // DOMAIN
@@ -20,7 +19,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `SET DEFAULT <expr>` for ALTER DOMAIN
-  #[inline]
   pub(crate) fn parse_alter_domain_set_default<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet));
     self.builder.start_node();
@@ -38,7 +36,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP DEFAULT` for ALTER DOMAIN
-  #[inline]
   pub(crate) fn parse_alter_domain_drop_default<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();
@@ -55,7 +52,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `SET NOT NULL` for ALTER DOMAIN
-  #[inline]
   pub(crate) fn parse_alter_domain_set_not_null<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet));
     self.builder.start_node();
@@ -68,7 +64,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP NOT NULL` for ALTER DOMAIN
-  #[inline]
   pub(crate) fn parse_alter_domain_drop_not_null<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();
@@ -81,7 +76,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `ADD CONSTRAINT [name] CHECK (expr)` for ALTER DOMAIN (ISO SQL)
-  #[inline]
   pub(crate) fn parse_alter_domain_add_constraint<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAdd));
     self.builder.start_node();
@@ -102,7 +96,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP CONSTRAINT [IF EXISTS] name [CASCADE|RESTRICT]` for ALTER DOMAIN
-  #[inline]
   pub(crate) fn parse_alter_domain_drop_constraint<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();

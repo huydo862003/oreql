@@ -9,7 +9,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `SET [1] { special_form | variable { = | := | TO } value [, ...] }`
   ///
   /// - [1] prefix modifiers, e.g `SESSION`, `LOCAL`, `GLOBAL`
-  #[inline]
   pub fn parse_set_statement<D: DialectParser>(&mut self, config: &SetConfig<'_>) {
     self.builder.start_node();
     // Consume leading `SET` keyword
@@ -58,7 +57,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse prefix modifiers after `SET`, e.g `SESSION`, `LOCAL`, `GLOBAL`
-  #[inline]
   pub fn parse_set_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
@@ -66,7 +64,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `USE [1] target`
   ///
   /// - [1] optional object kind, e.g `DATABASE`, `SCHEMA`, `WAREHOUSE`, `ROLE`
-  #[inline]
   pub fn parse_use_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume leading `USE` keyword
@@ -79,7 +76,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse optional object kind after `USE`, e.g `DATABASE`, `SCHEMA`
-  #[inline]
   pub fn parse_use_prefix_modifier<D: DialectParser>(
     &mut self,
     object_kinds: &SyntaxDispatchTable,
@@ -90,7 +86,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `DESCRIBE [1] target` or `DESC [1] target`
   ///
   /// - [1] options and object kinds, e.g `EXTENDED`, `FORMATTED`, `TABLE`, `VIEW`, `SCHEMA`, `DATABASE`
-  #[inline]
   pub fn parse_describe_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `DESCRIBE` or `DESC` keyword
@@ -106,7 +101,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse options/object kinds after `DESCRIBE`/`DESC`
-  #[inline]
   pub fn parse_describe_prefix_modifier<D: DialectParser>(
     &mut self,
     options: &SyntaxDispatchTable,
@@ -115,7 +109,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `CALL procedure(args)`
-  #[inline]
   pub fn parse_call_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `CALL` keyword and procedure reference
@@ -130,7 +123,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `SAVEPOINT name`
-  #[inline]
   pub fn parse_savepoint_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSavepoint));
@@ -142,7 +134,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `RELEASE [SAVEPOINT] name`
-  #[inline]
   pub fn parse_release_savepoint_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRelease));
@@ -155,7 +146,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `LISTEN channel`
-  #[inline]
   pub fn parse_listen_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordListen));
@@ -165,7 +155,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `NOTIFY channel [, 'payload']`
-  #[inline]
   pub fn parse_notify_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordNotify));
@@ -178,7 +167,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `OPEN cursor_name` - ISO SQL cursor management (F431)
-  #[inline]
   pub fn parse_open_cursor_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOpen));
@@ -188,7 +176,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `CLOSE cursor_name` - ISO SQL cursor management (F431)
-  #[inline]
   pub fn parse_close_cursor_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordClose));
@@ -200,7 +187,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `SET CONSTRAINTS { ALL | name [, ...] } { DEFERRED | IMMEDIATE }`
   ///
   /// ISO SQL E141: deferred constraint checking
-  #[inline]
   pub fn parse_set_constraints<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConstraints));
     self.eat_next_significant_token::<D>(); // CONSTRAINTS
@@ -227,7 +213,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `SET TIME ZONE { zone_value | LOCAL }`
   ///
   /// ISO SQL session context value function
-  #[inline]
   pub fn parse_set_time_zone<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTime));
     self.eat_next_significant_token::<D>(); // TIME
@@ -242,7 +227,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `SET SCHEMA schema_name`
   ///
   /// ISO SQL session context statement
-  #[inline]
   pub fn parse_set_schema<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSchema));
     self.eat_next_significant_token::<D>(); // SCHEMA
@@ -254,7 +238,6 @@ impl ParserContext<'_> {
   ///
   /// ISO SQL F111: isolation levels (READ UNCOMMITTED/READ COMMITTED/REPEATABLE READ/SERIALIZABLE)
   /// and access mode (READ WRITE/READ ONLY). Tokens consumed as identifiers in base dialect
-  #[inline]
   pub fn parse_set_transaction_isolation<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTransaction));
     self.eat_next_significant_token::<D>(); // TRANSACTION
@@ -282,7 +265,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `PREPARE name AS statement` - ISO SQL dynamic SQL
-  #[inline]
   pub fn parse_prepare_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPrepare));
@@ -294,7 +276,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `DEALLOCATE [PREPARE] name` - ISO SQL dynamic SQL
-  #[inline]
   pub fn parse_deallocate_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDeallocate));
@@ -307,7 +288,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `CONNECT TO server [AS connection] [USER user]` - ISO SQL F731
-  #[inline]
   pub fn parse_connect_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConnect));
@@ -325,7 +305,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `DISCONNECT [connection | ALL | CURRENT | DEFAULT]` - ISO SQL F731
-  #[inline]
   pub fn parse_disconnect_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDisconnect));
@@ -346,7 +325,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `GET [CURRENT | STACKED] DIAGNOSTICS item [, ...]` - ISO SQL
-  #[inline]
   pub fn parse_get_diagnostics_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // consume GET
@@ -369,7 +347,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse SET CATALOG catalog_name - ISO SQL
-  #[inline]
   pub fn parse_set_catalog<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCatalog));
     self.eat_next_significant_token::<D>(); // CATALOG
@@ -378,7 +355,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse SET SESSION CHARACTERISTICS AS TRANSACTION ... - ISO SQL
-  #[inline]
   pub fn parse_set_session_characteristics<D: DialectParser>(&mut self) {
     // SESSION already consumed by prefix modifier dispatch
     // Now at CHARACTERISTICS
@@ -406,7 +382,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse SET SESSION AUTHORIZATION user_value - ISO SQL
-  #[inline]
   pub fn parse_set_session_authorization<D: DialectParser>(&mut self) {
     // SESSION already consumed by prefix modifier dispatch
     // Now at AUTHORIZATION
@@ -416,7 +391,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `SET NAMES charset_name [COLLATE collation_name]` - ISO SQL E021 / MySQL extension
-  #[inline]
   pub fn parse_set_names<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordNames));
     self.eat_next_significant_token::<D>(); // NAMES
@@ -429,7 +403,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `SET PATH path_specification` - ISO SQL session path
-  #[inline]
   pub fn parse_set_path<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPath));
     self.eat_next_significant_token::<D>(); // PATH
@@ -438,7 +411,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `SET ROLE { role_name | NONE | ALL [EXCEPT role_name [, ...]] }` - ISO SQL
-  #[inline]
   pub fn parse_set_role<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRole));
     self.eat_next_significant_token::<D>(); // ROLE
@@ -448,7 +420,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `SET CONNECTION connection_name` - ISO SQL F731
-  #[inline]
   pub fn parse_set_connection<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConnection));
     self.eat_next_significant_token::<D>(); // CONNECTION
@@ -457,7 +428,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `RETURN [expr]` - ISO SQL routine return statement
-  #[inline]
   pub fn parse_return_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReturn));
@@ -477,7 +447,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `SIGNAL condition_name [SET item = value [, ...]]` - ISO SQL condition handling
-  #[inline]
   pub fn parse_signal_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSignal));
@@ -499,7 +468,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `RESIGNAL [condition_name] [SET item = value [, ...]]` - ISO SQL condition handling
-  #[inline]
   pub fn parse_resignal_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordResignal));
@@ -525,7 +493,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `DECLARE name [AS] data_type [DEFAULT expr | = expr]` or `DECLARE name CURSOR [FOR query]`
-  #[inline]
   pub fn parse_declare_statement<D: DialectParser>(&mut self) {
     // Peek at the second significant token to detect DECLARE {action} HANDLER FOR ... form
     // The handler action word (CONTINUE/EXIT/UNDO) tokenizes as an identifier, then HANDLER is a keyword
@@ -608,7 +575,6 @@ pub struct SetConfig<'a> {
 
 impl SetConfig<'static> {
   /// Construct a `SetConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {

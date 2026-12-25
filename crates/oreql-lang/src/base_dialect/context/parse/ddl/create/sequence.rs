@@ -13,7 +13,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers, e.g `OR REPLACE`, `TEMP`, `TEMPORARY`, `UNLOGGED`
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] sequence properties, e.g `AS BIGINT`, `START WITH 1`, `CACHE 20`
-  #[inline]
   pub fn parse_create_sequence<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -45,7 +44,6 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `SEQUENCE`, e.g `OR REPLACE`, `TEMP`, `UNLOGGED`
-  #[inline]
   pub fn parse_create_sequence_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -54,7 +52,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `SEQUENCE`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_sequence_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -63,7 +60,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse sequence properties, e.g `AS BIGINT`, `START WITH 1`, `CACHE 20`
-  #[inline]
   pub fn parse_create_sequence_properties<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -74,7 +70,6 @@ impl ParserContext<'_> {
   /* Dispatch handlers */
 
   /// [Dispatch handler] `AS data_type`
-  #[inline]
   pub(crate) fn parse_sequence_as_type<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAs));
     self.eat_next_significant_token::<D>(); // AS
@@ -82,7 +77,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `START WITH [=] n`
-  #[inline]
   pub(crate) fn parse_sequence_start_with<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordStartWith));
     self.eat_next_significant_token::<D>(); // START WITH (compound keyword)
@@ -91,7 +85,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `CACHE n`
-  #[inline]
   pub(crate) fn parse_sequence_cache<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCache));
     self.eat_next_significant_token::<D>(); // CACHE
@@ -99,7 +92,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `NO <option>` (e.g `NO MINVALUE`, `NO MAXVALUE`, `NO CYCLE`)
-  #[inline]
   pub(crate) fn parse_sequence_no_option<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordNo));
     self.eat_next_significant_token::<D>(); // NO
@@ -124,7 +116,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `INCREMENT [BY | =] n`
-  #[inline]
   pub(crate) fn parse_sequence_increment<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIncrement));
     self.eat_next_significant_token::<D>(); // INCREMENT
@@ -135,7 +126,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `MINVALUE n`
-  #[inline]
   pub(crate) fn parse_sequence_minvalue<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordMinvalue));
     self.eat_next_significant_token::<D>(); // MINVALUE
@@ -143,7 +133,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `MAXVALUE n`
-  #[inline]
   pub(crate) fn parse_sequence_maxvalue<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordMaxvalue));
     self.eat_next_significant_token::<D>(); // MAXVALUE
@@ -151,14 +140,12 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `CYCLE`
-  #[inline]
   pub(crate) fn parse_sequence_cycle<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCycle));
     self.eat_next_significant_token::<D>(); // CYCLE
   }
 
   /// [Dispatch handler] `OWNED BY col_reference`
-  #[inline]
   pub(crate) fn parse_sequence_owned_by<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOwned));
     self.eat_next_significant_token::<D>(); // OWNED

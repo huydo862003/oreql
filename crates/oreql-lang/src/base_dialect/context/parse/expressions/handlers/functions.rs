@@ -8,7 +8,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `CONVERT(expr, type)` or `CONVERT(expr USING charset)`
-  #[inline]
   pub fn parse_convert_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConvert));
     self.builder.start_node();
@@ -41,7 +40,6 @@ impl ParserContext<'_> {
   /* Full-text search */
 
   /// [Dispatch handler] Parse `MATCH(col, ...) AGAINST('text' [IN BOOLEAN MODE | ...])`
-  #[inline]
   pub fn parse_match_against_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordMatch));
@@ -84,7 +82,6 @@ impl ParserContext<'_> {
   /* Standard SQL special-form functions */
 
   /// [Dispatch handler] Parse `EXTRACT(field FROM expr)` or `EXTRACT(field, expr)`
-  #[inline]
   pub fn parse_extract_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordExtract));
     self.builder.start_node();
@@ -116,7 +113,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `TRIM([LEADING|TRAILING|BOTH] [chars FROM] str)` or `TRIM(str, chars)`
-  #[inline]
   pub fn parse_trim_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTrim));
     self.builder.start_node();
@@ -157,7 +153,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `SUBSTRING(str FROM start [FOR len])` or `SUBSTRING(str, start, len)`
-  #[inline]
   pub fn parse_substring_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -192,7 +187,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `POSITION(substr IN str)` or `POSITION(substr, str)`
-  #[inline]
   pub fn parse_position_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPosition));
     self.builder.start_node();
@@ -227,7 +221,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `OVERLAY(str PLACING repl FROM pos [FOR len])`
-  #[inline]
   pub fn parse_overlay_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOverlay));
     self.builder.start_node();
@@ -275,7 +268,6 @@ impl ParserContext<'_> {
   /* ISO SQL T821 JSON functions */
 
   /// [Dispatch handler] Parse `JSON_VALUE(doc, path [RETURNING type] [... ON EMPTY] [... ON ERROR])` - ISO SQL T821
-  #[inline]
   pub fn parse_json_value_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonValue));
     self.builder.start_node();
@@ -305,7 +297,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `JSON_QUERY(doc, path [RETURNING type] [WITH|WITHOUT ARRAY WRAPPER] [... ON EMPTY] [... ON ERROR])` - ISO SQL T821
-  #[inline]
   pub fn parse_json_query_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonQuery));
     self.builder.start_node();
@@ -334,7 +325,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `JSON_EXISTS(doc, path [ON ERROR TRUE|FALSE|UNKNOWN])` - ISO SQL T821
-  #[inline]
   pub fn parse_json_exists_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonExists));
     self.builder.start_node();
@@ -363,7 +353,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `JSON_ARRAY([val, ...] [NULL|ABSENT ON NULL] [RETURNING type])` - ISO SQL T821
-  #[inline]
   pub fn parse_json_array_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonArray));
     self.builder.start_node();
@@ -407,7 +396,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `JSON_OBJECT([key: val, ...] [NULL|ABSENT ON NULL] [WITH|WITHOUT UNIQUE] [RETURNING type])` - ISO SQL T821
-  #[inline]
   pub fn parse_json_object_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonObject));
     self.builder.start_node();
@@ -453,7 +441,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `JSON_ARRAYAGG(expr [ORDER BY ...] [NULL|ABSENT ON NULL] [RETURNING type])` - ISO SQL T821
-  #[inline]
   pub fn parse_json_arrayagg_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonArrayagg));
     self.builder.start_node();
@@ -480,7 +467,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `JSON_OBJECTAGG(key: val [NULL|ABSENT ON NULL] [WITH|WITHOUT UNIQUE] [RETURNING type])` - ISO SQL T821
-  #[inline]
   pub fn parse_json_objectagg_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonObjectagg));
     self.builder.start_node();
@@ -509,7 +495,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `NEXT VALUE FOR seq_name [OVER (ORDER BY ...)]` - ISO SQL F402
-  #[inline]
   pub fn parse_next_value_for_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordNext));
     self.builder.start_node();
@@ -664,7 +649,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `GRAPH TABLE (graph_name MATCH path_pattern [WHERE cond] COLUMNS (...))` - ISO SQL:2023 PGQ Part 16
-  #[inline]
   pub fn parse_graph_table_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordGraph));
     self.builder.start_node();
@@ -740,7 +724,6 @@ impl ParserContext<'_> {
 
   /// [Dispatch handler] Parse `UNIQUE (subquery)` - ISO SQL F291 uniqueness predicate
   /// Returns true if the subquery produces no duplicate rows
-  #[inline]
   pub fn parse_unique_predicate<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUnique));
     self.builder.start_node();
@@ -758,7 +741,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `NORMALIZE(string [, NFC|NFD|NFKC|NFKD])` - ISO SQL T011
-  #[inline]
   pub fn parse_normalize_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordNormalize));
     self.builder.start_node();
@@ -784,7 +766,6 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse JSON data type constructor - ISO SQL T801/T802
   ///
   /// Syntax: JSON(string_expr [FORMAT JSON] [WITH UNIQUE KEYS])
-  #[inline]
   pub fn parse_json_constructor_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJson));
     self.builder.start_node();

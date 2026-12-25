@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `LOCK [TABLE] name [, ...] [IN mode MODE] [NOWAIT]`
-  #[inline]
   pub fn parse_lock_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `LOCK`, optional `TABLE`, and comma-separated target tables
@@ -21,13 +20,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name clauses for LOCK
-  #[inline]
   pub fn parse_lock_post_name<D: DialectParser>(&mut self, clauses: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(clauses);
   }
 
   /// [Dispatch handler] Parse `IN {ACCESS SHARE|ROW SHARE|...} MODE` lock mode clause
-  #[inline]
   pub(crate) fn parse_lock_mode_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIn));
@@ -53,7 +50,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `ANALYZE [prefix_modifiers] [table [, ...]] [post_table]`
-  #[inline]
   pub fn parse_analyze_statement<D: DialectParser>(&mut self, config: &AnalyzeConfig<'_>) {
     self.builder.start_node();
     // Consume `ANALYZE` and dispatch leading options
@@ -69,13 +65,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-table properties for `ANALYZE`, e.g `COMPUTE STATISTICS`
-  #[inline]
   pub fn parse_analyze_post_table<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse `VACUUM [prefix_modifiers] [table [, ...]] [post_table]`
-  #[inline]
   pub fn parse_vacuum_statement<D: DialectParser>(&mut self, config: &VacuumConfig<'_>) {
     self.builder.start_node();
     // Consume `VACUUM` and dispatch leading options
@@ -91,13 +85,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-table properties for `VACUUM`, e.g `INTO 'file'`, `RETAIN ...`
-  #[inline]
   pub fn parse_vacuum_post_table<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse `PRAGMA [prefix_modifiers] [name [= value | (value)]]`
-  #[inline]
   pub fn parse_pragma_statement<D: DialectParser>(&mut self, config: &PragmaConfig<'_>) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPragma));
@@ -113,7 +105,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] postfix modifiers, e.g `CONCURRENTLY`
   /// - [2] post-name properties, e.g `WITH DATA`, `WITH NO DATA`
-  #[inline]
   pub fn parse_refresh_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `REFRESH`, optional `MATERIALIZED`, and optional `VIEW|TABLE`
@@ -134,7 +125,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers for `REFRESH`, e.g `CONCURRENTLY`
-  #[inline]
   pub fn parse_refresh_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -143,7 +133,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for `REFRESH`, e.g `WITH DATA`, `WITH NO DATA`
-  #[inline]
   pub fn parse_refresh_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
@@ -152,7 +141,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] prefix modifiers, e.g `LAZY`
   /// - [2] post-name properties, e.g `OPTIONS (...)`
-  #[inline]
   pub fn parse_cache_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `CACHE`, prefix modifiers, and optional `TABLE`
@@ -170,19 +158,16 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse prefix modifiers for `CACHE`, e.g `LAZY`
-  #[inline]
   pub fn parse_cache_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties for `CACHE`, e.g `OPTIONS (...)`
-  #[inline]
   pub fn parse_cache_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse `UNCACHE [TABLE] [IF EXISTS] name`
-  #[inline]
   pub fn parse_uncache_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `UNCACHE`, optional `TABLE`, and optional `IF EXISTS`
@@ -201,7 +186,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `KILL [prefix_modifiers] [expr | WHERE condition]`
-  #[inline]
   pub fn parse_kill_statement<D: DialectParser>(&mut self, config: &KillConfig<'_>) {
     self.builder.start_node();
     // Consume `KILL` and dispatch leading options
@@ -225,7 +209,6 @@ pub struct AnalyzeConfig<'a> {
 
 impl AnalyzeConfig<'static> {
   /// Construct an `AnalyzeConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -241,7 +224,6 @@ pub struct VacuumConfig<'a> {
 
 impl VacuumConfig<'static> {
   /// Construct a `VacuumConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -257,7 +239,6 @@ pub struct PragmaConfig<'a> {
 
 impl PragmaConfig<'static> {
   /// Construct a `PragmaConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -273,7 +254,6 @@ pub struct KillConfig<'a> {
 
 impl KillConfig<'static> {
   /// Construct a `KillConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {

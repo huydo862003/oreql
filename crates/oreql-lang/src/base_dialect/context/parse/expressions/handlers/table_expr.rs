@@ -14,7 +14,6 @@ pub struct TableExpressionConfig<'a> {
 
 impl TableExpressionConfig<'static> {
   /// Construct a `TableExpressionConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -27,7 +26,6 @@ impl TableExpressionConfig<'static> {
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `LATERAL (query)` or `LATERAL <prefix|expr>` (wired via `table_expression_prefixes`)
-  #[inline]
   pub fn parse_lateral_table_expression<D: DialectParser>(
     &mut self,
     prefixes: &SyntaxDispatchTable,
@@ -59,7 +57,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `UNNEST(expr)` (wired via `table_expression_prefixes`)
-  #[inline]
   pub fn parse_unnest_table_expression<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUnnest));
@@ -79,7 +76,6 @@ impl ParserContext<'_> {
   /* Table expression postfixes */
 
   /// [Dispatch handler] Parse `TABLESAMPLE [method] (expr [PERCENT|ROWS])` (wired via `table_expression_postfixes`)
-  #[inline]
   pub fn parse_table_sample_postfix<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTableSample));
     self.builder.start_node();
@@ -112,7 +108,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `REPEATABLE (seed)` after `TABLESAMPLE (...)` (wired via `table_sample_post_clauses`)
-  #[inline]
   pub fn parse_table_sample_repeatable_clause<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRepeatable));
     self.eat_next_significant_token::<D>(); // REPEATABLE
@@ -130,7 +125,6 @@ impl ParserContext<'_> {
   /* Pivot and unpivot */
 
   /// [Dispatch handler] Parse `PIVOT (agg FOR col IN (...))` (wired via `table_expression_postfixes`)
-  #[inline]
   pub fn parse_pivot_postfix<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPivot));
     self.parse_pivot_or_unpivot_body::<D>(
@@ -140,7 +134,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `UNPIVOT (val FOR col IN (...))` (wired via `table_expression_postfixes`)
-  #[inline]
   pub fn parse_unpivot_postfix<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUnpivot));
     self.parse_pivot_or_unpivot_body::<D>(
@@ -150,7 +143,6 @@ impl ParserContext<'_> {
   }
 
   /// Shared body parser for `PIVOT (...)` and `UNPIVOT (...)`
-  #[inline]
   fn parse_pivot_or_unpivot_body<D: DialectParser>(
     &mut self,
     clause_kind: OreqlSyntaxKind,
@@ -179,7 +171,6 @@ impl ParserContext<'_> {
   /* ISO SQL temporal table queries */
 
   /// [Dispatch handler] Parse `FOR SYSTEM_TIME {AS OF expr | FROM e1 TO e2 | BETWEEN e1 AND e2 | ALL}` - ISO SQL T002/T003/T004
-  #[inline]
   pub fn parse_for_system_time_clause<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFor));
     self.builder.start_node();
@@ -232,7 +223,6 @@ impl ParserContext<'_> {
   /* JSON table */
 
   /// [Dispatch handler] Parse `JSON_TABLE(doc_expr, path_expr [ON EMPTY|ERROR]* COLUMNS (col DataType [PATH path] ...))`
-  #[inline]
   pub fn parse_json_table<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordJsonTable));

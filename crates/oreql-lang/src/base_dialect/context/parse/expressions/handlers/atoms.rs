@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `CASE [operand] WHEN cond THEN result ... [ELSE default] END`
-  #[inline]
   pub fn parse_case_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCase));
@@ -65,7 +64,6 @@ impl ParserContext<'_> {
   /* Cast expressions */
 
   /// [Dispatch handler] Parse `TRY_CAST(expr AS type [FORMAT fmt])` or `SAFE_CAST(expr AS type [FORMAT fmt])`
-  #[inline]
   pub fn parse_try_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -101,7 +99,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `CAST(expr AS type [FORMAT fmt])`
-  #[inline]
   pub fn parse_cast_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCast));
     self.builder.start_node();
@@ -136,7 +133,6 @@ impl ParserContext<'_> {
   /* Subquery expressions */
 
   /// [Dispatch handler] Parse `EXISTS (SELECT ...)`
-  #[inline]
   pub fn parse_exists_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordExists));
@@ -146,7 +142,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ANY|SOME|ALL (SELECT ...)`
-  #[inline]
   pub fn parse_quantified_expression<D: DialectParser>(
     &mut self,
     _config: &ExpressionConfig,
@@ -163,7 +158,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse `(SELECT ...)` as a SubqueryExpression or fall back to a regular expression
-  #[inline]
   fn parse_parenthesized_subquery_or_expression<D: DialectParser>(&mut self) {
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen) {
       let after_paren = self.get_token_index_of_nth_significant::<D>(1);
@@ -191,7 +185,6 @@ impl ParserContext<'_> {
   /* Literal expressions */
 
   /// [Dispatch handler] Parse `INTERVAL 'value' unit` or `INTERVAL value unit`
-  #[inline]
   pub fn parse_interval_literal<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInterval));
@@ -209,7 +202,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `DATE|TIME|TIMESTAMP 'string'` or `DATE|TIME|TIMESTAMP(args)` as function call
-  #[inline]
   pub fn parse_typed_literal<D: DialectParser>(
     &mut self,
     _config: &ExpressionConfig,
@@ -250,7 +242,6 @@ impl ParserContext<'_> {
   /* Collection and composite expressions */
 
   /// [Dispatch handler] Parse `ROW(expr1, expr2, ...)`
-  #[inline]
   pub fn parse_row_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRow));
@@ -260,7 +251,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ARRAY[expr1, expr2, ...]` or `ARRAY(subquery)`
-  #[inline]
   pub fn parse_array_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -292,7 +282,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `MAP { k: v, ... }` or `MAP(k, v, ...)`
-  #[inline]
   pub fn parse_map_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordMap));
@@ -321,7 +310,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `STRUCT(expr1 AS name1, ...)` or `STRUCT<type>(values)`
-  #[inline]
   pub fn parse_struct_expression<D: DialectParser>(&mut self, _config: &ExpressionConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordStruct));

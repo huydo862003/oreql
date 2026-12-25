@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] `ADD [COLUMN] [IF NOT EXISTS] name type [constraints]`
-  #[inline]
   pub(crate) fn parse_alter_table_add_column<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAdd));
     self.builder.start_node();
@@ -25,7 +24,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `ADD PERIOD FOR SYSTEM_TIME (begin_col, end_col)` - ISO SQL T151
-  #[inline]
   pub(crate) fn parse_alter_table_add_period<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAdd));
     self.builder.start_node();
@@ -38,7 +36,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `ADD CONSTRAINT name <constraint_body>`
-  #[inline]
   pub(crate) fn parse_alter_table_add_constraint<D: DialectParser>(
     &mut self,
     table_constraints: &SyntaxDispatchTable,
@@ -90,7 +87,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP [COLUMN] [IF EXISTS] name [CASCADE|RESTRICT]`
-  #[inline]
   pub(crate) fn parse_alter_table_drop_column<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();
@@ -113,7 +109,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP CONSTRAINT [IF EXISTS] name [CASCADE|RESTRICT]`
-  #[inline]
   pub(crate) fn parse_alter_table_drop_constraint<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();
@@ -137,7 +132,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `ALTER [COLUMN] name <action>`
-  #[inline]
   pub(crate) fn parse_alter_table_alter_column<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -155,7 +149,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse ALTER COLUMN actions using dispatch table
-  #[inline]
   pub fn parse_alter_column_action<D: DialectParser>(&mut self, actions: &SyntaxDispatchTable) {
     if let Some((entry, matched_count)) = actions.match_prefix::<D>(self) {
       if let Some(parse_fn) = entry.parse_fn {
@@ -181,7 +174,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse bare `ALTER COLUMN col data_type [COLLATE ...] [NULL | NOT NULL]` (T-SQL)
-  #[inline]
   pub fn parse_alter_column_bare_type<D: DialectParser>(&mut self) {
     D::parse_data_type(self);
     if self.eat_if::<D>(OreqlSyntaxKind::KeywordCollate) {
@@ -198,7 +190,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `SET DEFAULT expr`
-  #[inline]
   pub(crate) fn parse_alter_column_set_default<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet));
     self.builder.start_node();
@@ -212,7 +203,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP DEFAULT`
-  #[inline]
   pub(crate) fn parse_alter_column_drop_default<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();
@@ -225,7 +215,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `SET NOT NULL`
-  #[inline]
   pub(crate) fn parse_alter_column_set_not_null<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet));
     self.builder.start_node();
@@ -244,7 +233,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP NOT NULL`
-  #[inline]
   pub(crate) fn parse_alter_column_drop_not_null<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();
@@ -263,7 +251,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `SET GENERATED {ALWAYS | BY DEFAULT}` - ISO SQL F386 set identity generation type
-  #[inline]
   pub(crate) fn parse_alter_column_set_generated<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet));
     self.builder.start_node();
@@ -282,7 +269,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP IDENTITY` - ISO SQL F384 drop identity property
-  #[inline]
   pub(crate) fn parse_alter_column_drop_identity<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();
@@ -294,7 +280,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DROP EXPRESSION` - ISO SQL F385 drop generated expression
-  #[inline]
   pub(crate) fn parse_alter_column_drop_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDrop));
     self.builder.start_node();
@@ -306,7 +291,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `[SET DATA] TYPE type [USING expr]`
-  #[inline]
   pub(crate) fn parse_alter_column_type<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Eat SET DATA TYPE or just TYPE
@@ -331,7 +315,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `RENAME [TO|AS] name`
-  #[inline]
   pub(crate) fn parse_alter_table_rename<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRename));
     self.builder.start_node();
@@ -347,7 +330,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `RENAME COLUMN old TO new`
-  #[inline]
   pub(crate) fn parse_alter_table_rename_column<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRename));
     self.builder.start_node();
@@ -366,7 +348,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `SET (property = value, ...)` or `SET SCHEMA name` / `SET TABLESPACE name` etc
-  #[inline]
   pub(crate) fn parse_alter_table_set<D: DialectParser>(
     &mut self,
     set_options: &SyntaxDispatchTable,
@@ -414,7 +395,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `SET SCHEMA name` / `SET TABLESPACE name` - called after SET already eaten
-  #[inline]
   pub(crate) fn parse_alter_table_set_ident<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -425,7 +405,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Full `SET SCHEMA name` from alter_object_actions (eats SET + SCHEMA + ident)
-  #[inline]
   pub(crate) fn parse_alter_set_schema<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet));
     self.builder.start_node();
@@ -438,7 +417,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Full `SET TABLESPACE name` from alter_table_actions
-  #[inline]
   pub(crate) fn parse_alter_set_tablespace<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSet));
     self.builder.start_node();
@@ -451,7 +429,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Full `OWNER TO name` from alter_object_actions or alter_table_actions
-  #[inline]
   pub(crate) fn parse_alter_owner_to<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOwner));
     self.builder.start_node();
@@ -464,7 +441,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `ENABLE TRIGGER name` clause
-  #[inline]
   pub(crate) fn parse_alter_enable_trigger<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordEnable));
     self.builder.start_node();
@@ -477,7 +453,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DISABLE TRIGGER name` clause
-  #[inline]
   pub(crate) fn parse_alter_disable_trigger<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDisable));
     self.builder.start_node();
@@ -490,7 +465,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `COMPILE` clause for Oracle ALTER FUNCTION/PROCEDURE/TRIGGER
-  #[inline]
   pub(crate) fn parse_alter_compile<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCompile));
     self.builder.start_node();
@@ -501,7 +475,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `ENABLE [NOVALIDATE]` clause for Oracle ALTER TRIGGER
-  #[inline]
   pub(crate) fn parse_alter_enable<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordEnable));
     self.builder.start_node();
@@ -511,7 +484,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DISABLE` clause for Oracle ALTER TRIGGER
-  #[inline]
   pub(crate) fn parse_alter_disable<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDisable));
     self.builder.start_node();
@@ -522,7 +494,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `ENABLE KEYS` clause (MySQL)
-  #[inline]
   pub(crate) fn parse_alter_enable_keys<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordEnable));
     self.builder.start_node();
@@ -534,7 +505,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `DISABLE KEYS` clause (MySQL)
-  #[inline]
   pub(crate) fn parse_alter_disable_keys<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDisable));
     self.builder.start_node();
@@ -546,7 +516,6 @@ impl ParserContext<'_> {
   }
 
   /// Consume bad tokens within an `ALTER TABLE` action until `,` or the next action keyword without emitting a duplicate diagnostic
-  #[inline]
   fn consume_alter_action_error<D: DialectParser>(&mut self) {
     self.consume_error_tokens_until::<D>(|kind| {
       matches!(
@@ -562,7 +531,6 @@ impl ParserContext<'_> {
   }
 
   /// Synchronize past unexpected tokens to the next ALTER TABLE action separator/keyword or statement end
-  #[inline]
   fn synchronize_alter_to_next_action<D: DialectParser>(&mut self) {
     if matches!(
       self.next_significant_kind::<D>(),
@@ -595,7 +563,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `RENAME CONSTRAINT old TO new` - supported by Postgres, Oracle, and others
-  #[inline]
   pub(crate) fn parse_alter_table_rename_constraint<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRename));
     self.builder.start_node();
@@ -610,7 +577,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `VALIDATE CONSTRAINT name` - supported by Postgres, Oracle, and others
-  #[inline]
   pub(crate) fn parse_alter_table_validate_constraint<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordValidate));
     self.builder.start_node();

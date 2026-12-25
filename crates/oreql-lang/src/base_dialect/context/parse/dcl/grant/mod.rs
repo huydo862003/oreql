@@ -13,7 +13,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers before privileges
   /// - [2] target object kind and reference via dispatch table
   /// - [3] post-grantee properties, e.g `WITH GRANT OPTION`
-  #[inline]
   pub fn parse_grant<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `GRANT` keyword and optional prefix modifiers
@@ -51,7 +50,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers before privileges, e.g `GRANT OPTION FOR`
   /// - [2] target object kind and reference via dispatch table
   /// - [3] post-grantee properties, e.g `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_revoke<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `REVOKE` keyword and optional prefix modifiers
@@ -87,13 +85,11 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers after `GRANT`
-  #[inline]
   pub fn parse_grant_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse prefix modifiers after `REVOKE`, e.g `GRANT OPTION FOR`
-  #[inline]
   pub fn parse_revoke_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -102,7 +98,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `ON` target for `GRANT`/`REVOKE` using dispatch table
-  #[inline]
   pub fn parse_grant_target<D: DialectParser>(&mut self, target_kinds: &SyntaxDispatchTable) {
     if let Some((entry, matched_count)) = target_kinds.match_prefix::<D>(self) {
       if let Some(parse_fn) = entry.parse_fn {
@@ -119,13 +114,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-grantee properties for GRANT, e.g `WITH GRANT OPTION`
-  #[inline]
   pub fn parse_grant_post_grantee<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
 
   /// [Backbone] Parse post-grantee properties for REVOKE, e.g `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_revoke_post_grantee<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
@@ -133,7 +126,6 @@ impl ParserContext<'_> {
   /* Dispatch handlers for GRANT/REVOKE targets */
 
   /// [Dispatch handler] Parse `<keyword> <database_ref>` target
-  #[inline]
   pub(crate) fn parse_grant_database_target<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDatabase));
     self.eat_next_significant_token::<D>(); // DATABASE
@@ -141,7 +133,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `<keyword> <schema_ref>` target
-  #[inline]
   pub(crate) fn parse_grant_schema_target<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordSchema));
     self.eat_next_significant_token::<D>(); // SCHEMA
@@ -149,7 +140,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `<keyword> <function_ref> [(args)]` target
-  #[inline]
   pub(crate) fn parse_grant_function_target<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -163,7 +153,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `<keyword> <type_ref>` target
-  #[inline]
   pub(crate) fn parse_grant_type_target<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordType));
     self.eat_next_significant_token::<D>(); // TYPE
@@ -173,7 +162,6 @@ impl ParserContext<'_> {
   /* Private helpers */
 
   /// Parse comma-separated privilege/role entries until `ON`, `TO`, `FROM`, or statement end
-  #[inline]
   pub(crate) fn parse_privilege_or_role_list<D: DialectParser>(&mut self) {
     self.builder.start_node();
     let mut parsed_any = false;
@@ -222,7 +210,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse comma-separated grantees: `[USER] ident | 'user'@'host' [, ...]`
-  #[inline]
   pub(crate) fn parse_grant_grantees<D: DialectParser>(&mut self) {
     self.builder.start_node();
     loop {

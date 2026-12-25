@@ -11,7 +11,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `BEGIN [TRANSACTION|WORK] [1] [TRANSACTION|WORK]`
   ///
   /// - [1] options, e.g SQLite `DEFERRED`/`IMMEDIATE`/`EXCLUSIVE` or isolation level / read mode
-  #[inline]
   pub fn parse_begin<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -33,7 +32,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse BEGIN options using dispatch table
-  #[inline]
   pub fn parse_begin_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
@@ -41,7 +39,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `COMMIT [TRANSACTION|WORK] [1]`
   ///
   /// - [1] options, e.g `AND [NO] CHAIN`, `RELEASE`
-  #[inline]
   pub fn parse_commit<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordCommit));
@@ -57,7 +54,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse COMMIT options using dispatch table
-  #[inline]
   pub fn parse_commit_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
@@ -65,7 +61,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `ROLLBACK [TRANSACTION|WORK] [TO [SAVEPOINT] name] [1]`
   ///
   /// - [1] options, e.g `AND [NO] CHAIN`, `RELEASE`
-  #[inline]
   pub fn parse_rollback<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRollback));
@@ -87,13 +82,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse ROLLBACK options using dispatch table
-  #[inline]
   pub fn parse_rollback_post_keyword<D: DialectParser>(&mut self, options: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(options);
   }
 
   /// Consume an optional `TRANSACTION` or `WORK` filler keyword
-  #[inline]
   fn eat_optional_transaction_or_work<D: DialectParser>(&mut self) {
     if matches!(
       self.next_significant_kind::<D>(),

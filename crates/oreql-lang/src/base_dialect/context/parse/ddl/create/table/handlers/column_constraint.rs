@@ -33,7 +33,6 @@ pub struct ColumnConstraintConfig<'a> {
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse a column constraint configured by [`ColumnConstraintConfig`] (wired via `column_constraints`)
-  #[inline]
   pub fn parse_simple_column_constraint<D: DialectParser>(
     &mut self,
     config: &ColumnConstraintConfig,
@@ -57,7 +56,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse inline `PRIMARY KEY [ASC | DESC]` column constraint (wired via `column_constraints`)
-  #[inline]
   pub fn parse_column_primary_key_constraint<D: DialectParser>(
     &mut self,
     config: &KeyConstraintConfig,
@@ -76,7 +74,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `REFERENCES table [(cols)] [ON DELETE|UPDATE action]...` column constraint (wired via `column_constraints`)
-  #[inline]
   pub fn parse_column_references_constraint<D: DialectParser>(
     &mut self,
     constraint_modifiers: &SyntaxDispatchTable,
@@ -85,7 +82,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `GENERATED [ALWAYS | BY DEFAULT] AS IDENTITY [(...)]` or `IDENTITY [(...)]` (wired via `column_constraints`)
-  #[inline]
   pub fn parse_column_identity_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
@@ -125,7 +121,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `GENERATED [ALWAYS | BY DEFAULT] AS (<expr>) [STORED | VIRTUAL]` (wired via `column_constraints`)
-  #[inline]
   pub fn parse_column_generated_constraint<D: DialectParser>(
     &mut self,
     config: &ColumnGeneratedConstraintConfig,
@@ -153,7 +148,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `GENERATED [ALWAYS] AS ROW { START | END } [HIDDEN]` temporal row event constraint (wired via `column_constraints`)
-  #[inline]
   pub fn parse_column_generated_event_constraint<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
@@ -178,7 +172,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse bare `AS (<expr>) [STORED | VIRTUAL]` computed column (wired via `column_constraints`)
-  #[inline]
   pub fn parse_column_as_generated_constraint<D: DialectParser>(
     &mut self,
     config: &ColumnGeneratedConstraintConfig,
@@ -200,7 +193,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `CONSTRAINT <name> <constraint>` column constraint (wired via `column_constraints`)
-  #[inline]
   pub fn parse_column_named_constraint<D: DialectParser>(
     &mut self,
     column_constraints: &SyntaxDispatchTable,

@@ -9,7 +9,6 @@ impl ParserContext<'_> {
   /// - [1] prefix modifiers, e.g `OR REPLACE`, `TRANSIENT`
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] post-name properties, e.g `WITH ...`, `ENCODING`, `COMMENT`, `LOCATION`, `OPTIONS`, `CLONE`
-  #[inline]
   pub fn parse_create_database<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -43,7 +42,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse prefix modifiers before `DATABASE`, e.g `OR REPLACE`, `TRANSIENT`
-  #[inline]
   pub fn parse_create_database_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -52,7 +50,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `DATABASE`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_database_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -61,7 +58,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for `CREATE DATABASE`
-  #[inline]
   pub fn parse_create_database_properties<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -70,7 +66,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `<keyword> [=] expr` property (e.g `ENCODING [=] 'UTF8'`, `COMMENT [=] '...'`, `LOCATION '...'`)
-  #[inline]
   pub(crate) fn parse_ddl_keyword_eq_expression<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>();
     self.eat_if::<D>(OreqlSyntaxKind::Eq);
@@ -78,14 +73,12 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `OPTIONS (key = val, ...)` or `WITH (key = val, ...)` or `TBLPROPERTIES (...)`
-  #[inline]
   pub(crate) fn parse_ddl_parenthesized_options<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>();
     self.parse_parenthesized_key_value_options::<D>();
   }
 
   /// [Dispatch handler] Parse `CLONE <table_ref>`
-  #[inline]
   pub(crate) fn parse_ddl_clone_target<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordClone));
     self.eat_next_significant_token::<D>(); // CLONE

@@ -6,7 +6,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CREATE CHARACTER SET name [AS] [GET existing] [COLLATE collation]`
   ///
   /// ISO SQL E021-01 user-defined character sets
-  #[inline]
   pub fn parse_create_character_set<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE
@@ -39,7 +38,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CREATE COLLATION name FOR charset FROM base [NO PAD | PAD SPACE]`
   ///
   /// ISO SQL collation definition
-  #[inline]
   pub fn parse_create_collation<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE

@@ -14,7 +14,6 @@ impl ParserContext<'_> {
   /// - [2] postfix modifiers, e.g `IF NOT EXISTS`
   /// - [3] timing via dispatch, e.g `BEFORE`, `AFTER`, `INSTEAD OF`
   /// - [4] events via dispatch, e.g `INSERT`, `UPDATE`, `DELETE`
-  #[inline]
   pub fn parse_create_trigger<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -78,7 +77,6 @@ impl ParserContext<'_> {
   /* Dispatch handlers */
 
   /// [Backbone] Parse trigger body via dispatch table, e.g `EXECUTE FUNCTION ...`, `BEGIN ... END`, `AS BEGIN ... END`
-  #[inline]
   pub fn parse_create_trigger_body<D: DialectParser>(&mut self, bodies: &SyntaxDispatchTable) {
     if let Some((entry, matched_count)) = bodies.match_prefix::<D>(self) {
       if let Some(parse_fn) = entry.parse_fn {
@@ -92,7 +90,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `EXECUTE {FUNCTION|PROCEDURE} func_name(args)` trigger body
-  #[inline]
   pub(crate) fn parse_trigger_execute_body<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordExecute));
     self.eat_next_significant_token::<D>(); // EXECUTE
@@ -106,7 +103,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `AS BEGIN ... END` trigger body (T-SQL)
-  #[inline]
   pub(crate) fn parse_trigger_as_begin_body<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAs));
     self.eat_next_significant_token::<D>(); // AS
@@ -118,7 +114,6 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `TRIGGER`, e.g `OR REPLACE`, `CONSTRAINT`, `TEMP`
-  #[inline]
   pub fn parse_create_trigger_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -127,7 +122,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `TRIGGER`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_trigger_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -136,7 +130,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-`ON table` properties for `CREATE TRIGGER`, e.g `REFERENCING`, `DEFERRABLE`
-  #[inline]
   pub fn parse_create_trigger_post_on<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -145,7 +138,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for CREATE TRIGGER via dispatch
-  #[inline]
   pub fn parse_create_trigger_post_name<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -154,7 +146,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse trigger timing, wraps in `TriggerTiming`
-  #[inline]
   pub(crate) fn parse_trigger_timing<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // BEFORE | AFTER
@@ -168,7 +159,6 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse trigger event(s), wraps each in `TriggerEvent`
   ///
   /// Handles OR-separated events: `INSERT OR UPDATE OF col1, col2 OR DELETE`
-  #[inline]
   pub(crate) fn parse_trigger_event<D: DialectParser>(&mut self) {
     loop {
       self.builder.start_node();
@@ -193,7 +183,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse trigger granularity (`FOR EACH ROW | FOR EACH STATEMENT`), wraps in `GranularityClause`
-  #[inline]
   pub(crate) fn parse_trigger_granularity<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFor));
@@ -230,7 +219,6 @@ impl ParserContext<'_> {
 
   /// Synchronize past unexpected tokens after trigger events until `ON` keyword
   /// [Dispatch handler] Parse trigger WHEN condition - ISO SQL trigger filter predicate
-  #[inline]
   pub(crate) fn parse_trigger_when_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWhen));
@@ -244,7 +232,6 @@ impl ParserContext<'_> {
   /// [Dispatch handler] Parse REFERENCING clause - ISO SQL F111 transition variable names
   /// Handles: REFERENCING OLD ROW AS alias NEW ROW AS alias (and TABLE variants)
   /// OLD and NEW are identifiers (not reserved keywords), ROW/TABLE/AS are keywords
-  #[inline]
   pub(crate) fn parse_trigger_referencing_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReferencing));

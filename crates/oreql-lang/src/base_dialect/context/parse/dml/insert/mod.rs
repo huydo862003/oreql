@@ -15,7 +15,6 @@ pub struct InsertConfig<'a> {
 
 impl InsertConfig<'static> {
   /// Construct an `InsertConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -29,14 +28,12 @@ impl InsertConfig<'static> {
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `INSERT [modifiers] [INTO] target [(cols)] { VALUES ... | DEFAULT VALUES | SET ... | query } [ON CONFLICT ... | ON DUPLICATE KEY ...] [RETURNING ...]`
-  #[inline]
   pub fn parse_insert<D: DialectParser>(&mut self, config: &InsertConfig) {
     let checkpoint = self.builder.checkpoint();
     self.parse_insert_body_at::<D>(checkpoint, config);
   }
 
   /// Parse the `INSERT ...` (or `REPLACE INTO ...`) body starting at `checkpoint` (supporting leading `WITH` CTEs)
-  #[inline]
   pub(super) fn parse_insert_body_at<D: DialectParser>(
     &mut self,
     checkpoint: usize,

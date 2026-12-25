@@ -11,7 +11,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] prefix modifiers, e.g `OR REPLACE`
   /// - [2] post-params properties, e.g `LANGUAGE lang`, `AS body`
-  #[inline]
   pub fn parse_create_procedure<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -59,7 +58,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a `BEGIN ... END` block inside `CREATE PROCEDURE`, parsing statements until `END`
-  #[inline]
   pub fn parse_procedure_begin_end_block<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordBegin));
     self.eat_next_significant_token::<D>(); // BEGIN

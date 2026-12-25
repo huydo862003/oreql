@@ -13,7 +13,6 @@ pub struct KeyConstraintConfig<'a> {
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `CONSTRAINT <name> <table_constraint>` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_named_constraint<D: DialectParser>(
     &mut self,
     table_constraints: &SyntaxDispatchTable,
@@ -22,7 +21,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse table-level `PRIMARY KEY [pre] (<cols>) [post] [modifiers]` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_primary_key_constraint<D: DialectParser>(
     &mut self,
     config: &KeyConstraintConfig,
@@ -43,7 +41,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse table-level `UNIQUE [pre] (<cols>) [post] [modifiers]` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_unique_constraint<D: DialectParser>(&mut self, config: &KeyConstraintConfig) {
     self.builder.start_node();
     self.eat_optional_constraint_name::<D>();
@@ -71,7 +68,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse table-level `FOREIGN KEY [pre] (<cols>) REFERENCES ... [modifiers]` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_foreign_key_constraint<D: DialectParser>(
     &mut self,
     config: &KeyConstraintConfig,
@@ -107,7 +103,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse table-level `CHECK (<expr>) [modifiers]` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_check_constraint<D: DialectParser>(
     &mut self,
     constraint_modifiers: &SyntaxDispatchTable,
@@ -122,7 +117,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse inline `[FULLTEXT | SPATIAL] INDEX | KEY [name] [pre] (<cols>) [post]` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_index_definition<D: DialectParser>(&mut self, config: &KeyConstraintConfig) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -157,7 +151,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse table-level `EXCLUDE [USING <method>] (<expr>) [modifiers]` (wired via `table_constraints`)
-  #[inline]
   pub fn parse_table_exclude_constraint<D: DialectParser>(
     &mut self,
     constraint_modifiers: &SyntaxDispatchTable,
@@ -200,7 +193,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse `REFERENCES table [(cols)] [MATCH ...] [ON DELETE|UPDATE action]... [modifiers]`
-  #[inline]
   pub fn parse_references_constraint<D: DialectParser>(
     &mut self,
     constraint_modifiers: Option<&SyntaxDispatchTable>,
@@ -278,7 +270,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ON CONFLICT <action>` constraint modifier (wired via `constraint_modifiers`)
-  #[inline]
   pub fn parse_constraint_on_conflict_modifier<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
     self.eat_next_significant_token::<D>(); // ON
@@ -297,7 +288,6 @@ impl ParserContext<'_> {
   }
 
   /// Peek past `CONSTRAINT <name>` and dispatch to the concrete constraint handler in `constraints`
-  #[inline]
   pub(super) fn dispatch_named_constraint<D: DialectParser>(
     &mut self,
     constraints: &SyntaxDispatchTable,
@@ -327,7 +317,6 @@ impl ParserContext<'_> {
   }
 
   /// Consume an optional leading `CONSTRAINT <name>` into a [`OreqlSyntaxKind::ConstraintName`] child node
-  #[inline]
   pub(super) fn eat_optional_constraint_name<D: DialectParser>(&mut self) {
     if self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordConstraint) {
       self.builder.start_node();
@@ -338,7 +327,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse trailing constraint modifiers using the provided dispatch table
-  #[inline]
   pub(super) fn parse_constraint_modifiers<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -347,7 +335,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a parenthesized column/expression list `(col1 [ASC|DESC], (a + b), ...)`
-  #[inline]
   pub(super) fn parse_parenthesized_column_list<D: DialectParser>(&mut self) {
     if !self.expect::<D>(
       OreqlSyntaxKind::LParen,
@@ -407,7 +394,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `PERIOD FOR SYSTEM_TIME (begin_col, end_col)` - ISO SQL T151
-  #[inline]
   pub fn parse_period_for_system_time<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordPeriod));
@@ -425,7 +411,6 @@ impl ParserContext<'_> {
   }
 
   /// Synchronize past unexpected tokens inside a parenthesized column list until `,` or `)`
-  #[inline]
   fn synchronize_column_list_item<D: DialectParser>(&mut self) {
     self.synchronize_until::<D>(
       OreqlDiagnosticKind::UnexpectedToken,

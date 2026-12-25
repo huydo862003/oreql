@@ -22,7 +22,6 @@ pub struct DmlQueryConfig<'a> {
 
 impl DmlQueryConfig<'static> {
   /// Construct a `DmlQueryConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -44,7 +43,6 @@ pub struct WithStatementConfig<'a> {
 
 impl WithStatementConfig<'static> {
   /// Construct a `WithStatementConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     Self {
       select: SelectConfig::from_dialect::<D>(),

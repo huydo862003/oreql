@@ -29,7 +29,6 @@ use crate::types::SyntaxDispatchTable;
 
 impl ParserContext<'_> {
   /// [Backbone] Parse a `CREATE ...` (or dialect `REPLACE ...`) statement by peeking ahead to match in `creatable_objects`
-  #[inline]
   pub fn parse_create<D: DialectParser>(&mut self, creatable_objects: &SyntaxDispatchTable) {
     debug_assert!(
       matches!(

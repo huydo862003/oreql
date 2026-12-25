@@ -6,7 +6,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `DISTINCT [ON (expr, ...)]` (wired via `select_clause_modifiers`)
-  #[inline]
   pub fn parse_select_distinct_modifier<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordDistinct));
@@ -19,7 +18,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ALL` set quantifier (wired via `select_clause_modifiers`)
-  #[inline]
   pub fn parse_select_all_modifier<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAll));
@@ -28,7 +26,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `TOP expr [PERCENT] [WITH TIES]` (wired via `select_clause_modifiers`)
-  #[inline]
   pub fn parse_select_top_modifier<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTop));
@@ -48,7 +45,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `* EXCEPT (col1, ...)` or `* EXCLUDE (col1, ...)` (wired via `select_star_modifiers`)
-  #[inline]
   pub fn parse_select_except_modifier<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -71,7 +67,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `* REPLACE (expr AS col, ...)` (wired via `select_star_modifiers`)
-  #[inline]
   pub fn parse_select_replace_modifier<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReplace));
     self.eat_next_significant_token::<D>(); // REPLACE
@@ -95,7 +90,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `INTO [TEMPORARY|UNLOGGED] [TABLE] target` inside `SELECT` (wired via `select_post_select_clauses`)
-  #[inline]
   pub fn parse_select_into_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInto));

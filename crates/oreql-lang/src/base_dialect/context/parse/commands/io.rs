@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `COPY [INTO] { table [(cols)] | (query) } FROM|TO [PROGRAM] target [options]`
-  #[inline]
   pub fn parse_copy_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `COPY` and optional `INTO`
@@ -76,13 +75,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-target clauses for COPY
-  #[inline]
   pub fn parse_copy_post_target<D: DialectParser>(&mut self, clauses: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(clauses);
   }
 
   /// [Backbone] Parse `ATTACH [DATABASE] expr [AS alias]`
-  #[inline]
   pub fn parse_attach_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `ATTACH` and optional `DATABASE`
@@ -98,7 +95,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `DETACH [DATABASE] [IF EXISTS] name`
-  #[inline]
   pub fn parse_detach_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `DETACH`, optional `DATABASE`, and optional `IF EXISTS`
@@ -117,7 +113,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `LOAD [options] expr [INTO [TABLE] target]`
-  #[inline]
   pub fn parse_load_statement<D: DialectParser>(&mut self, config: &LoadConfig<'_>) {
     self.builder.start_node();
     // Consume `LOAD` and dispatch leading options
@@ -136,7 +131,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `INTO expr` (e.g SQLite `VACUUM main INTO 'file'`)
-  #[inline]
   pub(crate) fn parse_into_expression<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInto));
     self.eat_next_significant_token::<D>(); // INTO
@@ -151,7 +145,6 @@ pub struct LoadConfig<'a> {
 
 impl LoadConfig<'static> {
   /// Construct a `LoadConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {

@@ -8,7 +8,6 @@ use super::{DmlQueryConfig, WithStatementConfig};
 
 impl ParserContext<'_> {
   /// [Backbone] Parse a `WITH ...` CTE-prefixed DML statement (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `MERGE`)
-  #[inline]
   pub fn parse_with_statement<D: DialectParser>(&mut self, config: &WithStatementConfig) {
     let checkpoint = self.builder.checkpoint();
     // Leading WITH clause
@@ -35,7 +34,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse a query statement (`SELECT`, `WITH ...`, `VALUES`, `FROM ...`, `(...)`) followed by optional set operations
-  #[inline]
   pub fn parse_dml_query_statement<D: DialectParser>(&mut self, config: &DmlQueryConfig) {
     let kind = self.next_significant_kind::<D>();
     let set_operation_checkpoint = self.builder.checkpoint();
@@ -48,7 +46,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a single query arm (`SELECT ...`, `FROM ...`, `VALUES ...`, or `(query)`) without consuming trailing set operations
-  #[inline]
   pub(super) fn parse_query_primary<D: DialectParser>(&mut self) {
     match self.next_significant_kind::<D>() {
       OreqlSyntaxKind::KeywordSelect | OreqlSyntaxKind::KeywordFrom => D::parse_select(self),

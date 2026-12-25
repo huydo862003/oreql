@@ -13,7 +13,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] postfix modifiers, e.g `IF EXISTS`, `CONCURRENTLY`
   /// - [2] post-name properties, e.g `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_drop<D: DialectParser>(&mut self, drop_objects: &SyntaxDispatchTable) {
     self.builder.start_node();
     // Consume `DROP` keyword
@@ -44,7 +43,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse a `DROP <object_tokens> [IF EXISTS] target [CASCADE|RESTRICT]` body (wired via `drop_objects`)
-  #[inline]
   pub fn parse_drop_object<D: DialectParser>(&mut self, config: &ObjectHandlerConfig) {
     debug_assert!(!config.prefix.is_empty());
     for _ in config.prefix {
@@ -73,19 +71,16 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse postfix modifiers after the DROP object keyword, e.g `IF EXISTS`
-  #[inline]
   pub fn parse_drop_postfix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse post-name properties for DROP, e.g `ON table`, `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_drop_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }
 
   /// [Dispatch handler] Parse `CASCADE` or `RESTRICT` wrapped in a DropBehaviorClause node
-  #[inline]
   pub(crate) fn parse_drop_behavior_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -99,7 +94,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ON table` in `DROP INDEX idx ON table` or `DROP TRIGGER trg ON table`
-  #[inline]
   pub(crate) fn parse_drop_on_table<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
     self.eat_next_significant_token::<D>(); // ON

@@ -8,7 +8,6 @@ use super::DmlQueryConfig;
 
 impl ParserContext<'_> {
   /// Wrap trailing `UNION`, `INTERSECT`, or `EXCEPT` chains (plus trailing `ORDER BY`/`LIMIT`/`OFFSET`/`FETCH`) starting at `checkpoint`
-  #[inline]
   pub(super) fn parse_trailing_set_operations<D: DialectParser>(
     &mut self,
     checkpoint: usize,

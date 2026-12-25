@@ -5,7 +5,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CREATE CAST (src AS tgt) WITH FUNCTION f | WITH INOUT | WITHOUT FUNCTION [AS ASSIGNMENT | AS IMPLICIT]`
   ///
   /// ISO SQL DDL: user-defined type cast definitions
-  #[inline]
   pub fn parse_create_cast<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE
@@ -60,7 +59,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CAST (src AS tgt) [IF EXISTS] [CASCADE | RESTRICT]`
   ///
   /// Called after DROP was consumed by `parse_drop`, closes that outer node
-  #[inline]
   pub fn parse_drop_cast<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>(); // CAST
     if self.next_significant_kind::<D>() == KeywordIf {

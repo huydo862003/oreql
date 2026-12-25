@@ -12,7 +12,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] prefix modifiers, e.g `OR REPLACE`
   /// - [2] post-params properties, e.g `RETURNS type`, `LANGUAGE lang`, `AS body`
-  #[inline]
   pub fn parse_create_function<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(matches!(
@@ -55,7 +54,6 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse prefix modifiers before `FUNCTION` or `PROCEDURE`, e.g `OR REPLACE`
-  #[inline]
   pub fn parse_create_routine_prefix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -64,7 +62,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `FUNCTION` or `PROCEDURE`, e.g `IF NOT EXISTS`
-  #[inline]
   pub fn parse_create_routine_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -73,7 +70,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-params properties for a routine, e.g `RETURNS type`, `LANGUAGE lang`
-  #[inline]
   pub fn parse_create_routine_properties<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -84,7 +80,6 @@ impl ParserContext<'_> {
   /* Helpers and dispatch handlers */
 
   /// Parse comma-separated routine parameters: `[IN|OUT|INOUT] name type, ...`
-  #[inline]
   pub(crate) fn parse_create_routine_params<D: DialectParser>(&mut self) {
     loop {
       if self.is_at_significant_kind::<D>(OreqlSyntaxKind::RParen)
@@ -128,7 +123,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `RETURNS [SETOF] type | RETURNS TABLE (col_defs)`
-  #[inline]
   pub(crate) fn parse_routine_returns<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordReturns));
     self.eat_next_significant_token::<D>(); // RETURNS
@@ -170,7 +164,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `LANGUAGE identifier`
-  #[inline]
   pub(crate) fn parse_routine_language<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLanguage));
     self.eat_next_significant_token::<D>(); // LANGUAGE
@@ -178,7 +171,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `AS body` - parses string literal, heredoc string, or BEGIN...END block
-  #[inline]
   pub(crate) fn parse_routine_as_body<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordAs));
     self.eat_next_significant_token::<D>(); // AS
@@ -212,7 +204,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a `BEGIN ... END` block, tracking nested `BEGIN` and `CASE` blocks
-  #[inline]
   pub(crate) fn parse_routine_begin_end_block<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordBegin));
     self.eat_next_significant_token::<D>(); // BEGIN

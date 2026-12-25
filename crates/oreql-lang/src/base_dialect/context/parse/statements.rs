@@ -6,7 +6,6 @@ use crate::types::SyntaxDispatchTable;
 
 impl ParserContext<'_> {
   /// [Backbone] Parse a single SQL statement by matching its leading token(s) in `statements`
-  #[inline]
   pub fn parse_statement<D: DialectParser>(&mut self, statements: &SyntaxDispatchTable) {
     // Dispatch to the handler matching the leading token(s)
     if let Some((entry, _)) = statements.match_prefix::<D>(self)
@@ -89,7 +88,6 @@ impl ParserContext<'_> {
 
   /// Return `true` if the next significant token is in `statement_end_tokens`,
   /// or if `Newline` is in `statement_end_tokens` and a new statement begins on a new line
-  #[inline]
   pub fn is_at_statement_end<D: DialectParser>(&mut self) -> bool {
     let config = D::parser_config();
     if config
@@ -106,7 +104,6 @@ impl ParserContext<'_> {
   }
 
   /// Synchronize any trailing tokens inside a statement until `statement_end_tokens` or a new statement on a new line
-  #[inline]
   pub(crate) fn synchronize_statement_trailing_tokens<D: DialectParser>(&mut self) {
     let config = D::parser_config();
     if config
@@ -127,7 +124,6 @@ impl ParserContext<'_> {
   }
 
   /// Return whether a `Newline` trivia token appears before the next significant token
-  #[inline]
   pub(crate) fn has_newline_before_next_significant<D: DialectParser>(&mut self) -> bool {
     let mut index = 0usize;
     loop {
@@ -145,13 +141,11 @@ impl ParserContext<'_> {
   /// Parse an expression or utility/command statement (SHOW, EXECUTE, FETCH, COMMAND, etc)
   ///
   /// Parses a single bare expression as the statement body
-  #[inline]
   pub fn parse_expression_or_command_statement<D: DialectParser>(&mut self) {
     D::parse_expression(self);
   }
 
   /// Synchronize past an unexpected statement by consuming tokens into an [`OreqlSyntaxKind::ErrorNode`] until a statement delimiter, `;`, newline, or EOF (respecting balanced `()`, `[]`, and `{}`), and emit an [`OreqlDiagnosticKind::ExpectedStatement`] error
-  #[inline]
   pub(crate) fn synchronize_statement<D: DialectParser>(&mut self) {
     let first = self.peek_next_significant_token::<D>();
     let start = first.string.start_byte_offset;

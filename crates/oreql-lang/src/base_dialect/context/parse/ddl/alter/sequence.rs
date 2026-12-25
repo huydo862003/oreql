@@ -6,7 +6,6 @@ use crate::base_dialect::context::ParserContext;
 
 impl ParserContext<'_> {
   /// [Dispatch handler] `INCREMENT BY n`
-  #[inline]
   pub(crate) fn parse_alter_sequence_increment_by<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // INCREMENT
@@ -20,7 +19,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `RESTART [WITH n]`
-  #[inline]
   pub(crate) fn parse_alter_sequence_restart<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // RESTART
@@ -36,7 +34,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `OWNED BY table.column`
-  #[inline]
   pub(crate) fn parse_alter_sequence_owned_by<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // OWNED
@@ -48,7 +45,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `MINVALUE n`
-  #[inline]
   pub(crate) fn parse_alter_sequence_minvalue<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // MINVALUE
@@ -61,7 +57,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `MAXVALUE n`
-  #[inline]
   pub(crate) fn parse_alter_sequence_maxvalue<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // MAXVALUE
@@ -74,7 +69,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `NO MINVALUE`
-  #[inline]
   pub(crate) fn parse_alter_sequence_no_minvalue<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // NO
@@ -85,7 +79,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `NO MAXVALUE`
-  #[inline]
   pub(crate) fn parse_alter_sequence_no_maxvalue<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // NO
@@ -96,7 +89,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `CACHE n`
-  #[inline]
   pub(crate) fn parse_alter_sequence_cache<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CACHE
@@ -109,7 +101,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `NO CYCLE`
-  #[inline]
   pub(crate) fn parse_alter_sequence_no_cycle<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // NO
@@ -120,7 +111,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] `START WITH n` (single compound token `KeywordStartWith`)
-  #[inline]
   pub(crate) fn parse_alter_sequence_start_with<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // START WITH

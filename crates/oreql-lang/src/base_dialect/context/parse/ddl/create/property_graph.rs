@@ -6,7 +6,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CREATE PROPERTY GRAPH [IF NOT EXISTS] name [VERTEX TABLES (...)] [EDGE TABLES (...)]`
   ///
   /// SQL:2023 PGQ Part 16 Property Graph DDL
-  #[inline]
   pub fn parse_create_property_graph<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE
@@ -29,7 +28,6 @@ impl ParserContext<'_> {
   ///
   /// Called after ALTER was consumed by `parse_alter`, closes that outer node
   /// SQL:2023 PGQ Part 16
-  #[inline]
   pub fn parse_alter_property_graph<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>(); // PROPERTY
     self.eat_next_significant_token::<D>(); // GRAPH
@@ -77,7 +75,6 @@ impl ParserContext<'_> {
   ///
   /// Called after DROP was consumed by `parse_drop`, closes that outer node
   /// SQL:2023 PGQ Part 16
-  #[inline]
   pub fn parse_drop_property_graph<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>(); // PROPERTY
     self.eat_next_significant_token::<D>(); // GRAPH

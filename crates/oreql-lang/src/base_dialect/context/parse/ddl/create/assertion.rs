@@ -7,7 +7,6 @@ impl ParserContext<'_> {
   ///
   /// ISO SQL mandatory feature. Assertions are schema-level CHECK constraints
   /// that apply to the whole database state, not to individual rows
-  #[inline]
   pub fn parse_create_assertion<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE

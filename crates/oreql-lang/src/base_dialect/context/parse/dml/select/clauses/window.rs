@@ -6,7 +6,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Backbone] Parse `WINDOW name AS (window_spec) [, name AS (window_spec)] ...`
-  #[inline]
   pub fn parse_window_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordWindow));
@@ -19,7 +18,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a single window definition: `name AS (window_spec)`
-  #[inline]
   fn parse_window_definition<D: DialectParser>(&mut self) {
     self.builder.start_node();
     D::parse_identifier(self);
@@ -32,7 +30,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse a parenthesized window specification `([base_window] [PARTITION BY ...] [ORDER BY ...] [ROWS|RANGE|GROUPS ...])`
-  #[inline]
   pub fn parse_window_specification<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Expect opening `(`
@@ -83,7 +80,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse `ROWS|RANGE|GROUPS [BETWEEN bound AND bound | bound] [EXCLUDE ...]`
-  #[inline]
   fn parse_window_frame<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -138,7 +134,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a single window frame bound: `UNBOUNDED PRECEDING`, `CURRENT ROW`, `N PRECEDING`, `N FOLLOWING`
-  #[inline]
   fn parse_window_frame_bound<D: DialectParser>(&mut self) {
     self.builder.start_node();
     let kind = self.next_significant_kind::<D>();

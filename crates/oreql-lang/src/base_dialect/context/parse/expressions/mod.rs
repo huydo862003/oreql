@@ -33,7 +33,6 @@ pub struct ExpressionConfig<'a> {
 }
 
 impl ExpressionConfig<'static> {
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -51,13 +50,11 @@ impl ExpressionConfig<'static> {
 
 impl ParserContext<'_> {
   /// Check if a token kind can be used as an identifier
-  #[inline]
   pub fn is_identifier(kind: OreqlSyntaxKind, allowed: &SyntaxKindSet) -> bool {
     kind == OreqlSyntaxKind::Identifier || allowed.contains(kind)
   }
 
   /// [Backbone] Parse a single identifier (or allowed unquoted identifier keyword), emitting `ExpectedIdentifier` on failure
-  #[inline]
   pub fn parse_identifier<D: DialectParser>(&mut self, config: &IdentifierConfig) {
     let peek = self.peek_next_significant_token::<D>();
     let kind = peek.kind;
@@ -76,7 +73,6 @@ impl ParserContext<'_> {
 
   /// [Backbone] Parse a dotted name reference, emitting bare `Identifier` for single-part names
   /// or `DotExpression` for multi-part names (e.g `db.schema.table`)
-  #[inline]
   pub fn parse_name_reference<D: DialectParser>(&mut self, config: &IdentifierConfig) {
     let allowed = config.allowed_unquoted;
 
@@ -132,7 +128,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse a DML target table (`INSERT INTO`, `MERGE INTO`): `table_ref [[AS] alias]` without table-valued function calls
-  #[inline]
   pub fn parse_table_target<D: DialectParser>(&mut self) {
     let table_checkpoint = self.builder.checkpoint();
     D::parse_name_reference(self);
@@ -151,7 +146,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse a table expression: `[LATERAL|UNNEST] table_ref|(subquery) [TABLESAMPLE|PIVOT|UNPIVOT] [AS alias [(cols)]]`
-  #[inline]
   pub fn parse_table_expression<D: DialectParser>(&mut self, config: &TableExpressionConfig) {
     let table_checkpoint = self.builder.checkpoint();
     // Prefix table expressions (`LATERAL (...)`, `UNNEST(...)`), subquery, or table reference
@@ -231,7 +225,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse a SQL data type, e.g `INT`, `VARCHAR(255)`, `DECIMAL(10, 2)`, `ARRAY<INT>`, `INT[]`
-  #[inline]
   pub fn parse_data_type<D: DialectParser>(&mut self, config: &DataTypeConfig) {
     self.builder.start_node();
 
@@ -315,7 +308,6 @@ impl ParserContext<'_> {
 
   /// Parse a struct field in `STRUCT<field_name:TYPE, ...>` syntax
   /// Handles both `field_name:TYPE` (Hive/Spark) and plain `TYPE` (standard)
-  #[inline]
   fn parse_struct_type_field<D: DialectParser>(&mut self, _config: &DataTypeConfig) {
     // Check if this is `identifier :` (field name with colon)
     if self.peek_nth_significant_token::<D>(1).kind == OreqlSyntaxKind::Colon {
@@ -330,13 +322,11 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse a SQL expression using Pratt parsing
-  #[inline]
   pub fn parse_expression<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     self.parse_expression_binding_power::<D>(config, 0);
   }
 
   /// Check whether a token kind is at an expression boundary (cannot continue the expression)
-  #[inline]
   fn is_expression_boundary(kind: OreqlSyntaxKind) -> bool {
     matches!(
       kind,
@@ -351,7 +341,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse an expression with a minimum binding power (Pratt core)
-  #[inline]
   pub fn parse_expression_binding_power<D: DialectParser>(
     &mut self,
     config: &ExpressionConfig,
@@ -479,7 +468,6 @@ impl ParserContext<'_> {
 
   /// [Backbone] Parse an atom expression (literal, identifier, paren, star, placeholder)
   /// Parse a hex literal token: `x'...'` and `X'...'` produce `BlobLiteral`, `0x...` produces `NumberLiteral`
-  #[inline]
   pub fn parse_hex_literal<D: DialectParser>(&mut self) {
     let token_string = {
       let peek = self.peek_next_significant_token::<D>();
@@ -499,7 +487,6 @@ impl ParserContext<'_> {
     }
   }
 
-  #[inline]
   pub fn parse_atom<D: DialectParser>(&mut self, config: &ExpressionConfig) {
     let kind = self.next_significant_kind::<D>();
     match kind {
@@ -640,7 +627,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse function call arguments `(arg1, arg2, ...)`
-  #[inline]
   fn parse_function_call_args<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen));
     self.eat_next_significant_token::<D>(); // (

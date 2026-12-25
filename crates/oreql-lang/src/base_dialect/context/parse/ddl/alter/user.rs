@@ -10,7 +10,6 @@ impl ParserContext<'_> {
   /// - [2] post-name properties, e.g password options, connection limits
   ///
   /// Cursor is at `USER` (ALTER already consumed by the outer alter dispatcher)
-  #[inline]
   pub fn parse_alter_user<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUser));
     self.eat_next_significant_token::<D>(); // USER
@@ -30,7 +29,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `ALTER USER`, e.g `IF EXISTS`
-  #[inline]
   pub fn parse_alter_user_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -39,7 +37,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for `ALTER USER`
-  #[inline]
   pub fn parse_alter_user_properties<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,
@@ -53,7 +50,6 @@ impl ParserContext<'_> {
   /// - [2] post-name properties, e.g `EXTERNALID`, `RENAME TO`, authorization options
   ///
   /// Cursor is at `ROLE` (ALTER already consumed by the outer alter dispatcher)
-  #[inline]
   pub fn parse_alter_role<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordRole));
     self.eat_next_significant_token::<D>(); // ROLE
@@ -73,7 +69,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse postfix modifiers after `ALTER ROLE`, e.g `IF EXISTS`
-  #[inline]
   pub fn parse_alter_role_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -82,7 +77,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for `ALTER ROLE`
-  #[inline]
   pub fn parse_alter_role_properties<D: DialectParser>(
     &mut self,
     properties: &SyntaxDispatchTable,

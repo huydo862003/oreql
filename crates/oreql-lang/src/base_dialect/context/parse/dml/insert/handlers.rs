@@ -6,7 +6,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse PostgreSQL `OVERRIDING { SYSTEM | USER } VALUE` (wired via `insert_pre_body_clauses`)
-  #[inline]
   pub fn parse_insert_overriding_clause<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOverriding));
     self.eat_next_significant_token::<D>(); // OVERRIDING
@@ -34,7 +33,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse a parenthesized query `(SELECT ...)` as an `INSERT` source (wired via `insert_body_clauses`)
-  #[inline]
   pub fn parse_insert_subquery<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::LParen));
     self.builder.start_node();
@@ -50,7 +48,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ON CONFLICT [(cols) [WHERE pred] | ON CONSTRAINT name] DO NOTHING | DO UPDATE SET ... [WHERE ...]`
-  #[inline]
   pub fn parse_on_conflict_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
@@ -122,7 +119,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse MySQL `ON DUPLICATE KEY UPDATE col = expr [, ...]`
-  #[inline]
   pub fn parse_on_duplicate_key_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));

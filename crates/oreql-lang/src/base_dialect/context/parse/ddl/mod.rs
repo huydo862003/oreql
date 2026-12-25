@@ -39,7 +39,6 @@ pub struct ObjectHandlerConfig {
 
 impl ParserContext<'_> {
   /// Parse `IF EXISTS` wrapped in [`OreqlSyntaxKind::IfExistsClause`]
-  #[inline]
   pub fn parse_if_exists_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIf));
@@ -52,7 +51,6 @@ impl ParserContext<'_> {
   }
 
   /// Parse `IF NOT EXISTS` wrapped in [`OreqlSyntaxKind::IfNotExistsClause`]
-  #[inline]
   pub fn parse_if_not_exists_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordIf));

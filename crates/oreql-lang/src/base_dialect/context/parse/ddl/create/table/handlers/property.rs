@@ -37,7 +37,6 @@ pub struct TablePropertyConfig {
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse a table property configured by [`TablePropertyConfig`] (wired via `create_table_post_*_properties`)
-  #[inline]
   pub fn parse_table_property<D: DialectParser>(&mut self, config: &TablePropertyConfig) {
     debug_assert!(!config.prefix.is_empty());
     self.builder.start_node();
@@ -60,7 +59,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `ON COMMIT { PRESERVE ROWS | DELETE ROWS | DROP }` table property (wired via `create_table_post_*_properties`)
-  #[inline]
   pub fn parse_table_on_commit_property<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOn));
     self.builder.start_node();
@@ -81,7 +79,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `INHERITS (parent1, parent2, ...)` table property (wired via `create_table_post_*_properties`)
-  #[inline]
   pub fn parse_table_inherits_property<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordInherits));
     self.builder.start_node();
@@ -111,7 +108,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `FOR VALUES ...` or `DEFAULT` partition bound property (wired via `create_table_post_*_properties`)
-  #[inline]
   pub fn parse_table_partition_bound_property<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),

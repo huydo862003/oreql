@@ -12,7 +12,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] postfix modifiers, e.g `IF EXISTS`, `ONLY`
   /// - [2] post-name properties, e.g `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_truncate<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordTruncate));
@@ -38,7 +37,6 @@ impl ParserContext<'_> {
   /* Config-driven positions */
 
   /// [Backbone] Parse postfix modifiers after `TRUNCATE [TABLE]`, e.g `IF EXISTS`, `ONLY`
-  #[inline]
   pub fn parse_truncate_postfix_modifier<D: DialectParser>(
     &mut self,
     modifiers: &SyntaxDispatchTable,
@@ -47,7 +45,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse post-name properties for TRUNCATE, e.g `CASCADE`, `RESTRICT`
-  #[inline]
   pub fn parse_truncate_post_name<D: DialectParser>(&mut self, properties: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(properties);
   }

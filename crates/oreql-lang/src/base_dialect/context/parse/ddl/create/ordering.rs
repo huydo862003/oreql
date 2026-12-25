@@ -5,7 +5,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CREATE ORDERING FOR type_name { EQUALS ONLY | ORDER FULL } BY { RELATIVE | MAP | STATE } WITH func`
   ///
   /// ISO SQL DDL: user-defined type ordering specification
-  #[inline]
   pub fn parse_create_ordering<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE
@@ -45,7 +44,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `ORDERING FOR type_name [CASCADE | RESTRICT]`
   ///
   /// Called after DROP was consumed by `parse_drop`, closes that outer node
-  #[inline]
   pub fn parse_drop_ordering<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>(); // ORDERING
     self.eat_if::<D>(KeywordFor);
@@ -65,7 +63,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CREATE [OR REPLACE] TRANSFORM FOR type_name lang_name ( FROM SQL WITH FUNCTION f [, TO SQL WITH FUNCTION f] )`
   ///
   /// ISO SQL DDL: external language type transform definitions
-  #[inline]
   pub fn parse_create_transform<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE
@@ -117,7 +114,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `TRANSFORM { ALL | FOR LANGUAGE lang } FOR type_name`
   ///
   /// Called after DROP was consumed by `parse_drop`, closes that outer node
-  #[inline]
   pub fn parse_drop_transform<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>(); // TRANSFORM
     if self.next_significant_kind::<D>() == KeywordAll {
@@ -141,7 +137,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CREATE TRANSLATION name FOR src TO tgt FROM base`
   ///
   /// ISO SQL DDL: character set translation definitions
-  #[inline]
   pub fn parse_create_translation<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE
@@ -167,7 +162,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `TRANSLATION name [CASCADE | RESTRICT]`
   ///
   /// Called after DROP was consumed by `parse_drop`, closes that outer node
-  #[inline]
   pub fn parse_drop_translation<D: DialectParser>(&mut self) {
     self.eat_next_significant_token::<D>(); // TRANSLATION
     if self.next_significant_kind::<D>() == KeywordIf {

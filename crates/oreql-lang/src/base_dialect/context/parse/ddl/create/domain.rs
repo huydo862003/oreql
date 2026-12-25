@@ -6,7 +6,6 @@ impl ParserContext<'_> {
   /// [Backbone] Parse `CREATE DOMAIN name AS data_type [DEFAULT expr] [NOT NULL | NULL] [CHECK (expr)]`
   ///
   /// SQL standard mandatory feature T191
-  #[inline]
   pub fn parse_create_domain<D: DialectParser>(&mut self) {
     self.builder.start_node();
     self.eat_next_significant_token::<D>(); // CREATE

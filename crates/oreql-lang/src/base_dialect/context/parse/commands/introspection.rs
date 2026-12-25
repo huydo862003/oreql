@@ -10,7 +10,6 @@ impl ParserContext<'_> {
   ///
   /// - [1] prefix modifiers, e.g `FULL`, `TERSE`, `EXTENDED`
   /// - [2] trailing clauses via `show_post_subject`, e.g `FROM`/`IN`, `LIKE`, `WHERE`, `LIMIT`, `OFFSET`
-  #[inline]
   pub fn parse_show_statement<D: DialectParser>(&mut self, config: &ShowConfig<'_>) {
     self.builder.start_node();
     // Consume `SHOW` keyword and optional prefix modifiers
@@ -51,19 +50,16 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse prefix modifiers after `SHOW`, e.g `FULL`, `TERSE`
-  #[inline]
   pub fn parse_show_prefix_modifier<D: DialectParser>(&mut self, modifiers: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(modifiers);
   }
 
   /// [Backbone] Parse trailing clauses for `SHOW`, e.g `FROM`, `IN`, `LIKE`, `WHERE`, `LIMIT`, `OFFSET`
-  #[inline]
   pub fn parse_show_post_subject<D: DialectParser>(&mut self, clauses: &SyntaxDispatchTable) {
     self.parse_dispatch::<D>(clauses);
   }
 
   /// [Dispatch handler] Parse `CREATE [MATERIALIZED] <object> target` subject for `SHOW CREATE`
-  #[inline]
   pub(crate) fn parse_show_create_subject<D: DialectParser>(
     &mut self,
     showable_objects: &SyntaxKindSet,
@@ -78,7 +74,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `FROM target` (wrapped in `FromClause`) or `IN target` in `SHOW`
-  #[inline]
   pub(crate) fn parse_show_in_or_from<D: DialectParser>(&mut self) {
     debug_assert!(matches!(
       self.next_significant_kind::<D>(),
@@ -96,7 +91,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `LIKE expr` in `SHOW`
-  #[inline]
   pub(crate) fn parse_show_like<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordLike));
     self.eat_next_significant_token::<D>(); // LIKE
@@ -104,7 +98,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `EXECUTE { IMMEDIATE expr [INTO ...] [USING ...] | proc [(args)] }`
-  #[inline]
   pub fn parse_execute_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `EXECUTE` keyword
@@ -135,7 +128,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `FETCH [direction] [FROM|IN] cursor`
-  #[inline]
   pub fn parse_fetch_statement<D: DialectParser>(&mut self) {
     self.builder.start_node();
     // Consume `FETCH` keyword
@@ -198,7 +190,6 @@ impl ParserContext<'_> {
   }
 
   /// [Backbone] Parse `COMMENT ON <object> target IS { expr | NULL }` via `comment_objects` dispatch table
-  #[inline]
   pub fn parse_comment_statement<D: DialectParser>(&mut self, config: &CommentConfig<'_>) {
     self.builder.start_node();
     // Consume `COMMENT` and expect `ON`
@@ -231,7 +222,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `<object_tokens> target IS expr` body for `COMMENT ON`
-  #[inline]
   pub fn parse_comment_object<D: DialectParser>(&mut self, config: &ObjectHandlerConfig) {
     debug_assert!(!config.prefix.is_empty());
     for _ in config.prefix {
@@ -281,7 +271,6 @@ pub struct ShowConfig<'a> {
 
 impl ShowConfig<'static> {
   /// Construct a `ShowConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {
@@ -298,7 +287,6 @@ pub struct CommentConfig<'a> {
 
 impl CommentConfig<'static> {
   /// Construct a `CommentConfig` from a dialect's parser config
-  #[inline]
   pub fn from_dialect<D: DialectParser>() -> Self {
     let config = D::parser_config();
     Self {

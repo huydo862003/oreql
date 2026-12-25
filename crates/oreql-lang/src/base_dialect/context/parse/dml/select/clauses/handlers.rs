@@ -7,7 +7,6 @@ use crate::{OreqlDiagnosticKind, OreqlSyntaxKind};
 
 impl ParserContext<'_> {
   /// [Dispatch handler] Parse `USING table_expr [, table_expr ...]` (wired via `delete_post_from_clauses`)
-  #[inline]
   pub fn parse_using_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordUsing));
@@ -17,7 +16,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse `FOR UPDATE|SHARE [OF table [, table]] [NOWAIT|SKIP LOCKED|WAIT n]` (wired via `select_post_from_clauses`)
-  #[inline]
   pub fn parse_for_update_clause<D: DialectParser>(&mut self, config: &IdentifierConfig) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordFor));
@@ -61,7 +59,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse SQL Server `OUTPUT expr [AS alias] [, ...] [INTO target [(cols)]]`
-  #[inline]
   pub fn parse_output_clause<D: DialectParser>(&mut self) {
     self.builder.start_node();
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOutput));
@@ -85,7 +82,6 @@ impl ParserContext<'_> {
   }
 
   /// [Dispatch handler] Parse SQLite conflict-resolution modifier `OR REPLACE|IGNORE|ABORT|FAIL|ROLLBACK`
-  #[inline]
   pub fn parse_dml_or_conflict_modifier<D: DialectParser>(&mut self) {
     debug_assert!(self.is_at_significant_kind::<D>(OreqlSyntaxKind::KeywordOr));
     self.eat_next_significant_token::<D>(); // OR
